@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { machinesApi } from '../../api';
-import { logError } from '../../utils/logger';
+import { useNavigate } from 'react-router-dom';
 import MachineCard from '../../components/MachineCard/MachineCard';
+import Loading from '../../components/Loading/Loading';
+import { useMachines } from '../../hooks/useMachines';
 import './MachineList.scss';
 
 /**
@@ -98,31 +99,15 @@ const MachineSlider = ({ items, onSelectMachine }) => {
   );
 };
 
-const MachineList = ({ onSelectMachine }) => {
-  const [machines, setMachines] = useState([]);
-  const [loading, setLoading] = useState(true);
+const MachineList = () => {
+  const navigate = useNavigate();
+  const { machines, loading } = useMachines();
 
-  useEffect(() => {
-    // CE SE CERE DE LA BACKEND:
-    // - Lista mașinilor disponibile în timp real (colecția 'machines')
-    //   cu proprietățile: id, name, type ('washer' | 'dryer') și enabled (boolean)
-    // CE SE TRIMITE CĂTRE BACKEND:
-    // - Subscripția onSnapshot pe colecția 'machines'
-    const unsubscribe = machinesApi.subscribe(
-      (list) => {
-        setMachines(list);
-        setLoading(false);
-      },
-      (error) => {
-        logError('machines', error);
-        setLoading(false);
-      }
-    );
+  const handleSelectMachine = (machine) => {
+    navigate(`/masini/${machine.id}`, { state: { machine } });
+  };
 
-    return () => unsubscribe();
-  }, []);
-
-  if (loading) return <div className="machine-list__loading">se incarca.</div>;
+  if (loading) return <Loading />;
 
   const washers = machines.filter((m) => m.type === 'washer');
   const dryers = machines.filter((m) => m.type === 'dryer');
@@ -133,7 +118,7 @@ const MachineList = ({ onSelectMachine }) => {
       <section>
         <h2 className="machine-list__heading">Mașini de spălat</h2>
         {washers.length > 0 ? (
-          <MachineSlider items={washers} onSelectMachine={onSelectMachine} />
+          <MachineSlider items={washers} onSelectMachine={handleSelectMachine} />
         ) : (
           <p className="machine-list__empty">nu exista</p>
         )}
@@ -143,7 +128,7 @@ const MachineList = ({ onSelectMachine }) => {
       <section>
         <h2 className="machine-list__heading">Uscătoare</h2>
         {dryers.length > 0 ? (
-          <MachineSlider items={dryers} onSelectMachine={onSelectMachine} />
+          <MachineSlider items={dryers} onSelectMachine={handleSelectMachine} />
         ) : (
           <p className="machine-list__empty">nu exista</p>
         )}

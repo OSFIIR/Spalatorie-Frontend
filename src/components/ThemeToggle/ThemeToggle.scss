@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .theme-toggle {
   width: 2.75rem;
   height: 2.75rem;
@@ -11,7 +13,7 @@
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.15s ease;
 
-  &:hover {
+  @include hover() {
     background-color: var(--toggle-hover);
   }
 

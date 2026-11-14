@@ -1,0 +1,58 @@
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  text-align: left;
+
+  &__label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--card-muted);
+  }
+
+  &__input {
+    width: 100%;
+    padding: 0.7rem 0.875rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--field-border);
+    background-color: var(--card-inner-bg);
+    color: var(--card-title);
+    font-weight: 600;
+
+    &::placeholder {
+      color: var(--card-muted);
+      font-weight: 400;
+    }
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--btn-bg);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    &--invalid {
+      border-color: var(--cal-danger);
+    }
+  }
+
+  &__error,
+  &__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  &__error {
+    font-weight: 700;
+    color: var(--cal-danger);
+  }
+
+  &__hint {
+    color: var(--card-muted);
+  }
+}

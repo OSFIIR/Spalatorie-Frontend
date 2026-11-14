@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 // Toate culorile vin din theme.css (variabilele --cal-*)
 .mc-root {
   position: relative;
@@ -33,9 +35,7 @@
 }
 
 .mc-panel,
-.mc-panel *,
-.mc-modal,
-.mc-modal * {
+.mc-panel * {
   box-sizing: border-box;
 }
 
@@ -61,7 +61,7 @@
   cursor: pointer;
 
   @media (hover: hover) {
-    &:hover {
+    @include hover() {
       background: var(--cal-btn-hover);
     }
   }
@@ -128,7 +128,7 @@
     }
 
     @media (hover: hover) {
-      &:hover:not(:disabled) {
+      @include hover(':not(:disabled)') {
         background: var(--cal-btn-hover);
         color: var(--cal-nav-icon-hover);
       }
@@ -169,7 +169,7 @@
   font-weight: 600;
   cursor: pointer;
 
-  &:hover {
+  @include hover() {
     text-decoration: underline;
   }
 }
@@ -266,7 +266,7 @@
     border-left-color: var(--cal-free-edge);
 
     @media (hover: hover) {
-      &:hover {
+      @include hover() {
         background: var(--cal-free-hover);
       }
     }
@@ -284,7 +284,7 @@
     border-left-color: var(--cal-mine-edge);
 
     @media (hover: hover) {
-      &:hover {
+      @include hover() {
         background: var(--cal-mine-hover);
       }
     }
@@ -419,92 +419,11 @@
     color: #fff;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background: var(--btn-hover);
     }
   }
 
-  &--danger {
-    width: 100%;
-    border: 2px solid var(--cal-danger);
-    background: transparent;
-    color: var(--cal-danger);
-  }
-}
-
-/* Fereastra de anulare a rezervării proprii */
-.mc-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: var(--cal-overlay);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-.mc-modal {
-  position: relative;
-  width: 100%;
-  max-width: 24rem;
-  padding: 24px;
-  border: 1px solid var(--cal-modal-border);
-  border-radius: 16px;
-  background: var(--cal-modal-bg);
-  box-shadow: var(--cal-panel-shadow);
-  color: var(--cal-text);
-  font-family: inherit;
-  animation: mc-slide-up 0.22s ease-out;
-
-  &-close {
-    position: absolute;
-    top: 10px;
-    right: 16px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--cal-modal-close);
-    font-size: 1.75rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  &-title {
-    margin: 0 0 4px;
-    font-size: 1.25rem;
-    font-weight: 800;
-  }
-
-  &-sub {
-    margin: 0 0 20px;
-    font-size: 0.875rem;
-    color: var(--cal-muted);
-    text-transform: capitalize;
-  }
-
-  &-time {
-    margin: 0 0 24px;
-    padding: 16px;
-    border: 1px solid var(--cal-modal-time-border);
-    border-radius: 12px;
-    background: var(--cal-modal-time-bg);
-    text-align: center;
-    font-size: 1.875rem;
-    font-weight: 700;
-    color: var(--cal-modal-time-text);
-
-    span {
-      margin: 0 4px;
-      color: var(--cal-modal-time-sep);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
 }
 
 @keyframes mc-slide-up {

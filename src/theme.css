@@ -82,13 +82,6 @@
   --cal-ghost-border: #cbd5e1;
   --cal-ghost-text: #475569;
   --cal-overlay: rgba(15, 23, 42, 0.55);
-  --cal-modal-bg: #ffffff;
-  --cal-modal-border: #e2e8f0;
-  --cal-modal-close: #94a3b8;
-  --cal-modal-time-bg: #f1f5f9;
-  --cal-modal-time-border: #e2e8f0;
-  --cal-modal-time-text: #1d4ed8;
-  --cal-modal-time-sep: #94a3b8;
   --cal-danger: #dc2626;
 }
 
@@ -175,13 +168,6 @@
   --cal-ghost-border: #475569;
   --cal-ghost-text: #cbd5e1;
   --cal-overlay: rgba(2, 6, 23, 0.8);
-  --cal-modal-bg: #0f172a;
-  --cal-modal-border: #334155;
-  --cal-modal-close: #64748b;
-  --cal-modal-time-bg: rgba(30, 41, 59, 0.7);
-  --cal-modal-time-border: #334155;
-  --cal-modal-time-text: #bfdbfe;
-  --cal-modal-time-sep: #64748b;
   --cal-danger: #f87171;
 }
 

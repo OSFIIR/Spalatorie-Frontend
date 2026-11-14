@@ -1,19 +1,17 @@
 import { useState, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { machinesApi, bookingsApi } from '../../api';
+import { useNavigate } from 'react-router-dom';
+import { bookingsApi } from '../../api';
 import { userMessage } from '../../api/errors';
 import { logError } from '../../utils/logger';
 import { format, isSameDay, addDays, subDays, differenceInMinutes } from 'date-fns';
 import ro from 'date-fns/locale/ro';
 import MachineIcon from '../../components/MachineIcon/MachineIcon';
 import SegmentedTabs from '../../components/SegmentedTabs/SegmentedTabs';
+import Loading from '../../components/Loading/Loading';
+import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
+import { useMachines } from '../../hooks/useMachines';
+import { formatDuration } from '../../utils/settingsModel';
 import './MyBookings.scss';
-
-const formatDuration = (minutes) => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return [h && `${h}h`, m && `${m}min`].filter(Boolean).join(' ') || '0min';
-};
 
 const dayLabel = (date, now) => {
   if (isSameDay(date, now)) return 'Azi';
@@ -115,9 +113,12 @@ const StatTile = ({ label, value }) => (
 
 /* --------------------------------------------------------- */
 
-const MyBookings = ({ onGoToMachines }) => {
+const MyBookings = () => {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
-  const [machines, setMachines] = useState({});
+
+  const handleGoToMachines = () => navigate('/');
+  const { machinesById: machines } = useMachines();
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('upcoming');
   const [now, setNow] = useState(new Date());
@@ -129,23 +130,6 @@ const MyBookings = ({ onGoToMachines }) => {
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60 * 1000);
     return () => clearInterval(timer);
-  }, []);
-
-  // Mașinile (id -> {name, type})
-  useEffect(() => {
-    // CE SE CERE DE LA BACKEND:
-    // - Lista mașinilor din Firestore (pentru a afișa numele și tipul mașinii în istoric și grafic)
-    // CE SE TRIMITE CĂTRE BACKEND:
-    // - Listener pe colecția 'machines'
-    const unsub = machinesApi.subscribe(
-      (list) => {
-        const map = {};
-        list.forEach((m) => { map[m.id] = m; });
-        setMachines(map);
-      },
-      (error) => logError('machines', error)
-    );
-    return () => unsub();
   }, []);
 
   // Rezervările utilizatorului curent (serverul îl știe din sesiune, nu îl trimitem noi)
@@ -238,7 +222,7 @@ const MyBookings = ({ onGoToMachines }) => {
   };
 
   if (loading) {
-    return <div className="my-bookings__loading">se incarca.</div>;
+    return <Loading />;
   }
 
   const renderCard = (b) => {
@@ -320,7 +304,7 @@ const MyBookings = ({ onGoToMachines }) => {
       <p className="my-bookings__empty-text">{text}</p>
       <button
         type="button"
-        onClick={onGoToMachines}
+        onClick={handleGoToMachines}
         className="my-bookings__empty-btn"
       >
         Rezervă o mașină
@@ -386,54 +370,22 @@ const MyBookings = ({ onGoToMachines }) => {
       )}
 
       {/* Fereastra de confirmare */}
-      {pending && copy && createPortal(
-        <div
-          className="my-bookings__overlay"
-          onClick={() => !busy && setPending(null)}
+      {pending && copy && (
+        <ConfirmDialog
+          title={copy.title}
+          text={copy.text}
+          error={actionError}
+          confirmLabel={copy.confirm}
+          cancelLabel={copy.cancel}
+          danger={copy.danger}
+          busy={busy}
+          onConfirm={runAction}
+          onClose={() => setPending(null)}
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="my-bookings__modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="my-bookings__modal-title">{copy.title}</h3>
-            <p className="my-bookings__modal-text">{copy.text}</p>
-            <p className="my-bookings__modal-meta">
-              {machines[pending.booking.machineId]?.name ?? 'Mașină ștearsă'}
-              {' · '}
-              {format(pending.booking.start, 'dd MMM', { locale: ro })}, {format(pending.booking.start, 'HH:mm')} - {format(pending.booking.end, 'HH:mm')}
-            </p>
-
-            {actionError && (
-              <p role="alert" className="my-bookings__modal-error">
-                {actionError}
-              </p>
-            )}
-
-            <div className="my-bookings__modal-actions">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setPending(null)}
-                className="my-bookings__modal-btn my-bookings__modal-btn--ghost"
-              >
-                {copy.cancel}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={runAction}
-                className={`my-bookings__modal-btn ${
-                  copy.danger ? 'my-bookings__modal-btn--danger' : 'my-bookings__modal-btn--primary'
-                }`}
-              >
-                {busy ? 'Se salvează...' : copy.confirm}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
+          {machines[pending.booking.machineId]?.name ?? 'Mașină ștearsă'}
+          {' · '}
+          {format(pending.booking.start, 'dd MMM', { locale: ro })}, {format(pending.booking.start, 'HH:mm')} - {format(pending.booking.end, 'HH:mm')}
+        </ConfirmDialog>
       )}
     </div>
   );

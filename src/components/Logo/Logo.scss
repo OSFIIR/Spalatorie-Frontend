@@ -1,0 +1,8 @@
+.logo {
+  display: block;
+  flex-shrink: 0;
+  aspect-ratio: 830 / 336;
+  background-color: currentColor;
+  -webkit-mask: var(--logo-url) center / contain no-repeat;
+  mask: var(--logo-url) center / contain no-repeat;
+}

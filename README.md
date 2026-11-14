@@ -13,7 +13,7 @@ Web application for scheduling washing machines and dryers in student dorms.
 ## Tech Stack
 
 - React 19 + Vite
-- Tailwind CSS v4
+- SCSS
 - Firebase Firestore
 - `date-fns`
 
@@ -24,7 +24,7 @@ Web application for scheduling washing machines and dryers in student dorms.
    npm install
    ```
 
-2. Configure environment variables in a `.env` file (if using the Firestore provider):
+2. Configure environment variables in a `.env` file:
    ```env
    VITE_FIREBASE_API_KEY=...
    VITE_FIREBASE_AUTH_DOMAIN=...

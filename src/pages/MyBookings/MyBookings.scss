@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .my-bookings {
   width: 100%;
   display: flex;
@@ -7,13 +9,6 @@
   @media (min-width: 1024px) {
     max-width: 48rem;
     margin: 0 auto;
-  }
-
-  &__loading {
-    text-align: center;
-    color: var(--on-bg);
-    margin-top: 2.5rem;
-    font-weight: 700;
   }
 
   &__title {
@@ -213,7 +208,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease;
 
-    &:hover {
+    @include hover() {
       background-color: var(--btn-hover);
     }
 
@@ -383,94 +378,5 @@
   &__top-machine-name {
     font-weight: 700;
     color: var(--on-bg);
-  }
-
-  &__overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    background-color: var(--cal-overlay);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-  }
-
-  &__modal {
-    width: 100%;
-    max-width: 24rem;
-    border-radius: 1rem;
-    padding: 1.5rem;
-    background-color: var(--card-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    color: var(--card-title);
-  }
-
-  &__modal-title {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 800;
-    margin: 0 0 0.25rem;
-  }
-
-  &__modal-text {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--card-muted);
-    margin: 0 0 0.25rem;
-  }
-
-  &__modal-meta {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    margin: 0 0 1.25rem;
-  }
-
-  &__modal-error {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    color: var(--cal-danger);
-    margin: 0 0 0.75rem;
-  }
-
-  &__modal-actions {
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  &__modal-btn {
-    flex: 1;
-    padding: 0.75rem 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    &--ghost {
-      border: 2px solid var(--cal-ghost-border);
-      background: transparent;
-      color: var(--cal-ghost-text);
-    }
-
-    &--danger {
-      border: 0;
-      background-color: var(--cal-danger);
-      color: #ffffff;
-    }
-
-    &--primary {
-      border: 0;
-      background-color: var(--btn-bg);
-      color: #ffffff;
-    }
   }
 }

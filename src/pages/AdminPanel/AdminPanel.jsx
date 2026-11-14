@@ -17,10 +17,12 @@ import { machinesApi, bookingsApi, maintenanceApi, settingsApi, usersApi } from 
 import { userMessage } from '../../api/errors';
 import { logError } from '../../utils/logger';
 import { useSettings } from '../../hooks/useSettings';
+import { useMachines } from '../../hooks/useMachines';
 import MachineIcon from '../../components/MachineIcon/MachineIcon';
 import {
   validateSettings, SLOT_MINUTES, DEFAULT_SETTINGS, formatClock, formatDuration,
 } from '../../utils/settingsModel';
+import Loading from '../../components/Loading/Loading';
 import './AdminPanel.scss';
 
 // Opțiunile din liste: din 30 în 30 de minute
@@ -95,6 +97,26 @@ const ToggleSwitch = ({ checked, onChange, disabled, label }) => (
   </button>
 );
 
+const AccordionHeader = ({ icon: Icon, title, open, onToggle }) => {
+  const Chevron = open ? FiChevronUp : FiChevronDown;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      className={`admin-panel__accordion-header ${
+        !open ? 'admin-panel__accordion-header--collapsed' : ''
+      }`}
+    >
+      <span className="admin-panel__accordion-title">
+        <Icon size={18} aria-hidden="true" className="admin-panel__accordion-icon" />
+        {title}
+      </span>
+      <Chevron size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
+    </button>
+  );
+};
+
 const AdminPanel = () => {
   const { isAdmin } = useAuth();
   const {
@@ -129,7 +151,15 @@ const AdminPanel = () => {
     ]
   );
 
-  const [machines, setMachines] = useState([]);
+  // Spălătoarele primele, apoi uscătoarele, fiecare grup după nume („Mașina 2” înainte de „Mașina 10”).
+  const { machines: machineList, machinesById: machinesMap } = useMachines();
+  const machines = useMemo(
+    () => [...machineList].sort((a, b) => {
+      if (a.type !== b.type) return a.type === 'washer' ? -1 : 1;
+      return a.name.localeCompare(b.name, 'ro', { numeric: true });
+    }),
+    [machineList]
+  );
   const [togglingMachineId, setTogglingMachineId] = useState(null);
   const [availabilityOpen, setAvailabilityOpen] = useState(true);
   const [maintenanceOpen, setMaintenanceOpen] = useState(false);
@@ -168,24 +198,6 @@ const AdminPanel = () => {
   const [busyBookingId, setBusyBookingId] = useState(null);
 
   useEffect(() => {
-    // CE SE CERE DE LA BACKEND:
-    // - Lista mașinilor din Firestore (colecția 'machines')
-    // CE SE TRIMITE CĂTRE BACKEND:
-    // - Subscripție în timp real pe colecția 'machines'
-    const unsub = machinesApi.subscribe(
-      (list) => {
-        const sorted = [...list].sort((a, b) => {
-          if (a.type !== b.type) return a.type === 'washer' ? -1 : 1;
-          return a.name.localeCompare(b.name, 'ro');
-        });
-        setMachines(sorted);
-      },
-      (err) => logError('admin:machines', err)
-    );
-    return () => unsub();
-  }, []);
-
-  useEffect(() => {
     if (!isAdmin) return undefined;
 
     // CE SE CERE DE LA BACKEND:
@@ -212,7 +224,7 @@ const AdminPanel = () => {
 
     const unsubUsers = usersApi.subscribeAll(
       (list) => {
-        const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ro'));
+        const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ro', { numeric: true }));
         setUsers(sorted);
       },
       (err) => logError('admin:users', err)
@@ -231,14 +243,6 @@ const AdminPanel = () => {
     const t = setTimeout(() => setStatus(null), 3000);
     return () => clearTimeout(t);
   }, [status]);
-
-  const machinesMap = useMemo(() => {
-    const map = {};
-    machines.forEach((m) => {
-      map[m.id] = m;
-    });
-    return map;
-  }, [machines]);
 
   // Butoanele de timp pentru mentenanță (de la openMinutes la closeMinutes inclusiv, din 30 în 30 min)
   const maintTimeOptions = useMemo(() => {
@@ -330,7 +334,7 @@ const AdminPanel = () => {
   }
 
   if (loading) {
-    return <div className="admin-panel__loading">se incarca.</div>;
+    return <Loading />;
   }
 
   const activeDraft = draft ?? saved;
@@ -429,7 +433,7 @@ const AdminPanel = () => {
       if (countsDirty) {
         await machinesApi.syncCounts(activeWasherCount, activeDryerCount, machines);
       }
-      await settingsApi.update({ ...activeDraft, isConfigured: true });
+      await settingsApi.update(activeDraft);
       setWasherCountDraft(null);
       setDryerCountDraft(null);
       setStatus({ type: 'ok', text: 'Setările au fost salvate.' });
@@ -676,24 +680,12 @@ const AdminPanel = () => {
 
       {/* Setări Disponibilitate */}
       <section className="admin-panel__accordion">
-        <button
-          type="button"
-          onClick={() => setAvailabilityOpen((o) => !o)}
-          aria-expanded={availabilityOpen}
-          className={`admin-panel__accordion-header ${
-            !availabilityOpen ? 'admin-panel__accordion-header--collapsed' : ''
-          }`}
-        >
-          <span className="admin-panel__accordion-title">
-            <FiSliders size={18} aria-hidden="true" className="admin-panel__accordion-icon" />
-            Setări Disponibilitate
-          </span>
-          {availabilityOpen ? (
-            <FiChevronUp size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          ) : (
-            <FiChevronDown size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          )}
-        </button>
+        <AccordionHeader
+          icon={FiSliders}
+          title="Setări Disponibilitate"
+          open={availabilityOpen}
+          onToggle={() => setAvailabilityOpen((o) => !o)}
+        />
 
         {availabilityOpen && (
           <div className="admin-panel__accordion-body">
@@ -794,24 +786,12 @@ const AdminPanel = () => {
 
       {/* Mentenanță */}
       <section className="admin-panel__accordion">
-        <button
-          type="button"
-          onClick={() => setMaintenanceOpen((o) => !o)}
-          aria-expanded={maintenanceOpen}
-          className={`admin-panel__accordion-header ${
-            !maintenanceOpen ? 'admin-panel__accordion-header--collapsed' : ''
-          }`}
-        >
-          <span className="admin-panel__accordion-title">
-            <FiTool size={18} aria-hidden="true" className="admin-panel__accordion-icon" />
-            Mentenanță
-          </span>
-          {maintenanceOpen ? (
-            <FiChevronUp size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          ) : (
-            <FiChevronDown size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          )}
-        </button>
+        <AccordionHeader
+          icon={FiTool}
+          title="Mentenanță"
+          open={maintenanceOpen}
+          onToggle={() => setMaintenanceOpen((o) => !o)}
+        />
 
         {maintenanceOpen && (
           <div className="admin-panel__accordion-body admin-panel__maint-body">
@@ -963,24 +943,12 @@ const AdminPanel = () => {
 
       {/* Utilizatori */}
       <section className="admin-panel__accordion">
-        <button
-          type="button"
-          onClick={() => setUsersOpen((o) => !o)}
-          aria-expanded={usersOpen}
-          className={`admin-panel__accordion-header ${
-            !usersOpen ? 'admin-panel__accordion-header--collapsed' : ''
-          }`}
-        >
-          <span className="admin-panel__accordion-title">
-            <FiUser size={18} aria-hidden="true" className="admin-panel__accordion-icon" />
-            Utilizatori ({filteredUsers.length})
-          </span>
-          {usersOpen ? (
-            <FiChevronUp size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          ) : (
-            <FiChevronDown size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          )}
-        </button>
+        <AccordionHeader
+          icon={FiUser}
+          title={`Utilizatori (${filteredUsers.length})`}
+          open={usersOpen}
+          onToggle={() => setUsersOpen((o) => !o)}
+        />
 
         {usersOpen && (
           <div className="admin-panel__accordion-body admin-panel__users-body">
@@ -1075,24 +1043,12 @@ const AdminPanel = () => {
 
       {/* Programări */}
       <section className="admin-panel__accordion">
-        <button
-          type="button"
-          onClick={() => setBookingsOpen((o) => !o)}
-          aria-expanded={bookingsOpen}
-          className={`admin-panel__accordion-header ${
-            !bookingsOpen ? 'admin-panel__accordion-header--collapsed' : ''
-          }`}
-        >
-          <span className="admin-panel__accordion-title">
-            <FiCalendar size={18} aria-hidden="true" className="admin-panel__accordion-icon" />
-            Programări ({filteredBookings.length})
-          </span>
-          {bookingsOpen ? (
-            <FiChevronUp size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          ) : (
-            <FiChevronDown size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-          )}
-        </button>
+        <AccordionHeader
+          icon={FiCalendar}
+          title={`Programări (${filteredBookings.length})`}
+          open={bookingsOpen}
+          onToggle={() => setBookingsOpen((o) => !o)}
+        />
 
         {bookingsOpen && (
           <div className="admin-panel__accordion-body admin-panel__bookings-body">

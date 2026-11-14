@@ -26,3 +26,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Taste skill run state (gate rounds, Chrome profiles, history); waivers.json stays tracked
+.taste-skill/*
+!.taste-skill/waivers.json
+
+# Taste skill kit (40 MB of tooling, not part of the app)
+.agents/
+.claude/skills/
+skills-lock.json

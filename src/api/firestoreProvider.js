@@ -15,6 +15,10 @@ import { validateSettings, DEFAULT_SETTINGS } from '../utils/settingsModel';
 
 const MAX_SLOTS_PER_REQUEST = 48;
 
+const SETTINGS_FIELDS = Object.keys(DEFAULT_SETTINGS);
+
+const byName = (a, b) => a.name.localeCompare(b.name, 'ro', { numeric: true });
+
 const requireUser = () => {
   const id = getSessionUserId();
   if (!id) throw new ApiError(401, 'UNAUTHENTICATED');
@@ -36,8 +40,8 @@ const readData = (d) => d.data({ serverTimestamps: 'estimate' });
  * - data.endTime: Timestamp Firestore (momentul de sfârșit al intervalului)
  * - data.status: string ('active' | 'cancelled')
  * - data.cancelReason: string (opțional - motivul anulării de către administrator)
- * - data.userName / data.name: string (numele utilizatorului care a rezervat)
- * - data.room / data.camera: string (camera utilizatorului)
+ * - data.userName: string (numele utilizatorului care a rezervat)
+ * - data.room: string (camera utilizatorului)
  * - data.userId: string (ID-ul utilizatorului care deține rezervarea)
  *
  * CE RETURNEAZĂ CĂTRE FRONTEND:
@@ -52,8 +56,8 @@ const toBooking = (d, uid) => {
     end: data.endTime?.toDate ? data.endTime.toDate() : new Date(data.endTime),
     status: String(data.status ?? 'active'),
     cancelReason: data.cancelReason ? String(data.cancelReason) : '',
-    userName: String(data.userName ?? data.name ?? ''),
-    room: String(data.room ?? data.camera ?? ''),
+    userName: String(data.userName ?? ''),
+    room: String(data.room ?? ''),
     userId: String(data.userId ?? ''),
     mine: uid != null && data.userId === uid,
   };
@@ -91,11 +95,12 @@ const toMaintenance = (d) => {
  *
  * CE SE CERE / PRIMEȘTE DE LA BACKEND (colecția 'users'):
  * - d.id: string (ID-ul utilizatorului)
- * - data.name / data.userName / data.displayName: string (numele complet al utilizatorului)
+ * - data.lastName: string (numele de familie)
+ * - data.firstName: string (prenumele)
  * - data.email: string (adresa de email)
- * - data.room / data.camera: string (numărul camerei)
- * - data.phone / data.telefon / data.phoneNumber: string (numărul de telefon)
- * - data.approved / data.enabled / data.active: boolean (dacă contul este aprobat/activ)
+ * - data.room: string (numărul camerei)
+ * - data.phone: string (numărul de telefon)
+ * - data.approved: boolean (dacă contul este aprobat/activ; lipsă = aprobat)
  * - data.role / data.roles: string sau string[] (rolul utilizatorului: 'user' sau 'admin')
  *
  * CE RETURNEAZĂ CĂTRE FRONTEND:
@@ -111,11 +116,11 @@ const toUser = (d) => {
 
   return {
     id: d.id,
-    name: String(data.name ?? data.userName ?? data.displayName ?? ''),
+    name: `${data.lastName ?? ''} ${data.firstName ?? ''}`.trim(),
     email: String(data.email ?? ''),
-    room: String(data.room ?? data.camera ?? ''),
-    phone: String(data.phone ?? data.telefon ?? data.phoneNumber ?? ''),
-    approved: data.approved !== false && data.enabled !== false && data.active !== false,
+    room: String(data.room ?? ''),
+    phone: String(data.phone ?? ''),
+    approved: data.approved !== false,
     role: isAdminRole ? 'admin' : 'user',
   };
 };
@@ -194,49 +199,35 @@ export const machinesApi = {
       throw invalid();
     }
 
-    const washers = existingMachines
-      .filter((m) => m.type === 'washer')
-      .sort((a, b) => a.name.localeCompare(b.name, 'ro', { numeric: true }));
-    const dryers = existingMachines
-      .filter((m) => m.type === 'dryer')
-      .sort((a, b) => a.name.localeCompare(b.name, 'ro', { numeric: true }));
-
     const batch = writeBatch(db);
-
-    if (washerCount > washers.length) {
-      for (let i = washers.length + 1; i <= washerCount; i += 1) {
+    const syncType = (type, label, count) => {
+      const existing = existingMachines
+        .filter((m) => m.type === type)
+        .sort(byName);
+      for (let i = existing.length + 1; i <= count; i += 1) {
         batch.set(doc(collection(db, 'machines')), {
-          name: `Mașina ${i}`,
-          type: 'washer',
+          name: `${label} ${i}`,
+          type,
           enabled: true,
           createdAt: serverTimestamp(),
           createdBy: uid,
         });
       }
-    } else if (washerCount < washers.length) {
-      washers.slice(washerCount).forEach((m) => {
+      existing.slice(count).forEach((m) => {
         batch.delete(doc(db, 'machines', String(m.id)));
       });
-    }
-
-    if (dryerCount > dryers.length) {
-      for (let i = dryers.length + 1; i <= dryerCount; i += 1) {
-        batch.set(doc(collection(db, 'machines')), {
-          name: `Uscător ${i}`,
-          type: 'dryer',
-          enabled: true,
-          createdAt: serverTimestamp(),
-          createdBy: uid,
-        });
-      }
-    } else if (dryerCount < dryers.length) {
-      dryers.slice(dryerCount).forEach((m) => {
-        batch.delete(doc(db, 'machines', String(m.id)));
-      });
-    }
+    };
+    syncType('washer', 'Mașina', washerCount);
+    syncType('dryer', 'Uscător', dryerCount);
 
     await batch.commit();
   },
+};
+
+const deleteBooking = async (bookingId) => {
+  requireUser();
+  if (!bookingId) throw invalid();
+  await deleteDoc(doc(db, 'bookings', String(bookingId)));
 };
 
 export const bookingsApi = {
@@ -355,8 +346,7 @@ export const bookingsApi = {
    * - Confirmarea ștergerii documentului (Promise<void>).
    */
   async cancel(bookingId) {
-    requireUser();
-    await deleteDoc(doc(db, 'bookings', String(bookingId)));
+    await deleteBooking(bookingId);
   },
 
   /**
@@ -369,9 +359,7 @@ export const bookingsApi = {
    * - Confirmarea ștergerii documentului (Promise<void>).
    */
   async remove(bookingId) {
-    requireUser();
-    if (!bookingId) throw invalid();
-    await deleteDoc(doc(db, 'bookings', String(bookingId)));
+    await deleteBooking(bookingId);
   },
 
   /**
@@ -564,7 +552,6 @@ export const settingsApi = {
           maxDryerSlotsPerDay: data.maxDryerSlotsPerDay,
           blockPastSlots: data.blockPastSlots,
           maxAdvanceDays: data.maxAdvanceDays,
-          isConfigured: data.isConfigured === true,
         });
       },
       onError
@@ -602,14 +589,9 @@ export const settingsApi = {
       updatedAt: serverTimestamp(),
       updatedBy: uid,
     };
-    if (settings.openMinutes !== undefined) payload.openMinutes = settings.openMinutes;
-    if (settings.closeMinutes !== undefined) payload.closeMinutes = settings.closeMinutes;
-    if (settings.maxSlots !== undefined) payload.maxSlots = settings.maxSlots;
-    if (settings.maxWasherSlotsPerDay !== undefined) payload.maxWasherSlotsPerDay = settings.maxWasherSlotsPerDay;
-    if (settings.maxDryerSlotsPerDay !== undefined) payload.maxDryerSlotsPerDay = settings.maxDryerSlotsPerDay;
-    if (settings.blockPastSlots !== undefined) payload.blockPastSlots = settings.blockPastSlots;
-    if (settings.maxAdvanceDays !== undefined) payload.maxAdvanceDays = settings.maxAdvanceDays;
-    if (settings.isConfigured !== undefined) payload.isConfigured = Boolean(settings.isConfigured);
+    SETTINGS_FIELDS.forEach((key) => {
+      if (settings[key] !== undefined) payload[key] = settings[key];
+    });
 
     await setDoc(doc(db, 'settings', 'booking'), payload, { merge: true });
   },

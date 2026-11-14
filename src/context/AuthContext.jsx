@@ -1,5 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getSession, logout as logoutRequest } from '../api/authService';
+import {
+  getSession,
+  login as loginRequest,
+  register as registerRequest,
+  updateProfile as updateProfileRequest,
+  logout as logoutRequest,
+} from '../api/authService';
 import { setSessionUser } from '../api/session';
 import { logError } from '../utils/logger';
 
@@ -12,7 +18,7 @@ export function AuthProvider({ children }) {
     let cancelled = false;
 
     // CE SE CERE DE LA BACKEND:
-    // - Profilul utilizatorului autentificat (id, name, room, roles) prin getSession()
+    // - Profilul utilizatorului autentificat (id, nume, prenume, email, telefon, cameră, roluri) prin getSession()
     // CE SE TRIMITE CĂTRE BACKEND:
     // - Credențialele / cookie-ul de sesiune
     getSession()
@@ -30,6 +36,28 @@ export function AuthProvider({ children }) {
 
     return () => { cancelled = true; };
   }, []);
+
+  const startSession = useCallback((user) => {
+    setSessionUser(user);
+    setState({ user, loading: false, error: null });
+    return user;
+  }, []);
+
+  // Erorile (ex: 401 parolă greșită, 409 email existent) ajung la pagina care a apelat.
+  const login = useCallback(
+    async (email, password) => startSession(await loginRequest(email, password)),
+    [startSession]
+  );
+
+  const register = useCallback(
+    async (data) => startSession(await registerRequest(data)),
+    [startSession]
+  );
+
+  const updateProfile = useCallback(
+    async (changes) => startSession(await updateProfileRequest(changes)),
+    [startSession]
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -51,11 +79,13 @@ export function AuthProvider({ children }) {
       user: state.user,
       loading: state.loading,
       error: state.error,
-      isAuthenticated: Boolean(state.user),
       isAdmin: Array.isArray(state.user?.roles) && state.user.roles.includes('ADMIN'),
+      login,
+      register,
+      updateProfile,
       logout,
     }),
-    [state, logout]
+    [state, login, register, updateProfile, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

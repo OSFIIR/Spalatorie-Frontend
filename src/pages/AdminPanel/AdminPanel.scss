@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .admin-panel {
   width: 100%;
   display: flex;
@@ -7,13 +9,6 @@
   @media (min-width: 1024px) {
     max-width: 60rem;
     margin: 0 auto;
-  }
-
-  &__loading {
-    text-align: center;
-    color: var(--on-bg);
-    margin-top: 2.5rem;
-    font-weight: 700;
   }
 
   &__forbidden {
@@ -71,12 +66,8 @@
 
   /* Secțiune pliabilă (Acordeon) */
   &__accordion {
-    background-color: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 1rem;
+    @include card;
     overflow: hidden;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   &__accordion-header {
@@ -251,7 +242,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background-color: var(--btn-hover);
     }
 
@@ -347,7 +338,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover {
+    @include hover() {
       opacity: 0.9;
     }
   }
@@ -370,7 +361,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 
-    &:hover {
+    @include hover() {
       border-color: var(--btn-bg);
     }
 
@@ -401,7 +392,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background-color: var(--btn-hover);
     }
 
@@ -551,7 +542,7 @@
     cursor: pointer;
     user-select: none;
 
-    &:hover {
+    @include hover() {
       opacity: 0.85;
     }
   }
@@ -641,7 +632,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background-color: #d97706;
     }
 
@@ -667,7 +658,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background-color: #dc2626;
     }
 
@@ -762,7 +753,7 @@
     &--deactivate {
       background-color: #ef4444;
 
-      &:hover:not(:disabled) {
+      @include hover(':not(:disabled)') {
         background-color: #dc2626;
       }
     }
@@ -770,7 +761,7 @@
     &--activate {
       background-color: #22c55e;
 
-      &:hover:not(:disabled) {
+      @include hover(':not(:disabled)') {
         background-color: #16a34a;
       }
     }
@@ -792,14 +783,14 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background-color: var(--btn-hover);
     }
 
     &--demote {
       background-color: #64748b;
 
-      &:hover:not(:disabled) {
+      @include hover(':not(:disabled)') {
         background-color: #475569;
       }
     }
@@ -814,12 +805,8 @@
      Carduri existente (Program & Durată)
      ========================================================= */
   &__card {
-    background-color: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 1rem;
+    @include card;
     padding: 1.25rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   &__card-title {
@@ -1046,7 +1033,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background-color: var(--btn-hover);
     }
 

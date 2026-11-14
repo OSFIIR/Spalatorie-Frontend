@@ -1,14 +1,18 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { FiArrowLeft, FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
+import { useParams, useLocation, useNavigate, Navigate } from 'react-router-dom';
+import { FiArrowLeft, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { format, addDays, subDays, isSameDay, differenceInCalendarDays } from 'date-fns';
 import ro from 'date-fns/locale/ro';
-import { machinesApi, bookingsApi, maintenanceApi } from '../../api';
+import { bookingsApi, maintenanceApi } from '../../api';
 import { userMessage } from '../../api/errors';
 import { logError } from '../../utils/logger';
 import MachineIcon from '../../components/MachineIcon/MachineIcon';
 import { useSettings } from '../../hooks/useSettings';
-import { SLOT_MINUTES } from '../../utils/settingsModel';
+import { useMachines } from '../../hooks/useMachines';
+import { SLOT_MINUTES, formatDuration } from '../../utils/settingsModel';
+import Loading from '../../components/Loading/Loading';
+import ConfirmDialog from '../../components/ConfirmDialog/ConfirmDialog';
 import './MachineSchedule.scss';
 
 const ROW_HEIGHT = 48;
@@ -22,27 +26,27 @@ const CELL_LABELS = {
   maintenance: 'Mentenanță',
 };
 
-const formatDuration = (minutes) => {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return [h && `${h}h`, m && `${m}min`].filter(Boolean).join(' ');
-};
-
 const Portal = ({ children }) => createPortal(children, document.body);
 
-const MachineCalendar = ({ machine, onBack }) => {
+const MachineCalendar = () => {
+  const { machineId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [events, setEvents] = useState([]);
   const [myBookings, setMyBookings] = useState([]);
-  const [machinesMap, setMachinesMap] = useState({});
+  const { machinesById: machinesMap, loading: machinesLoading } = useMachines();
   const [maintenances, setMaintenances] = useState([]);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [now, setNow] = useState(new Date());
   const [selectedKeys, setSelectedKeys] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [bookError, setBookError] = useState(null);
   const bodyRef = useRef(null);
+
+  const machine = (machineId ? machinesMap[machineId] : null) || location.state?.machine || null;
+  const handleBack = () => navigate('/');
 
   // Setările setate de administrator (se actualizează în timp real)
   const {
@@ -54,8 +58,8 @@ const MachineCalendar = ({ machine, onBack }) => {
     maxAdvanceDays,
   } = useSettings();
 
-  const dailyTypeLimit = machine.type === 'dryer' ? maxDryerSlotsPerDay : maxWasherSlotsPerDay;
-  const typeLabel = machine.type === 'dryer' ? 'uscătoare' : 'mașini de spălat';
+  const dailyTypeLimit = machine?.type === 'dryer' ? maxDryerSlotsPerDay : maxWasherSlotsPerDay;
+  const typeLabel = machine?.type === 'dryer' ? 'uscătoare' : 'mașini de spălat';
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60 * 1000);
@@ -64,26 +68,15 @@ const MachineCalendar = ({ machine, onBack }) => {
 
   useEffect(() => {
     // CE SE CERE DE LA BACKEND:
-    // 1. machinesApi.subscribe: Lista mașinilor (pentru a cunoaște tipul mașinii asociate fiecărei rezervări)
-    // 2. bookingsApi.subscribeMyBookings: Rezervările utilizatorului logat (pentru calculul limitei zilnice)
+    // - bookingsApi.subscribeMyBookings: Rezervările utilizatorului logat (pentru calculul limitei zilnice)
+    //   (lista mașinilor, pentru tipul fiecărei rezervări, vine din useMachines)
     // CE SE TRIMITE CĂTRE BACKEND:
-    // - Ascultători pe colecția 'machines' și query 'bookings' unde userId == uid
-    const unsubMachines = machinesApi.subscribe(
-      (list) => {
-        const map = {};
-        list.forEach((m) => { map[m.id] = m; });
-        setMachinesMap(map);
-      },
-      (error) => logError('calendar:machines', error)
-    );
+    // - Query pe 'bookings' unde userId == uid
     const unsubMine = bookingsApi.subscribeMyBookings(
       (list) => setMyBookings(list),
       (error) => logError('calendar:my-bookings', error)
     );
-    return () => {
-      unsubMachines();
-      unsubMine();
-    };
+    return () => unsubMine();
   }, []);
 
   useEffect(() => {
@@ -128,8 +121,9 @@ const MachineCalendar = ({ machine, onBack }) => {
 
   const slotStates = useMemo(() => {
     return slots.map(slot => {
-      // Programările deja făcute rămân active chiar dacă se aplică mentenanță ulterior
-      const event = events.find(e => e.status !== 'cancelled' && slot.start < e.end && slot.end > e.start);
+      // Programările deja făcute rămân active chiar dacă se aplică mentenanță ulterior.
+      // (cele anulate sunt deja scoase de bookingsApi.subscribeMachineBookings)
+      const event = events.find(e => slot.start < e.end && slot.end > e.start);
       if (event) {
         return { status: event.mine ? 'mine' : 'busy', event };
       }
@@ -148,6 +142,7 @@ const MachineCalendar = ({ machine, onBack }) => {
 
   // Câte intervale de 30 min a rezervat deja utilizatorul în ziua selectată pe mașini de același tip
   const usedDailySlots = useMemo(() => {
+    if (!machine) return 0;
     let count = 0;
     myBookings.forEach((b) => {
       if (b.status === 'cancelled') return;
@@ -158,7 +153,7 @@ const MachineCalendar = ({ machine, onBack }) => {
       if (slotsCount > 0) count += slotsCount;
     });
     return count;
-  }, [myBookings, currentDate, machinesMap, machine.id, machine.type]);
+  }, [myBookings, currentDate, machinesMap, machine]);
 
   const remainingDailySlots = Math.max(0, dailyTypeLimit - usedDailySlots);
 
@@ -197,13 +192,12 @@ const MachineCalendar = ({ machine, onBack }) => {
     }
     const idx = slots.findIndex(s => s.end > new Date());
     body.scrollTop = (idx === -1 ? slots.length : idx) * ROW_HEIGHT;
-  }, [dayKey, openMinutes]);
+  }, [currentDate, slots]);
 
   const handleSlotClick = (slot, state) => {
     setBookError(null);
     if (state.status === 'mine') {
       setSelectedEvent(state.event);
-      setShowDeleteModal(true);
       return;
     }
     if (state.status !== 'free') return;
@@ -247,7 +241,7 @@ const MachineCalendar = ({ machine, onBack }) => {
 
   const handleDelete = async () => {
     const target = selectedEvent;
-    setShowDeleteModal(false);
+    setSelectedEvent(null);
     if (!target) return;
 
     try {
@@ -273,11 +267,18 @@ const MachineCalendar = ({ machine, onBack }) => {
   };
   const goToToday = () => changeDay(new Date());
 
+  if (!machine) {
+    if (machinesLoading) {
+      return <Loading />;
+    }
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <div className="mc-root">
       {/* Antet */}
       <div className="mc-top">
-        <button className="mc-back" onClick={onBack} aria-label="Înapoi">
+        <button className="mc-back" onClick={handleBack} aria-label="Înapoi">
           <FiArrowLeft size={18} aria-hidden="true" />
           <span className="mc-back-label">Înapoi</span>
         </button>
@@ -403,24 +404,18 @@ const MachineCalendar = ({ machine, onBack }) => {
       )}
 
       {/* Anulare */}
-      {showDeleteModal && selectedEvent && (
-        <Portal>
-          <div className="mc-overlay">
-            <div className="mc-modal">
-              <button className="mc-modal-close" onClick={() => setShowDeleteModal(false)} aria-label="Închide">
-                <FiX size={24} aria-hidden="true" />
-              </button>
-              <h3 className="mc-modal-title">Rezervarea ta</h3>
-              <p className="mc-modal-sub">{format(selectedEvent.start, 'EEEE, dd MMM', { locale: ro })}</p>
-              <p className="mc-modal-time">
-                {format(selectedEvent.start, 'HH:mm')} <span>-</span> {format(selectedEvent.end, 'HH:mm')}
-              </p>
-              <button className="mc-btn mc-btn--danger" onClick={handleDelete}>
-                Anulează Rezervarea
-              </button>
-            </div>
-          </div>
-        </Portal>
+      {selectedEvent && (
+        <ConfirmDialog
+          title="Anulezi rezervarea?"
+          text="Intervalul devine liber pentru ceilalți."
+          confirmLabel="Da, anulează"
+          cancelLabel="Păstrează"
+          danger
+          onConfirm={handleDelete}
+          onClose={() => setSelectedEvent(null)}
+        >
+          {format(selectedEvent.start, 'EEEE, dd MMM', { locale: ro })}, {format(selectedEvent.start, 'HH:mm')} - {format(selectedEvent.end, 'HH:mm')}
+        </ConfirmDialog>
       )}
     </div>
   );

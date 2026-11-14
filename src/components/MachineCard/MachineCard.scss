@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .machine-card {
   background-color: var(--card-bg);
   border: 1px solid var(--card-border);
@@ -100,7 +102,7 @@
     cursor: pointer;
     transition: background-color 0.15s ease, opacity 0.15s ease;
 
-    &:hover:not(:disabled) {
+    @include hover(':not(:disabled)') {
       background-color: var(--btn-hover);
     }
 
