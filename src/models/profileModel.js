@@ -1,0 +1,114 @@
+/**
+ * @fileoverview Regulile datelor de profil: câmpuri, curățare și validare.
+ *
+ * Folosit de înregistrare, de pagina de profil și de crearea căminului (datele adminului).
+ * Regulile sunt aceleași ca în backend (ex. telefon de 10 cifre, cameră de maxim 3 cifre),
+ * ca userul să afle de greșeală înainte să trimită formularul.
+ */
+
+/**
+ * Câmpurile formularului de profil, în ordinea afișării.
+ * `autoComplete` ajută browserul să completeze singur (nume, email, telefon).
+ */
+export const PROFILE_FIELDS = [
+  { key: 'lastName', label: 'Nume', autoComplete: 'family-name' },
+  { key: 'firstName', label: 'Prenume', autoComplete: 'given-name' },
+  { key: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+  { key: 'phone', label: 'Telefon', type: 'tel', autoComplete: 'tel' },
+  { key: 'room', label: 'Cameră', autoComplete: 'off', inputMode: 'numeric' },
+];
+
+/** Valorile de pornire ale unui formular de profil gol. */
+export const EMPTY_PROFILE = { lastName: '', firstName: '', email: '', phone: '', room: '' };
+
+/** Lungimea minimă a parolei (aceeași ca în backend). */
+export const PASSWORD_MIN_LENGTH = 8;
+
+/** Expresie regulată simplă pentru email: ceva@ceva.ceva, fără spații. */
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Exact 10 cifre (ex. 0712345678). */
+const PHONE_RE = /^\d{10}$/;
+/** 1–3 cifre. */
+const ROOM_RE = /^\d{1,3}$/;
+/** Litere (inclusiv diacritice românești), spații, cratimă, apostrof. */
+const NAME_RE = /^[a-zA-ZĂÂÎȘȚăâîșț\s\-']+$/;
+
+/**
+ * Înlocuiește diacriticele vechi cu sedilă (ş, ţ), folosite de unele tastaturi,
+ * cu cele corecte cu virgulă (ș, ț). Altfel același nume ar apărea scris în două feluri.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+const fixDiacritics = (value) =>
+  String(value ?? '')
+    .replace(/ş/g, 'ș')
+    .replace(/Ş/g, 'Ș')
+    .replace(/ţ/g, 'ț')
+    .replace(/Ţ/g, 'Ț');
+
+/**
+ * Normalizează un număr de telefon: scoate spații, puncte, cratime și transformă `+40` în `0`.
+ *
+ * @param {unknown} phone Ex. `+40 712-345.678`.
+ * @returns {string} Ex. `0712345678`.
+ */
+export const cleanPhone = (phone) => String(phone ?? '').replace(/[\s.-]/g, '').replace(/^\+40/, '0');
+
+/**
+ * Curăță toate câmpurile: spații în plus, diacritice, email cu litere mici.
+ *
+ * @param {Record<string, unknown>} values
+ * @returns {{ lastName: string, firstName: string, email: string, phone: string, room: string }}
+ */
+export const cleanProfile = (values) => ({
+  lastName: fixDiacritics(values.lastName).trim().replace(/\s+/g, ' '),
+  firstName: fixDiacritics(values.firstName).trim().replace(/\s+/g, ' '),
+  email: String(values.email ?? '').trim().toLowerCase(),
+  phone: cleanPhone(values.phone),
+  room: String(values.room ?? '').trim(),
+});
+
+/**
+ * Verifică datele de profil.
+ *
+ * @param {Record<string, unknown>} values
+ * @returns {Record<string, string>} Erorile pe câmp (ex. `{ phone: 'Numărul...' }`). Obiect gol = valid.
+ */
+export const validateProfile = (values) => {
+  const v = cleanProfile(values);
+  const errors = {};
+
+  if (!v.lastName) errors.lastName = 'Introdu numele.';
+  else if (/\s/.test(v.lastName)) errors.lastName = 'Folosește cratimă pentru numele compuse.';
+  else if (!NAME_RE.test(v.lastName)) errors.lastName = 'Numele poate conține doar litere, cratime sau apostrof.';
+
+  if (!v.firstName) errors.firstName = 'Introdu prenumele.';
+  else if (!NAME_RE.test(v.firstName)) errors.firstName = 'Prenumele poate conține doar litere, spații sau cratime.';
+
+  if (v.lastName.length + v.firstName.length + 1 > 100) errors.firstName = 'Numele complet este prea lung.';
+
+  if (!EMAIL_RE.test(v.email)) errors.email = 'Adresa de email nu este validă.';
+
+  if (!PHONE_RE.test(v.phone)) errors.phone = 'Numărul de telefon trebuie să aibă 10 cifre.';
+
+  if (!ROOM_RE.test(v.room)) errors.room = 'Camera trebuie să fie un număr de maxim 3 cifre.';
+
+  return errors;
+};
+
+/**
+ * Verifică parola și confirmarea ei.
+ *
+ * @param {string} password
+ * @param {string} confirm
+ * @returns {Record<string, string>} Erorile pe câmp.
+ */
+export const validatePassword = (password, confirm) => {
+  const errors = {};
+  if (String(password ?? '').length < PASSWORD_MIN_LENGTH) {
+    errors.password = `Parola trebuie să aibă cel puțin ${PASSWORD_MIN_LENGTH} caractere.`;
+  }
+  if (password !== confirm) errors.passwordConfirm = 'Parolele nu coincid.';
+  return errors;
+};
