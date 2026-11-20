@@ -2,19 +2,11 @@
 
 Web application for scheduling washing machines and dryers in student dorms.
 
-## Features
-
-- **Equipment List**: quick overview of available washing machines and dryers, with filtering and real-time status.
-- **Time-Slot Scheduling**: interactive 30-minute time-slot table for selecting and reserving slots.
-- **My Bookings**: view active bookings and history, with options to cancel or shorten an ongoing reservation.
-- **Admin Panel**: add/delete equipment, enable/disable machines, and configure operating hours as well as maximum booking duration.
-- **Light / Dark Theme**: full support for light and dark modes.
-
 ## Tech Stack
 
 - React 19 + Vite
 - SCSS
-- Firebase Firestore
+- Spring Boot backend (`../backend`), REST + JWT cookie
 - `date-fns`
 
 ## Local Setup
@@ -24,17 +16,18 @@ Web application for scheduling washing machines and dryers in student dorms.
    npm install
    ```
 
-2. Configure environment variables in a `.env` file:
-   ```env
-   VITE_FIREBASE_API_KEY=...
-   VITE_FIREBASE_AUTH_DOMAIN=...
-   VITE_FIREBASE_PROJECT_ID=...
-   VITE_FIREBASE_STORAGE_BUCKET=...
-   VITE_FIREBASE_MESSAGING_SENDER_ID=...
-   VITE_FIREBASE_APP_ID=...
-   ```
+2. Start the backend on `http://localhost:8080` (see `../backend`).
 
-3. Start the development server:
+3. Optional `.env` (see `.env.example`):
+   ```env
+   VITE_API_URL=
+   VITE_PROXY_TARGET=http://localhost:8080
+   VITE_CAMIN_NAME=
+   VITE_DORM_SELECT_URL=
+   ```
+   With `VITE_API_URL` empty, requests go to `/api/...` and the Vite dev server proxies them to `VITE_PROXY_TARGET`.
+
+4. Start the development server:
    ```bash
    npm run dev
    ```

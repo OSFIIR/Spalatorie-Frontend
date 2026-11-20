@@ -1,0 +1,449 @@
+@use '@/styles/mixins' as *;
+
+// Toate culorile vin din theme.css (variabilele --cal-*)
+.mc-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 85vh;
+  height: 85dvh;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--cal-root-bg);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+  color: var(--cal-text);
+  font-family: inherit;
+  transition: background-color 0.3s ease, color 0.3s ease;
+
+  &,
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 1024px) {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.mc-panel,
+.mc-panel * {
+  box-sizing: border-box;
+}
+
+/* Antet */
+.mc-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.mc-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cal-btn-bg);
+  color: var(--cal-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    @include hover() {
+      background: var(--cal-btn-hover);
+    }
+  }
+
+  &-label {
+    display: none;
+
+    @media (min-width: 640px) {
+      display: inline;
+    }
+  }
+}
+
+.mc-title {
+  margin: 0 0 0 8px;
+  min-width: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &-icon {
+    display: inline-block;
+    vertical-align: -4px;
+    margin-left: 10px;
+    opacity: 0.85;
+  }
+}
+
+/* Navigare între zile */
+.mc-daynav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--cal-nav-border);
+  border-radius: 12px;
+  background: var(--cal-nav-bg);
+
+  &-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--cal-nav-icon);
+    cursor: pointer;
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) {
+      @include hover(':not(:disabled)') {
+        background: var(--cal-btn-hover);
+        color: var(--cal-nav-icon-hover);
+      }
+    }
+  }
+
+  &-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &-day {
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+
+  &-date {
+    font-size: 0.75rem;
+    color: var(--cal-muted);
+  }
+}
+
+.mc-today-wrap {
+  height: 20px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.mc-today {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cal-link);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  @include hover() {
+    text-decoration: underline;
+  }
+}
+
+/* Tabelul: ore în stânga, starea mașinii în dreapta */
+.mc-table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--cal-table-border);
+  border-radius: 12px;
+  background: var(--cal-table-bg);
+}
+
+.mc-head,
+.mc-row {
+  display: grid;
+  grid-template-columns: 8.25rem 1fr;
+}
+
+.mc-head {
+  flex: none;
+  background: var(--cal-head-bg);
+  color: var(--cal-head-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+
+  > div {
+    padding: 12px 16px;
+  }
+
+  &-machine {
+    text-align: center;
+  }
+}
+
+.mc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+
+  &--padded {
+    padding-bottom: 15rem;
+  }
+}
+
+.mc-row {
+  height: 48px;
+  border-bottom: 1px solid var(--cal-row-border);
+}
+
+.mc-time {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mc-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 1;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  &--free {
+    background: var(--cal-free-bg);
+    color: var(--cal-free-text);
+    border-left-color: var(--cal-free-edge);
+
+    @media (hover: hover) {
+      @include hover() {
+        background: var(--cal-free-hover);
+      }
+    }
+  }
+
+  &--busy {
+    background: var(--cal-busy-bg);
+    color: var(--cal-busy-text);
+    border-left-color: var(--cal-busy-edge);
+  }
+
+  &--mine {
+    background: var(--cal-mine-bg);
+    color: var(--cal-mine-text);
+    border-left-color: var(--cal-mine-edge);
+
+    @media (hover: hover) {
+      @include hover() {
+        background: var(--cal-mine-hover);
+      }
+    }
+  }
+
+  &--selected {
+    background: var(--cal-sel-bg);
+    color: var(--cal-sel-text);
+    border-left-color: var(--cal-sel-edge);
+    box-shadow: inset 0 0 0 2px var(--cal-sel-edge);
+  }
+
+  &--past {
+    background: var(--cal-past-bg);
+    color: var(--cal-past-text);
+    border-left-color: var(--cal-past-edge);
+  }
+
+  &--maintenance {
+    background: var(--cal-maint-bg);
+    color: var(--cal-maint-text);
+    border-left-color: var(--cal-maint-edge);
+  }
+
+  &--held {
+    background: var(--cal-sel-bg);
+    color: var(--cal-sel-text);
+    border-left-color: var(--cal-sel-edge);
+    box-shadow: inset 0 0 0 1px var(--cal-sel-edge);
+    opacity: 0.85;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Panou flotant de confirmare */
+.mc-panel-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.mc-panel {
+  width: 100%;
+  max-width: 28rem;
+  padding: 16px;
+  border: 1px solid var(--cal-panel-border);
+  border-radius: 16px;
+  background: var(--cal-panel-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--cal-panel-shadow);
+  color: var(--cal-text);
+  font-family: inherit;
+  pointer-events: auto;
+  animation: mc-slide-up 0.22s ease-out;
+
+  &-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  &-sub {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--cal-muted);
+    text-transform: capitalize;
+  }
+
+  &-range {
+    margin: 4px 0 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.mc-badge {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--cal-badge-bg);
+  color: var(--cal-badge-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mc-warn {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cal-warn);
+}
+
+.mc-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.mc-btn {
+  padding: 12px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.15s;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--ghost {
+    flex: 1;
+    border: 2px solid var(--cal-ghost-border);
+    background: transparent;
+    color: var(--cal-ghost-text);
+  }
+
+  &--primary {
+    flex: 2;
+    border: 0;
+    background: var(--btn-bg);
+    color: #fff;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+
+    @include hover(':not(:disabled)') {
+      background: var(--btn-hover);
+    }
+  }
+
+}
+
+@keyframes mc-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

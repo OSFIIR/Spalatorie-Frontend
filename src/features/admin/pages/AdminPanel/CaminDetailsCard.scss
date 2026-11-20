@@ -1,0 +1,152 @@
+.camin-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+
+  &__rooms,
+  &__docs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__range {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+
+    > .form-field {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__remove,
+  &__add {
+    border-radius: 0.75rem;
+    border: 1px solid var(--field-border);
+    background: transparent;
+    color: var(--card-title);
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  &__remove {
+    width: 2.6rem;
+    height: 2.6rem;
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+
+  &__add {
+    padding: 0.7rem 1rem;
+  }
+
+  &__doc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  &__doc {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--field-border);
+    color: var(--card-title);
+    font-size: 0.875rem;
+  }
+
+  &__doc-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__doc-size {
+    flex-shrink: 0;
+    color: var(--card-muted);
+  }
+
+  a.camin-details__doc-name {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+
+  &__doc--deleted &__doc-name {
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+
+  &__doc--new {
+    border-style: dashed;
+  }
+
+  &__doc-btn {
+    flex-shrink: 0;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--field-border);
+    background: transparent;
+    color: var(--card-title);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  &__upload {
+    text-align: center;
+
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:focus-within {
+      outline: 2px solid var(--field-border);
+      outline-offset: 2px;
+    }
+
+    &--disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.75rem;
+
+    .admin-panel__btn-reset {
+      border-color: var(--field-border);
+      color: var(--card-title);
+    }
+  }
+}
