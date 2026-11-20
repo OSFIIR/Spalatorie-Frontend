@@ -1,0 +1,38 @@
+/**
+ * @fileoverview Banda afișată sub meniu când un super admin administrează alt cămin decât al lui.
+ *
+ * Îi amintește în ce cămin lucrează și îi dă două ieșiri: înapoi la panoul de super admin
+ * („Toate căminele”) sau înapoi în căminul propriu. Pentru ceilalți useri nu afișează nimic (`null`).
+ */
+import { FiGrid, FiLogOut } from 'react-icons/fi';
+import { useSession } from '@/context/SessionProvider';
+import { SUPERADMIN_URL } from '@/config/env';
+import './ActingBanner.scss';
+
+/**
+ * @returns {import('react').JSX.Element | null}
+ */
+const ActingBanner = () => {
+  const { isActing, activeCamin, exitActing } = useSession();
+  if (!isActing) return null;
+
+  return (
+    <div className="acting-banner" role="status">
+      <span className="acting-banner__text">
+        Super admin · administrezi căminul <strong>{activeCamin}</strong>
+      </span>
+      <div className="acting-banner__actions">
+        <a className="acting-banner__btn" href={SUPERADMIN_URL}>
+          <FiGrid size={14} aria-hidden="true" />
+          Toate căminele
+        </a>
+        <button type="button" className="acting-banner__btn" onClick={exitActing}>
+          <FiLogOut size={14} aria-hidden="true" />
+          Căminul meu
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default ActingBanner;

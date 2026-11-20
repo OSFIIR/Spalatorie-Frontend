@@ -1,0 +1,97 @@
+/**
+ * @fileoverview Fereastră de confirmare refolosibilă („Anulezi rezervarea?” → Da / Nu).
+ *
+ * CE E UN PORTAL?
+ * `createPortal(element, document.body)` desenează fereastra direct în `<body>`, nu în interiorul
+ * componentei care o folosește. Altfel, un părinte cu `overflow: hidden` sau `transform` ar putea
+ * tăia sau poziționa greșit fereastra. Pentru React, ea rămâne totuși copilul componentei
+ * (primește props, evenimentele urcă normal).
+ *
+ * `e.stopPropagation()` pe cutie: un click în interiorul ferestrei să nu ajungă la fundal,
+ * care o închide.
+ */
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import './ConfirmDialog.scss';
+
+/**
+ * Se închide la click în afara ei, la Escape sau din butonul de renunțare (dar nu cât timp `busy`).
+ *
+ * @param {object} props
+ * @param {string} props.title
+ * @param {string} [props.text] Explicația de sub titlu.
+ * @param {import('react').ReactNode} [props.children] Un rând cu detalii (mașina, data, ora).
+ * @param {string} [props.error] Mesaj de eroare afișat deasupra butoanelor.
+ * @param {string} props.confirmLabel
+ * @param {string} props.cancelLabel
+ * @param {boolean} [props.danger] Butonul de confirmare roșu (acțiuni distructive).
+ * @param {boolean} [props.busy] Blochează butoanele cât timp se salvează.
+ * @param {() => void} props.onConfirm
+ * @param {() => void} props.onClose
+ */
+const ConfirmDialog = ({
+  title,
+  text,
+  children,
+  error,
+  confirmLabel,
+  cancelLabel,
+  danger = false,
+  busy = false,
+  onConfirm,
+  onClose,
+}) => {
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !busy) onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [busy, onClose]);
+
+  return createPortal(
+    <div className="confirm-dialog" onClick={() => !busy && onClose()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="confirm-dialog__box"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 className="confirm-dialog__title">{title}</h3>
+        {text && <p className="confirm-dialog__text">{text}</p>}
+        {children && <p className="confirm-dialog__meta">{children}</p>}
+
+        {error && (
+          <p role="alert" className="confirm-dialog__error">
+            {error}
+          </p>
+        )}
+
+        <div className="confirm-dialog__actions">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            className="confirm-dialog__btn confirm-dialog__btn--ghost"
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onConfirm}
+            className={`confirm-dialog__btn ${
+              danger ? 'confirm-dialog__btn--danger' : 'confirm-dialog__btn--primary'
+            }`}
+          >
+            {busy ? 'Se salvează...' : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+export default ConfirmDialog;

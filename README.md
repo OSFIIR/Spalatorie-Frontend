@@ -31,3 +31,10 @@ Web application for scheduling washing machines and dryers in student dorms.
    ```bash
    npm run dev
    ```
+
+## Documentation
+
+Start with [`docs/GHID.md`](docs/GHID.md) (in Romanian): a step-by-step guide from zero to the whole system,
+covering the folder structure, the React concepts used, how a request travels, the session, live data,
+every page and recipes for adding new features. Every file in `src/` also opens with a JSDoc block that explains
+what it does and why.
