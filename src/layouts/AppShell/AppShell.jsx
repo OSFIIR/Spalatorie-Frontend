@@ -10,12 +10,19 @@
  * `/` → lista de mașini, `/masini/M1` → orarul mașinii M1 (`:machineId` e un parametru citit cu
  * `useParams()`), `/rezervari`, `/profil`, `/admin`.
  *
+ * CĂMIN INACTIV
+ * Dacă super adminul a dezactivat căminul (`useCaminStatus`), nu afișăm tab-urile și nicio pagină a
+ * spălătoriei, ci doar `InactiveCaminBanner`. Profilul rămâne accesibil (schimbarea căminului, logout).
+ *
  * `key={location.pathname}` pe containerul paginii face ca React să recreeze containerul la fiecare
  * schimbare de adresă, deci animația de intrare (`view-enter`) rulează din nou.
  */
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
 import PendingBanner from '@/components/PendingBanner/PendingBanner';
+import InactiveCaminBanner from '@/components/InactiveCaminBanner/InactiveCaminBanner';
+import Loading from '@/components/Loading/Loading';
+import { useCaminStatus } from '@/hooks/useCaminStatus';
 import MachineList from '@/pages/MachineList/MachineList';
 import MachineSchedule from '@/pages/MachineSchedule/MachineSchedule';
 import MyBookings from '@/pages/MyBookings/MyBookings';
@@ -38,9 +45,11 @@ export default function AppShell({ theme, toggleTheme }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, isAdmin, isApproved } = useSession();
+  const caminStatus = useCaminStatus();
+  const caminInactive = caminStatus === 'inactive';
 
   /** Panoul de admin apare doar pentru adminii aprobați. Serverul verifică și el rolul. */
-  const canAdminister = isAdmin && isApproved;
+  const canAdminister = isAdmin && isApproved && !caminInactive;
 
   /** Pozițiile celor 3 cercuri decorative din fundal pentru pagina curentă. */
   const blobs = SCENES[sceneForPath(location.pathname)];
@@ -54,8 +63,9 @@ export default function AppShell({ theme, toggleTheme }) {
       <Navbar theme={theme} toggleTheme={toggleTheme} isAdmin={canAdminister} user={user} />
 
       <div className="app-shell__container">
-        {!isApproved && <PendingBanner />}
+        {!isApproved && !caminInactive && <PendingBanner />}
 
+        {!caminInactive && (
         <nav className="app-shell__nav" aria-label="Navigare principală">
           <SegmentedTabs
             label="Pagini"
@@ -64,9 +74,18 @@ export default function AppShell({ theme, toggleTheme }) {
             options={NAV_OPTIONS}
           />
         </nav>
+        )}
 
         <main className="app-shell__main">
           <div key={location.pathname} className="view-enter app-shell__view">
+            {caminStatus === 'loading' && <Loading />}
+            {caminInactive && (
+              <Routes>
+                <Route path="/profil" element={<ProfilePage />} />
+                <Route path="*" element={<InactiveCaminBanner />} />
+              </Routes>
+            )}
+            {caminStatus === 'active' && (
             <Routes>
               <Route path="/" element={<MachineList />} />
               <Route path="/masini" element={<Navigate to="/" replace />} />
@@ -76,6 +95,7 @@ export default function AppShell({ theme, toggleTheme }) {
               <Route path="/admin" element={canAdminister ? <AdminPanel /> : <Navigate to="/" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            )}
           </div>
         </main>
       </div>

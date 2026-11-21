@@ -131,10 +131,15 @@ const caminHandlers = ({ camin, userId, isAdmin }) => {
 
     [topic('config')]: (next) => {
       let moreDays = false;
+      let wasLoaded = false;
       patch((key) => key === cacheKeys.camin(camin), (previous) => {
+        wasLoaded = true;
         moreDays = Number(next?.nrMaxZile) > Number(previous?.nrMaxZile ?? 0);
         return next;
       });
+      /* Dacă detaliile căminului nu s-au putut încărca (ex. căminul era inactiv), le cerem din nou:
+         poate tocmai a fost reactivat. */
+      if (!wasLoaded) invalidate((key) => key === cacheKeys.camin(camin));
       if (moreDays) invalidate((key) => key.startsWith(cacheKeys.upcomingPrefix(camin)));
     },
 
@@ -187,12 +192,14 @@ let client = null;
  * @param {boolean} options.isAdmin Dacă se abonează și la topic-ul de admin.
  * @param {boolean} options.approved Dacă userul e aprobat.
  * @param {(user: object) => void} [options.onMe] Chemată când serverul trimite userul actualizat.
+ * @param {() => void} [options.onDeleted] Chemată când serverul anunță că acest cont a fost șters
+ *   (mesaj `{ deleted: true }` pe aceeași coadă personală).
  */
-export function connectLive({ camin, userId, isAdmin, approved, onMe }) {
+export function connectLive({ camin, userId, isAdmin, approved, onMe, onDeleted }) {
   disconnectLive();
 
   const handlers = {
-    '/user/queue/me': (user) => onMe?.(user),
+    '/user/queue/me': (payload) => (payload?.deleted ? onDeleted?.() : onMe?.(payload)),
     ...(approved && camin ? caminHandlers({ camin, userId, isAdmin }) : {}),
   };
 

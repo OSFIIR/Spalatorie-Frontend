@@ -94,7 +94,7 @@ const RegisterPage = () => {
   };
   const visibleErrors = showErrors ? errors : {};
 
-/**
+  /**
    * Handler `onChange` pentru un câmp. La checkbox citim `checked` (bifat/nebifat), nu `value`.
    *
    * @param {string} key
@@ -105,7 +105,7 @@ const RegisterPage = () => {
     setValues((v) => ({ ...v, [key]: value }));
   };
 
-/**
+  /**
    * Validează și creează contul.
    *
    * @param {import('react').FormEvent} e

@@ -78,9 +78,11 @@ takeActingFromUrl();
  * Starea curentă. `Object.freeze` o face imutabilă: la fiecare schimbare creăm un obiect nou,
  * iar React vede că s-a schimbat și redesenează.
  *
- * @type {{ status: 'loading' | 'ready' | 'error', user: object | null, error: string | null, actingCamin: string | null }}
+ * `notice` e un mesaj de afișat pe pagina de login după o delogare forțată (ex. contul a fost șters).
+ *
+ * @type {{ status: 'loading' | 'ready' | 'error', user: object | null, error: string | null, actingCamin: string | null, notice: string | null }}
  */
-let state = Object.freeze({ status: 'loading', user: null, error: null, actingCamin: readActing() });
+let state = Object.freeze({ status: 'loading', user: null, error: null, actingCamin: readActing(), notice: null });
 
 /** Funcțiile chemate la fiecare schimbare (React se înscrie aici). */
 const listeners = new Set();
@@ -137,12 +139,27 @@ export const sessionStore = {
   setUser(user) {
     const actingCamin = isSuperAdmin(user) ? state.actingCamin : null;
     if (actingCamin !== state.actingCamin) writeActing(actingCamin);
-    setState({ status: 'ready', user: user ?? null, error: null, actingCamin });
+    setState({ status: 'ready', user: user ?? null, error: null, actingCamin, notice: user ? null : state.notice });
   },
 
   /** @param {string} error Mesaj afișat când serverul nu răspunde. */
   setError(error) {
     setState({ status: 'error', error });
+  },
+
+  /**
+   * Închide sesiunea și lasă un mesaj pentru pagina de login.
+   *
+   * @param {string} notice
+   */
+  endWithNotice(notice) {
+    writeActing(null);
+    setState({ status: 'ready', user: null, error: null, actingCamin: null, notice });
+  },
+
+  /** Șterge mesajul afișat pe pagina de login. */
+  clearNotice() {
+    if (state.notice) setState({ notice: null });
   },
 
   /** Trece înapoi în „se încarcă” (la „Încearcă din nou”). */

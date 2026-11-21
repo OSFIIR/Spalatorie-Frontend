@@ -12,10 +12,11 @@ import './AuthLayout.scss';
  * @param {string} [props.subtitle] Textul de sub titlu (ex. „Intră în cont”).
  * @param {import('react').ReactNode} props.children Formularul paginii.
  * @param {import('react').ReactNode} [props.footer] Linkul către pagina cealaltă (ex. „Nu ai cont?”).
+ * @param {boolean} [props.wide] Coloană mai lată, pentru formulare mari (ex. crearea căminului).
  */
-const AuthLayout = ({ subtitle, children, footer }) => (
+const AuthLayout = ({ subtitle, children, footer, wide = false }) => (
   <div className="auth-page">
-    <div className="auth-page__inner">
+    <div className={`auth-page__inner ${wide ? 'auth-page__inner--wide' : ''}`}>
       <div className="auth-page__brand">
         <Logo className="auth-page__logo" />
         <h1 className="auth-page__title">Spălătorie</h1>

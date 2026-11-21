@@ -141,7 +141,7 @@ const CaminDetailsCard = () => {
   if (form.documenteSterse.length > 0) changes.documenteSterse = form.documenteSterse;
   const dirty = Object.keys(changes).length > 0 || form.fisiereNoi.length > 0;
 
-/** Marchează / demarchează un document existent pentru ștergere (se șterge abia la „Salvează”). */
+  /** Marchează / demarchează un document existent pentru ștergere (se șterge abia la „Salvează”). */
   const toggleDelete = (id) =>
     update({
       documenteSterse: form.documenteSterse.includes(id)
@@ -149,7 +149,7 @@ const CaminDetailsCard = () => {
         : [...form.documenteSterse, id],
     });
 
-/** Adaugă fișiere noi în draft; le ignoră pe cele goale sau prea mari. */
+  /** Adaugă fișiere noi în draft; le ignoră pe cele goale sau prea mari. */
   const addFiles = (e) => {
     const picked = Array.from(e.target.files ?? []);
     e.target.value = '';
@@ -166,7 +166,7 @@ const CaminDetailsCard = () => {
     });
   };
 
-/**
+  /**
    * Aplică o modificare peste draft.
    *
    * @param {Partial<ReturnType<typeof toForm>>} patch
@@ -176,11 +176,11 @@ const CaminDetailsCard = () => {
     setDraft({ ...form, ...patch });
   };
 
-/** Modifică un capăt al intervalului de camere `index`. */
+  /** Modifică un capăt al intervalului de camere `index`. */
   const updateRange = (index, key) => (e) =>
     update({ camere: form.camere.map((c, i) => (i === index ? { ...c, [key]: e.target.value } : c)) });
 
-/** Trimite doar ce s-a schimbat, plus fișierele noi. */
+  /** Trimite doar ce s-a schimbat, plus fișierele noi. */
   const handleSave = async () => {
     if (!dirty || saving) return;
     if (Object.keys(errors).length > 0) {

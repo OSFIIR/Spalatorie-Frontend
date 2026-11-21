@@ -30,7 +30,7 @@ import FormField from '@/components/FormField/FormField';
  * @returns {import('react').JSX.Element}
  */
 const LoginPage = () => {
-  const { login } = useSession();
+  const { login, notice, clearNotice } = useSession();
   const navigate = useNavigate();
 
   const [values, setValues] = useState({ email: '', password: '' });
@@ -44,7 +44,7 @@ const LoginPage = () => {
   };
   const visibleErrors = showErrors ? errors : {};
 
-/**
+  /**
    * Creează handler-ul `onChange` pentru un câmp. E o „funcție care întoarce funcție”, ca să putem scrie
    * `onChange={handleChange('email')}` în loc de câte o funcție separată pentru fiecare câmp.
    *
@@ -52,10 +52,11 @@ const LoginPage = () => {
    */
   const handleChange = (key) => (e) => {
     setFormError(null);
+    clearNotice();
     setValues((v) => ({ ...v, [key]: e.target.value }));
   };
 
-/**
+  /**
    * Trimite formularul: validează, cheamă serverul, navighează sau afișează eroarea.
    *
    * @param {import('react').FormEvent} e
@@ -110,6 +111,12 @@ const LoginPage = () => {
           disabled={submitting}
           error={visibleErrors.password}
         />
+
+        {notice && !formError && (
+          <p role="status" className="auth-page__error">
+            {notice}
+          </p>
+        )}
 
         {formError && (
           <p role="alert" className="auth-page__error">

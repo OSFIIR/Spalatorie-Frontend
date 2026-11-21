@@ -76,7 +76,7 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
   const roomError = ROOM_RE.test(cleanRoom) ? null : 'Camera trebuie să fie un număr de maxim 3 cifre.';
   const nothingChanged = !changesCamin && !changesRoom;
 
-/** Validează și trimite doar ce s-a schimbat (căminul și/sau camera). */
+  /** Validează și trimite doar ce s-a schimbat (căminul și/sau camera). */
   const handleSave = async () => {
     if (busy) return;
     if (roomError) {
