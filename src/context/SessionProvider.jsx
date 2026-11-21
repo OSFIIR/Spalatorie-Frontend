@@ -73,7 +73,7 @@ const loadSession = async () => {
  * @param {{ children: import('react').ReactNode }} props
  */
 export function SessionProvider({ children }) {
-  const { status, user, error, actingCamin } = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot);
+  const { status, user, error, actingCamin, notice } = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot);
 
   useEffect(() => {
     loadSession();
@@ -113,6 +113,16 @@ export function SessionProvider({ children }) {
     if (next) commitUser(next);
   }, []);
 
+  /**
+   * Contul a fost șters de un admin cât timp userul era online (mesaj live).
+   * Cookie-ul nu mai e bun la nimic, dar cerem totuși logout ca serverul să-l șteargă din browser.
+   */
+  const handleAccountDeleted = useCallback(() => {
+    clearAll();
+    authApi.logout().catch(() => {});
+    sessionStore.endWithNotice('Contul tău a fost șters de un administrator.');
+  }, []);
+
   /** Super adminul iese din căminul ales și revine în căminul lui. */
   const exitActing = useCallback(() => {
     clearAll();
@@ -140,6 +150,8 @@ export function SessionProvider({ children }) {
     return {
       status,
       error,
+      notice,
+      clearNotice: sessionStore.clearNotice,
       user,
       activeCamin,
       isAuthenticated: Boolean(user),
@@ -154,9 +166,10 @@ export function SessionProvider({ children }) {
       updateProfile,
       changeCamin,
       applyServerUser,
+      handleAccountDeleted,
       exitActing,
     };
-  }, [status, error, user, actingCamin, retry, login, register, logout, updateProfile, changeCamin, applyServerUser, exitActing]);
+  }, [status, error, notice, user, actingCamin, retry, login, register, logout, updateProfile, changeCamin, applyServerUser, handleAccountDeleted, exitActing]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
@@ -167,6 +180,8 @@ export function SessionProvider({ children }) {
  * @returns {{
  *   status: 'loading' | 'ready' | 'error',
  *   error: string | null,
+ *   notice: string | null,
+ *   clearNotice: () => void,
  *   user: object | null,
  *   activeCamin: string | null,
  *   isAuthenticated: boolean,
@@ -181,6 +196,7 @@ export function SessionProvider({ children }) {
  *   updateProfile: (changes: object) => Promise<object>,
  *   changeCamin: (data: { camin: string, room: string }) => Promise<object>,
  *   applyServerUser: (raw: object) => void,
+ *   handleAccountDeleted: () => void,
  *   exitActing: () => void,
  * }}
  * @throws {Error} Dacă e folosit în afara `<SessionProvider>` (greșeală de programare).

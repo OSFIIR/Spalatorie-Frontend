@@ -176,13 +176,13 @@ const MyBookings = () => {
     return () => unsub();
   }, []);
 
-/** Rezervările ordonate descrescător după început (cele mai noi sus). */
+  /** Rezervările ordonate descrescător după început (cele mai noi sus). */
   const sortedBookings = useMemo(
     () => [...bookings].sort((a, b) => b.start - a.start),
     [bookings]
   );
 
-/** Rezervările grupate pe zile: `[{ date, items: [...] }]`. Lista e deja sortată, deci grupăm vecinii. */
+  /** Rezervările grupate pe zile: `[{ date, items: [...] }]`. Lista e deja sortată, deci grupăm vecinii. */
   const bookingsByDay = useMemo(() => {
     const groups = [];
     sortedBookings.forEach((b) => {
@@ -193,7 +193,7 @@ const MyBookings = () => {
     return groups;
   }, [sortedBookings]);
 
-/**
+  /**
    * Statisticile: minute folosite pe fiecare mașină, total și număr de sesiuni.
    * Numărăm doar timpul deja trecut din rezervări (nu cele anulate sau viitoare).
    */
@@ -225,7 +225,7 @@ const MyBookings = () => {
     return { rows, totalMinutes, sessions, top: rows[0]?.minutes > 0 ? rows[0] : null };
   }, [bookings, machines, now]);
 
-/** Execută acțiunea confirmată (anulare sau eliberare) pentru rezervarea din `pending`. */
+  /** Execută acțiunea confirmată (anulare sau eliberare) pentru rezervarea din `pending`. */
   const runAction = async () => {
     if (!pending || busy) return;
     setBusy(true);
@@ -249,7 +249,7 @@ const MyBookings = () => {
     return <Loading />;
   }
 
-/**
+  /**
    * Desenează cardul unei rezervări, cu statusul calculat față de `now`.
    *
    * @param {import('@/api/bookingsApi').Booking} b
@@ -328,7 +328,7 @@ const MyBookings = () => {
     );
   };
 
-/**
+  /**
    * Mesajul pentru o listă goală, cu buton spre mașini.
    *
    * @param {string} text

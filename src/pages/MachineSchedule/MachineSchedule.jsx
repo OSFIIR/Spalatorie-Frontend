@@ -109,7 +109,7 @@ const MachineCalendar = () => {
   const [popup, setPopup] = useState(null);
   const bodyRef = useRef(null);
 
-/**
+  /**
    * Mașina curentă: din lista căminului sau, până vine lista, din `state`-ul trimis de `MachineList`.
    * Dacă id-ul din adresă nu există, la final redirecționăm pe `/`.
    */
@@ -127,13 +127,13 @@ const MachineCalendar = () => {
 
   const dailyLimitText = `${maxSlots} ${maxSlots === 1 ? 'interval' : 'intervale'} (${formatDuration(maxSlots * SLOT_MINUTES)})`;
 
-/** „Acum”, actualizat în fiecare minut, ca sloturile trecute să devină gri singure. */
+  /** „Acum”, actualizat în fiecare minut, ca sloturile trecute să devină gri singure. */
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60 * 1000);
     return () => clearInterval(timer);
   }, []);
 
-/** Rezervările mele, necesare pentru limita zilnică de intervale. */
+  /** Rezervările mele, necesare pentru limita zilnică de intervale. */
   useEffect(() => {
     const unsubMine = bookingsApi.subscribeMyBookings(
       (list) => setMyBookings(list),
@@ -142,10 +142,10 @@ const MachineCalendar = () => {
     return () => unsubMine();
   }, []);
 
-/** Ziua aleasă ca text `yyyy-MM-dd`; dependență simplă și stabilă pentru efecte. */
+  /** Ziua aleasă ca text `yyyy-MM-dd`; dependență simplă și stabilă pentru efecte. */
   const dayKey = format(currentDate, 'yyyy-MM-dd');
 
-/**
+  /**
    * Abonamentele pentru mașina și ziua curentă. Când se schimbă ziua sau mașina, cleanup-ul închide
    * abonamentele vechi și efectul le deschide pe cele noi.
    */
@@ -175,7 +175,7 @@ const MachineCalendar = () => {
     };
   }, [machine?.id, dayKey]);
 
-/**
+  /**
    * Toate sloturile de 30 de minute ale zilei, din programul căminului.
    * `key` e momentul de început în milisecunde: unic și ușor de comparat.
    */
@@ -194,7 +194,7 @@ const MachineCalendar = () => {
     });
   }, [currentDate, openMinutes, closeMinutes]);
 
-/** Starea fiecărui slot (aceeași ordine ca `slots`), după prioritatea descrisă în antetul fișierului. */
+  /** Starea fiecărui slot (aceeași ordine ca `slots`), după prioritatea descrisă în antetul fișierului. */
   const slotStates = useMemo(() => {
     return slots.map(slot => {
       /* O programare existentă are prioritate față de o mentenanță adăugată ulterior.
@@ -220,10 +220,10 @@ const MachineCalendar = () => {
     });
   }, [slots, events, maintenances, holds, dayKey, now, blockPastSlots]);
 
-/** Uscătoarele nu au limită de intervale. */
+  /** Uscătoarele nu au limită de intervale. */
   const isDryer = machine?.type === 'dryer';
 
-/**
+  /**
    * Câte intervale de 30 de minute am deja rezervate în ziua aleasă, pe toate mașinile de spălat.
    * Aceeași regulă ca în backend (`sumSloturi30MinByUser` numără doar mașinile `M*`).
    */
@@ -240,14 +240,14 @@ const MachineCalendar = () => {
     return count;
   }, [myBookings, currentDate, isDryer]);
 
-/** Câte sloturi mai pot selecta (nelimitat la uscător). */
+  /** Câte sloturi mai pot selecta (nelimitat la uscător). */
   const remainingDailySlots = isDryer ? Infinity : Math.max(0, maxSlots - usedDailySlots);
   const selectionLimit = remainingDailySlots;
   const dailyLimitMessage = usedDailySlots > 0
     ? `Poți rezerva cel mult ${dailyLimitText} pe zi. Ai deja ${usedDailySlots} ${usedDailySlots === 1 ? 'interval rezervat' : 'intervale rezervate'} în această zi.`
     : `Poți rezerva cel mult ${dailyLimitText} pe zi.`;
 
-/**
+  /**
    * Sloturile selectate care sunt încă libere. Dacă între timp altcineva a rezervat unul, iese singur
    * din selecție, pentru că starea lui nu mai e `free`.
    */
@@ -258,7 +258,7 @@ const MachineCalendar = () => {
     [slots, slotStates, selectedKeys, selectionLimit]
   );
 
-/** Selecția grupată în intervale continue (sloturi lipite unul de altul devin un singur interval). */
+  /** Selecția grupată în intervale continue (sloturi lipite unul de altul devin un singur interval). */
   const selectedRanges = useMemo(() => {
     const ranges = [];
     selectedSlots.forEach(slot => {
@@ -272,12 +272,12 @@ const MachineCalendar = () => {
     return ranges;
   }, [selectedSlots]);
 
-/**
+  /**
    * Selecția ca text simplu (ex. `1732089600000-1732091400000|...`). Efectele React compară dependențele
    * după referință; un text nou apare doar când selecția chiar s-a schimbat, deci hold-ul nu e retrimis degeaba.
    */
   const holdSignature = selectedRanges.map((r) => `${r.start.getTime()}-${r.end.getTime()}`).join('|');
-/**
+  /**
    * Trimite hold-ul la 300 ms după ultima schimbare (debounce: nu trimitem la fiecare click rapid)
    * și îl reîmprospătează la 20 s. Dacă serverul răspunde `false` (au trecut 5 minute), golim selecția.
    */
@@ -306,7 +306,7 @@ const MachineCalendar = () => {
     };
   }, [holdSignature, machine?.id, dayKey, holdsEnabled]);
 
-/**
+  /**
    * Eliberează hold-ul când plecăm de pe pagină sau schimbăm ziua/mașina (cleanup-ul efectului),
    * și când tab-ul se închide (`pagehide`, cu cerere `keepalive`).
    */
@@ -328,7 +328,7 @@ const MachineCalendar = () => {
   const daysAhead = differenceInCalendarDays(currentDate, now);
   const canGoNext = daysAhead < maxAdvanceDays;
 
-/** La deschidere și la schimbarea zilei, derulează orarul la ora curentă (azi) sau la început. */
+  /** La deschidere și la schimbarea zilei, derulează orarul la ora curentă (azi) sau la început. */
   useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
@@ -340,7 +340,7 @@ const MachineCalendar = () => {
     body.scrollTop = (idx === -1 ? slots.length : idx) * ROW_HEIGHT;
   }, [currentDate, slots]);
 
-/**
+  /**
    * Ce se întâmplă la click pe un slot, după starea lui:
    * - `busy`: arată cine l-a rezervat;
    * - `mine`: propune anularea;
@@ -379,7 +379,7 @@ const MachineCalendar = () => {
     setSelectedKeys([...selectedKeys, slot.key]);
   };
 
-/** Creează rezervarea pentru intervalele selectate; apoi, eventual, arată pop-up-ul de la super admin. */
+  /** Creează rezervarea pentru intervalele selectate; apoi, eventual, arată pop-up-ul de la super admin. */
   const handleBook = async () => {
     if (selectedRanges.length === 0 || isSaving) return;
     setIsSaving(true);
@@ -399,7 +399,7 @@ const MachineCalendar = () => {
     }
   };
 
-/** Anulează rezervarea mea aleasă în fereastra de confirmare. */
+  /** Anulează rezervarea mea aleasă în fereastra de confirmare. */
   const handleDelete = async () => {
     const target = selectedEvent;
     setSelectedEvent(null);
@@ -413,7 +413,7 @@ const MachineCalendar = () => {
     }
   };
 
-/**
+  /**
    * Schimbă ziua afișată și golește selecția (o selecție e mereu pentru o singură zi).
    *
    * @param {Date} date

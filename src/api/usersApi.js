@@ -104,6 +104,27 @@ export const usersApi = {
   },
 
   /**
+   * Șterge definitiv un utilizator, împreună cu toate programările lui.
+   *
+   * Backendul permite asta doar adminilor (pentru căminul lor) și super adminului, nu lasă pe nimeni
+   * să se șteargă singur, să șteargă un super admin sau ultimul admin al unui cămin. Sloturile eliberate
+   * și dispariția userului din listă ajung la ceilalți live, pe WebSocket.
+   *
+   * @param {string} userId
+   * @returns {Promise<boolean>}
+   */
+  async remove(userId) {
+    if (!userId) throw new ApiError(422, 'INVALID_REQUEST');
+    const camin = requireActiveCamin();
+    const affectsCamin = isBookingsKey(camin);
+    try {
+      return await http.delete(`/auth/${encodeURIComponent(userId)}`);
+    } finally {
+      await invalidate((key) => key === cacheKeys.users(camin) || affectsCamin(key));
+    }
+  },
+
+  /**
    * Mută un student în alt cămin și/sau altă cameră.
    *
    * @param {string} email

@@ -76,7 +76,7 @@ const ChangeCaminCard = () => {
   const visible = showErrors ? errors : {};
   const isAdmin = user?.role === 'ADMIN';
 
-/** Pasul 1: validează și deschide confirmarea. */
+  /** Pasul 1: validează și deschide confirmarea. */
   const handleContinue = () => {
     setError(null);
     if (Object.keys(errors).length > 0) {
@@ -86,7 +86,7 @@ const ChangeCaminCard = () => {
     setConfirming(true);
   };
 
-/** Pasul 2: trimite mutarea. */
+  /** Pasul 2: trimite mutarea. */
   const handleConfirm = async () => {
     setBusy(true);
     setError(null);

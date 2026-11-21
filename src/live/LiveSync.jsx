@@ -20,14 +20,21 @@ import { useSession } from '@/context/SessionProvider';
  * @returns {null}
  */
 export default function LiveSync() {
-  const { user, activeCamin, isAdmin, isApproved, applyServerUser } = useSession();
+  const { user, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted } = useSession();
   const userId = user?.id;
 
   useEffect(() => {
     if (!userId) return undefined;
-    connectLive({ camin: activeCamin, userId, isAdmin, approved: isApproved, onMe: applyServerUser });
+    connectLive({
+      camin: activeCamin,
+      userId,
+      isAdmin,
+      approved: isApproved,
+      onMe: applyServerUser,
+      onDeleted: handleAccountDeleted,
+    });
     return disconnectLive;
-  }, [userId, activeCamin, isAdmin, isApproved, applyServerUser]);
+  }, [userId, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted]);
 
   return null;
 }

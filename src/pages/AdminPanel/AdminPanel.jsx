@@ -52,6 +52,8 @@ import { useMachines } from '@/hooks/useMachines';
 import MachineIcon from '@/components/MachineIcon/MachineIcon';
 import CaminDetailsCard from './CaminDetailsCard';
 import MoveUserDialog from './MoveUserDialog';
+import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
+import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
 import {
   validateSettings, SLOT_MINUTES, DEFAULT_SETTINGS, formatClock, formatDuration,
 } from '@/models/settingsModel';
@@ -138,25 +140,6 @@ const Card = ({ children }) => (
 );
 
 /**
- * Comutator pornit/oprit, accesibil (`role="switch"`, `aria-checked`).
- *
- * @param {{ checked: boolean, onChange: () => void, disabled?: boolean, label: string }} props
- */
-const ToggleSwitch = ({ checked, onChange, disabled, label }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={checked}
-    aria-label={label}
-    disabled={disabled}
-    onClick={onChange}
-    className={`admin-panel__switch ${checked ? 'admin-panel__switch--on' : ''}`}
-  >
-    <span className={`admin-panel__switch-thumb ${checked ? 'admin-panel__switch-thumb--on' : ''}`} />
-  </button>
-);
-
-/**
  * Titlul unei secțiuni care se deschide/închide.
  *
  * @param {{ icon: import('react').ComponentType<any>, title: string, open: boolean, onToggle: () => void }} props
@@ -197,7 +180,7 @@ const AdminPanel = () => {
     loading,
   } = useSettings();
 
-/** Setările salvate pe server, în forma formularului. */
+  /** Setările salvate pe server, în forma formularului. */
   const saved = useMemo(
     () => ({
       openMinutes,
@@ -246,6 +229,8 @@ const AdminPanel = () => {
   const [userEmail, setUserEmail] = useState('');
   const [busyUserId, setBusyUserId] = useState(null);
   const [movingUser, setMovingUser] = useState(null);
+  const [deletingUser, setDeletingUser] = useState(null);
+  const [deleteError, setDeleteError] = useState(null);
 
   // Stare Mentenanță
   const [maintenances, setMaintenances] = useState([]);
@@ -311,7 +296,7 @@ const AdminPanel = () => {
   }, [status]);
 
   // Butoanele de timp pentru mentenanță (de la openMinutes la closeMinutes inclusiv, din 30 în 30 min)
-/** Butoanele de oră pentru mentenanță: de la deschidere la închidere, din 30 în 30 de minute. */
+  /** Butoanele de oră pentru mentenanță: de la deschidere la închidere, din 30 în 30 de minute. */
   const maintTimeOptions = useMemo(() => {
     const start = openMinutes ?? DEFAULT_SETTINGS.openMinutes;
     const end = closeMinutes ?? DEFAULT_SETTINGS.closeMinutes;
@@ -323,7 +308,7 @@ const AdminPanel = () => {
   }, [openMinutes, closeMinutes]);
 
   // ID-urile programărilor care fac parte din intervale consecutive (aceeași mașină & zi, lipite)
-/** Id-urile programărilor lipite una de alta (aceeași mașină și zi), marcate vizual în listă. */
+  /** Id-urile programărilor lipite una de alta (aceeași mașină și zi), marcate vizual în listă. */
   const consecutiveIds = useMemo(() => {
     const ids = new Set();
     const activeList = allBookings.filter((b) => b.status !== 'cancelled');
@@ -344,7 +329,7 @@ const AdminPanel = () => {
     return ids;
   }, [allBookings]);
 
-/** Programările după filtrele alese (mașină, zi, căutare). */
+  /** Programările după filtrele alese (mașină, zi, căutare). */
   const filteredBookings = useMemo(() => {
     const q = bookingSearch.trim().toLowerCase();
 
@@ -373,7 +358,7 @@ const AdminPanel = () => {
     );
   }, [allBookings, bookingSearch, onlyActiveBookings, onlyConsecutive, consecutiveIds, machinesMap, sortDesc]);
 
-/** Utilizatorii după căutare și filtrul de status (toți / neaprobați / admini). */
+  /** Utilizatorii după căutare și filtrul de status (toți / neaprobați / admini). */
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
     if (!q) return users;
@@ -407,7 +392,7 @@ const AdminPanel = () => {
     return <Loading />;
   }
 
-/** Ce se afișează în formularul de setări: draft-ul, dacă există, altfel valorile salvate. */
+  /** Ce se afișează în formularul de setări: draft-ul, dacă există, altfel valorile salvate. */
   const activeDraft = draft ?? saved;
 
   const savedWasherCount = machines.filter((m) => m.type === 'washer').length;
@@ -432,7 +417,7 @@ const AdminPanel = () => {
   const error = validateSettings(activeDraft);
 
   // Modificăm formularul; limita se ajustează automat dacă programul devine prea scurt
-/**
+  /**
    * Modifică draft-ul setărilor. Dacă programul devine prea scurt, limita de intervale scade automat
    * la cât încape în noul program.
    *
@@ -451,7 +436,7 @@ const AdminPanel = () => {
     });
   };
 
-/** Pornește/oprește o mașină (funcționalitate încă neimplementată în backend). */
+  /** Pornește/oprește o mașină (funcționalitate încă neimplementată în backend). */
   const handleToggleMachine = async (machine) => {
     if (togglingMachineId) return;
     const nextEnabled = machine.enabled === false;
@@ -471,7 +456,7 @@ const AdminPanel = () => {
     }
   };
 
-/** Comută blocarea sloturilor din trecut (funcționalitate încă neimplementată în backend). */
+  /** Comută blocarea sloturilor din trecut (funcționalitate încă neimplementată în backend). */
   const handleToggleBlockPast = async () => {
     const nextVal = !activeDraft.blockPastSlots;
     const nextDraft = { ...activeDraft, blockPastSlots: nextVal };
@@ -489,7 +474,7 @@ const AdminPanel = () => {
     }
   };
 
-/** Salvează setările din draft (program, limite, zile în avans). */
+  /** Salvează setările din draft (program, limite, zile în avans). */
   const handleSave = async () => {
     if (error || !dirty || saving) return;
     setSaving(true);
@@ -512,7 +497,7 @@ const AdminPanel = () => {
   };
 
   /* ------------ Acțiuni Mentenanță ------------ */
-/**
+  /**
    * Bifează/debifează o oră de mentenanță. Selecția rămâne mereu un singur interval continuu
    * (aceeași regulă ca în backend).
    *
@@ -534,7 +519,7 @@ const AdminPanel = () => {
     maintTimeOptions.length > 0 &&
     maintTimeOptions.every((m) => maintSelectedTimes.includes(m));
 
-/** Selectează toată ziua (de la deschidere la închidere). */
+  /** Selectează toată ziua (de la deschidere la închidere). */
   const handleSelectAllMaintSlots = () => {
     if (allMaintSelected) {
       setMaintSelectedTimes([]);
@@ -543,7 +528,7 @@ const AdminPanel = () => {
     }
   };
 
-/** Validează formularul de mentenanță și o creează. */
+  /** Validează formularul de mentenanță și o creează. */
   const handleAddMaintenance = async () => {
     if (addingMaint) return;
     setStatus(null);
@@ -603,7 +588,7 @@ const AdminPanel = () => {
     }
   };
 
-/** Șterge o mentenanță (încă neimplementată în backend). */
+  /** Șterge o mentenanță (încă neimplementată în backend). */
   const handleDeleteMaintenance = async (id) => {
     if (deletingMaintId) return;
     setDeletingMaintId(id);
@@ -625,7 +610,7 @@ const AdminPanel = () => {
     selectableBookings.length > 0 &&
     selectableBookings.every((b) => selectedBookingIds.includes(b.id));
 
-/** Bifează / debifează toate programările vizibile. */
+  /** Bifează / debifează toate programările vizibile. */
   const handleToggleSelectAllBookings = () => {
     if (allSelectableSelected) {
       setSelectedBookingIds([]);
@@ -634,14 +619,14 @@ const AdminPanel = () => {
     }
   };
 
-/** Bifează / debifează o programare. */
+  /** Bifează / debifează o programare. */
   const toggleSelectBooking = (id) => {
     setSelectedBookingIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
-/** Anulează rezervarea unui student, cu motiv (ajunge la el pe email și în „Rezervările mele”). */
+  /** Anulează rezervarea unui student, cu motiv (ajunge la el pe email și în „Rezervările mele”). */
   const handleCancelBooking = async (booking) => {
     if (busyBookingId || booking.status === 'cancelled') return;
     const reason = (cancelReasons[booking.id] ?? '').trim();
@@ -670,7 +655,7 @@ const AdminPanel = () => {
     }
   };
 
-/** Șterge definitiv o rezervare. */
+  /** Șterge definitiv o rezervare. */
   const handleDeleteBooking = async (booking) => {
     if (busyBookingId) return;
     setBusyBookingId(booking.id);
@@ -688,7 +673,7 @@ const AdminPanel = () => {
   };
 
   /* ------------ Acțiuni Utilizatori ------------ */
-/** Aprobă / dezaprobă un cont. Studentul vede schimbarea live (bannerul apare sau dispare). */
+  /** Aprobă / dezaprobă un cont. Studentul vede schimbarea live (bannerul apare sau dispare). */
   const handleToggleUserApproved = async (targetUser) => {
     if (busyUserId) return;
     const nextApproved = !targetUser.approved;
@@ -710,7 +695,7 @@ const AdminPanel = () => {
     }
   };
 
-/** Face un student admin al căminului sau îi ia rolul. Backendul nu lasă căminul fără niciun admin. */
+  /** Face un student admin al căminului sau îi ia rolul. Backendul nu lasă căminul fără niciun admin. */
   const handleToggleUserRole = async (targetUser) => {
     if (busyUserId) return;
     const nextRole = targetUser.role === 'admin' ? 'user' : 'admin';
@@ -730,10 +715,31 @@ const AdminPanel = () => {
     }
   };
 
+  /**
+   * Șterge definitiv userul ales în fereastra de confirmare (`deletingUser`).
+   * Dacă serverul refuză (ex. ultimul admin), eroarea rămâne în fereastră, ca adminul să vadă de ce.
+   */
+  const handleDeleteUser = async () => {
+    const target = deletingUser;
+    if (!target || busyUserId) return;
+    setBusyUserId(target.id);
+    setDeleteError(null);
+    try {
+      await usersApi.remove(target.id);
+      setDeletingUser(null);
+      setStatus({ type: 'ok', text: `Utilizatorul ${target.name || target.email} a fost șters.` });
+    } catch (err) {
+      logError('admin:user-delete', err);
+      setDeleteError(userMessage(err));
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
   const cleanUserEmail = userEmail.trim().toLowerCase();
   const userEmailValid = EMAIL_RE.test(cleanUserEmail);
 
-/**
+  /**
    * Caută un user după emailul scris și aplică acțiunea aleasă (aprobare, admin...).
    *
    * @param {string} action
@@ -1222,6 +1228,18 @@ const AdminPanel = () => {
                               >
                                 Mută
                               </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setStatus(null);
+                                  setDeleteError(null);
+                                  setDeletingUser(u);
+                                }}
+                                className="admin-panel__btn-user-status admin-panel__btn-user-status--deactivate"
+                              >
+                                Șterge
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -1639,6 +1657,22 @@ const AdminPanel = () => {
             setStatus({ type: 'ok', text });
           }}
         />
+      )}
+
+      {deletingUser && (
+        <ConfirmDialog
+          title="Ștergi utilizatorul?"
+          text="Contul și toate programările lui se șterg definitiv. Acțiunea nu poate fi anulată."
+          confirmLabel="Da, șterge"
+          cancelLabel="Renunță"
+          danger
+          busy={busyUserId === deletingUser.id}
+          error={deleteError}
+          onConfirm={handleDeleteUser}
+          onClose={() => setDeletingUser(null)}
+        >
+          {deletingUser.name || deletingUser.email} · {deletingUser.email} · camera {deletingUser.room || '—'}
+        </ConfirmDialog>
       )}
     </div>
   );

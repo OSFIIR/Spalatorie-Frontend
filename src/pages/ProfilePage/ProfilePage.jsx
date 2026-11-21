@@ -57,7 +57,7 @@ const ProfilePage = () => {
   const dirty = EDITABLE_KEYS.some((key) => cleaned[key] !== saved[key]);
   const needsReapproval = user?.role === 'USER';
 
-/**
+  /**
    * @param {string} key Câmpul modificat; prima modificare creează draft-ul.
    */
   const handleChange = (key) => (e) => {
@@ -65,7 +65,7 @@ const ProfilePage = () => {
     setDraft({ ...values, [key]: e.target.value });
   };
 
-/**
+  /**
    * Salvează doar dacă s-a schimbat ceva și datele sunt valide.
    *
    * @param {import('react').FormEvent} e
