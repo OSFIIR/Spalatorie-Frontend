@@ -1,0 +1,196 @@
+@use '../../styles/mixins' as *;
+
+.app-footer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  margin-top: auto;
+  padding: 2rem 1rem 0;
+  overflow: hidden;
+
+  @media (min-width: 1024px) {
+    padding: 3rem 2rem 0;
+  }
+
+  &__container {
+    width: 100%;
+    max-width: 64rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    @include card;
+    border-radius: 1.5rem;
+    padding: 1.75rem 1.5rem 1.5rem;
+    box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.16);
+
+    @media (min-width: 768px) {
+      padding: 2.5rem 2.75rem 1.75rem;
+    }
+  }
+
+  &__top {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: 1.75rem;
+
+    @media (min-width: 860px) {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 3rem;
+    }
+  }
+
+  &__brand-col {
+    max-width: 22rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--card-title);
+    text-decoration: none;
+    width: fit-content;
+  }
+
+  &__logo {
+    height: 2rem;
+    color: var(--card-title);
+  }
+
+  &__brand-name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--card-title);
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--card-muted);
+  }
+
+  &__cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+
+    @media (min-width: 520px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__col-title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: var(--card-title);
+    letter-spacing: 0.01em;
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  &__link {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--card-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+
+    @include hover() {
+      color: var(--card-title);
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--cal-row-border);
+    font-size: 0.75rem;
+    color: var(--card-muted);
+
+    @media (min-width: 640px) {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  &__copy,
+  &__made-by {
+    margin: 0;
+
+    strong {
+      color: var(--card-title);
+      font-weight: 700;
+    }
+  }
+
+  /* Textul gigant "OSFIIR" decupat la jumătatea superioară (efectul Graphy din imagine) */
+  &__watermark {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 0.54em;
+    overflow: hidden;
+    text-align: center;
+    font-size: clamp(5.5rem, 22vw, 15.5rem);
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    margin-top: 0.12em;
+    user-select: none;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.03) 62%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+:root[data-theme="dark"] .app-footer__watermark {
+  background: linear-gradient(
+    180deg,
+    rgba(241, 245, 249, 0.15) 0%,
+    rgba(241, 245, 249, 0.02) 62%,
+    rgba(241, 245, 249, 0) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

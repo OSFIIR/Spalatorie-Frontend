@@ -1,14 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import MachineCard from '../../components/MachineCard/MachineCard';
 import Loading from '../../components/Loading/Loading';
 import { useMachines } from '../../hooks/useMachines';
 import './MachineList.scss';
 
 /**
- * Slider orizontal cu indicator de poziție (cercuri, ca la Instagram).
- * Cercul activ e mai mare și mai opac, cele vecine sunt puțin mai mici,
- * iar cele îndepărtate se micșorează — arată unde ești față de restul.
+ * Slider orizontal cu indicator de poziție (cercuri) și butoane laterale pe tabletă.
+ * Pe telefon și tabletă fiecare card are scroll-snap-stop: always, astfel încât
+ * un swipe oprește obligatoriu pe următoarea mașină, fără a sări peste ea.
  */
 const MachineSlider = ({ items, onSelectMachine }) => {
   const containerRef = useRef(null);
@@ -41,10 +42,11 @@ const MachineSlider = ({ items, onSelectMachine }) => {
     return () => window.removeEventListener('resize', updateActiveIndex);
   }, [items.length, updateActiveIndex]);
 
-  // Click pe cerc -> derulează la slide-ul respectiv
+  // Derulează la slide-ul cu indexul cerut
   const goTo = (index) => {
+    const clamped = Math.max(0, Math.min(items.length - 1, index));
     const container = containerRef.current;
-    const child = container?.children[index];
+    const child = container?.children[clamped];
     if (!child) return;
     container.scrollTo({
       left: child.offsetLeft - (container.clientWidth - child.offsetWidth) / 2,
@@ -61,18 +63,47 @@ const MachineSlider = ({ items, onSelectMachine }) => {
     return 'machine-list__dot--far';
   };
 
+  const canPrev = activeIndex > 0;
+  const canNext = activeIndex < items.length - 1;
+
   return (
     <>
-      <div
-        ref={containerRef}
-        onScroll={updateActiveIndex}
-        className="machine-list__slider"
-      >
-        {items.map((machine) => (
-          <div key={machine.id} className="machine-list__slide">
-            <MachineCard machine={machine} onSelect={() => onSelectMachine(machine)} />
-          </div>
-        ))}
+      <div className="machine-list__carousel">
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={() => goTo(activeIndex - 1)}
+            disabled={!canPrev}
+            aria-label="Mașina anterioară"
+            className="machine-list__arrow machine-list__arrow--prev"
+          >
+            <FiChevronLeft size={22} aria-hidden="true" />
+          </button>
+        )}
+
+        <div
+          ref={containerRef}
+          onScroll={updateActiveIndex}
+          className="machine-list__slider"
+        >
+          {items.map((machine) => (
+            <div key={machine.id} className="machine-list__slide">
+              <MachineCard machine={machine} onSelect={() => onSelectMachine(machine)} />
+            </div>
+          ))}
+        </div>
+
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={() => goTo(activeIndex + 1)}
+            disabled={!canNext}
+            aria-label="Mașina următoare"
+            className="machine-list__arrow machine-list__arrow--next"
+          >
+            <FiChevronRight size={22} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Indicator cercuri — apare doar dacă sunt cel puțin 2 elemente */}

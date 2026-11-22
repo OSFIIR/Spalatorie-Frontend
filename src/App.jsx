@@ -11,6 +11,7 @@ import './App.scss';
 import { useTheme } from './hooks/useTheme';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar/Navbar';
+import Footer from './components/Footer/Footer';
 import SegmentedTabs from './components/SegmentedTabs/SegmentedTabs';
 import MachineList from './pages/MachineList/MachineList';
 import MachineSchedule from './pages/MachineSchedule/MachineSchedule';
@@ -21,8 +22,8 @@ import RegisterPage from './pages/RegisterPage/RegisterPage';
 import { IS_DEV } from './utils/config';
 import ProfilePage from './pages/ProfilePage/ProfilePage';
 
-// Poziția fiecărui cerc (în ordine: blob 1, 2, 3) pentru fiecare "scenă".
-// Valorile în % sunt relative la dimensiunea cercului, deci arată la fel pe orice ecran.
+// Poziția fiecărui cerc (în ordine: blob 1, 2, 3) pentru fiecare "scenă" —
+// amplitudine calibrată să nu iasă din ecran pe telefon și să nu taie haotic cardurile.
 const SCENES = {
   machines: [
     'translate(0%, 0%) scale(1)',
@@ -30,19 +31,19 @@ const SCENES = {
     'translate(0%, 0%) scale(1)',
   ],
   schedule: [
-    'translate(-35%, 40%) scale(1.1)',
-    'translate(25%, -25%) scale(0.95)',
-    'translate(45%, 25%) scale(1.1)',
+    'translate(-18%, 22%) scale(1.06)',
+    'translate(18%, -18%) scale(0.96)',
+    'translate(-15%, 18%) scale(1.08)',
   ],
   bookings: [
-    'translate(-90%, 80%) scale(1.2)',
-    'translate(70%, -60%) scale(0.9)',
-    'translate(90%, -30%) scale(1.25)',
+    'translate(-32%, 38%) scale(1.1)',
+    'translate(28%, -32%) scale(1.04)',
+    'translate(-22%, -25%) scale(1.12)',
   ],
   admin: [
-    'translate(-60%, 120%) scale(1.3)',
-    'translate(40%, -90%) scale(1.1)',
-    'translate(60%, 40%) scale(0.9)',
+    'translate(-24%, 28%) scale(1.08)',
+    'translate(22%, -24%) scale(1.05)',
+    'translate(18%, 20%) scale(0.95)',
   ],
 };
 
@@ -71,6 +72,30 @@ function AppShell({ theme, toggleTheme }) {
 
   const scene = getSceneFromPath(location.pathname);
   const [t1, t2, t3] = SCENES[scene];
+
+  if (activeView === 'admin') {
+    if (!isAdmin) return <Navigate to="/" replace />;
+    return (
+      <div className="app-shell">
+        <div
+          aria-hidden="true"
+          className="bg-blob bg-blob-1"
+          style={{ transform: t1 }}
+        ></div>
+        <div
+          aria-hidden="true"
+          className="bg-blob bg-blob-2"
+          style={{ transform: t2 }}
+        ></div>
+        <div
+          aria-hidden="true"
+          className="bg-blob bg-blob-3"
+          style={{ transform: t3 }}
+        ></div>
+        <AdminPanel theme={theme} toggleTheme={toggleTheme} />
+      </div>
+    );
+  }
 
   const handleNavChange = (next) => {
     if (next === 'bookings') navigate('/rezervari');
@@ -106,17 +131,19 @@ function AppShell({ theme, toggleTheme }) {
 
       <div className="app-shell__container">
         {/* Navigare între pagini */}
-        <nav className="app-shell__nav" aria-label="Navigare principală">
-          <SegmentedTabs
-            label="Pagini"
-            value={activeView}
-            onChange={handleNavChange}
-            options={[
-              { value: 'machines', label: 'Mașini' },
-              { value: 'bookings', label: 'Rezervările mele' },
-            ]}
-          />
-        </nav>
+        {activeView !== 'profile' && (
+          <nav className="app-shell__nav" aria-label="Navigare principală">
+            <SegmentedTabs
+              label="Pagini"
+              value={activeView}
+              onChange={handleNavChange}
+              options={[
+                { value: 'machines', label: 'Mașini' },
+                { value: 'bookings', label: 'Rezervările mele' },
+              ]}
+            />
+          </nav>
+        )}
 
         <main className="app-shell__main">
           <div key={location.pathname} className="view-enter app-shell__view">
@@ -135,6 +162,8 @@ function AppShell({ theme, toggleTheme }) {
           </div>
         </main>
       </div>
+
+      <Footer isAdmin={isAdmin} />
     </div>
   );
 }
@@ -155,8 +184,7 @@ function Gate({ theme, toggleTheme }) {
     );
   }
 
-  // Cât timp lucrăm local (npm run dev), paginile de autentificare se pot deschide
-  // și cu sesiunea de test activă. În producție, un utilizator logat e trimis la pagina principală.
+  
   const authPagesOpen = !user || IS_DEV;
 
   return (

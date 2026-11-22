@@ -1,3 +1,5 @@
+@use '../../styles/mixins' as *;
+
 .machine-list {
   width: 100%;
   display: flex;
@@ -9,25 +11,80 @@
     line-height: 1.75rem;
     font-weight: 700;
     margin: 0 0 1rem;
-    color: #ffffff;
+    color: var(--on-bg);
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
     padding: 0 0.5rem;
   }
 
   &__empty {
-    color: #dbeafe;
+    color: var(--on-bg-muted);
     padding: 0 0.5rem;
     margin: 0;
   }
 
+  &__carousel {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Butoane laterale pentru rezoluții intermediare (tabletă / fereastră medie: 640px – 1023px) */
+  &__arrow {
+    display: none;
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+      position: absolute;
+      top: calc(50% - 0.5rem);
+      transform: translateY(-50%);
+      z-index: 15;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 9999px;
+      border: 0;
+      background-color: var(--card-bg);
+      color: var(--card-title);
+      box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.2s ease, transform 0.15s ease;
+
+      @include hover(':not(:disabled)') {
+        background-color: var(--card-icon-bg);
+      }
+
+      &:active:not(:disabled) {
+        transform: translateY(-50%) scale(0.95);
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      &--prev {
+        left: -3.5rem;
+      }
+
+      &--next {
+        right: -3.5rem;
+      }
+    }
+  }
+
   &__slider {
+    width: 100%;
     display: flex;
     align-items: stretch;
     overflow-x: auto;
     gap: 1rem;
     padding-bottom: 1rem;
     scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
     -ms-overflow-style: none;
     scrollbar-width: none;
 
@@ -45,16 +102,15 @@
 
   &__slide {
     display: flex;
+    flex: 0 0 100%;
     min-width: 100%;
     scroll-snap-align: center;
-    flex-shrink: 0;
-
-    @media (min-width: 640px) {
-      min-width: 280px;
-    }
+    scroll-snap-stop: always;
 
     @media (min-width: 1024px) {
+      flex: initial;
       min-width: 0;
+      scroll-snap-stop: normal;
     }
   }
 

@@ -8,11 +8,12 @@ $menu-breakpoint: 900px;
   top: 0;
   z-index: 30;
   width: 100%;
-  background-color: rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  background-color: var(--navbar-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 0;
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.14);
+  transition: background-color 0.3s ease;
 
   --nav-btn-size: 2.75rem;
 
@@ -224,7 +225,7 @@ $menu-breakpoint: 900px;
     align-items: center;
     justify-content: center;
     background-color: var(--card-icon-bg);
-    color: var(--btn-bg);
+    color: var(--card-title);
   }
 
   &__menu-text {

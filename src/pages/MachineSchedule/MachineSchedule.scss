@@ -407,9 +407,13 @@
 
   &--ghost {
     flex: 1;
-    border: 2px solid var(--cal-ghost-border);
-    background: transparent;
+    border: 0;
+    background: var(--cal-btn-bg);
     color: var(--cal-ghost-text);
+
+    @include hover(':not(:disabled)') {
+      background: var(--cal-btn-hover);
+    }
   }
 
   &--primary {
