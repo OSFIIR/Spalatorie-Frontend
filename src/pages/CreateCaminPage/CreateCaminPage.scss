@@ -75,7 +75,7 @@
     gap: 0.6rem;
     padding: 1rem 1.1rem;
     border-radius: 0.85rem;
-    border: 1px solid var(--card-inner-border);
+    border: 1px solid var(--cal-row-border);
     background: var(--card-icon-bg);
 
     a {
@@ -190,8 +190,8 @@
     min-width: 2.6rem;
     padding: 0.25rem 0.5rem;
     border-radius: 0.5rem;
-    background: var(--card-bg);
-    border: 1px solid var(--card-inner-border);
+    background: var(--card-inner-bg);
+    border: 1px solid var(--cal-row-border);
     color: var(--card-title);
     font-size: 0.8rem;
     font-weight: 700;
@@ -213,7 +213,8 @@
     gap: 0.35rem;
     padding: 1.5rem 1rem;
     border-radius: 0.85rem;
-    border: 2px dashed var(--field-border);
+    border: 2px dashed var(--card-muted);
+    background: var(--card-inner-bg);
     color: var(--card-title);
     text-align: center;
     cursor: pointer;
@@ -257,7 +258,8 @@
     gap: 0.5rem;
     padding: 0.4rem 0.4rem 0.4rem 0.75rem;
     border-radius: 0.75rem;
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--cal-row-border);
+    background: var(--card-inner-bg);
     color: var(--card-title);
     font-size: 0.875rem;
   }
@@ -281,8 +283,8 @@
     height: 2.25rem;
     margin-top: 1.6rem;
     border-radius: 0.6rem;
-    border: 1px solid var(--field-border);
-    background: transparent;
+    border: 0;
+    background: var(--card-inner-bg);
     color: var(--card-title);
     font-size: 1.1rem;
     cursor: pointer;
@@ -312,7 +314,8 @@
   &__summary-section {
     padding: 0.8rem 1rem;
     border-radius: 0.85rem;
-    border: 1px solid var(--card-inner-border);
+    border: 1px solid var(--cal-row-border);
+    background: var(--card-inner-bg);
   }
 
   &__summary-head {
@@ -336,8 +339,8 @@
     gap: 0.3rem;
     padding: 0.25rem 0.6rem;
     border-radius: 9999px;
-    border: 1px solid var(--field-border);
-    background: transparent;
+    border: 0;
+    background: var(--card-icon-bg);
     color: var(--card-title);
     font-size: 0.75rem;
     font-weight: 700;
@@ -376,7 +379,8 @@
   &__accept {
     padding: 0.85rem 1rem;
     border-radius: 0.85rem;
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--cal-row-border);
+    background: var(--card-inner-bg);
   }
 
   &__signed {

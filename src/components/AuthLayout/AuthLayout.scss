@@ -88,11 +88,15 @@
   &__secondary {
     padding: 0.7rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid var(--field-border);
-    background: transparent;
+    border: 0;
+    background: var(--card-inner-bg);
     color: var(--card-title);
     font-weight: 700;
     cursor: pointer;
+
+    @include hover(':not(:disabled)') {
+      background: var(--card-icon-bg);
+    }
 
     &:disabled {
       cursor: not-allowed;

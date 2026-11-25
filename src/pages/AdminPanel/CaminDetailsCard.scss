@@ -1,7 +1,38 @@
+@use '@/styles/mixins' as *;
+
 .camin-details {
+  @include card;
+  padding: 1.35rem 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
+
+  .admin-panel__card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--card-title);
+    margin: 0;
+  }
+
+  .admin-panel__card-desc {
+    font-size: 0.8125rem;
+    color: var(--card-muted);
+    margin: -0.35rem 0 0.25rem;
+  }
+
+  .admin-panel__status {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+
+    &--ok {
+      color: var(--ok);
+    }
+
+    &--error {
+      color: var(--cal-danger);
+    }
+  }
 
   &__rooms,
   &__docs {
@@ -30,8 +61,8 @@
   &__remove,
   &__add {
     border-radius: 0.75rem;
-    border: 1px solid var(--field-border);
-    background: transparent;
+    border: 1px solid var(--cal-row-border);
+    background: var(--card-inner-bg);
     color: var(--card-title);
     font-weight: 700;
     cursor: pointer;
@@ -69,7 +100,8 @@
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-radius: 0.75rem;
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--cal-row-border);
+    background: var(--card-inner-bg);
     color: var(--card-title);
     font-size: 0.875rem;
   }
@@ -105,8 +137,8 @@
     flex-shrink: 0;
     padding: 0.3rem 0.6rem;
     border-radius: 0.5rem;
-    border: 1px solid var(--field-border);
-    background: transparent;
+    border: 1px solid var(--cal-row-border);
+    background: var(--card-bg);
     color: var(--card-title);
     font-size: 0.8125rem;
     font-weight: 700;
@@ -130,7 +162,7 @@
     }
 
     &:focus-within {
-      outline: 2px solid var(--field-border);
+      outline: 2px solid var(--btn-bg);
       outline-offset: 2px;
     }
 
@@ -142,11 +174,41 @@
 
   &__actions {
     display: flex;
+    justify-content: flex-end;
     gap: 0.75rem;
 
+    .admin-panel__btn-reset,
+    .admin-panel__btn-save {
+      padding: 0.65rem 1.25rem;
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 0;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+
     .admin-panel__btn-reset {
-      border-color: var(--field-border);
+      background-color: var(--card-icon-bg);
       color: var(--card-title);
+
+      @include hover(':not(:disabled)') {
+        opacity: 0.88;
+      }
+    }
+
+    .admin-panel__btn-save {
+      background-color: var(--btn-bg);
+      color: var(--btn-text, #ffffff);
+
+      @include hover(':not(:disabled)') {
+        background-color: var(--btn-hover);
+      }
     }
   }
 }

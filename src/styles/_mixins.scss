@@ -14,7 +14,7 @@
 // Suprafața albă (sau albastru închis în tema întunecată) a cardurilor.
 @mixin card {
   background-color: var(--card-bg);
-  border: 1px solid var(--card-border);
+  border: 0;
   border-radius: 1rem;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -25,7 +25,7 @@
   border: 0;
   border-radius: 0.75rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--btn-text, #ffffff);
   background-color: var(--btn-bg);
   cursor: pointer;
   transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;

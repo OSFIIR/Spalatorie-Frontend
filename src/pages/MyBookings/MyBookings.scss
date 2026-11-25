@@ -173,8 +173,13 @@
     }
 
     &--release {
-      border-color: var(--btn-bg);
-      color: var(--card-title);
+      border: 0;
+      background-color: var(--btn-bg);
+      color: var(--btn-text, #ffffff);
+
+      @include hover() {
+        background-color: var(--btn-hover);
+      }
     }
 
     &--cancel {
