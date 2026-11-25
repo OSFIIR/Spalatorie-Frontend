@@ -80,9 +80,9 @@
     }
 
     &--ghost {
-      border: 2px solid var(--cal-ghost-border);
-      background: transparent;
-      color: var(--cal-ghost-text);
+      border: 0;
+      background-color: var(--card-inner-bg);
+      color: var(--card-title);
     }
 
     &--danger {

@@ -30,6 +30,7 @@ import AdminPanel from '@/pages/AdminPanel/AdminPanel';
 import ProfilePage from '@/pages/ProfilePage/ProfilePage';
 import SegmentedTabs from '@/components/SegmentedTabs/SegmentedTabs';
 import Navbar from '@/components/Navbar/Navbar';
+import Footer from '@/components/Footer/Footer';
 import { SCENES, sceneForPath, viewForPath } from './scenes';
 
 /** Tab-urile de navigare de sub meniu. */
@@ -52,7 +53,20 @@ export default function AppShell({ theme, toggleTheme }) {
   const canAdminister = isAdmin && isApproved && !caminInactive;
 
   /** Pozițiile celor 3 cercuri decorative din fundal pentru pagina curentă. */
+  const activeView = viewForPath(location.pathname);
   const blobs = SCENES[sceneForPath(location.pathname)];
+
+  if (activeView === 'admin' && caminStatus === 'active') {
+    if (!canAdminister) return <Navigate to="/" replace />;
+    return (
+      <div className="app-shell">
+        {blobs.map((transform, index) => (
+          <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
+        ))}
+        <AdminPanel theme={theme} toggleTheme={toggleTheme} />
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -65,11 +79,11 @@ export default function AppShell({ theme, toggleTheme }) {
       <div className="app-shell__container">
         {!isApproved && !caminInactive && <PendingBanner />}
 
-        {!caminInactive && (
+        {!caminInactive && activeView !== 'profile' && (
         <nav className="app-shell__nav" aria-label="Navigare principală">
           <SegmentedTabs
             label="Pagini"
-            value={viewForPath(location.pathname)}
+            value={activeView}
             onChange={(next) => navigate(next === 'bookings' ? '/rezervari' : '/')}
             options={NAV_OPTIONS}
           />
@@ -92,13 +106,15 @@ export default function AppShell({ theme, toggleTheme }) {
               <Route path="/masini/:machineId" element={<MachineSchedule />} />
               <Route path="/rezervari" element={<MyBookings />} />
               <Route path="/profil" element={<ProfilePage />} />
-              <Route path="/admin" element={canAdminister ? <AdminPanel /> : <Navigate to="/" replace />} />
+              <Route path="/admin" element={canAdminister ? <AdminPanel theme={theme} toggleTheme={toggleTheme} /> : <Navigate to="/" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             )}
           </div>
         </main>
       </div>
+
+      <Footer isAdmin={canAdminister} />
     </div>
   );
 }

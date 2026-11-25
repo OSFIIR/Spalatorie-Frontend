@@ -9,9 +9,9 @@
 /** Pentru fiecare scenă: transformarea cercurilor 1, 2 și 3. */
 export const SCENES = {
   machines: ['translate(0%, 0%) scale(1)', 'translate(0%, 0%) scale(1)', 'translate(0%, 0%) scale(1)'],
-  schedule: ['translate(-35%, 40%) scale(1.1)', 'translate(25%, -25%) scale(0.95)', 'translate(45%, 25%) scale(1.1)'],
-  bookings: ['translate(-90%, 80%) scale(1.2)', 'translate(70%, -60%) scale(0.9)', 'translate(90%, -30%) scale(1.25)'],
-  admin: ['translate(-60%, 120%) scale(1.3)', 'translate(40%, -90%) scale(1.1)', 'translate(60%, 40%) scale(0.9)'],
+  schedule: ['translate(-18%, 22%) scale(1.06)', 'translate(18%, -18%) scale(0.96)', 'translate(-15%, 18%) scale(1.08)'],
+  bookings: ['translate(-32%, 38%) scale(1.1)', 'translate(28%, -32%) scale(1.04)', 'translate(-22%, -25%) scale(1.12)'],
+  admin: ['translate(-24%, 28%) scale(1.08)', 'translate(22%, -24%) scale(1.05)', 'translate(18%, 20%) scale(0.95)'],
 };
 
 /**

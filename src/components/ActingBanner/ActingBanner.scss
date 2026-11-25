@@ -8,7 +8,7 @@
   background-color: var(--card-bg);
   color: var(--card-title);
   font-size: 0.875rem;
-  border-bottom: 1px solid var(--card-inner-border);
+  border-bottom: 1px solid var(--cal-row-border);
 
   &__text strong {
     font-weight: 700;
@@ -25,8 +25,8 @@
     gap: 0.35rem;
     padding: 0.3rem 0.75rem;
     border-radius: 9999px;
-    border: 1px solid var(--field-border);
-    background: transparent;
+    border: 0;
+    background: var(--card-inner-bg);
     color: var(--card-title);
     font: inherit;
     font-weight: 600;

@@ -2,28 +2,16 @@
  * @fileoverview Panoul de administrare al căminului (`/admin`), vizibil doar adminilor aprobați
  * (și super adminului, pentru căminul în care a intrat).
  *
- * SECȚIUNILE PAGINII (de sus în jos; unele se deschid ca „acordeon”)
- * 1. Setări disponibilitate: cu câte zile înainte se poate rezerva.
- * 2. Mentenanță: alegi mașinile, zilele și un interval orar continuu, un motiv și dacă anunți pe email.
- * 3. Utilizatori: lista studenților; aprobare, rol de admin, mutare în altă cameră/cămin, căutare.
- * 4. Programări: toate rezervările viitoare, cu filtre; anulare cu motiv (studentul primește email).
- * 5. Număr de mașini de spălat și uscătoare.
- * 6. Program și număr maxim de intervale pe zi (doar pentru mașinile de spălat).
- * 7. Datele căminului (`CaminDetailsCard`): email, locuri, camere, documente.
- *
- * DE UNDE VIN DATELE
- * Abonamente prin servicii (`settingsApi`, `machinesApi`, `usersApi`, `bookingsApi`). Toate se actualizează
- * live: dacă un student se înregistrează, apare imediat în listă (topic-ul `admin` pe WebSocket).
- *
- * DRAFT-URI
- * Setările se editează într-un `draft` (copie locală) și se trimit doar la „Salvează”. `saved` sunt valorile
- * de pe server; ce se afișează e `draft ?? saved`. Același tipar e folosit pentru numărul de mașini.
- *
- * SECURITATE
- * Panoul e ascuns celor care nu sunt admini, dar asta e doar interfață. Fiecare acțiune e verificată din
- * nou de server (rolul și căminul), deci un student nu poate face nimic de aici chiar dacă ajunge pe pagină.
+ * SECȚIUNILE PANOURILOR (sidebar pe desktop, bară jos pe mobil)
+ * 1. Dashboard: statistici rapide, disponibilitate sistem și board cu programări.
+ * 2. Mașini & Mentenanță: mașini active/oprite și creare intervale de mentenanță (cu motiv și email).
+ * 3. Programări: toate rezervările viitoare, filtre (toate, în curs, viitoare, anulate, consecutive),
+ *    anulare cu motiv (6–500 caractere) și ștergere.
+ * 4. Utilizatori: aprobare/dezactivare, rol admin/user, mutare în altă cameră/cămin, ștergere cont.
+ * 5. Setări: program, zile în avans, număr mașini/uscătoare, limită zilnică și datele căminului (`CaminDetailsCard`).
  */
 import { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   FiChevronDown,
   FiChevronUp,
@@ -34,9 +22,29 @@ import {
   FiClock,
   FiCalendar,
   FiUser,
+  FiUsers,
   FiSearch,
+  FiGrid,
+  FiArrowLeft,
+  FiSun,
+  FiMoon,
+  FiCheck,
+  FiX,
+  FiTrash2,
+  FiShield,
+  FiPhone,
+  FiMail,
+  FiHome,
+  FiAlertCircle,
+  FiRepeat,
 } from 'react-icons/fi';
-import { addDays, format, differenceInMinutes, isSameDay } from 'date-fns';
+import {
+  addDays,
+  subDays,
+  format,
+  differenceInMinutes,
+  isSameDay,
+} from 'date-fns';
 import { useSession } from '@/context/SessionProvider';
 import { features, MAX_MACHINES } from '@/config/features';
 import { machinesApi } from '@/api/machinesApi';
@@ -50,14 +58,20 @@ import { logError } from '@/utils/logger';
 import { useSettings } from '@/hooks/useSettings';
 import { useMachines } from '@/hooks/useMachines';
 import MachineIcon from '@/components/MachineIcon/MachineIcon';
-import CaminDetailsCard from './CaminDetailsCard';
-import MoveUserDialog from './MoveUserDialog';
+import Logo from '@/components/Logo/Logo';
+import ActingBanner from '@/components/ActingBanner/ActingBanner';
 import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
-import {
-  validateSettings, SLOT_MINUTES, DEFAULT_SETTINGS, formatClock, formatDuration,
-} from '@/models/settingsModel';
 import Loading from '@/components/Loading/Loading';
+import CaminDetailsCard from './CaminDetailsCard';
+import MoveUserDialog from './MoveUserDialog';
+import {
+  validateSettings,
+  SLOT_MINUTES,
+  DEFAULT_SETTINGS,
+  formatClock,
+  formatDuration,
+} from '@/models/settingsModel';
 import './AdminPanel.scss';
 
 /** Orele posibile de deschidere: 00:00, 00:30, ... 23:30 (în minute). */
@@ -89,7 +103,6 @@ const formatMaintDateRange = (startDate, endDate) => {
 /**
  * Grupează orele selectate pentru mentenanță în intervale continue.
  * Ex. [600, 630, 660] (10:00, 10:30, 11:00) → [{ startMinutes: 600, endMinutes: 690 }].
- * Butonul cu ora de închidere marchează sfârșitul programului, nu un slot în plus.
  *
  * @param {number[]} selectedTimes Orele bifate, în minute.
  * @param {number} closeMinutes Ora de închidere a spălătoriei.
@@ -129,46 +142,65 @@ const buildMaintenanceRanges = (selectedTimes, closeMinutes) => {
 };
 
 /**
- * Cutia albă/întunecată în care stă fiecare secțiune.
+ * Inele concentrice SVG pentru disponibilitatea sistemului.
  *
- * @param {{ children: import('react').ReactNode }} props
+ * @param {{ items: Array<{ label: string, percent: number, color: string }> }} props
  */
-const Card = ({ children }) => (
-  <section className="admin-panel__card">
-    {children}
-  </section>
-);
+const ConcentricRings = ({ items }) => {
+  const size = 136;
+  const center = size / 2;
+  const radii = [54, 41, 28];
 
-/**
- * Titlul unei secțiuni care se deschide/închide.
- *
- * @param {{ icon: import('react').ComponentType<any>, title: string, open: boolean, onToggle: () => void }} props
- */
-const AccordionHeader = ({ icon: Icon, title, open, onToggle }) => {
-  const Chevron = open ? FiChevronUp : FiChevronDown;
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      className={`admin-panel__accordion-header ${
-        !open ? 'admin-panel__accordion-header--collapsed' : ''
-      }`}
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className="adm__rings-svg"
+      aria-hidden="true"
     >
-      <span className="admin-panel__accordion-title">
-        <Icon size={18} aria-hidden="true" className="admin-panel__accordion-icon" />
-        {title}
-      </span>
-      <Chevron size={18} aria-hidden="true" className="admin-panel__accordion-chevron" />
-    </button>
+      {items.slice(0, 3).map((item, idx) => {
+        const r = radii[idx];
+        const circumference = 2 * Math.PI * r;
+        const pct = Math.max(0, Math.min(100, item.percent || 0));
+        const dashOffset = circumference - (pct / 100) * circumference;
+
+        return (
+          <g key={item.label}>
+            <circle
+              cx={center}
+              cy={center}
+              r={r}
+              fill="none"
+              stroke="var(--card-icon-bg)"
+              strokeWidth="7"
+            />
+            <circle
+              cx={center}
+              cy={center}
+              r={r}
+              fill="none"
+              stroke={item.color}
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={dashOffset}
+              transform={`rotate(-90 ${center} ${center})`}
+              className="adm__ring-progress"
+            />
+          </g>
+        );
+      })}
+    </svg>
   );
 };
 
 /**
+ * @param {{ theme?: 'light' | 'dark', toggleTheme?: () => void }} props
  * @returns {import('react').JSX.Element}
  */
-const AdminPanel = () => {
-  const { isAdmin } = useSession();
+const AdminPanel = ({ theme = 'light', toggleTheme }) => {
+  const { isAdmin, user } = useSession();
   const {
     openMinutes,
     closeMinutes,
@@ -180,7 +212,6 @@ const AdminPanel = () => {
     loading,
   } = useSettings();
 
-  /** Setările salvate pe server, în forma formularului. */
   const saved = useMemo(
     () => ({
       openMinutes,
@@ -202,21 +233,32 @@ const AdminPanel = () => {
     ]
   );
 
-  // Spălătoarele primele, apoi uscătoarele, fiecare grup după nume („Mașina 2” înainte de „Mașina 10”).
+  // Mașinile de spălat primele, apoi uscătoarele, fiecare grup după nume („Mașina 2” înainte de „Mașina 10”).
   const { machines: machineList, machinesById: machinesMap } = useMachines();
   const machines = useMemo(
-    () => [...machineList].sort((a, b) => {
-      if (a.type !== b.type) return a.type === 'washer' ? -1 : 1;
-      return a.name.localeCompare(b.name, 'ro', { numeric: true });
-    }),
+    () =>
+      [...machineList].sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'washer' ? -1 : 1;
+        return a.name.localeCompare(b.name, 'ro', { numeric: true });
+      }),
     [machineList]
   );
-  const [togglingMachineId, setTogglingMachineId] = useState(null);
-  const [availabilityOpen, setAvailabilityOpen] = useState(true);
-  const [maintenanceOpen, setMaintenanceOpen] = useState(false);
-  const [bookingsOpen, setBookingsOpen] = useState(false);
-  const [usersOpen, setUsersOpen] = useState(false);
 
+  // Navigare Sidebar / Bottom Bar
+  const [activeSection, setActiveSection] = useState('dashboard'); // 'dashboard' | 'bookings' | 'machines' | 'users' | 'settings'
+  const [bookingsSubFilter, setBookingsSubFilter] = useState('all'); // 'all' | 'in_progress' | 'upcoming' | 'cancelled'
+  const [bookingsNavOpen, setBookingsNavOpen] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  // Tab-uri mobile pentru vizualizarea pe câte o singură coloană pe telefon
+  const [dashMobileCol, setDashMobileCol] = useState('upcoming'); // 'upcoming' | 'in_progress' | 'completed'
+  const [machinesMobileCol, setMachinesMobileCol] = useState('active'); // 'active' | 'maint' | 'stopped'
+  const [usersMobileCol, setUsersMobileCol] = useState('active'); // 'pending' | 'active' | 'admins'
+
+  // Formular modal Mentenanță
+  const [maintModalOpen, setMaintModalOpen] = useState(false);
+
+  const [togglingMachineId, setTogglingMachineId] = useState(null);
   const [draft, setDraft] = useState(null);
   const [washerCountDraft, setWasherCountDraft] = useState(null);
   const [dryerCountDraft, setDryerCountDraft] = useState(null);
@@ -246,13 +288,18 @@ const AdminPanel = () => {
   // Stare Programări
   const [allBookings, setAllBookings] = useState([]);
   const [bookingSearch, setBookingSearch] = useState('');
-  const [onlyActiveBookings, setOnlyActiveBookings] = useState(false);
   const [onlyConsecutive, setOnlyConsecutive] = useState(false);
   const [sortDesc, setSortDesc] = useState(true);
-  const [selectedBookingIds, setSelectedBookingIds] = useState([]);
   const [cancelReasons, setCancelReasons] = useState({});
   const [reasonErrorId, setReasonErrorId] = useState(null);
   const [busyBookingId, setBusyBookingId] = useState(null);
+
+  // Ceas curent pentru progresul în timp real al ciclurilor
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     if (!isAdmin) return undefined;
@@ -275,7 +322,9 @@ const AdminPanel = () => {
 
     const unsubUsers = usersApi.subscribeAll(
       (list) => {
-        const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ro', { numeric: true }));
+        const sorted = [...list].sort((a, b) =>
+          (a.name || '').localeCompare(b.name || '', 'ro', { numeric: true })
+        );
         setUsers(sorted);
       },
       (err) => logError('admin:users', err)
@@ -290,13 +339,12 @@ const AdminPanel = () => {
 
   // Mesajul "Salvat" dispare singur
   useEffect(() => {
-    if (status?.type !== 'ok') return;
-    const t = setTimeout(() => setStatus(null), 3000);
+    if (status?.type !== 'ok') return undefined;
+    const t = setTimeout(() => setStatus(null), 3500);
     return () => clearTimeout(t);
   }, [status]);
 
   // Butoanele de timp pentru mentenanță (de la openMinutes la closeMinutes inclusiv, din 30 în 30 min)
-  /** Butoanele de oră pentru mentenanță: de la deschidere la închidere, din 30 în 30 de minute. */
   const maintTimeOptions = useMemo(() => {
     const start = openMinutes ?? DEFAULT_SETTINGS.openMinutes;
     const end = closeMinutes ?? DEFAULT_SETTINGS.closeMinutes;
@@ -308,7 +356,6 @@ const AdminPanel = () => {
   }, [openMinutes, closeMinutes]);
 
   // ID-urile programărilor care fac parte din intervale consecutive (aceeași mașină & zi, lipite)
-  /** Id-urile programărilor lipite una de alta (aceeași mașină și zi), marcate vizual în listă. */
   const consecutiveIds = useMemo(() => {
     const ids = new Set();
     const activeList = allBookings.filter((b) => b.status !== 'cancelled');
@@ -329,13 +376,87 @@ const AdminPanel = () => {
     return ids;
   }, [allBookings]);
 
-  /** Programările după filtrele alese (mașină, zi, căutare). */
+  // Categorisire programări după timp și status
+  const categorizedBookings = useMemo(() => {
+    const inProgress = [];
+    const upcoming = [];
+    const completed = [];
+    const cancelled = [];
+
+    allBookings.forEach((b) => {
+      if (b.status === 'cancelled') {
+        cancelled.push(b);
+      } else if (b.start <= now && b.end > now) {
+        inProgress.push(b);
+      } else if (b.start > now) {
+        upcoming.push(b);
+      } else {
+        completed.push(b);
+      }
+    });
+
+    const sortAsc = (a, b) => a.start.getTime() - b.start.getTime();
+    const sortDescFn = (a, b) => b.start.getTime() - a.start.getTime();
+
+    inProgress.sort(sortAsc);
+    upcoming.sort(sortAsc);
+    completed.sort(sortDescFn);
+    cancelled.sort(sortDescFn);
+
+    return { inProgress, upcoming, completed, cancelled };
+  }, [allBookings, now]);
+
+  // Statistici pentru panoul superior
+  const stats = useMemo(() => {
+    const sevenDaysAgo = subDays(now, 7);
+    const recentActive = allBookings.filter(
+      (b) => b.status !== 'cancelled' && b.start >= sevenDaysAgo
+    );
+    const recentCompleted = allBookings.filter(
+      (b) => b.status !== 'cancelled' && b.end <= now && b.start >= sevenDaysAgo
+    );
+    const pendingUsersCount = users.filter((u) => u.approved === false).length;
+    const approvedUsersCount = users.filter((u) => u.approved !== false).length;
+
+    const washers = machines.filter((m) => m.type === 'washer');
+    const dryers = machines.filter((m) => m.type === 'dryer');
+    const enabledWashers = washers.filter((m) => m.enabled !== false).length;
+    const enabledDryers = dryers.filter((m) => m.enabled !== false).length;
+
+    const washerPct = washers.length > 0 ? Math.round((enabledWashers / washers.length) * 100) : 0;
+    const dryerPct = dryers.length > 0 ? Math.round((enabledDryers / dryers.length) * 100) : 0;
+    const usersPct = users.length > 0 ? Math.round((approvedUsersCount / users.length) * 100) : 100;
+
+    return {
+      recentTotal: recentActive.length,
+      recentDone: recentCompleted.length,
+      maintCount: maintenances.length,
+      pendingUsers: pendingUsersCount,
+      rings: [
+        { label: 'Mașini de spălat active', percent: washerPct, color: 'var(--chart-washer)' },
+        { label: 'Uscătoare active', percent: dryerPct, color: 'var(--chart-dryer)' },
+        { label: 'Conturi aprobate', percent: usersPct, color: 'var(--ok)' },
+      ],
+    };
+  }, [allBookings, users, machines, maintenances, now]);
+
+  // Filtrare programări în secțiunea Programări
   const filteredBookings = useMemo(() => {
     const q = bookingSearch.trim().toLowerCase();
 
     const filtered = allBookings.filter((b) => {
-      if (onlyActiveBookings && b.status === 'cancelled') return false;
-      if (onlyConsecutive && !consecutiveIds.has(b.id)) return false;
+      if (bookingsSubFilter === 'in_progress' && !(b.status !== 'cancelled' && b.start <= now && b.end > now)) {
+        return false;
+      }
+      if (bookingsSubFilter === 'upcoming' && !(b.status !== 'cancelled' && b.start > now)) {
+        return false;
+      }
+      if (bookingsSubFilter === 'cancelled' && b.status !== 'cancelled') {
+        return false;
+      }
+      if (onlyConsecutive && !consecutiveIds.has(b.id)) {
+        return false;
+      }
 
       if (!q) return true;
       const machineName = (machinesMap[b.machineId]?.name ?? b.machineId).toLowerCase();
@@ -356,9 +477,9 @@ const AdminPanel = () => {
     return filtered.sort((a, b) =>
       sortDesc ? b.start.getTime() - a.start.getTime() : a.start.getTime() - b.start.getTime()
     );
-  }, [allBookings, bookingSearch, onlyActiveBookings, onlyConsecutive, consecutiveIds, machinesMap, sortDesc]);
+  }, [allBookings, bookingSearch, bookingsSubFilter, onlyConsecutive, consecutiveIds, machinesMap, sortDesc, now]);
 
-  /** Utilizatorii după căutare și filtrul de status (toți / neaprobați / admini). */
+  // Filtrare utilizatori
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
     if (!q) return users;
@@ -378,12 +499,11 @@ const AdminPanel = () => {
     });
   }, [users, userSearch]);
 
-  /* Protecție doar în interfață; serverul verifică singur rolul la fiecare cerere. */
   if (!isAdmin) {
     return (
-      <div className="admin-panel__forbidden">
-        <p className="admin-panel__forbidden-title">Acces interzis</p>
-        <p className="admin-panel__forbidden-text">Această pagină este doar pentru administratori.</p>
+      <div className="adm__forbidden">
+        <p className="adm__forbidden-title">Acces interzis</p>
+        <p className="adm__forbidden-text">Această pagină este doar pentru administratori.</p>
       </div>
     );
   }
@@ -392,7 +512,6 @@ const AdminPanel = () => {
     return <Loading />;
   }
 
-  /** Ce se afișează în formularul de setări: draft-ul, dacă există, altfel valorile salvate. */
   const activeDraft = draft ?? saved;
 
   const savedWasherCount = machines.filter((m) => m.type === 'washer').length;
@@ -403,8 +522,7 @@ const AdminPanel = () => {
 
   const totalSlots = (activeDraft.closeMinutes - activeDraft.openMinutes) / SLOT_MINUTES;
   const countsDirty =
-    activeWasherCount !== savedWasherCount ||
-    activeDryerCount !== savedDryerCount;
+    activeWasherCount !== savedWasherCount || activeDryerCount !== savedDryerCount;
   const dirty =
     countsDirty ||
     activeDraft.openMinutes !== saved.openMinutes ||
@@ -416,13 +534,6 @@ const AdminPanel = () => {
     activeDraft.maxAdvanceDays !== saved.maxAdvanceDays;
   const error = validateSettings(activeDraft);
 
-  // Modificăm formularul; limita se ajustează automat dacă programul devine prea scurt
-  /**
-   * Modifică draft-ul setărilor. Dacă programul devine prea scurt, limita de intervale scade automat
-   * la cât încape în noul program.
-   *
-   * @param {Partial<typeof DEFAULT_SETTINGS>} changes
-   */
   const patch = (changes) => {
     setStatus(null);
     setDraft((d) => {
@@ -436,7 +547,6 @@ const AdminPanel = () => {
     });
   };
 
-  /** Pornește/oprește o mașină (funcționalitate încă neimplementată în backend). */
   const handleToggleMachine = async (machine) => {
     if (togglingMachineId) return;
     const nextEnabled = machine.enabled === false;
@@ -456,7 +566,6 @@ const AdminPanel = () => {
     }
   };
 
-  /** Comută blocarea sloturilor din trecut (funcționalitate încă neimplementată în backend). */
   const handleToggleBlockPast = async () => {
     const nextVal = !activeDraft.blockPastSlots;
     const nextDraft = { ...activeDraft, blockPastSlots: nextVal };
@@ -474,7 +583,6 @@ const AdminPanel = () => {
     }
   };
 
-  /** Salvează setările din draft (program, limite, zile în avans). */
   const handleSave = async () => {
     if (error || !dirty || saving) return;
     setSaving(true);
@@ -498,8 +606,7 @@ const AdminPanel = () => {
 
   /* ------------ Acțiuni Mentenanță ------------ */
   /**
-   * Bifează/debifează o oră de mentenanță. Selecția rămâne mereu un singur interval continuu
-   * (aceeași regulă ca în backend).
+   * Bifează/debifează o oră de mentenanță. Selecția rămâne mereu un singur interval continuu.
    *
    * @param {number} minutes
    */
@@ -519,7 +626,6 @@ const AdminPanel = () => {
     maintTimeOptions.length > 0 &&
     maintTimeOptions.every((m) => maintSelectedTimes.includes(m));
 
-  /** Selectează toată ziua (de la deschidere la închidere). */
   const handleSelectAllMaintSlots = () => {
     if (allMaintSelected) {
       setMaintSelectedTimes([]);
@@ -528,7 +634,6 @@ const AdminPanel = () => {
     }
   };
 
-  /** Validează formularul de mentenanță și o creează. */
   const handleAddMaintenance = async () => {
     if (addingMaint) return;
     setStatus(null);
@@ -574,6 +679,7 @@ const AdminPanel = () => {
       setMaintSelectedTimes([]);
       setMaintMachineIds([]);
       setMaintMotiv('');
+      setMaintModalOpen(false);
       setStatus({
         type: 'ok',
         text: maintSendEmail
@@ -588,7 +694,6 @@ const AdminPanel = () => {
     }
   };
 
-  /** Șterge o mentenanță (încă neimplementată în backend). */
   const handleDeleteMaintenance = async (id) => {
     if (deletingMaintId) return;
     setDeletingMaintId(id);
@@ -605,28 +710,6 @@ const AdminPanel = () => {
   };
 
   /* ------------ Acțiuni Programări ------------ */
-  const selectableBookings = filteredBookings.filter((b) => b.status !== 'cancelled');
-  const allSelectableSelected =
-    selectableBookings.length > 0 &&
-    selectableBookings.every((b) => selectedBookingIds.includes(b.id));
-
-  /** Bifează / debifează toate programările vizibile. */
-  const handleToggleSelectAllBookings = () => {
-    if (allSelectableSelected) {
-      setSelectedBookingIds([]);
-    } else {
-      setSelectedBookingIds(selectableBookings.map((b) => b.id));
-    }
-  };
-
-  /** Bifează / debifează o programare. */
-  const toggleSelectBooking = (id) => {
-    setSelectedBookingIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  /** Anulează rezervarea unui student, cu motiv (ajunge la el pe email și în „Rezervările mele”). */
   const handleCancelBooking = async (booking) => {
     if (busyBookingId || booking.status === 'cancelled') return;
     const reason = (cancelReasons[booking.id] ?? '').trim();
@@ -645,7 +728,6 @@ const AdminPanel = () => {
     setStatus(null);
     try {
       await bookingsApi.adminCancel(booking.id, reason);
-      setSelectedBookingIds((prev) => prev.filter((id) => id !== booking.id));
       setStatus({ type: 'ok', text: 'Programarea a fost anulată.' });
     } catch (err) {
       logError('admin:booking-cancel', err);
@@ -655,14 +737,12 @@ const AdminPanel = () => {
     }
   };
 
-  /** Șterge definitiv o rezervare. */
   const handleDeleteBooking = async (booking) => {
     if (busyBookingId) return;
     setBusyBookingId(booking.id);
     setStatus(null);
     try {
       await bookingsApi.remove(booking.id);
-      setSelectedBookingIds((prev) => prev.filter((id) => id !== booking.id));
       setStatus({ type: 'ok', text: 'Programarea a fost ștearsă integral.' });
     } catch (err) {
       logError('admin:booking-delete', err);
@@ -673,7 +753,6 @@ const AdminPanel = () => {
   };
 
   /* ------------ Acțiuni Utilizatori ------------ */
-  /** Aprobă / dezaprobă un cont. Studentul vede schimbarea live (bannerul apare sau dispare). */
   const handleToggleUserApproved = async (targetUser) => {
     if (busyUserId) return;
     const nextApproved = !targetUser.approved;
@@ -695,7 +774,6 @@ const AdminPanel = () => {
     }
   };
 
-  /** Face un student admin al căminului sau îi ia rolul. Backendul nu lasă căminul fără niciun admin. */
   const handleToggleUserRole = async (targetUser) => {
     if (busyUserId) return;
     const nextRole = targetUser.role === 'admin' ? 'user' : 'admin';
@@ -715,10 +793,6 @@ const AdminPanel = () => {
     }
   };
 
-  /**
-   * Șterge definitiv userul ales în fereastra de confirmare (`deletingUser`).
-   * Dacă serverul refuză (ex. ultimul admin), eroarea rămâne în fereastră, ca adminul să vadă de ce.
-   */
   const handleDeleteUser = async () => {
     const target = deletingUser;
     if (!target || busyUserId) return;
@@ -739,11 +813,6 @@ const AdminPanel = () => {
   const cleanUserEmail = userEmail.trim().toLowerCase();
   const userEmailValid = EMAIL_RE.test(cleanUserEmail);
 
-  /**
-   * Caută un user după emailul scris și aplică acțiunea aleasă (aprobare, admin...).
-   *
-   * @param {string} action
-   */
   const handleUserByEmail = (action) => {
     if (!userEmailValid) {
       setStatus({ type: 'error', text: 'Introdu un email valid.' });
@@ -757,359 +826,1338 @@ const AdminPanel = () => {
   };
 
   const maxDateLabel = format(
-    addDays(new Date(), Number.isInteger(activeDraft.maxAdvanceDays) && activeDraft.maxAdvanceDays >= 1 ? activeDraft.maxAdvanceDays : 1),
+    addDays(
+      new Date(),
+      Number.isInteger(activeDraft.maxAdvanceDays) && activeDraft.maxAdvanceDays >= 1
+        ? activeDraft.maxAdvanceDays
+        : 1
+    ),
     'dd/MM/yyyy'
   );
 
-  return (
-    <div className="admin-panel">
-      <div className="admin-panel__header">
-        <h2 className="admin-panel__title">
-          <FiTool size={24} aria-hidden="true" className="admin-panel__title-icon" />
-          Panou Admin
-        </h2>
-        <p className="admin-panel__subtitle">
-          Gestionează utilizatorii, programările și setările sistemului
+  // Calcul progres pentru o programare (0% pentru viitoare, 100% pentru finalizate, % real pentru în curs)
+  const getBookingProgress = (b) => {
+    const totalMin = Math.max(30, differenceInMinutes(b.end, b.start));
+    const totalSlotsCount = Math.max(1, Math.round(totalMin / SLOT_MINUTES));
+    if (b.status === 'cancelled') {
+      return { percent: 0, doneSlots: 0, totalSlots: totalSlotsCount };
+    }
+    if (now >= b.end) {
+      return { percent: 100, doneSlots: totalSlotsCount, totalSlots: totalSlotsCount };
+    }
+    if (now <= b.start) {
+      return { percent: 0, doneSlots: 0, totalSlots: totalSlotsCount };
+    }
+    const elapsedMin = Math.max(0, differenceInMinutes(now, b.start));
+    const pct = Math.min(99, Math.round((elapsedMin / totalMin) * 100));
+    const doneSlots = Math.min(totalSlotsCount, Math.floor(elapsedMin / SLOT_MINUTES));
+    return { percent: pct, doneSlots, totalSlots: totalSlotsCount };
+  };
+
+  const renderBookingCard = (b, accentClass = 'adm__kcard--cyan') => {
+    const isCancelled = b.status === 'cancelled';
+    const isInProgress = !isCancelled && b.start <= now && b.end > now;
+    const isConsecutive = consecutiveIds.has(b.id);
+    const machine = machinesMap[b.machineId];
+    const machineName = machine?.name ?? b.machineId;
+    const isDryer = machine?.type === 'dryer';
+    const durationMin = Math.max(0, differenceInMinutes(b.end, b.start));
+    const { percent, doneSlots, totalSlots: cardSlots } = getBookingProgress(b);
+    const reasonValue = isCancelled ? b.cancelReason || '' : cancelReasons[b.id] ?? '';
+    const isBusy = busyBookingId === b.id;
+
+    return (
+      <article
+        key={b.id}
+        className={`adm__kcard ${accentClass} ${isCancelled ? 'adm__kcard--cancelled' : ''}`}
+      >
+        <div className="adm__kcard-top">
+          <div>
+            <h4 className="adm__kcard-title">{machineName}</h4>
+            <div className="adm__kcard-tags">
+              <span className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}>
+                {isDryer ? 'Uscător' : 'Mașină de spălat'}
+              </span>
+              {isConsecutive && (
+                <span className="adm__kcard-tag adm__kcard-tag--amber">
+                  Consecutiv
+                </span>
+              )}
+              {isCancelled && (
+                <span className="adm__kcard-tag adm__kcard-tag--red">
+                  Anulat
+                </span>
+              )}
+            </div>
+          </div>
+          <span className="adm__kcard-date">{format(b.start, 'dd/MM/yyyy')}</span>
+        </div>
+
+        <p className="adm__kcard-desc">
+          Rezervat de <strong>{b.userName || b.userId || 'Utilizator'}</strong>
+          {b.room ? ` (Camera ${b.room})` : ''} în intervalul{' '}
+          <strong>
+            {format(b.start, 'HH:mm')} – {format(b.end, 'HH:mm')}
+          </strong>
+          .
         </p>
-      </div>
 
-      {/* Setări Disponibilitate */}
-      <section className="admin-panel__accordion">
-        <AccordionHeader
-          icon={FiSliders}
-          title="Setări Disponibilitate"
-          open={availabilityOpen}
-          onToggle={() => setAvailabilityOpen((o) => !o)}
+        <div className="adm__kcard-meta">
+          <span className="adm__kcard-meta-item">
+            <FiClock size={14} aria-hidden="true" />
+            {durationMin} min
+          </span>
+          {b.room && (
+            <span className="adm__kcard-meta-item">
+              <FiHome size={14} aria-hidden="true" />
+              Cam. {b.room}
+            </span>
+          )}
+        </div>
+
+        {isInProgress && (
+          <div className="adm__kcard-progress">
+            <div className="adm__kcard-progress-row">
+              <span className="adm__kcard-progress-pct">{percent}%</span>
+              <div className="adm__kcard-progress-track">
+                <div
+                  className="adm__kcard-progress-fill"
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+              <span className="adm__kcard-progress-count">
+                {doneSlots}/{cardSlots}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {features.adminCancelBooking && (
+          <div className="adm__kcard-actions">
+            <input
+              type="text"
+              placeholder="Motiv anulare..."
+              value={reasonValue}
+              disabled={isCancelled || isBusy}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCancelReasons((prev) => ({ ...prev, [b.id]: val }));
+                if (reasonErrorId === b.id) setReasonErrorId(null);
+              }}
+              className={`adm__kcard-input ${
+                reasonErrorId === b.id ? 'adm__kcard-input--error' : ''
+              }`}
+            />
+            <div className="adm__kcard-btns">
+              <button
+                type="button"
+                disabled={isCancelled || isBusy}
+                onClick={() => handleCancelBooking(b)}
+                className="adm__kcard-btn adm__kcard-btn--warn"
+              >
+                {isCancelled ? 'Anulat' : 'Anulează'}
+              </button>
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => handleDeleteBooking(b)}
+                className="adm__kcard-btn adm__kcard-btn--danger"
+                title="Șterge definitiv"
+              >
+                <FiTrash2 size={14} aria-hidden="true" />
+                Șterge
+              </button>
+            </div>
+          </div>
+        )}
+      </article>
+    );
+  };
+
+  const renderUserCard = (u, accentClass, tagClass, tagLabel) => {
+    const isBusy = busyUserId === u.id;
+    const isApproved = u.approved !== false;
+    const isAdminRole = u.role === 'admin';
+
+    return (
+      <article key={u.id} className={`adm__kcard ${accentClass}`}>
+        <div className="adm__kcard-top">
+          <div>
+            <h4 className="adm__kcard-title">{u.name || 'Utilizator fără nume'}</h4>
+            <span className={`adm__kcard-tag ${tagClass}`}>{tagLabel}</span>
+          </div>
+        </div>
+
+        <div className="adm__kcard-meta">
+          {u.email && (
+            <span className="adm__kcard-meta-item">
+              <FiMail size={13} aria-hidden="true" />
+              {u.email}
+            </span>
+          )}
+          {u.room && (
+            <span className="adm__kcard-meta-item">
+              <FiHome size={13} aria-hidden="true" />
+              Cam. {u.room}
+            </span>
+          )}
+          {u.phone && (
+            <span className="adm__kcard-meta-item">
+              <FiPhone size={13} aria-hidden="true" />
+              {u.phone}
+            </span>
+          )}
+        </div>
+
+        <div className="adm__kcard-btns">
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => handleToggleUserApproved(u)}
+            className={`adm__kcard-btn ${isApproved ? 'adm__kcard-btn--warn' : 'adm__kcard-btn--mint'}`}
+          >
+            {!isApproved && <FiCheck size={14} aria-hidden="true" />}
+            {isApproved ? 'Dezactivează' : 'Activează'}
+          </button>
+          {isApproved && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => handleToggleUserRole(u)}
+              className="adm__kcard-btn adm__kcard-btn--ghost"
+            >
+              <FiShield size={13} aria-hidden="true" />
+              {isAdminRole ? 'Remove Admin' : 'Make Admin'}
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => {
+              setStatus(null);
+              setMovingUser(u);
+            }}
+            className="adm__kcard-btn adm__kcard-btn--ghost"
+          >
+            <FiRepeat size={13} aria-hidden="true" />
+            Mută
+          </button>
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => {
+              setStatus(null);
+              setDeleteError(null);
+              setDeletingUser(u);
+            }}
+            className="adm__kcard-btn adm__kcard-btn--danger"
+          >
+            <FiTrash2 size={13} aria-hidden="true" />
+            Șterge
+          </button>
+        </div>
+      </article>
+    );
+  };
+
+  const selectSection = (sec, sub = null) => {
+    setActiveSection(sec);
+    if (sub) setBookingsSubFilter(sub);
+    setMobileSidebarOpen(false);
+  };
+
+  const openMaintModalForMachine = (machineId = '') => {
+    if (machineId) {
+      setMaintMachineIds((prev) => (prev.includes(machineId) ? prev : [...prev, machineId]));
+    }
+    setActiveSection('machines');
+    setMaintModalOpen(true);
+  };
+
+  // Grupare utilizatori pe 3 coloane Kanban
+  const pendingUsersList = filteredUsers.filter((u) => u.approved === false);
+  const standardUsersList = filteredUsers.filter((u) => u.approved !== false && u.role !== 'admin');
+  const adminUsersList = filteredUsers.filter((u) => u.approved !== false && u.role === 'admin');
+
+  // Grupare mașini pe 3 coloane Kanban
+  const activeMachinesList = machines.filter((m) => m.enabled !== false);
+  const disabledMachinesList = machines.filter((m) => m.enabled === false);
+
+  const sectionTitles = {
+    dashboard: 'Panou de Control',
+    bookings: 'Management Programări',
+    machines: 'Mașini & Mentenanță',
+    users: 'Utilizatori & Acces',
+    settings: 'Configurare Sistem',
+  };
+
+  return (
+    <div className="adm">
+      {/* Overlay mobil */}
+      {mobileSidebarOpen && (
+        <div
+          className="adm__backdrop"
+          onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
         />
+      )}
 
-        {availabilityOpen && (
-          <div className="admin-panel__accordion-body">
-            {features.machineToggle && machines.map((machine) => {
-              const isEnabled = machine.enabled !== false;
-              return (
-                <div key={machine.id} className="admin-panel__option-row">
-                  <div className="admin-panel__option-info">
-                    <MachineIcon
-                      type={machine.type}
-                      size={20}
-                      className="admin-panel__option-icon"
-                    />
-                    <div className="admin-panel__option-text">
-                      <span className="admin-panel__option-name">{machine.name}</span>
-                      <span
-                        className={`admin-panel__option-state ${
-                          isEnabled ? 'admin-panel__option-state--on' : 'admin-panel__option-state--off'
-                        }`}
-                      >
-                        {isEnabled ? 'Activat' : 'Dezactivat'}
+      {/* SIDEBAR STÂNGA */}
+      <aside className={`adm__sidebar ${mobileSidebarOpen ? 'adm__sidebar--open' : ''}`}>
+        <div className="adm__brand">
+          <Link to="/" className="adm__brand-link" aria-label="Pagina principală">
+            <Logo className="adm__brand-svg" />
+            <span className="adm__brand-name">Spălătorie</span>
+          </Link>
+          <button
+            type="button"
+            className="adm__sidebar-close"
+            onClick={() => setMobileSidebarOpen(false)}
+            aria-label="Închide meniul"
+          >
+            <FiX size={20} />
+          </button>
+        </div>
+
+        <div className="adm__workspace-box">
+          <div className="adm__workspace-label">
+            <span>Panou Administrator</span>
+            <FiSliders size={14} aria-hidden="true" />
+          </div>
+        </div>
+
+        {/* Navigare principală */}
+        <nav className="adm__nav" aria-label="Meniu administrare">
+          <button
+            type="button"
+            onClick={() => selectSection('dashboard')}
+            className={`adm__nav-item ${activeSection === 'dashboard' ? 'adm__nav-item--active' : ''}`}
+          >
+            <span className="adm__nav-item-left">
+              <FiGrid size={18} aria-hidden="true" />
+              <span>Dashboard</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectSection('machines')}
+            className={`adm__nav-item ${activeSection === 'machines' ? 'adm__nav-item--active' : ''}`}
+          >
+            <span className="adm__nav-item-left">
+              <FiTool size={18} aria-hidden="true" />
+              <span>Mașini &amp; Mentenanță</span>
+            </span>
+            <span className="adm__nav-badge">{machines.length}</span>
+          </button>
+
+          {/* Grup pliabil Programări */}
+          <div className="adm__nav-group">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection('bookings');
+                setBookingsNavOpen((o) => !o);
+              }}
+              className={`adm__nav-group-head ${
+                activeSection === 'bookings' ? 'adm__nav-group-head--active' : ''
+              }`}
+            >
+              <span className="adm__nav-item-left">
+                <FiCalendar size={18} aria-hidden="true" />
+                <span>Programări</span>
+              </span>
+              {bookingsNavOpen ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+            </button>
+
+            {bookingsNavOpen && (
+              <div className="adm__nav-sublist">
+                <button
+                  type="button"
+                  onClick={() => selectSection('bookings', 'all')}
+                  className={`adm__nav-subitem ${
+                    activeSection === 'bookings' && bookingsSubFilter === 'all'
+                      ? 'adm__nav-subitem--active'
+                      : ''
+                  }`}
+                >
+                  <span className="adm__shape adm__shape--circle-cyan" />
+                  <span>Toate</span>
+                  <span className="adm__nav-badge">{allBookings.length}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectSection('bookings', 'in_progress')}
+                  className={`adm__nav-subitem ${
+                    activeSection === 'bookings' && bookingsSubFilter === 'in_progress'
+                      ? 'adm__nav-subitem--active'
+                      : ''
+                  }`}
+                >
+                  <span className="adm__shape adm__shape--circle-mint" />
+                  <span>În desfășurare</span>
+                  <span className="adm__nav-badge">{categorizedBookings.inProgress.length}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectSection('bookings', 'upcoming')}
+                  className={`adm__nav-subitem ${
+                    activeSection === 'bookings' && bookingsSubFilter === 'upcoming'
+                      ? 'adm__nav-subitem--active'
+                      : ''
+                  }`}
+                >
+                  <span className="adm__shape adm__shape--triangle-purple" />
+                  <span>Viitoare</span>
+                  <span className="adm__nav-badge">{categorizedBookings.upcoming.length}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => selectSection('bookings', 'cancelled')}
+                  className={`adm__nav-subitem ${
+                    activeSection === 'bookings' && bookingsSubFilter === 'cancelled'
+                      ? 'adm__nav-subitem--active'
+                      : ''
+                  }`}
+                >
+                  <span className="adm__shape adm__shape--square-red" />
+                  <span>Anulate</span>
+                  <span className="adm__nav-badge">{categorizedBookings.cancelled.length}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => selectSection('users')}
+            className={`adm__nav-item ${activeSection === 'users' ? 'adm__nav-item--active' : ''}`}
+          >
+            <span className="adm__nav-item-left">
+              <FiUsers size={18} aria-hidden="true" />
+              <span>Utilizatori</span>
+            </span>
+            {features.userList && <span className="adm__nav-badge">{users.length}</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => selectSection('settings')}
+            className={`adm__nav-item ${activeSection === 'settings' ? 'adm__nav-item--active' : ''}`}
+          >
+            <span className="adm__nav-item-left">
+              <FiSliders size={18} aria-hidden="true" />
+              <span>Setări</span>
+            </span>
+            {dirty && <span className="adm__nav-dot" title="Modificări nesalvate" />}
+          </button>
+        </nav>
+
+        {/* Card Program Spălătorie în stânga-jos */}
+        <div className="adm__schedule-widget">
+          <div className="adm__schedule-widget-time">
+            <FiClock size={13} aria-hidden="true" />
+            <span>
+              {formatClock(activeDraft.openMinutes)} - {formatClock(activeDraft.closeMinutes)}
+            </span>
+          </div>
+          <p className="adm__schedule-widget-title">Program Spălătorie</p>
+          <p className="adm__schedule-widget-sub">
+            {totalSlots} intervale / zi · avans {activeDraft.maxAdvanceDays} zile
+          </p>
+          <div className="adm__schedule-widget-bar">
+            <div
+              className="adm__schedule-widget-fill"
+              style={{
+                width: `${Math.min(100, Math.round((totalSlots / 48) * 100))}%`,
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Profil administrator & buton întoarcere în aplicație */}
+        <div className="adm__profile">
+          <div className="adm__profile-avatar">
+            <FiUser size={18} aria-hidden="true" />
+          </div>
+          <div className="adm__profile-info">
+            <p className="adm__profile-name">{user?.name || 'Administrator'}</p>
+            <p className="adm__profile-email">{user?.email || ''}</p>
+          </div>
+          <Link
+            to="/"
+            className="adm__profile-exit"
+            title="Înapoi la pagina mașinilor"
+            aria-label="Înapoi la pagina mașinilor"
+          >
+            <FiArrowLeft size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </aside>
+
+      {/* CONȚINUT PRINCIPAL DREAPTA */}
+      <main className="adm__main">
+        <ActingBanner />
+
+        {/* Topbar */}
+        <header className="adm__topbar">
+          <div className="adm__topbar-left">
+            <Link to="/" className="adm__mobile-brand" aria-label="Pagina principală">
+              <Logo className="adm__mobile-logo" />
+            </Link>
+            <h1 className="adm__page-title">{sectionTitles[activeSection]}</h1>
+          </div>
+
+          <div className="adm__topbar-actions">
+            {toggleTheme && (
+              <div className="adm__theme-pill" role="group" aria-label="Comută tema">
+                <button
+                  type="button"
+                  onClick={() => theme === 'dark' && toggleTheme()}
+                  className={`adm__theme-pill-btn ${
+                    theme !== 'dark' ? 'adm__theme-pill-btn--active' : ''
+                  }`}
+                  aria-label="Tema luminoasă"
+                  title="Tema luminoasă"
+                >
+                  <FiSun size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => theme !== 'dark' && toggleTheme()}
+                  className={`adm__theme-pill-btn ${
+                    theme === 'dark' ? 'adm__theme-pill-btn--active' : ''
+                  }`}
+                  aria-label="Tema întunecată"
+                  title="Tema întunecată"
+                >
+                  <FiMoon size={16} />
+                </button>
+              </div>
+            )}
+            <Link to="/" className="adm__back-link">
+              <FiArrowLeft size={16} aria-hidden="true" />
+              <span>Înapoi la aplicație</span>
+            </Link>
+          </div>
+        </header>
+
+        {/* Notificare status / eroare */}
+        {(status || error) && (
+          <div className="adm__alerts">
+            {error && (
+              <div className="adm__alert adm__alert--error">
+                <FiAlertCircle size={16} />
+                <span>{error}</span>
+              </div>
+            )}
+            {status && (
+              <div className={`adm__alert adm__alert--${status.type}`} role="status">
+                <span>
+                  {status.type === 'ok' ? '✓ ' : ''}
+                  {status.text}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setStatus(null)}
+                  className="adm__alert-close"
+                  aria-label="Închide notificarea"
+                >
+                  <FiX size={15} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ============================================================
+            SECȚIUNEA 1: DASHBOARD (Statistici + Inele + Board Kanban)
+            ============================================================ */}
+        {activeSection === 'dashboard' && (
+          <div className="adm__content">
+            <div className="adm__hero-grid">
+              <section className="adm__stats-card">
+                <h2 className="adm__card-heading">Statistici spălătorie</h2>
+
+                <div className="adm__stats-grid">
+                  <div className="adm__stat-item">
+                    <div className="adm__stat-top">
+                      <span className="adm__stat-circle adm__stat-circle--cyan">
+                        <FiCalendar size={18} />
                       </span>
+                      <strong className="adm__stat-num">{stats.recentTotal}</strong>
+                    </div>
+                    <div className="adm__stat-info">
+                      <p className="adm__stat-value">{stats.recentTotal} Programări</p>
+                      <p className="adm__stat-sub">Programări (7 zile)</p>
                     </div>
                   </div>
 
-                  <ToggleSwitch
-                    checked={isEnabled}
-                    disabled={togglingMachineId === machine.id}
-                    label={`${isEnabled ? 'Dezactivează' : 'Activează'} ${machine.name}`}
-                    onChange={() => handleToggleMachine(machine)}
-                  />
-                </div>
-              );
-            })}
+                  <div className="adm__stat-item">
+                    <div className="adm__stat-top">
+                      <span className="adm__stat-circle adm__stat-circle--purple">
+                        <FiCheck size={18} />
+                      </span>
+                      <strong className="adm__stat-num">{stats.recentDone}</strong>
+                    </div>
+                    <div className="adm__stat-info">
+                      <p className="adm__stat-value">{stats.recentDone} Finalizate</p>
+                      <p className="adm__stat-sub">Finalizate (7 zile)</p>
+                    </div>
+                  </div>
 
-            {features.blockPastSlotsToggle && (
-            <div className="admin-panel__option-row">
-              <div className="admin-panel__option-info">
-                <FiClock size={20} aria-hidden="true" className="admin-panel__option-icon" />
-                <div className="admin-panel__option-text">
-                  <span className="admin-panel__option-name">Blocare ore trecute</span>
-                  <span
-                    className={`admin-panel__option-state ${
-                      activeDraft.blockPastSlots ? 'admin-panel__option-state--on' : 'admin-panel__option-state--off'
-                    }`}
-                  >
-                    {activeDraft.blockPastSlots ? 'Activată' : 'Dezactivată'}
-                  </span>
-                </div>
-              </div>
+                  <div className="adm__stat-item">
+                    <div className="adm__stat-top">
+                      <span className="adm__stat-circle adm__stat-circle--mint">
+                        <FiTool size={18} />
+                      </span>
+                      <strong className="adm__stat-num">
+                        {features.maintenanceList ? stats.maintCount : machines.length}
+                      </strong>
+                    </div>
+                    <div className="adm__stat-info">
+                      <p className="adm__stat-value">
+                        {features.maintenanceList ? `${stats.maintCount} Mentenanțe` : `${machines.length} Aparate`}
+                      </p>
+                      <p className="adm__stat-sub">
+                        {features.maintenanceList ? 'Intervale mentenanță' : 'Echipamente active'}
+                      </p>
+                    </div>
+                  </div>
 
-              <ToggleSwitch
-                checked={activeDraft.blockPastSlots}
-                disabled={saving}
-                label="Comută blocarea orelor trecute"
-                onChange={handleToggleBlockPast}
-              />
+                  <div className="adm__stat-item">
+                    <div className="adm__stat-top">
+                      <span className="adm__stat-circle adm__stat-circle--pink">
+                        <FiPlus size={18} />
+                      </span>
+                      <strong className="adm__stat-num">{stats.pendingUsers}</strong>
+                    </div>
+                    <div className="adm__stat-info">
+                      <p className="adm__stat-value">{stats.pendingUsers} Conturi</p>
+                      <p className="adm__stat-sub">Conturi în așteptare</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="adm__progress-card">
+                <h2 className="adm__card-heading">Disponibilitate sistem</h2>
+
+                <div className="adm__progress-body">
+                  <ul className="adm__progress-legend">
+                    {stats.rings.map((ring) => (
+                      <li key={ring.label} className="adm__progress-legend-item">
+                        <span className="adm__progress-legend-label">
+                          <span
+                            className="adm__progress-dot"
+                            style={{ backgroundColor: ring.color }}
+                          />
+                          {ring.label}
+                        </span>
+                        <strong className="adm__progress-legend-val">{ring.percent}%</strong>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <ConcentricRings items={stats.rings} />
+                </div>
+              </section>
             </div>
-            )}
 
-            {/* Zile maxime de programare în avans */}
-            <div className="admin-panel__option-row">
-              <div className="admin-panel__option-info">
-                <FiCalendar size={20} aria-hidden="true" className="admin-panel__option-icon" />
-                <div className="admin-panel__option-text">
-                  <span className="admin-panel__option-name">Zile maxime de programare în avans</span>
-                  <span className="admin-panel__option-state">
-                    până pe {maxDateLabel}
-                  </span>
-                </div>
-              </div>
-
-              <div className="admin-panel__advance-controls">
-                <input
-                  type="number"
-                  min={1}
-                  max={90}
-                  aria-label="Zile maxime de programare în avans"
-                  value={activeDraft.maxAdvanceDays}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value, 10);
-                    patch({ maxAdvanceDays: Number.isNaN(val) ? 1 : Math.max(1, Math.min(90, val)) });
-                  }}
-                  className="admin-panel__days-input"
-                />
+            {/* Selector mobil */}
+            <div className="adm__mobile-section-bar">
+              <h2 className="adm__mobile-section-title">Programări</h2>
+              <div className="adm__mobile-seg" role="tablist">
                 <button
                   type="button"
-                  onClick={handleSave}
-                  disabled={!dirty || !!error || saving}
-                  className="admin-panel__inline-save"
+                  role="tab"
+                  aria-selected={dashMobileCol === 'upcoming'}
+                  onClick={() => setDashMobileCol('upcoming')}
+                  className={`adm__mobile-seg-btn ${
+                    dashMobileCol === 'upcoming' ? 'adm__mobile-seg-btn--active' : ''
+                  }`}
                 >
-                  Salvează
+                  Viitoare ({categorizedBookings.upcoming.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dashMobileCol === 'in_progress'}
+                  onClick={() => setDashMobileCol('in_progress')}
+                  className={`adm__mobile-seg-btn ${
+                    dashMobileCol === 'in_progress' ? 'adm__mobile-seg-btn--active' : ''
+                  }`}
+                >
+                  În curs ({categorizedBookings.inProgress.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={dashMobileCol === 'completed'}
+                  onClick={() => setDashMobileCol('completed')}
+                  className={`adm__mobile-seg-btn ${
+                    dashMobileCol === 'completed' ? 'adm__mobile-seg-btn--active' : ''
+                  }`}
+                >
+                  Final ({categorizedBookings.completed.length})
                 </button>
               </div>
             </div>
+
+            {/* Board Kanban pe 3 coloane */}
+            <div className="adm__kanban">
+              <div
+                className={`adm__kanban-col ${
+                  dashMobileCol !== 'upcoming' ? 'adm__kanban-col--mobile-hidden' : ''
+                }`}
+              >
+                <div className="adm__kanban-head">
+                  <span className="adm__shape adm__shape--triangle-purple" />
+                  <h3 className="adm__kanban-title">Viitoare</h3>
+                  <span className="adm__kanban-count">{categorizedBookings.upcoming.length}</span>
+                </div>
+
+                <div className="adm__kanban-list">
+                  {categorizedBookings.upcoming.length === 0 ? (
+                    <div className="adm__kanban-empty">Nicio programare viitoare.</div>
+                  ) : (
+                    categorizedBookings.upcoming
+                      .slice(0, 6)
+                      .map((b) => renderBookingCard(b, 'adm__kcard--purple'))
+                  )}
+                </div>
+              </div>
+
+              <div
+                className={`adm__kanban-col ${
+                  dashMobileCol !== 'in_progress' ? 'adm__kanban-col--mobile-hidden' : ''
+                }`}
+              >
+                <div className="adm__kanban-head">
+                  <span className="adm__shape adm__shape--circle-cyan" />
+                  <h3 className="adm__kanban-title">În desfășurare</h3>
+                  <span className="adm__kanban-count">{categorizedBookings.inProgress.length}</span>
+                </div>
+
+                <div className="adm__kanban-list">
+                  {categorizedBookings.inProgress.length === 0 ? (
+                    <div className="adm__kanban-empty">Nicio mașină nu rulează în acest moment.</div>
+                  ) : (
+                    categorizedBookings.inProgress
+                      .slice(0, 6)
+                      .map((b) => renderBookingCard(b, 'adm__kcard--cyan'))
+                  )}
+                </div>
+              </div>
+
+              <div
+                className={`adm__kanban-col ${
+                  dashMobileCol !== 'completed' ? 'adm__kanban-col--mobile-hidden' : ''
+                }`}
+              >
+                <div className="adm__kanban-head">
+                  <span className="adm__shape adm__shape--star-mint" />
+                  <h3 className="adm__kanban-title">Finalizate</h3>
+                  <span className="adm__kanban-count">{categorizedBookings.completed.length}</span>
+                </div>
+
+                <div className="adm__kanban-list">
+                  {categorizedBookings.completed.length === 0 ? (
+                    <div className="adm__kanban-empty">Nicio programare finalizată recent.</div>
+                  ) : (
+                    categorizedBookings.completed
+                      .slice(0, 6)
+                      .map((b) => renderBookingCard(b, 'adm__kcard--mint'))
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         )}
-      </section>
 
-      {features.maintenance && (
-      <section className="admin-panel__accordion">
-        <AccordionHeader
-          icon={FiTool}
-          title="Mentenanță"
-          open={maintenanceOpen}
-          onToggle={() => setMaintenanceOpen((o) => !o)}
-        />
-
-        {maintenanceOpen && (
-          <div className="admin-panel__accordion-body admin-panel__maint-body">
-            <h3 className="admin-panel__maint-heading">Adaugă interval mentenanță</h3>
-
-            <div className="admin-panel__maint-form-row admin-panel__maint-form-row--dates">
-              <div className="admin-panel__field">
-                <label htmlFor="maint-start-date" className="admin-panel__label">
-                  DATA START
-                </label>
+        {/* ============================================================
+            SECȚIUNEA 2: PROGRAMĂRI (Filtre + Căutare + Kanban / Listă)
+            ============================================================ */}
+        {activeSection === 'bookings' && (
+          <div className="adm__content">
+            <div className="adm__toolbar">
+              <div className="adm__search-box">
+                <FiSearch size={16} className="adm__search-icon" />
                 <input
-                  id="maint-start-date"
-                  type="date"
-                  value={maintStartDate}
-                  onChange={(e) => {
-                    setMaintStartDate(e.target.value);
-                    if (maintEndDate && e.target.value && maintEndDate < e.target.value) {
-                      setMaintEndDate(e.target.value);
-                    }
-                  }}
-                  className="admin-panel__input"
+                  type="text"
+                  placeholder="Caută programare (nume, cameră, mașină, dată, motiv)..."
+                  value={bookingSearch}
+                  onChange={(e) => setBookingSearch(e.target.value)}
+                  className="adm__search-input"
                 />
               </div>
 
-              <div className="admin-panel__field">
-                <label htmlFor="maint-end-date" className="admin-panel__label">
-                  DATA SFÂRȘIT (OPȚIONAL)
-                </label>
-                <input
-                  id="maint-end-date"
-                  type="date"
-                  min={maintStartDate || undefined}
-                  value={maintEndDate}
-                  onChange={(e) => setMaintEndDate(e.target.value)}
-                  className="admin-panel__input"
-                />
-              </div>
-
-            </div>
-
-            <div className="admin-panel__maint-slots-header">
-              <span className="admin-panel__maint-slots-label">Aparate:</span>
-            </div>
-
-            <div className="admin-panel__maint-slots-grid">
-              {machines.map((m) => {
-                const selected = maintMachineIds.includes(m.id);
-                return (
+              <div className="adm__filter-pills">
+                {[
+                  { id: 'all', label: 'Toate', count: allBookings.length },
+                  { id: 'in_progress', label: 'În curs', count: categorizedBookings.inProgress.length },
+                  { id: 'upcoming', label: 'Viitoare', count: categorizedBookings.upcoming.length },
+                  { id: 'cancelled', label: 'Anulate', count: categorizedBookings.cancelled.length },
+                ].map((tab) => (
                   <button
-                    key={m.id}
+                    key={tab.id}
                     type="button"
-                    aria-pressed={selected}
-                    onClick={() =>
-                      setMaintMachineIds((prev) =>
-                        prev.includes(m.id) ? prev.filter((id) => id !== m.id) : [...prev, m.id]
+                    onClick={() => setBookingsSubFilter(tab.id)}
+                    className={`adm__pill ${bookingsSubFilter === tab.id ? 'adm__pill--active' : ''}`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="adm__pill-count">{tab.count}</span>
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setOnlyConsecutive((v) => !v)}
+                  className={`adm__pill ${onlyConsecutive ? 'adm__pill--active' : ''}`}
+                >
+                  <span>Consecutive</span>
+                  <span className="adm__pill-count">{consecutiveIds.size}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSortDesc((d) => !d)}
+                  className="adm__pill"
+                  title="Schimbă ordinea cronologică"
+                >
+                  Data {sortDesc ? '↓' : '↑'}
+                </button>
+              </div>
+            </div>
+
+            {bookingsSubFilter === 'all' && !bookingSearch.trim() && !onlyConsecutive ? (
+              <div className="adm__kanban">
+                <div className="adm__kanban-col">
+                  <div className="adm__kanban-head">
+                    <span className="adm__shape adm__shape--triangle-purple" />
+                    <h3 className="adm__kanban-title">Viitoare</h3>
+                    <span className="adm__kanban-count">{categorizedBookings.upcoming.length}</span>
+                  </div>
+                  <div className="adm__kanban-list">
+                    {categorizedBookings.upcoming.length === 0 ? (
+                      <div className="adm__kanban-empty">Nicio programare viitoare.</div>
+                    ) : (
+                      categorizedBookings.upcoming.map((b) =>
+                        renderBookingCard(b, 'adm__kcard--purple')
                       )
-                    }
-                    className={`admin-panel__maint-slot ${
-                      selected ? 'admin-panel__maint-slot--selected' : ''
-                    }`}
-                  >
-                    {m.id}
-                  </button>
-                );
-              })}
-            </div>
+                    )}
+                  </div>
+                </div>
 
-            <div className="admin-panel__maint-slots-header">
-              <span className="admin-panel__maint-slots-label">Alege intervalul:</span>
-              <button
-                type="button"
-                onClick={handleSelectAllMaintSlots}
-                className="admin-panel__maint-select-all"
-              >
-                {allMaintSelected ? 'Deselectează tot' : 'Selectează toată ziua'}
-              </button>
-            </div>
-            <p className="admin-panel__maint-hint">
-              {!maintRange
-                ? 'Apasă ora de început, apoi ora de final.'
-                : `Interval ales: ${formatClock(maintRange.startMinutes)} – ${formatClock(maintRange.endMinutes)}${
-                  maintSelectedTimes.length === 1 ? '. Apasă altă oră ca să îl extinzi.' : ''
-                }`}
-            </p>
+                <div className="adm__kanban-col">
+                  <div className="adm__kanban-head">
+                    <span className="adm__shape adm__shape--circle-cyan" />
+                    <h3 className="adm__kanban-title">În desfășurare</h3>
+                    <span className="adm__kanban-count">{categorizedBookings.inProgress.length}</span>
+                  </div>
+                  <div className="adm__kanban-list">
+                    {categorizedBookings.inProgress.length === 0 ? (
+                      <div className="adm__kanban-empty">Nicio programare în desfășurare.</div>
+                    ) : (
+                      categorizedBookings.inProgress.map((b) =>
+                        renderBookingCard(b, 'adm__kcard--cyan')
+                      )
+                    )}
+                  </div>
+                </div>
 
-            <div className="admin-panel__maint-slots-grid">
-              {maintTimeOptions.map((m) => {
-                const selected = maintSelectedTimes.includes(m);
-                return (
-                  <button
-                    key={m}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => toggleMaintTime(m)}
-                    className={`admin-panel__maint-slot ${
-                      selected ? 'admin-panel__maint-slot--selected' : ''
-                    }`}
-                  >
-                    {formatClock(m)}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="admin-panel__field admin-panel__maint-motiv">
-              <label htmlFor="maint-motiv" className="admin-panel__label">
-                MOTIV
-              </label>
-              <textarea
-                id="maint-motiv"
-                rows={3}
-                maxLength={500}
-                value={maintMotiv}
-                onChange={(e) => setMaintMotiv(e.target.value)}
-                placeholder="De exemplu: înlocuirea pompei de evacuare"
-                className="admin-panel__input admin-panel__textarea"
-              />
-            </div>
-
-            <label className="admin-panel__checkbox-label admin-panel__maint-email">
-              <input
-                type="checkbox"
-                checked={maintSendEmail}
-                onChange={(e) => setMaintSendEmail(e.target.checked)}
-              />
-              <span>Anunță pe email toți studenții aprobați din cămin</span>
-            </label>
-
-            <div className="admin-panel__maint-submit-row">
-              <button
-                type="button"
-                onClick={handleAddMaintenance}
-                disabled={addingMaint || maintMachineIds.length === 0 || !maintStartDate || maintSelectedTimes.length === 0}
-                className="admin-panel__maint-add-btn"
-              >
-                {addingMaint ? 'Se adaugă...' : 'Adaugă Mentenanță'}
-              </button>
-            </div>
-
-            {features.maintenanceList && (
-            <>
-            <h3 className="admin-panel__maint-heading admin-panel__maint-heading--table">
-              Intervale de mentenanță
-            </h3>
-
-            <div className="admin-panel__table-wrap">
-              <table className="admin-panel__table">
-                <thead>
-                  <tr>
-                    <th>DATA</th>
-                    <th>MAȘINA</th>
-                    <th>INTERVAL</th>
-                    <th className="admin-panel__th-actions">ACȚIUNI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {maintenances.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="admin-panel__table-empty">
-                        Nu există intervale de mentenanță configurate.
-                      </td>
-                    </tr>
-                  ) : (
-                    maintenances.map((item) => (
-                      <tr key={item.id}>
-                        <td>{formatMaintDateRange(item.startDate, item.endDate)}</td>
-                        <td>{machinesMap[item.machineId]?.name ?? item.machineId}</td>
-                        <td>
-                          {formatClock(item.startMinutes)} - {formatClock(item.endMinutes)}
-                        </td>
-                        <td className="admin-panel__td-actions">
-                          <button
-                            type="button"
-                            disabled={deletingMaintId === item.id}
-                            onClick={() => handleDeleteMaintenance(item.id)}
-                            className="admin-panel__btn-danger"
-                          >
-                            Șterge
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-            </>
+                <div className="adm__kanban-col">
+                  <div className="adm__kanban-head">
+                    <span className="adm__shape adm__shape--star-mint" />
+                    <h3 className="adm__kanban-title">Finalizate &amp; Anulate</h3>
+                    <span className="adm__kanban-count">
+                      {categorizedBookings.completed.length + categorizedBookings.cancelled.length}
+                    </span>
+                  </div>
+                  <div className="adm__kanban-list">
+                    {categorizedBookings.completed.length === 0 &&
+                    categorizedBookings.cancelled.length === 0 ? (
+                      <div className="adm__kanban-empty">Nicio programare în istoric.</div>
+                    ) : (
+                      [...categorizedBookings.completed, ...categorizedBookings.cancelled].map(
+                        (b) => renderBookingCard(b, 'adm__kcard--mint')
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="adm__cards-grid">
+                {filteredBookings.length === 0 ? (
+                  <div className="adm__kanban-empty">
+                    Nu există programări care să corespundă criteriilor selectate.
+                  </div>
+                ) : (
+                  filteredBookings.map((b) => renderBookingCard(b, 'adm__kcard--cyan'))
+                )}
+              </div>
             )}
           </div>
         )}
-      </section>
-      )}
 
-      <section className="admin-panel__accordion">
-        <AccordionHeader
-          icon={FiUser}
-          title={features.userList ? `Utilizatori (${filteredUsers.length})` : 'Utilizatori'}
-          open={usersOpen}
-          onToggle={() => setUsersOpen((o) => !o)}
-        />
+        {/* ============================================================
+            SECȚIUNEA 3: MAȘINI & MENTENANȚĂ
+            ============================================================ */}
+        {activeSection === 'machines' && (
+          <div className="adm__content">
+            {/* Formular pliabil pentru adăugare mentenanță */}
+            {features.maintenance && maintModalOpen && (
+              <section className="adm__panel-card">
+                <div className="adm__panel-card-head">
+                  <h3 className="adm__card-heading">Adaugă interval de mentenanță</h3>
+                  <button
+                    type="button"
+                    onClick={() => setMaintModalOpen(false)}
+                    className="adm__icon-btn"
+                    aria-label="Închide formularul"
+                  >
+                    <FiX size={18} />
+                  </button>
+                </div>
 
-        {usersOpen && (
-          <div className="admin-panel__accordion-body admin-panel__users-body">
+                <div className="adm__two-cols">
+                  <div className="adm__field">
+                    <label htmlFor="maint-start-date" className="adm__label">
+                      DATA START
+                    </label>
+                    <input
+                      id="maint-start-date"
+                      type="date"
+                      value={maintStartDate}
+                      onChange={(e) => {
+                        setMaintStartDate(e.target.value);
+                        if (maintEndDate && e.target.value && maintEndDate < e.target.value) {
+                          setMaintEndDate(e.target.value);
+                        }
+                      }}
+                      className="adm__input"
+                    />
+                  </div>
+
+                  <div className="adm__field">
+                    <label htmlFor="maint-end-date" className="adm__label">
+                      DATA SFÂRȘIT (OPȚIONAL)
+                    </label>
+                    <input
+                      id="maint-end-date"
+                      type="date"
+                      min={maintStartDate || undefined}
+                      value={maintEndDate}
+                      onChange={(e) => setMaintEndDate(e.target.value)}
+                      className="adm__input"
+                    />
+                  </div>
+                </div>
+
+                <div className="adm__maint-slots-bar">
+                  <span className="adm__maint-slots-label">Aparate afectate:</span>
+                </div>
+
+                <div className="adm__maint-slots-grid">
+                  {machines.map((m) => {
+                    const selected = maintMachineIds.includes(m.id);
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setMaintMachineIds((prev) =>
+                            prev.includes(m.id) ? prev.filter((id) => id !== m.id) : [...prev, m.id]
+                          )
+                        }
+                        className={`adm__maint-slot ${selected ? 'adm__maint-slot--selected' : ''}`}
+                      >
+                        {m.id}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="adm__maint-slots-bar">
+                  <span className="adm__maint-slots-label">
+                    Alege intervalul orar:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSelectAllMaintSlots}
+                    className="adm__pill"
+                  >
+                    {allMaintSelected ? 'Deselectează tot' : 'Selectează toată ziua'}
+                  </button>
+                </div>
+
+                <p className="adm__maint-hint">
+                  {!maintRange
+                    ? 'Apasă ora de început, apoi ora de final.'
+                    : `Interval ales: ${formatClock(maintRange.startMinutes)} – ${formatClock(maintRange.endMinutes)}${
+                      maintSelectedTimes.length === 1 ? '. Apasă altă oră ca să îl extinzi.' : ''
+                    }`}
+                </p>
+
+                <div className="adm__maint-slots-grid">
+                  {maintTimeOptions.map((m) => {
+                    const selected = maintSelectedTimes.includes(m);
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleMaintTime(m)}
+                        className={`adm__maint-slot ${selected ? 'adm__maint-slot--selected' : ''}`}
+                      >
+                        {formatClock(m)}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="adm__field">
+                  <label htmlFor="maint-motiv" className="adm__label">
+                    MOTIV (6–500 CARACTERE)
+                  </label>
+                  <textarea
+                    id="maint-motiv"
+                    rows={3}
+                    maxLength={500}
+                    value={maintMotiv}
+                    onChange={(e) => setMaintMotiv(e.target.value)}
+                    placeholder="De exemplu: înlocuirea pompei de evacuare"
+                    className="adm__input adm__textarea"
+                  />
+                </div>
+
+                <label className="adm__checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={maintSendEmail}
+                    onChange={(e) => setMaintSendEmail(e.target.checked)}
+                  />
+                  <span>Anunță pe email toți studenții aprobați din cămin</span>
+                </label>
+
+                <div className="adm__panel-card-foot">
+                  <button
+                    type="button"
+                    onClick={() => setMaintModalOpen(false)}
+                    className="adm__btn adm__btn--ghost"
+                  >
+                    Anulează
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAddMaintenance}
+                    disabled={
+                      addingMaint ||
+                      maintMachineIds.length === 0 ||
+                      !maintStartDate ||
+                      maintSelectedTimes.length === 0
+                    }
+                    className="adm__btn adm__btn--primary"
+                  >
+                    {addingMaint ? 'Se adaugă...' : 'Salvează Mentenanța'}
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {/* Selector mobil */}
+            <div className="adm__mobile-section-bar">
+              <h2 className="adm__mobile-section-title">Echipamente</h2>
+              <div className="adm__mobile-seg" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={machinesMobileCol === 'active'}
+                  onClick={() => setMachinesMobileCol('active')}
+                  className={`adm__mobile-seg-btn ${
+                    machinesMobileCol === 'active' ? 'adm__mobile-seg-btn--active' : ''
+                  }`}
+                >
+                  Active ({activeMachinesList.length})
+                </button>
+                {features.maintenance && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={machinesMobileCol === 'maint'}
+                    onClick={() => setMachinesMobileCol('maint')}
+                    className={`adm__mobile-seg-btn ${
+                      machinesMobileCol === 'maint' ? 'adm__mobile-seg-btn--active' : ''
+                    }`}
+                  >
+                    Mentenanță ({maintenances.length})
+                  </button>
+                )}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={machinesMobileCol === 'stopped'}
+                  onClick={() => setMachinesMobileCol('stopped')}
+                  className={`adm__mobile-seg-btn ${
+                    machinesMobileCol === 'stopped' ? 'adm__mobile-seg-btn--active' : ''
+                  }`}
+                >
+                  Oprite ({disabledMachinesList.length})
+                </button>
+              </div>
+            </div>
+
+            <div className="adm__kanban">
+              {/* Coloana 1: Echipamente Active */}
+              <div
+                className={`adm__kanban-col ${
+                  machinesMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''
+                }`}
+              >
+                <div className="adm__kanban-head">
+                  <span className="adm__shape adm__shape--circle-mint" />
+                  <h3 className="adm__kanban-title">Mașini Active</h3>
+                  <span className="adm__kanban-count">{activeMachinesList.length}</span>
+                </div>
+
+                <div className="adm__kanban-list">
+                  {activeMachinesList.length === 0 ? (
+                    <div className="adm__kanban-empty">Nicio mașină activă.</div>
+                  ) : (
+                    activeMachinesList.map((m) => {
+                      const isDryer = m.type === 'dryer';
+                      return (
+                        <article key={m.id} className="adm__kcard adm__kcard--mint">
+                          <div className="adm__kcard-top">
+                            <div className="adm__kcard-machine-head">
+                              <span className="adm__kcard-icon">
+                                <MachineIcon type={m.type} size={20} />
+                              </span>
+                              <div>
+                                <h4 className="adm__kcard-title">{m.name}</h4>
+                                <span
+                                  className={`adm__kcard-tag ${
+                                    isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'
+                                  }`}
+                                >
+                                  {isDryer ? 'Uscător' : 'Mașină de spălat'}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="adm__kcard-desc">
+                            Disponibilă în calendarul de rezervări pentru toți studenții.
+                          </p>
+
+                          {(features.machineToggle || features.maintenance) && (
+                            <div className="adm__kcard-btns">
+                              {features.machineToggle && (
+                                <button
+                                  type="button"
+                                  disabled={togglingMachineId === m.id}
+                                  onClick={() => handleToggleMachine(m)}
+                                  className="adm__kcard-btn adm__kcard-btn--danger"
+                                >
+                                  Dezactivează {isDryer ? 'uscătorul' : 'mașina'}
+                                </button>
+                              )}
+                              {features.maintenance && (
+                                <button
+                                  type="button"
+                                  onClick={() => openMaintModalForMachine(m.id)}
+                                  className="adm__kcard-btn adm__kcard-btn--ghost"
+                                >
+                                  <FiTool size={13} />
+                                  Mentenanță
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* Coloana 2: Intervale Mentenanță */}
+              {features.maintenance && (
+                <div
+                  className={`adm__kanban-col ${
+                    machinesMobileCol !== 'maint' ? 'adm__kanban-col--mobile-hidden' : ''
+                  }`}
+                >
+                  <div className="adm__kanban-head">
+                    <span className="adm__shape adm__shape--triangle-purple" />
+                    <h3 className="adm__kanban-title">Intervale Mentenanță</h3>
+                    {features.maintenanceList && (
+                      <span className="adm__kanban-count">{maintenances.length}</span>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setMaintModalOpen((o) => !o)}
+                    className="adm__kanban-add"
+                  >
+                    <FiPlus size={16} />
+                    <span>Adaugă interval mentenanță</span>
+                  </button>
+
+                  <div className="adm__kanban-list">
+                    {!features.maintenanceList ? (
+                      <div className="adm__kanban-empty">
+                        Poți adăuga intervale de mentenanță din butonul de mai sus. Programările noi peste interval vor fi blocate automat.
+                      </div>
+                    ) : maintenances.length === 0 ? (
+                      <div className="adm__kanban-empty">
+                        Nu există intervale de mentenanță. Apasă pe + pentru a adăuga.
+                      </div>
+                    ) : (
+                      maintenances.map((item) => {
+                        const machineName = machinesMap[item.machineId]?.name ?? item.machineId;
+                        return (
+                          <article key={item.id} className="adm__kcard adm__kcard--purple">
+                            <div className="adm__kcard-top">
+                              <div>
+                                <h4 className="adm__kcard-title">{machineName}</h4>
+                                <span className="adm__kcard-tag adm__kcard-tag--purple">
+                                  Mentenanță programată
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                disabled={deletingMaintId === item.id}
+                                onClick={() => handleDeleteMaintenance(item.id)}
+                                className="adm__kcard-btn adm__kcard-btn--danger"
+                              >
+                                <FiTrash2 size={13} />
+                                Șterge
+                              </button>
+                            </div>
+
+                            <p className="adm__kcard-desc">
+                              Perioada: <strong>{formatMaintDateRange(item.startDate, item.endDate)}</strong>
+                            </p>
+
+                            <div className="adm__kcard-meta">
+                              <span className="adm__kcard-meta-item">
+                                <FiClock size={14} />
+                                {formatClock(item.startMinutes)} – {formatClock(item.endMinutes)}
+                              </span>
+                            </div>
+                          </article>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Coloana 3: Mașini Dezactivate / Oprite */}
+              <div
+                className={`adm__kanban-col ${
+                  machinesMobileCol !== 'stopped' ? 'adm__kanban-col--mobile-hidden' : ''
+                }`}
+              >
+                <div className="adm__kanban-head">
+                  <span className="adm__shape adm__shape--square-red" />
+                  <h3 className="adm__kanban-title">Mașini Oprite</h3>
+                  <span className="adm__kanban-count">{disabledMachinesList.length}</span>
+                </div>
+
+                <div className="adm__kanban-list">
+                  {disabledMachinesList.length === 0 ? (
+                    <div className="adm__kanban-empty">
+                      Toate mașinile sunt funcționale în acest moment.
+                    </div>
+                  ) : (
+                    disabledMachinesList.map((m) => (
+                      <article key={m.id} className="adm__kcard adm__kcard--stopped">
+                        <div className="adm__kcard-top">
+                          <div className="adm__kcard-machine-head">
+                            <span className="adm__kcard-icon">
+                              <MachineIcon type={m.type} size={20} />
+                            </span>
+                            <div>
+                              <h4 className="adm__kcard-title">{m.name}</h4>
+                              <span className="adm__kcard-tag adm__kcard-tag--red">
+                                Dezactivată
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="adm__kcard-desc">
+                          Oprită temporar. Nu se pot efectua rezervări noi pe această mașină.
+                        </p>
+
+                        {(features.machineToggle || features.maintenance) && (
+                          <div className="adm__kcard-btns">
+                            {features.machineToggle && (
+                              <button
+                                type="button"
+                                disabled={togglingMachineId === m.id}
+                                onClick={() => handleToggleMachine(m)}
+                                className="adm__kcard-btn adm__kcard-btn--mint"
+                              >
+                                <FiCheck size={14} />
+                                Activează {m.type === 'dryer' ? 'uscătorul' : 'mașina'}
+                              </button>
+                            )}
+                            {features.maintenance && (
+                              <button
+                                type="button"
+                                onClick={() => openMaintModalForMachine(m.id)}
+                                className="adm__kcard-btn adm__kcard-btn--ghost"
+                              >
+                                <FiTool size={13} />
+                                Mentenanță
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </article>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
+            SECȚIUNEA 4: UTILIZATORI (Kanban 3 coloane / fallback email)
+            ============================================================ */}
+        {activeSection === 'users' && (
+          <div className="adm__content">
             {!features.userList ? (
-              <div className="admin-panel__user-email">
-                <p className="admin-panel__card-desc">
+              <section className="adm__panel-card">
+                <h3 className="adm__card-heading">Gestionare rapidă după email</h3>
+                <p className="adm__card-sub">
                   Aprobă, dezactivează sau schimbă rolul unui utilizator din căminul tău după adresa de email.
                 </p>
-                <input
-                  type="email"
-                  placeholder="email@exemplu.ro"
-                  value={userEmail}
-                  onChange={(e) => setUserEmail(e.target.value)}
-                  className="admin-panel__search-input"
-                  aria-label="Emailul utilizatorului"
-                />
-                <div className="admin-panel__booking-actions">
+                <div className="adm__field">
+                  <input
+                    type="email"
+                    placeholder="email@exemplu.ro"
+                    value={userEmail}
+                    onChange={(e) => setUserEmail(e.target.value)}
+                    className="adm__input"
+                    aria-label="Emailul utilizatorului"
+                  />
+                </div>
+                <div className="adm__kcard-btns">
                   <button
                     type="button"
                     disabled={!userEmailValid || Boolean(busyUserId)}
                     onClick={() => handleUserByEmail('approve')}
-                    className="admin-panel__btn-user-status admin-panel__btn-user-status--activate"
+                    className="adm__kcard-btn adm__kcard-btn--mint"
                   >
                     Aprobă
                   </button>
@@ -1117,7 +2165,7 @@ const AdminPanel = () => {
                     type="button"
                     disabled={!userEmailValid || Boolean(busyUserId)}
                     onClick={() => handleUserByEmail('disable')}
-                    className="admin-panel__btn-user-status admin-panel__btn-user-status--deactivate"
+                    className="adm__kcard-btn adm__kcard-btn--danger"
                   >
                     Dezactivează
                   </button>
@@ -1125,7 +2173,7 @@ const AdminPanel = () => {
                     type="button"
                     disabled={!userEmailValid || Boolean(busyUserId)}
                     onClick={() => handleUserByEmail('admin')}
-                    className="admin-panel__btn-user-role"
+                    className="adm__kcard-btn adm__kcard-btn--ghost"
                   >
                     Fă admin
                   </button>
@@ -1133,520 +2181,474 @@ const AdminPanel = () => {
                     type="button"
                     disabled={!userEmailValid || Boolean(busyUserId)}
                     onClick={() => handleUserByEmail('user')}
-                    className="admin-panel__btn-user-role admin-panel__btn-user-role--demote"
+                    className="adm__kcard-btn adm__kcard-btn--warn"
                   >
                     Fă user
                   </button>
                 </div>
-              </div>
+              </section>
             ) : (
-            <>
-            <div className="admin-panel__users-search-wrap">
-              <FiSearch size={16} aria-hidden="true" className="admin-panel__users-search-icon" />
-              <input
-                type="text"
-                placeholder="Caută utilizatori..."
-                value={userSearch}
-                onChange={(e) => setUserSearch(e.target.value)}
-                className="admin-panel__users-search-input"
-              />
-            </div>
+              <>
+                <div className="adm__toolbar">
+                  <div className="adm__search-box">
+                    <FiSearch size={16} className="adm__search-icon" />
+                    <input
+                      type="text"
+                      placeholder="Caută utilizator după nume, email, cameră sau telefon..."
+                      value={userSearch}
+                      onChange={(e) => setUserSearch(e.target.value)}
+                      className="adm__search-input"
+                    />
+                  </div>
+                </div>
 
-            <div className="admin-panel__table-wrap">
-              <table className="admin-panel__table admin-panel__table--users">
-                <thead>
-                  <tr>
-                    <th>NUME</th>
-                    <th>EMAIL</th>
-                    <th>CAMERĂ</th>
-                    <th>TELEFON</th>
-                    <th>APROBAT</th>
-                    <th>ROL</th>
-                    <th className="admin-panel__th-actions">ACȚIUNI</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredUsers.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="admin-panel__table-empty">
-                        Nu există utilizatori care să corespundă căutării.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredUsers.map((u) => {
-                      const isBusy = busyUserId === u.id;
-                      const isApproved = u.approved !== false;
-                      const isAdminRole = u.role === 'admin';
+                {/* Selector mobil pentru Utilizatori */}
+                <div className="adm__mobile-section-bar">
+                  <h2 className="adm__mobile-section-title">Conturi</h2>
+                  <div className="adm__mobile-seg" role="tablist">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={usersMobileCol === 'pending'}
+                      onClick={() => setUsersMobileCol('pending')}
+                      className={`adm__mobile-seg-btn ${
+                        usersMobileCol === 'pending' ? 'adm__mobile-seg-btn--active' : ''
+                      }`}
+                    >
+                      Așteptare ({pendingUsersList.length})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={usersMobileCol === 'active'}
+                      onClick={() => setUsersMobileCol('active')}
+                      className={`adm__mobile-seg-btn ${
+                        usersMobileCol === 'active' ? 'adm__mobile-seg-btn--active' : ''
+                      }`}
+                    >
+                      Locatari ({standardUsersList.length})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={usersMobileCol === 'admins'}
+                      onClick={() => setUsersMobileCol('admins')}
+                      className={`adm__mobile-seg-btn ${
+                        usersMobileCol === 'admins' ? 'adm__mobile-seg-btn--active' : ''
+                      }`}
+                    >
+                      Admini ({adminUsersList.length})
+                    </button>
+                  </div>
+                </div>
 
-                      return (
-                        <tr
-                          key={u.id}
-                          className={`admin-panel__user-row ${
-                            isApproved
-                              ? 'admin-panel__user-row--approved'
-                              : 'admin-panel__user-row--disabled'
-                          }`}
-                        >
-                          <td className="admin-panel__td-user-name">{u.name || '—'}</td>
-                          <td className="admin-panel__td-user-email">{u.email || '—'}</td>
-                          <td className="admin-panel__td-nowrap">{u.room || '—'}</td>
-                          <td className="admin-panel__td-nowrap">{u.phone || '—'}</td>
-                          <td className="admin-panel__td-nowrap">{isApproved ? 'Da' : 'Nu'}</td>
-                          <td className="admin-panel__td-nowrap">{u.role}</td>
-                          <td className="admin-panel__td-actions">
-                            <div className="admin-panel__booking-actions">
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => handleToggleUserApproved(u)}
-                                className={`admin-panel__btn-user-status ${
-                                  isApproved
-                                    ? 'admin-panel__btn-user-status--deactivate'
-                                    : 'admin-panel__btn-user-status--activate'
-                                }`}
-                              >
-                                {isApproved ? 'Dezactivează' : 'Activează'}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => handleToggleUserRole(u)}
-                                className={`admin-panel__btn-user-role ${
-                                  isAdminRole ? 'admin-panel__btn-user-role--demote' : ''
-                                }`}
-                              >
-                                {isAdminRole ? 'Remove Admin' : 'Make Admin'}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => {
-                                  setStatus(null);
-                                  setMovingUser(u);
-                                }}
-                                className="admin-panel__btn-user-role"
-                              >
-                                Mută
-                              </button>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => {
-                                  setStatus(null);
-                                  setDeleteError(null);
-                                  setDeletingUser(u);
-                                }}
-                                className="admin-panel__btn-user-status admin-panel__btn-user-status--deactivate"
-                              >
-                                Șterge
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-            </>
+                <div className="adm__kanban">
+                  {/* Coloana 1: În așteptare / Dezactivați */}
+                  <div
+                    className={`adm__kanban-col ${
+                      usersMobileCol !== 'pending' ? 'adm__kanban-col--mobile-hidden' : ''
+                    }`}
+                  >
+                    <div className="adm__kanban-head">
+                      <span className="adm__shape adm__shape--triangle-purple" />
+                      <h3 className="adm__kanban-title">Conturi Dezactivate / În așteptare</h3>
+                      <span className="adm__kanban-count">{pendingUsersList.length}</span>
+                    </div>
+
+                    <div className="adm__kanban-list">
+                      {pendingUsersList.length === 0 ? (
+                        <div className="adm__kanban-empty">Niciun cont dezactivat.</div>
+                      ) : (
+                        pendingUsersList.map((u) =>
+                          renderUserCard(u, 'adm__kcard--purple', 'adm__kcard-tag--red', 'Așteaptă activarea')
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Coloana 2: Utilizatori Activi */}
+                  <div
+                    className={`adm__kanban-col ${
+                      usersMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''
+                    }`}
+                  >
+                    <div className="adm__kanban-head">
+                      <span className="adm__shape adm__shape--circle-cyan" />
+                      <h3 className="adm__kanban-title">Locatari Activi</h3>
+                      <span className="adm__kanban-count">{standardUsersList.length}</span>
+                    </div>
+
+                    <div className="adm__kanban-list">
+                      {standardUsersList.length === 0 ? (
+                        <div className="adm__kanban-empty">Niciun utilizator activ găsit.</div>
+                      ) : (
+                        standardUsersList.map((u) =>
+                          renderUserCard(u, 'adm__kcard--cyan', 'adm__kcard-tag--cyan', 'Locatar aprobat')
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Coloana 3: Administratori */}
+                  <div
+                    className={`adm__kanban-col ${
+                      usersMobileCol !== 'admins' ? 'adm__kanban-col--mobile-hidden' : ''
+                    }`}
+                  >
+                    <div className="adm__kanban-head">
+                      <span className="adm__shape adm__shape--star-mint" />
+                      <h3 className="adm__kanban-title">Administratori</h3>
+                      <span className="adm__kanban-count">{adminUsersList.length}</span>
+                    </div>
+
+                    <div className="adm__kanban-list">
+                      {adminUsersList.length === 0 ? (
+                        <div className="adm__kanban-empty">Niciun administrator găsit.</div>
+                      ) : (
+                        adminUsersList.map((u) =>
+                          renderUserCard(u, 'adm__kcard--mint', 'adm__kcard-tag--mint', 'Administrator')
+                        )
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         )}
-      </section>
 
-      {/* Programări */}
-      <section className="admin-panel__accordion">
-        <AccordionHeader
-          icon={FiCalendar}
-          title={`Programări (${filteredBookings.length})`}
-          open={bookingsOpen}
-          onToggle={() => setBookingsOpen((o) => !o)}
-        />
+        {/* ============================================================
+            SECȚIUNEA 5: SETĂRI (Program, Limite, Capacitate, Date Cămin)
+            ============================================================ */}
+        {activeSection === 'settings' && (
+          <div className="adm__content">
+            <div className="adm__settings-grid">
+              {/* Card 1: Reguli generale de disponibilitate */}
+              <section className="adm__panel-card">
+                <h3 className="adm__card-heading">Reguli de programare</h3>
+                <p className="adm__card-sub">
+                  Controlează fereastra de rezervare în avans{features.blockPastSlotsToggle ? ' și restricțiile orare' : ''}.
+                </p>
 
-        {bookingsOpen && (
-          <div className="admin-panel__accordion-body admin-panel__bookings-body">
-            <div className="admin-panel__bookings-toolbar">
-              <input
-                type="text"
-                placeholder="Caută (nume, cameră, mașină, dată...)"
-                value={bookingSearch}
-                onChange={(e) => setBookingSearch(e.target.value)}
-                className="admin-panel__search-input"
-              />
+                {features.blockPastSlotsToggle && (
+                  <div className="adm__setting-row">
+                    <div className="adm__setting-info">
+                      <FiClock size={20} className="adm__setting-icon" />
+                      <div>
+                        <p className="adm__setting-name">Blocare ore trecute</p>
+                        <p className="adm__setting-desc">
+                          {activeDraft.blockPastSlots
+                            ? 'Intervalele din trecut sunt blocate'
+                            : 'Se pot selecta și ore din trecut'}
+                        </p>
+                      </div>
+                    </div>
+                    <ToggleSwitch
+                      checked={activeDraft.blockPastSlots}
+                      disabled={saving}
+                      label="Comută blocarea orelor trecute"
+                      onChange={handleToggleBlockPast}
+                    />
+                  </div>
+                )}
 
-              <div className="admin-panel__bookings-filters">
-                <label className="admin-panel__checkbox-label">
+                <div className="adm__setting-row">
+                  <div className="adm__setting-info">
+                    <FiCalendar size={20} className="adm__setting-icon" />
+                    <div>
+                      <p className="adm__setting-name">Zile maxime în avans</p>
+                      <p className="adm__setting-desc">Deschis până pe {maxDateLabel}</p>
+                    </div>
+                  </div>
                   <input
-                    type="checkbox"
-                    checked={onlyActiveBookings}
-                    onChange={(e) => setOnlyActiveBookings(e.target.checked)}
+                    type="number"
+                    min={1}
+                    max={90}
+                    aria-label="Zile maxime de programare în avans"
+                    value={activeDraft.maxAdvanceDays}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      patch({
+                        maxAdvanceDays: Number.isNaN(val) ? 1 : Math.max(1, Math.min(90, val)),
+                      });
+                    }}
+                    className="adm__number-input"
                   />
-                  <span>Arată doar rezervările active</span>
-                </label>
+                </div>
+              </section>
 
-                <label className="admin-panel__checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={onlyConsecutive}
-                    onChange={(e) => setOnlyConsecutive(e.target.checked)}
-                  />
-                  <span>Intervale consecutive</span>
-                </label>
+              {/* Card 2: Program de funcționare */}
+              <section className="adm__panel-card">
+                <h3 className="adm__card-heading">Program de rezervare</h3>
+                <p className="adm__card-sub">
+                  Intervalul orar în care se pot face rezervări, din 30 în 30 de minute.
+                </p>
+
+                <div className="adm__two-cols">
+                  <div className="adm__field">
+                    <label htmlFor="admin-open" className="adm__label">
+                      DESCHIDERE
+                    </label>
+                    <select
+                      id="admin-open"
+                      className="adm__select"
+                      value={activeDraft.openMinutes}
+                      onChange={(e) => patch({ openMinutes: Number(e.target.value) })}
+                    >
+                      {OPEN_OPTIONS.map((m) => (
+                        <option key={m} value={m} disabled={m >= activeDraft.closeMinutes}>
+                          {formatClock(m)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="adm__field">
+                    <label htmlFor="admin-close" className="adm__label">
+                      ÎNCHIDERE
+                    </label>
+                    <select
+                      id="admin-close"
+                      className="adm__select"
+                      value={activeDraft.closeMinutes}
+                      onChange={(e) => patch({ closeMinutes: Number(e.target.value) })}
+                    >
+                      {CLOSE_OPTIONS.map((m) => (
+                        <option key={m} value={m} disabled={m <= activeDraft.openMinutes}>
+                          {formatClock(m)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <p className="adm__summary-badge">
+                  {formatClock(activeDraft.openMinutes)} – {formatClock(activeDraft.closeMinutes)} ·{' '}
+                  <strong>{totalSlots} intervale pe zi</strong>
+                </p>
+              </section>
+
+              {/* Card 3: Număr de mașini și uscătoare */}
+              <section className="adm__panel-card">
+                <h3 className="adm__card-heading">Număr de mașini și uscătoare</h3>
+                <p className="adm__card-sub">
+                  Configurează câte echipamente sunt instalate în spălătoria căminului.
+                </p>
+
+                <div className="adm__two-cols">
+                  <div className="adm__stepper-box">
+                    <div className="adm__stepper-head">
+                      <MachineIcon type="washer" size={18} />
+                      <span>Mașini de spălat</span>
+                    </div>
+                    <div className="adm__stepper">
+                      <button
+                        type="button"
+                        className="adm__step-btn"
+                        aria-label="Scade numărul de mașini de spălat"
+                        disabled={activeWasherCount <= 1}
+                        onClick={() => {
+                          setStatus(null);
+                          setWasherCountDraft(Math.max(1, activeWasherCount - 1));
+                        }}
+                      >
+                        <FiMinus size={18} />
+                      </button>
+                      <div className="adm__stepper-val" aria-live="polite">
+                        <strong>{activeWasherCount}</strong>
+                        <span>{activeWasherCount === 1 ? 'mașină' : 'mașini'}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="adm__step-btn"
+                        aria-label="Crește numărul de mașini de spălat"
+                        disabled={activeWasherCount >= MAX_MACHINES}
+                        onClick={() => {
+                          setStatus(null);
+                          setWasherCountDraft(Math.min(MAX_MACHINES, activeWasherCount + 1));
+                        }}
+                      >
+                        <FiPlus size={18} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="adm__stepper-box">
+                    <div className="adm__stepper-head">
+                      <MachineIcon type="dryer" size={18} />
+                      <span>Uscătoare</span>
+                    </div>
+                    <div className="adm__stepper">
+                      <button
+                        type="button"
+                        className="adm__step-btn"
+                        aria-label="Scade numărul de uscătoare"
+                        disabled={activeDryerCount <= 0}
+                        onClick={() => {
+                          setStatus(null);
+                          setDryerCountDraft(Math.max(0, activeDryerCount - 1));
+                        }}
+                      >
+                        <FiMinus size={18} />
+                      </button>
+                      <div className="adm__stepper-val" aria-live="polite">
+                        <strong>{activeDryerCount}</strong>
+                        <span>{activeDryerCount === 1 ? 'uscător' : 'uscătoare'}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="adm__step-btn"
+                        aria-label="Crește numărul de uscătoare"
+                        disabled={activeDryerCount >= MAX_MACHINES}
+                        onClick={() => {
+                          setStatus(null);
+                          setDryerCountDraft(Math.min(MAX_MACHINES, activeDryerCount + 1));
+                        }}
+                      >
+                        <FiPlus size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Card 4: Limită zilnică per utilizator (mașini de spălat) */}
+              <section className="adm__panel-card">
+                <h3 className="adm__card-heading">Număr maxim de intervale pe zi</h3>
+                <p className="adm__card-sub">
+                  Câte intervale de {SLOT_MINUTES} de minute poate rezerva un student într-o zi, la mașinile de spălat. Uscătoarele nu au limită.
+                </p>
+
+                <div className="adm__stepper-box">
+                  <div className="adm__stepper-head">
+                    <MachineIcon type="washer" size={18} />
+                    <span>Limită Spălare / Zi</span>
+                  </div>
+                  <div className="adm__stepper">
+                    <button
+                      type="button"
+                      className="adm__step-btn"
+                      aria-label="Scade numărul maxim de intervale"
+                      disabled={activeDraft.maxSlots <= 1}
+                      onClick={() => patch({ maxSlots: activeDraft.maxSlots - 1 })}
+                    >
+                      <FiMinus size={18} />
+                    </button>
+                    <div className="adm__stepper-val" aria-live="polite">
+                      <strong>{formatDuration(activeDraft.maxSlots * SLOT_MINUTES)}</strong>
+                      <span>
+                        {activeDraft.maxSlots}{' '}
+                        {activeDraft.maxSlots === 1 ? 'interval' : 'intervale'} / zi
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="adm__step-btn"
+                      aria-label="Crește numărul maxim de intervale"
+                      disabled={activeDraft.maxSlots >= totalSlots}
+                      onClick={() => patch({ maxSlots: activeDraft.maxSlots + 1 })}
+                    >
+                      <FiPlus size={18} />
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div className="adm__settings-footer">
+              <p className="adm__note">
+                Rezervările deja făcute rămân. Cele care ies din noul program se anulează, iar dacă scazi limita de intervale, studenții care o depășesc nu mai pot rezerva până nu coboară sub ea.
+              </p>
+
+              <div className="adm__settings-actions">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    setStatus(null);
+                    setDraft({ ...DEFAULT_SETTINGS });
+                    setWasherCountDraft(null);
+                    setDryerCountDraft(null);
+                  }}
+                  className="adm__btn adm__btn--ghost"
+                >
+                  Valori implicite
+                </button>
+                <button
+                  type="button"
+                  disabled={!dirty || !!error || saving}
+                  onClick={handleSave}
+                  className="adm__btn adm__btn--primary"
+                >
+                  {saving ? 'Se salvează...' : 'Salvează modificările'}
+                </button>
               </div>
             </div>
 
-            <div className="admin-panel__table-wrap">
-              <table className="admin-panel__table admin-panel__table--bookings">
-                <thead>
-                  <tr>
-                    {features.adminCancelBooking && (
-                    <th className="admin-panel__th-check">
-                      <input
-                        type="checkbox"
-                        checked={allSelectableSelected}
-                        onChange={handleToggleSelectAllBookings}
-                        aria-label="Selectează toate programările active"
-                      />
-                    </th>
-                    )}
-                    <th
-                      className="admin-panel__th-sortable"
-                      onClick={() => setSortDesc((d) => !d)}
-                    >
-                      DATA {sortDesc ? '↓' : '↑'}
-                    </th>
-                    <th>MAȘINĂ</th>
-                    <th className="admin-panel__th-wrap">ORĂ<br />ÎNCEPUT</th>
-                    <th className="admin-panel__th-wrap">ORĂ<br />SFÂRȘIT</th>
-                    <th>DURATA</th>
-                    <th>NUME</th>
-                    <th>CAMERĂ</th>
-                    {features.adminCancelBooking && <th>MOTIV ANULARE</th>}
-                    {features.adminCancelBooking && <th className="admin-panel__th-actions">ACȚIUNI</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredBookings.length === 0 ? (
-                    <tr>
-                      <td colSpan={features.adminCancelBooking ? 10 : 7} className="admin-panel__table-empty">
-                        Nu există programări care să corespundă criteriilor.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredBookings.map((b) => {
-                      const isCancelled = b.status === 'cancelled';
-                      const durationMin = Math.max(0, differenceInMinutes(b.end, b.start));
-                      const machineName = machinesMap[b.machineId]?.name ?? b.machineId;
-                      const reasonValue = isCancelled
-                        ? b.cancelReason || ''
-                        : cancelReasons[b.id] ?? '';
-                      const isBusy = busyBookingId === b.id;
-
-                      return (
-                        <tr
-                          key={b.id}
-                          className={`admin-panel__booking-row ${
-                            isCancelled ? 'admin-panel__booking-row--cancelled' : ''
-                          }`}
-                        >
-                          {features.adminCancelBooking && (
-                          <td className="admin-panel__td-check">
-                            <input
-                              type="checkbox"
-                              disabled={isCancelled}
-                              checked={!isCancelled && selectedBookingIds.includes(b.id)}
-                              onChange={() => toggleSelectBooking(b.id)}
-                              aria-label={`Selectează programarea din ${format(b.start, 'dd/MM/yyyy')}`}
-                            />
-                          </td>
-                          )}
-                          <td className="admin-panel__td-nowrap">{format(b.start, 'dd/MM/yyyy')}</td>
-                          <td className="admin-panel__td-nowrap">{machineName}</td>
-                          <td className="admin-panel__td-nowrap">{format(b.start, 'HH:mm')}</td>
-                          <td className="admin-panel__td-nowrap">{format(b.end, 'HH:mm')}</td>
-                          <td className="admin-panel__td-nowrap">{durationMin} min</td>
-                          <td className="admin-panel__td-name">{b.userName || b.userId || '—'}</td>
-                          <td className="admin-panel__td-nowrap">{b.room || '—'}</td>
-                          {features.adminCancelBooking && (
-                          <>
-                          <td className="admin-panel__td-reason">
-                            <input
-                              type="text"
-                              placeholder="Motiv anulare..."
-                              value={reasonValue}
-                              disabled={isCancelled || isBusy}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setCancelReasons((prev) => ({ ...prev, [b.id]: val }));
-                                if (reasonErrorId === b.id) setReasonErrorId(null);
-                              }}
-                              className={`admin-panel__reason-input ${
-                                reasonErrorId === b.id ? 'admin-panel__reason-input--error' : ''
-                              }`}
-                            />
-                          </td>
-                          <td className="admin-panel__td-actions">
-                            <div className="admin-panel__booking-actions">
-                              <button
-                                type="button"
-                                disabled={isCancelled || isBusy}
-                                onClick={() => handleCancelBooking(b)}
-                                className={`admin-panel__btn-cancel ${
-                                  isCancelled ? 'admin-panel__btn-cancel--done' : ''
-                                }`}
-                              >
-                                {isCancelled ? 'Anulat' : 'Anulează'}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => handleDeleteBooking(b)}
-                                className="admin-panel__btn-danger admin-panel__btn-danger--sm"
-                              >
-                                Șterge
-                              </button>
-                            </div>
-                          </td>
-                          </>
-                          )}
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+            <div className="adm__settings-camin">
+              <CaminDetailsCard />
             </div>
           </div>
         )}
-      </section>
+      </main>
 
-
-      <CaminDetailsCard />
-
-      {/* Număr de mașini de spălat și uscătoare */}
-      <Card>
-        <h3 className="admin-panel__card-title">Număr de mașini și uscătoare</h3>
-        <p className="admin-panel__card-desc">
-          Configurează câte mașini de spălat și câte uscătoare sunt instalate în spălătoria căminului.
-        </p>
-
-        <div className="admin-panel__daily-limits">
-          <div className="admin-panel__daily-limit-box">
-            <div className="admin-panel__daily-limit-head">
-              <MachineIcon type="washer" size={20} className="admin-panel__option-icon" />
-              <span>Mașini de spălat</span>
-            </div>
-
-            <div className="admin-panel__stepper">
-              <button
-                type="button"
-                className="admin-panel__step-btn"
-                aria-label="Scade numărul de mașini de spălat"
-                disabled={activeWasherCount <= 1}
-                onClick={() => {
-                  setStatus(null);
-                  setWasherCountDraft(Math.max(1, activeWasherCount - 1));
-                }}
-              >
-                <FiMinus size={20} aria-hidden="true" />
-              </button>
-
-              <div className="admin-panel__stepper-display" aria-live="polite">
-                <p className="admin-panel__stepper-value">{activeWasherCount}</p>
-                <p className="admin-panel__stepper-sub">
-                  {activeWasherCount === 1 ? 'mașină de spălat' : 'mașini de spălat'}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="admin-panel__step-btn"
-                aria-label="Crește numărul de mașini de spălat"
-                disabled={activeWasherCount >= MAX_MACHINES}
-                onClick={() => {
-                  setStatus(null);
-                  setWasherCountDraft(Math.min(MAX_MACHINES, activeWasherCount + 1));
-                }}
-              >
-                <FiPlus size={20} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="admin-panel__daily-limit-box">
-            <div className="admin-panel__daily-limit-head">
-              <MachineIcon type="dryer" size={20} className="admin-panel__option-icon" />
-              <span>Uscătoare</span>
-            </div>
-
-            <div className="admin-panel__stepper">
-              <button
-                type="button"
-                className="admin-panel__step-btn"
-                aria-label="Scade numărul de uscătoare"
-                disabled={activeDryerCount <= 0}
-                onClick={() => {
-                  setStatus(null);
-                  setDryerCountDraft(Math.max(0, activeDryerCount - 1));
-                }}
-              >
-                <FiMinus size={20} aria-hidden="true" />
-              </button>
-
-              <div className="admin-panel__stepper-display" aria-live="polite">
-                <p className="admin-panel__stepper-value">{activeDryerCount}</p>
-                <p className="admin-panel__stepper-sub">
-                  {activeDryerCount === 1 ? 'uscător' : 'uscătoare'}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="admin-panel__step-btn"
-                aria-label="Crește numărul de uscătoare"
-                disabled={activeDryerCount >= MAX_MACHINES}
-                onClick={() => {
-                  setStatus(null);
-                  setDryerCountDraft(Math.min(MAX_MACHINES, activeDryerCount + 1));
-                }}
-              >
-                <FiPlus size={20} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* Program */}
-      <Card>
-        <h3 className="admin-panel__card-title">Program de rezervare</h3>
-        <p className="admin-panel__card-desc">
-          Intervalul orar în care se pot face rezervări, din 30 în 30 de minute.
-        </p>
-
-        <div className="admin-panel__grid">
-          <div className="admin-panel__field">
-            <label htmlFor="admin-open" className="admin-panel__label">
-              Deschidere
-            </label>
-            <select
-              id="admin-open"
-              className="admin-panel__select"
-              value={activeDraft.openMinutes}
-              onChange={(e) => patch({ openMinutes: Number(e.target.value) })}
-            >
-              {OPEN_OPTIONS.map((m) => (
-                <option key={m} value={m} disabled={m >= activeDraft.closeMinutes}>
-                  {formatClock(m)}
-                </option>
-              ))}
-            </select>
-            <FiChevronDown size={18} aria-hidden="true" className="admin-panel__chevron" />
-          </div>
-
-          <div className="admin-panel__field">
-            <label htmlFor="admin-close" className="admin-panel__label">
-              Închidere
-            </label>
-            <select
-              id="admin-close"
-              className="admin-panel__select"
-              value={activeDraft.closeMinutes}
-              onChange={(e) => patch({ closeMinutes: Number(e.target.value) })}
-            >
-              {CLOSE_OPTIONS.map((m) => (
-                <option key={m} value={m} disabled={m <= activeDraft.openMinutes}>
-                  {formatClock(m)}
-                </option>
-              ))}
-            </select>
-            <FiChevronDown size={18} aria-hidden="true" className="admin-panel__chevron" />
-          </div>
-        </div>
-
-        <p className="admin-panel__summary">
-          {formatClock(activeDraft.openMinutes)} - {formatClock(activeDraft.closeMinutes)} ·{' '}
-          <span className="admin-panel__summary-strong">{totalSlots} intervale pe zi</span>
-        </p>
-      </Card>
-
-      <Card>
-        <h3 className="admin-panel__card-title">Număr maxim de intervale pe zi</h3>
-        <p className="admin-panel__card-desc">
-          Câte intervale de {SLOT_MINUTES} de minute poate rezerva un student într-o zi, la mașinile de spălat. Uscătoarele nu au limită.
-        </p>
-
-        <div className="admin-panel__stepper">
-          <button
-            type="button"
-            className="admin-panel__step-btn"
-            aria-label="Scade numărul maxim de intervale"
-            disabled={activeDraft.maxSlots <= 1}
-            onClick={() => patch({ maxSlots: activeDraft.maxSlots - 1 })}
-          >
-            <FiMinus size={20} aria-hidden="true" />
-          </button>
-
-          <div className="admin-panel__stepper-display" aria-live="polite">
-            <p className="admin-panel__stepper-value">
-              {formatDuration(activeDraft.maxSlots * SLOT_MINUTES)}
-            </p>
-            <p className="admin-panel__stepper-sub">
-              {activeDraft.maxSlots} {activeDraft.maxSlots === 1 ? 'interval' : 'intervale'}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="admin-panel__step-btn"
-            aria-label="Crește numărul maxim de intervale"
-            disabled={activeDraft.maxSlots >= totalSlots}
-            onClick={() => patch({ maxSlots: activeDraft.maxSlots + 1 })}
-          >
-            <FiPlus size={20} aria-hidden="true" />
-          </button>
-        </div>
-      </Card>
-
-      <p className="admin-panel__note">
-        Rezervările deja făcute rămân. Cele care ies din noul program se anulează, iar dacă scazi limita de intervale, studenții care o depășesc nu mai pot rezerva până nu coboară sub ea.
-      </p>
-
-      {error && <p className="admin-panel__error">{error}</p>}
-
-      {status && (
-        <p
-          role="status"
-          className={`admin-panel__status admin-panel__status--${status.type}`}
-        >
-          {status.type === 'ok' ? '✓ ' : ''}{status.text}
-        </p>
-      )}
-
-      <div className="admin-panel__actions">
+      {/* BOTTOM NAVIGATION BAR PE TELEFON (< 1024px) */}
+      <nav className="adm__bottom-nav" aria-label="Navigare mobilă administrare">
         <button
           type="button"
-          disabled={saving}
-          onClick={() => {
-            setStatus(null);
-            setDraft({ ...DEFAULT_SETTINGS });
-            setWasherCountDraft(null);
-            setDryerCountDraft(null);
-          }}
-          className="admin-panel__btn-reset"
+          onClick={() => selectSection('dashboard')}
+          className={`adm__bottom-nav-item ${
+            activeSection === 'dashboard' ? 'adm__bottom-nav-item--active' : ''
+          }`}
         >
-          Valori implicite
+          <FiGrid size={20} aria-hidden="true" />
+          <span>Dashboard</span>
         </button>
+
         <button
           type="button"
-          disabled={!dirty || !!error || saving}
-          onClick={handleSave}
-          className="admin-panel__btn-save"
+          onClick={() => selectSection('machines')}
+          className={`adm__bottom-nav-item ${
+            activeSection === 'machines' ? 'adm__bottom-nav-item--active' : ''
+          }`}
         >
-          {saving ? 'Se salvează...' : 'Salvează modificările'}
+          <FiTool size={20} aria-hidden="true" />
+          <span>Mașini</span>
         </button>
-      </div>
+
+        <button
+          type="button"
+          onClick={() => selectSection('bookings')}
+          className={`adm__bottom-nav-item ${
+            activeSection === 'bookings' ? 'adm__bottom-nav-item--active' : ''
+          }`}
+        >
+          <FiCalendar size={20} aria-hidden="true" />
+          <span>Programări</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => selectSection('users')}
+          className={`adm__bottom-nav-item ${
+            activeSection === 'users' ? 'adm__bottom-nav-item--active' : ''
+          }`}
+        >
+          <FiUsers size={20} aria-hidden="true" />
+          <span>Utilizatori</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => selectSection('settings')}
+          className={`adm__bottom-nav-item ${
+            activeSection === 'settings' ? 'adm__bottom-nav-item--active' : ''
+          }`}
+        >
+          <FiSliders size={20} aria-hidden="true" />
+          <span>Setări</span>
+        </button>
+      </nav>
 
       {movingUser && (
         <MoveUserDialog
