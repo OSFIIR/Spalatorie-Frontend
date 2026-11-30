@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useSession } from "@/context/SessionProvider";
 import { getMyBookings, toBooking } from "@/api/bookingsApi";
-import { onBookingsChange } from "@/live/socket";
+import { onLive } from "@/live/socket";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -40,7 +40,7 @@ export function useFinishNotifications(machinesById) {
     };
 
     load();
-    const stop = onBookingsChange(load);
+    const stop = onLive("programari", load);
 
     return () => {
       timers.forEach(clearTimeout);

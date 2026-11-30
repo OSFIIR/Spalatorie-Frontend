@@ -30,7 +30,6 @@ export const features = Object.freeze({
   /** Pop-up-ul configurat din super admin, arătat după rezervare. */
   popups: true,
   /** Activarea/dezactivarea unei mașini individuale (neimplementat). */
-  machineToggle: false,
   /** Comutatorul „blochează sloturile trecute” din admin (neimplementat). */
   blockPastSlotsToggle: false,
   /** Lista de utilizatori din panoul de admin. */

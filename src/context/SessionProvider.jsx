@@ -23,7 +23,6 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { onUnauthorized } from '@/utils/Axios_config';
-import { clearAll } from '@/live/cache';
 import { logError } from '@/utils/logger';
 import { activeCaminFor, isSuperAdmin, sessionStore } from './sessionStore';
 import { authApi } from '@/api/authApi';
@@ -40,10 +39,6 @@ const SessionContext = createContext(null);
  * @returns {object | null} Același user, ca să poată fi folosit în `await login(...)`.
  */
 const commitUser = (next) => {
-  const { user: previous, actingCamin } = sessionStore.getSnapshot();
-  const identityChanged = previous?.id !== next?.id;
-  const caminChanged = activeCaminFor(previous, actingCamin) !== activeCaminFor(next, actingCamin);
-  if (!next || identityChanged || caminChanged) clearAll();
   sessionStore.setUser(next);
   return next;
 };
@@ -118,20 +113,17 @@ export function SessionProvider({ children }) {
    * Cookie-ul nu mai e bun la nimic, dar cerem totuși logout ca serverul să-l șteargă din browser.
    */
   const handleAccountDeleted = useCallback(() => {
-    clearAll();
     authApi.logout().catch(() => {});
     sessionStore.endWithNotice('Contul tău a fost șters de un administrator.');
   }, []);
 
   /** Încheie sesiunea după ce userul și-a șters propriul cont. */
   const handleSelfDeleted = useCallback(() => {
-    clearAll();
     sessionStore.endWithNotice('Contul și datele asociate au fost șterse.');
   }, []);
 
   /** Super adminul iese din căminul ales și revine în căminul lui. */
   const exitActing = useCallback(() => {
-    clearAll();
     sessionStore.setActingCamin(null);
   }, []);
 

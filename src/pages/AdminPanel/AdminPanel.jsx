@@ -51,7 +51,7 @@ import { useSession } from '@/context/SessionProvider';
 import { features, MAX_MACHINES } from '@/config/features';
 import { machinesApi } from '@/api/machinesApi';
 import { getBookings, toBooking, adminCancelBooking, deleteBooking } from '@/api/bookingsApi';
-import { onBookingsChange } from '@/live/socket';
+import { onLive } from '@/live/socket';
 import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
 import { settingsApi } from '@/api/caminApi';
 import { maintenanceApi } from '@/api/maintenanceApi';
@@ -269,7 +269,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   // Formular modal Mentenanță
   const [maintModalOpen, setMaintModalOpen] = useState(false);
 
-  const [togglingMachineId, setTogglingMachineId] = useState(null);
   const [draft, setDraft] = useState(null);
   const [washerCountDraft, setWasherCountDraft] = useState(null);
   const [dryerCountDraft, setDryerCountDraft] = useState(null);
@@ -325,16 +324,18 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   useEffect(() => {
     if (!isAdmin) return undefined;
 
-    const unsubMaint = maintenanceApi.subscribeAll(
-      (list) => {
-        const sorted = [...list].sort((a, b) => {
-          if (a.startDate !== b.startDate) return b.startDate.localeCompare(a.startDate);
-          return b.startMinutes - a.startMinutes;
-        });
-        setMaintenances(sorted);
-      },
-      (err) => logError('admin:maintenance', err)
-    );
+    const loadMaintenances = () => {
+      maintenanceApi
+        .getAll(activeCamin)
+        .then((list) =>
+          setMaintenances(
+            list.sort((a, b) => b.startDate.localeCompare(a.startDate) || b.startMinutes - a.startMinutes)
+          )
+        )
+        .catch((err) => toast_error(userMessage(err)));
+    };
+    loadMaintenances();
+    const unsubMaint = onLive("mentenante", loadMaintenances);
 
     const loadBookings = () => {
       getBookings(activeCamin, new Date())
@@ -342,17 +343,16 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
         .catch((err) => toast_error(userMessage(err)));
     };
     loadBookings();
-    const unsubBookings = onBookingsChange(loadBookings);
+    const unsubBookings = onLive("programari", loadBookings);
 
-    const unsubUsers = usersApi.subscribeAll(
-      (list) => {
-        const sorted = [...list].sort((a, b) =>
-          (a.name || '').localeCompare(b.name || '', 'ro', { numeric: true })
-        );
-        setUsers(sorted);
-      },
-      (err) => logError('admin:users', err)
-    );
+    const loadUsers = () => {
+      usersApi
+        .getAll(activeCamin)
+        .then((list) => setUsers(list.sort((a, b) => a.name.localeCompare(b.name, 'ro', { numeric: true }))))
+        .catch((err) => toast_error(userMessage(err)));
+    };
+    loadUsers();
+    const unsubUsers = onLive("admin", loadUsers);
 
     return () => {
       unsubMaint();
@@ -572,25 +572,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     });
   };
 
-  const handleToggleMachine = async (machine) => {
-    if (togglingMachineId) return;
-    const nextEnabled = machine.enabled === false;
-    setTogglingMachineId(machine.id);
-    setStatus(null);
-    try {
-      await machinesApi.setEnabled(machine.id, nextEnabled);
-      setStatus({
-        type: 'ok',
-        text: `${machine.name} a fost ${nextEnabled ? 'activată' : 'dezactivată'}.`,
-      });
-    } catch (err) {
-      logError('admin:machine-toggle', err);
-      setStatus({ type: 'error', text: userMessage(err) });
-    } finally {
-      setTogglingMachineId(null);
-    }
-  };
-
   const handleToggleBlockPast = async () => {
     const nextVal = !activeDraft.blockPastSlots;
     const nextDraft = { ...activeDraft, blockPastSlots: nextVal };
@@ -614,7 +595,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     setStatus(null);
     try {
       if (countsDirty) {
-        await machinesApi.syncCounts(activeWasherCount, activeDryerCount, machines);
+        await machinesApi.syncCounts(activeWasherCount, activeDryerCount);
       }
       await settingsApi.update(activeDraft);
       setDraft(null);
@@ -2013,28 +1994,16 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                             Disponibilă în calendarul de rezervări pentru toți studenții.
                           </p>
 
-                          {(features.machineToggle || features.maintenance) && (
+                          {features.maintenance && (
                             <div className="adm__kcard-btns">
-                              {features.machineToggle && (
-                                <button
-                                  type="button"
-                                  disabled={togglingMachineId === m.id}
-                                  onClick={() => handleToggleMachine(m)}
-                                  className="adm__kcard-btn adm__kcard-btn--danger"
-                                >
-                                  Dezactivează {isDryer ? 'uscătorul' : 'mașina'}
-                                </button>
-                              )}
-                              {features.maintenance && (
-                                <button
-                                  type="button"
-                                  onClick={() => openMaintModalForMachine(m.id)}
-                                  className="adm__kcard-btn adm__kcard-btn--ghost"
-                                >
-                                  <FiTool size={13} />
-                                  Mentenanță
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => openMaintModalForMachine(m.id)}
+                                className="adm__kcard-btn adm__kcard-btn--ghost"
+                              >
+                                <FiTool size={13} />
+                                Mentenanță
+                              </button>
                             </div>
                           )}
                         </article>
@@ -2166,29 +2135,16 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                           Oprită temporar. Nu se pot efectua rezervări noi pe această mașină.
                         </p>
 
-                        {(features.machineToggle || features.maintenance) && (
+                        {features.maintenance && (
                           <div className="adm__kcard-btns">
-                            {features.machineToggle && (
-                              <button
-                                type="button"
-                                disabled={togglingMachineId === m.id}
-                                onClick={() => handleToggleMachine(m)}
-                                className="adm__kcard-btn adm__kcard-btn--mint"
-                              >
-                                <FiCheck size={14} />
-                                Activează {m.type === 'dryer' ? 'uscătorul' : 'mașina'}
-                              </button>
-                            )}
-                            {features.maintenance && (
-                              <button
-                                type="button"
-                                onClick={() => openMaintModalForMachine(m.id)}
-                                className="adm__kcard-btn adm__kcard-btn--ghost"
-                              >
-                                <FiTool size={13} />
-                                Mentenanță
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => openMaintModalForMachine(m.id)}
+                              className="adm__kcard-btn adm__kcard-btn--ghost"
+                            >
+                              <FiTool size={13} />
+                              Mentenanță
+                            </button>
                           </div>
                         )}
                       </article>

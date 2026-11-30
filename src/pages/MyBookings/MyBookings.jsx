@@ -4,7 +4,7 @@ import { format, isSameDay, addDays, subDays, differenceInMinutes } from "date-f
 import ro from "date-fns/locale/ro";
 import { useSession } from "@/context/SessionProvider";
 import { getMyBookings, deleteBooking, toBooking } from "@/api/bookingsApi";
-import { onBookingsChange } from "@/live/socket";
+import { onLive } from "@/live/socket";
 import { userMessage } from "@/api/errors";
 import { toast_error, toast_success } from "@/utils/Toasts";
 import { useMachines } from "@/hooks/useMachines";
@@ -105,7 +105,7 @@ const MyBookings = () => {
     };
 
     load();
-    return onBookingsChange(load);
+    return onLive("programari", load);
   }, [activeCamin]);
 
   useEffect(() => {

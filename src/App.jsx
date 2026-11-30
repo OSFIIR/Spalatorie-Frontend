@@ -13,6 +13,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { SessionProvider } from '@/context/SessionProvider';
+import { CaminProvider } from '@/context/CaminProvider';
 import { useTheme } from '@/hooks/useTheme';
 import AppRoutes from '@/routes/AppRoutes';
 import LiveSync from '@/live/LiveSync';
@@ -30,7 +31,9 @@ export default function App() {
       <ToastContainer autoClose={3000} stacked theme="colored" />
       <SessionProvider>
         <LiveSync />
-        <AppRoutes theme={theme} toggleTheme={toggleTheme} />
+        <CaminProvider>
+          <AppRoutes theme={theme} toggleTheme={toggleTheme} />
+        </CaminProvider>
       </SessionProvider>
     </BrowserRouter>
   );
