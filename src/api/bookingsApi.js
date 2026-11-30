@@ -5,7 +5,7 @@ import { cacheKeys, isBookingsKey } from "@/live/keys";
 import { getCurrentUserId, requireActiveCamin } from "@/context/sessionStore";
 import { atMinutes, parseApiDate, timeToMinutes, toApiDate, toApiRange } from "@/utils/apiFormat";
 
-const toBooking = (p) => {
+export const toBooking = (p) => {
   const day = parseApiDate(p.data);
   return {
     id: String(p.id),

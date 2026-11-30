@@ -27,6 +27,13 @@ export const cacheKeys = {
   users: (camin) => `users:${camin}`,
   /** Mentenanțele unei mașini. */
   maintenance: (camin, machine) => `mentenante:${camin}:${machine}`,
+  /** Începutul comun al tuturor cheilor `maintenance` ale unui cămin. */
+  maintenancePrefix: (camin) => `mentenante:${camin}:`,
+  /**
+   * Toate mentenanțele căminului (lista din panoul de admin).
+   * Are alt început decât `maintenancePrefix`, ca o reîncărcare „pe mașini” să nu o atingă din greșeală.
+   */
+  maintenanceAll: (camin) => `mentenante-toate:${camin}`,
 };
 
 /**

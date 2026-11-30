@@ -1,5 +1,6 @@
 /**
- * @fileoverview Pagina de profil (`/profil`): datele personale, schimbarea căminului, deconectare.
+ * @fileoverview Pagina de profil (`/profil`): datele personale, schimbarea parolei (`ChangePasswordCard`),
+ * schimbarea căminului (`ChangeCaminCard`), deconectare.
  *
  * DRAFT vs. SALVAT
  * `saved` sunt datele userului din sesiune. `draft` e varianta modificată în formular, `null` cât
@@ -17,6 +18,8 @@ import { useSession } from '@/context/SessionProvider';
 import { userMessage } from '@/api/errors';
 import { logError } from '@/utils/logger';
 import ChangeCaminCard from './ChangeCaminCard';
+import ChangePasswordCard from './ChangePasswordCard';
+import AccountDataCard from './AccountDataCard';
 import { PROFILE_FIELDS, cleanProfile, validateProfile } from '@/models/profileModel';
 import FormField from '@/components/FormField/FormField';
 import './ProfilePage.scss';
@@ -162,7 +165,11 @@ const ProfilePage = () => {
         </div>
       </form>
 
+      <ChangePasswordCard />
+
       <ChangeCaminCard />
+
+      <AccountDataCard />
 
       <button
         type="button"

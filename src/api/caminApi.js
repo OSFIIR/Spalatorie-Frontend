@@ -14,7 +14,7 @@ import { http, apiUrl } from './client';
 import { subscribe, invalidate } from '@/live/cache';
 import { cacheKeys } from '@/live/keys';
 import { requireActiveCamin } from '@/context/sessionStore';
-import { DEFAULT_SETTINGS, SLOT_MINUTES } from '@/models/settingsModel';
+import { DEFAULT_SETTINGS, SLOT_MINUTES, toDryerStyle } from '@/models/settingsModel';
 import { minutesToTime, timeToMinutes } from '@/utils/apiFormat';
 
 /** Prescurtare: codifică un text pentru a fi pus într-un URL (ex. spații, diacritice). */
@@ -96,6 +96,8 @@ const toSettings = (camin) => {
     maxDryerSlotsPerDay: totalSlots,
     blockPastSlots: true,
     maxAdvanceDays: Number(camin?.nrMaxZile) || DEFAULT_SETTINGS.maxAdvanceDays,
+    // Răspunsurile existente pot folosi numele serializat cu typo.
+    dryerStyle: toDryerStyle(camin?.dryerStyle ?? camin?.dryerSyle),
   };
 };
 
@@ -156,10 +158,11 @@ export const settingsApi = {
   /**
    * Salvează setările din panoul de admin. Trimite doar ce s-a completat.
    *
-   * @param {{ openMinutes?: number, closeMinutes?: number, maxSlots?: number, maxAdvanceDays?: number }} settings
+   * @param {{ openMinutes?: number, closeMinutes?: number, maxSlots?: number, maxAdvanceDays?: number, dryerStyle?: 'SAME' | 'FIRST_COME' }} settings
    */
   async update(settings) {
     const changes = {};
+    if (settings.dryerStyle !== undefined) changes.dryerStyle = toDryerStyle(settings.dryerStyle);
     if (settings.openMinutes !== undefined && settings.closeMinutes !== undefined) {
       changes.program = {
         startTime: minutesToTime(settings.openMinutes),

@@ -4,7 +4,7 @@
  * Contul devine primul ADMIN al căminului și e aprobat automat. Cu el se loghează imediat după creare.
  */
 import FormField from '@/components/FormField/FormField';
-import { PASSWORD_MIN_LENGTH, PROFILE_FIELDS } from '@/models/profileModel';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROFILE_FIELDS } from '@/models/profileModel';
 
 /**
  * Forma comună a props-urilor primite de fiecare pas.
@@ -53,7 +53,7 @@ export default function AdminStep({ form }) {
           onChange={change('password')}
           disabled={disabled}
           error={errors.password}
-          hint={`Cel puțin ${PASSWORD_MIN_LENGTH} caractere.`}
+          hint={`Între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`}
         />
         <FormField
           label="Confirmă parola"

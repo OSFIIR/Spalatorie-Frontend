@@ -20,8 +20,11 @@ export const features = Object.freeze({
   adminCancelBooking: true,
   /** Formularul de creare a unei mentenanțe în panoul de admin. */
   maintenance: true,
-  /** Lista mentenanțelor (încă nu există endpoint de listare). */
-  maintenanceList: false,
+  /**
+   * Lista mentenanțelor în panoul de admin, cu buton de ștergere.
+   * Backendul are `GET /mentenante/{cămin}` (lista) și `DELETE /mentenante/{id}` (ștergerea).
+   */
+  maintenanceList: true,
   /** „Rezervat de …”: ceilalți văd live ce sloturi selectezi. */
   holds: true,
   /** Pop-up-ul configurat din super admin, arătat după rezervare. */

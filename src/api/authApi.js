@@ -57,4 +57,25 @@ export const authApi = {
   logout() {
     return send(AXIOS.post("/auth/logout"));
   },
+
+  async changePassword(currentEmail, password) {
+    const body = await send(AXIOS.put("/auth/update", { email: currentEmail, password }));
+    return toUser(body);
+  },
+
+  exportMyData() {
+    return send(AXIOS.get("/auth/me/export"));
+  },
+
+  deleteMyData(confirmEmail) {
+    return send(AXIOS.post("/auth/me/delete", { confirmEmail }));
+  },
+
+  forgotPassword(email) {
+    return send(AXIOS.post("/auth/forgot-password", { email: email.trim().toLowerCase() }));
+  },
+
+  resetPassword(token, password) {
+    return send(AXIOS.post("/auth/reset-password", { token, password }));
+  },
 };
