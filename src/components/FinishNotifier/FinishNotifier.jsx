@@ -13,7 +13,7 @@ import { useFinishNotifications } from '@/hooks/useFinishNotifications';
 /** @returns {null} */
 const FinishNotifier = () => {
   const { machinesById } = useMachines();
-  useFinishNotifications({ enabled: true, machinesById });
+  useFinishNotifications(machinesById);
   return null;
 };
 

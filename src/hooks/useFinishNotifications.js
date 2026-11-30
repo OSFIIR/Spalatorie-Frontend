@@ -1,76 +1,50 @@
-/**
- * @fileoverview Notificare de browser când se termină o rezervare de-a ta („Uscătorul 1 a terminat”).
- *
- * CUM FUNCȚIONEAZĂ
- * Hook-ul ascultă rezervările tale (aceeași listă din cache ca „Rezervările mele”, deci nu face cereri în plus) și,
- * pentru fiecare rezervare care rulează sau începe azi, programează cu `setTimeout` o notificare la ora de final.
- * Când lista se schimbă (ai anulat, ai pornit alt uscător), timerele vechi sunt oprite și puse din nou.
- *
- * LIMITE (de știut)
- * - Merge doar cât timp aplicația e deschisă, chiar și într-un tab din fundal. Pentru notificări cu aplicația
- *   închisă ar trebui notificări „push” (PWA), un proiect separat.
- * - Apare doar dacă ai dat permisiunea. O cere fereastra „Pornește acum”, adică exact când studentul înțelege de
- *   ce ar vrea o notificare. Fără permisiune, hook-ul nu face nimic.
- */
-import { useEffect } from 'react';
-import { bookingsApi } from '@/api/bookingsApi';
-import { logError } from '@/utils/logger';
+import { useEffect } from "react";
+import { useSession } from "@/context/SessionProvider";
+import { getMyBookings, toBooking } from "@/api/bookingsApi";
+import { onBookingsChange } from "@/live/socket";
 
-/** Peste această durată nu programăm timere: rezervările de mâine își primesc timerul mâine. */
-const MAX_DELAY_MS = 24 * 60 * 60 * 1000;
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-/** @returns {boolean} Dacă browserul poate afișa notificări și userul a permis. */
-const canNotify = () => {
-  try {
-    return 'Notification' in window && Notification.permission === 'granted';
-  } catch {
-    return false;
-  }
-};
+export function useFinishNotifications(machinesById) {
+  const { activeCamin } = useSession();
 
-/**
- * @param {{ enabled: boolean, machinesById: Record<string, { name: string, type: string }> }} options
- *   `enabled` = userul e aprobat și căminul activ (altfel nu are rezervări de urmărit).
- */
-export function useFinishNotifications({ enabled, machinesById }) {
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!activeCamin || !("Notification" in window)) return;
     let timers = [];
 
-    const clearTimers = () => {
-      timers.forEach((id) => clearTimeout(id));
+    const schedule = (bookings) => {
+      timers.forEach(clearTimeout);
       timers = [];
+      if (Notification.permission !== "granted") return;
+
+      const now = Date.now();
+      bookings
+        .filter((b) => b.status === "active" && b.end > now && b.end - now < ONE_DAY_MS)
+        .forEach((b) => {
+          const machine = machinesById[b.machineId];
+          const where = machine?.type === "dryer" ? "uscător" : "mașină";
+          const timer = setTimeout(() => {
+            new Notification(`${machine?.name || b.machineId} a terminat`, {
+              body: `Poți să-ți iei hainele din ${where}.`,
+              tag: `booking-${b.id}`,
+            });
+          }, b.end - now);
+          timers.push(timer);
+        });
     };
 
-    const unsubscribe = bookingsApi.subscribeMyBookings(
-      (list) => {
-        clearTimers();
-        if (!canNotify()) return;
-        const now = Date.now();
-        list
-          .filter((b) => b.status !== 'cancelled' && b.end.getTime() > now && b.end.getTime() - now < MAX_DELAY_MS)
-          .forEach((b) => {
-            const machine = machinesById[b.machineId];
-            const name = machine?.name ?? b.machineId;
-            const id = setTimeout(() => {
-              try {
-                new Notification(`${name} a terminat`, {
-                  body: machine?.type === 'dryer' ? 'Poți să-ți iei hainele din uscător.' : 'Poți să-ți iei hainele din mașină.',
-                  tag: `booking-${b.id}`,
-                });
-              } catch (error) {
-                logError('notify:finish', error);
-              }
-            }, b.end.getTime() - now);
-            timers.push(id);
-          });
-      },
-      (error) => logError('notify:bookings', error)
-    );
+    const load = () => {
+      getMyBookings(activeCamin)
+        .then((list) => schedule((list || []).map(toBooking)))
+        .catch(() => {});
+    };
+
+    load();
+    const stop = onBookingsChange(load);
 
     return () => {
-      clearTimers();
-      unsubscribe();
+      timers.forEach(clearTimeout);
+      stop();
     };
-  }, [enabled, machinesById]);
+  }, [activeCamin, machinesById]);
 }

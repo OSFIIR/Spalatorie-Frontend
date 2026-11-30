@@ -1,4 +1,3 @@
-
 export class ApiError extends Error {
   constructor(status, code = 'ERROR', details = null) {
     super(code);

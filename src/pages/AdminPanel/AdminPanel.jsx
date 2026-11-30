@@ -50,9 +50,9 @@ import {
 import { useSession } from '@/context/SessionProvider';
 import { features, MAX_MACHINES } from '@/config/features';
 import { machinesApi } from '@/api/machinesApi';
-import { bookingsApi, getBookings, toBooking } from '@/api/bookingsApi';
+import { getBookings, toBooking, adminCancelBooking, deleteBooking } from '@/api/bookingsApi';
 import { onBookingsChange } from '@/live/socket';
-import { toast_error } from '@/utils/Toasts';
+import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
 import { settingsApi } from '@/api/caminApi';
 import { maintenanceApi } from '@/api/maintenanceApi';
 import { usersApi } from '@/api/usersApi';
@@ -781,40 +781,31 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
 
     if (reason.length < 6) {
       setReasonErrorId(booking.id);
-      setStatus({
-        type: 'error',
-        text: 'Introdu un motiv de cel puțin 6 caractere în câmpul „Motiv anulare...” înainte de a anula programarea.',
-      });
+      toast_warn('Introdu un motiv de cel puțin 6 caractere în câmpul „Motiv anulare...” înainte de a anula programarea.');
       return;
     }
 
     setBusyBookingId(booking.id);
     setReasonErrorId(null);
-    setStatus(null);
     try {
-      await bookingsApi.adminCancel(booking.id, reason);
-      setStatus({ type: 'ok', text: 'Programarea a fost anulată.' });
+      await adminCancelBooking(booking.id, reason);
+      toast_success('Programarea a fost anulată.');
     } catch (err) {
-      logError('admin:booking-cancel', err);
-      setStatus({ type: 'error', text: userMessage(err) });
-    } finally {
-      setBusyBookingId(null);
+      toast_error(userMessage(err));
     }
+    setBusyBookingId(null);
   };
 
   const handleDeleteBooking = async (booking) => {
     if (busyBookingId) return;
     setBusyBookingId(booking.id);
-    setStatus(null);
     try {
-      await bookingsApi.remove(booking.id);
-      setStatus({ type: 'ok', text: 'Programarea a fost ștearsă integral.' });
+      await deleteBooking(booking.id);
+      toast_success('Programarea a fost ștearsă integral.');
     } catch (err) {
-      logError('admin:booking-delete', err);
-      setStatus({ type: 'error', text: userMessage(err) });
-    } finally {
-      setBusyBookingId(null);
+      toast_error(userMessage(err));
     }
+    setBusyBookingId(null);
   };
 
   /* ------------ Acțiuni Utilizatori ------------ */
