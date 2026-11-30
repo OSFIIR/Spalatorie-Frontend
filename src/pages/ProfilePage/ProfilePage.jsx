@@ -19,6 +19,7 @@ import { userMessage } from '@/api/errors';
 import { logError } from '@/utils/logger';
 import ChangeCaminCard from './ChangeCaminCard';
 import ChangePasswordCard from './ChangePasswordCard';
+import AccountDataCard from './AccountDataCard';
 import { PROFILE_FIELDS, cleanProfile, validateProfile } from '@/models/profileModel';
 import FormField from '@/components/FormField/FormField';
 import './ProfilePage.scss';
@@ -167,6 +168,8 @@ const ProfilePage = () => {
       <ChangePasswordCard />
 
       <ChangeCaminCard />
+
+      <AccountDataCard />
 
       <button
         type="button"

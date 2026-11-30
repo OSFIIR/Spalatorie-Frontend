@@ -100,6 +100,25 @@ export const authApi = {
     return toUser(await http.put('/auth/update', { email: currentEmail, password }));
   },
 
+  /**
+   * Exportă profilul și programările userului logat.
+   *
+   * @returns {Promise<{ exportDate: string, profil: object, programari: object[] }>}
+   */
+  exportMyData() {
+    return http.get('/auth/me/export');
+  },
+
+  /**
+   * Șterge definitiv contul și datele asociate după confirmarea adresei de email.
+   *
+   * @param {string} confirmEmail Emailul introdus de user, trimis exact cum a fost scris.
+   * @returns {Promise<boolean>}
+   */
+  deleteMyData(confirmEmail) {
+    return http.post('/auth/me/delete', { confirmEmail });
+  },
+
   /** Serverul invalidează tokenul și șterge cookie-ul. */
   logout() {
     return http.post('/auth/logout');

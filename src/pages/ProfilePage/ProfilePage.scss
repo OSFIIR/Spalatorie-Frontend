@@ -44,6 +44,86 @@
     color: var(--card-muted);
   }
 
+  &__data-card {
+    gap: 1rem;
+  }
+
+  &__privacy-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    h4 {
+      margin: 0 0 0.25rem;
+      color: var(--card-title);
+      font-size: 0.95rem;
+    }
+
+    p {
+      margin: 0;
+      color: var(--card-muted);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .profile-page__btn {
+      flex: 0 0 auto;
+      gap: 0.45rem;
+    }
+  }
+
+  &__danger-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--card-inner-border);
+
+    h4 {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0;
+      color: var(--cal-danger);
+      font-size: 0.95rem;
+    }
+
+    p {
+      margin: 0;
+      color: var(--card-muted);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+  }
+
+  &__confirm-label {
+    color: var(--card-title);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  &__confirm-input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--field-border);
+    border-radius: 0.65rem;
+    background: var(--card-inner-bg);
+    color: var(--card-title);
+    font: inherit;
+
+    &:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--btn-bg) 35%, transparent);
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
   &__status {
     margin: 0;
     font-size: 0.875rem;
@@ -97,6 +177,16 @@
         background-color: var(--card-icon-bg);
       }
     }
+
+    &--danger {
+      border: 0;
+      background: var(--cal-danger);
+      color: #ffffff;
+
+      @include hover(':not(:disabled)') {
+        filter: brightness(1.08);
+      }
+    }
   }
 
   &__logout {
@@ -119,6 +209,17 @@
 
     &:active {
       transform: scale(0.98);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .profile-page__privacy-action {
+      align-items: stretch;
+      flex-direction: column;
+
+      .profile-page__btn {
+        width: 100%;
+      }
     }
   }
 }
