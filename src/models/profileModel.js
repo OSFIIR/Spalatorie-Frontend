@@ -13,9 +13,9 @@
 export const PROFILE_FIELDS = [
   { key: 'lastName', label: 'Nume', autoComplete: 'family-name' },
   { key: 'firstName', label: 'Prenume', autoComplete: 'given-name' },
-  { key: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
-  { key: 'phone', label: 'Telefon', type: 'tel', autoComplete: 'tel' },
   { key: 'room', label: 'Cameră', autoComplete: 'off', inputMode: 'numeric' },
+  { key: 'phone', label: 'Telefon', type: 'tel', autoComplete: 'tel' },
+  { key: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
 ];
 
 /** Valorile de pornire ale unui formular de profil gol. */
