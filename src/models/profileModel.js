@@ -24,6 +24,15 @@ export const EMPTY_PROFILE = { lastName: '', firstName: '', email: '', phone: ''
 /** Lungimea minimă a parolei (aceeași ca în backend). */
 export const PASSWORD_MIN_LENGTH = 8;
 
+/**
+ * Lungimea maximă a parolei (aceeași ca în backend).
+ *
+ * DE CE EXISTĂ UN MAXIM?
+ * Backendul salvează parola cu BCrypt, iar BCrypt folosește doar primii 72 de bytes. O parolă mai lungă
+ * ar fi refuzată de server, deci o oprim de aici cu un mesaj clar.
+ */
+export const PASSWORD_MAX_LENGTH = 72;
+
 /** Expresie regulată simplă pentru email: ceva@ceva.ceva, fără spații. */
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Exact 10 cifre (ex. 0712345678). */
@@ -106,8 +115,9 @@ export const validateProfile = (values) => {
  */
 export const validatePassword = (password, confirm) => {
   const errors = {};
-  if (String(password ?? '').length < PASSWORD_MIN_LENGTH) {
-    errors.password = `Parola trebuie să aibă cel puțin ${PASSWORD_MIN_LENGTH} caractere.`;
+  const length = String(password ?? '').length;
+  if (length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH) {
+    errors.password = `Parola trebuie să aibă între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`;
   }
   if (password !== confirm) errors.passwordConfirm = 'Parolele nu coincid.';
   return errors;

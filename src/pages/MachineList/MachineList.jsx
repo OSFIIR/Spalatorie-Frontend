@@ -3,6 +3,10 @@
  *
  * La click pe o mașină navigăm la `/masini/M1`. Trimitem și obiectul mașinii în `state`-ul navigării,
  * ca orarul să-i poată afișa numele imediat, înainte să vină datele.
+ *
+ * USCĂTOARELE
+ * Dacă adminul a ales „primul venit, primul servit” (`dryerStyle === 'FIRST_COME'` din setări), cardurile
+ * uscătoarelor nu mai duc la orar: au butonul „Pornește acum” (vezi `MachineCard`). Mașinile de spălat rămân la fel.
  */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +14,8 @@ import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import MachineCard from '@/components/MachineCard/MachineCard';
 import Loading from '@/components/Loading/Loading';
 import { useMachines } from '@/hooks/useMachines';
+import { useSettings } from '@/hooks/useSettings';
+import { DRYER_STYLES } from '@/models/settingsModel';
 import './MachineList.scss';
 
 /**
@@ -23,8 +29,10 @@ import './MachineList.scss';
  * @param {object} props
  * @param {Array<{ id: string }>} props.items Mașinile de afișat.
  * @param {(machine: object) => void} props.onSelectMachine
+ * @param {boolean} [props.firstCome] Cardurile sunt uscătoare în modul „primul venit, primul servit”.
+ * @param {{ openMinutes: number, closeMinutes: number }} [props.settings] Programul căminului (pentru „Pornește acum”).
  */
-const MachineSlider = ({ items, onSelectMachine }) => {
+const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = null }) => {
   const containerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -110,7 +118,12 @@ const MachineSlider = ({ items, onSelectMachine }) => {
         >
           {items.map((machine) => (
             <div key={machine.id} className="machine-list__slide">
-              <MachineCard machine={machine} onSelect={() => onSelectMachine(machine)} />
+              <MachineCard
+                machine={machine}
+                onSelect={() => onSelectMachine(machine)}
+                firstCome={firstCome}
+                settings={settings}
+              />
             </div>
           ))}
         </div>
@@ -157,6 +170,8 @@ const MachineSlider = ({ items, onSelectMachine }) => {
 const MachineList = () => {
   const navigate = useNavigate();
   const { machines, loading } = useMachines();
+  const settings = useSettings();
+  const dryersFirstCome = settings.dryerStyle === DRYER_STYLES.FIRST_COME;
 
   const handleSelectMachine = (machine) => {
     navigate(`/masini/${machine.id}`, { state: { machine } });
@@ -181,7 +196,12 @@ const MachineList = () => {
       <section>
         <h2 className="machine-list__heading">Uscătoare</h2>
         {dryers.length > 0 ? (
-          <MachineSlider items={dryers} onSelectMachine={handleSelectMachine} />
+          <MachineSlider
+            items={dryers}
+            onSelectMachine={handleSelectMachine}
+            firstCome={dryersFirstCome}
+            settings={settings}
+          />
         ) : (
           <p className="machine-list__empty">nu exista</p>
         )}

@@ -17,6 +17,29 @@
 /** Durata unui interval rezervabil, în minute. Toate orele sunt multipli de 30. */
 export const SLOT_MINUTES = 30;
 
+/**
+ * Cum se folosesc uscătoarele într-un cămin (aceleași valori ca enum-ul `DRYER_STYLE` din backend).
+ *
+ * - `SAME` („la fel ca mașinile”): uscătoarele au orar, iar studenții le rezervă pe intervale de 30 de minute,
+ *   din timp, exact ca la mașinile de spălat.
+ * - `FIRST_COME` („primul venit, primul servit”): uscătoarele NU se rezervă din timp. Cine găsește un uscător
+ *   liber apasă „Pornește acum”, alege cât durează programul, iar uscătorul apare ocupat pentru ceilalți,
+ *   cu timpul rămas.
+ */
+export const DRYER_STYLES = Object.freeze({
+  SAME: 'SAME',
+  FIRST_COME: 'FIRST_COME',
+});
+
+/**
+ * Normalizează valoarea primită de la server: orice altceva decât `FIRST_COME` (inclusiv lipsa câmpului,
+ * la căminele create înainte să existe opțiunea) înseamnă sistemul clasic, cu orar.
+ *
+ * @param {unknown} value
+ * @returns {'SAME' | 'FIRST_COME'}
+ */
+export const toDryerStyle = (value) => (value === DRYER_STYLES.FIRST_COME ? DRYER_STYLES.FIRST_COME : DRYER_STYLES.SAME);
+
 /** Valorile folosite până sosesc setările reale ale căminului de la server. */
 export const DEFAULT_SETTINGS = {
   /** 08:00 */
@@ -31,6 +54,8 @@ export const DEFAULT_SETTINGS = {
   blockPastSlots: true,
   /** Cu câte zile înainte se poate rezerva. */
   maxAdvanceDays: 7,
+  /** Cum se folosesc uscătoarele (vezi `DRYER_STYLES`). */
+  dryerStyle: DRYER_STYLES.SAME,
 };
 
 /**

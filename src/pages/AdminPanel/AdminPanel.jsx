@@ -3,8 +3,10 @@
  * (și super adminului, pentru căminul în care a intrat).
  *
  * SECȚIUNILE PANOURILOR (sidebar pe desktop, bară jos pe mobil)
- * 1. Dashboard: statistici rapide, disponibilitate sistem și board cu programări.
- * 2. Mașini & Mentenanță: mașini active/oprite și creare intervale de mentenanță (cu motiv și email).
+ * 1. Dashboard: statistici rapide, disponibilitate sistem, emailurile trimise azi (`EmailUsageCard`)
+ *    și board cu programări.
+ * 2. Mașini & Mentenanță: mașini active/oprite, lista mentenanțelor (cu ștergere) și creare intervale de
+ *    mentenanță (cu motiv și email).
  * 3. Programări: toate rezervările viitoare, filtre (toate, în curs, viitoare, anulate, consecutive),
  *    anulare cu motiv (6–500 caractere) și ștergere.
  * 4. Utilizatori: aprobare/dezactivare, rol admin/user, mutare în altă cameră/cămin, ștergere cont.
@@ -64,6 +66,8 @@ import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
 import Loading from '@/components/Loading/Loading';
 import CaminDetailsCard from './CaminDetailsCard';
+import EmailUsageCard from './EmailUsageCard';
+import DryerStyleChoice from '@/components/DryerStyleChoice/DryerStyleChoice';
 import MoveUserDialog from './MoveUserDialog';
 import {
   validateSettings,
@@ -71,6 +75,7 @@ import {
   DEFAULT_SETTINGS,
   formatClock,
   formatDuration,
+  DRYER_STYLES,
 } from '@/models/settingsModel';
 import './AdminPanel.scss';
 
@@ -163,7 +168,8 @@ const ConcentricRings = ({ items }) => {
         const r = radii[idx];
         const circumference = 2 * Math.PI * r;
         const pct = Math.max(0, Math.min(100, item.percent || 0));
-        const dashOffset = circumference - (pct / 100) * circumference;
+        const visiblePct = pct === 0 ? 1 : pct;
+        const dashOffset = circumference - (visiblePct / 100) * circumference;
 
         return (
           <g key={item.label}>
@@ -172,7 +178,7 @@ const ConcentricRings = ({ items }) => {
               cy={center}
               r={r}
               fill="none"
-              stroke="var(--card-icon-bg)"
+              stroke="var(--dashboard-ring-track)"
               strokeWidth="7"
             />
             <circle
@@ -209,6 +215,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     maxDryerSlotsPerDay,
     blockPastSlots,
     maxAdvanceDays,
+    dryerStyle,
     loading,
   } = useSettings();
 
@@ -221,6 +228,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       maxDryerSlotsPerDay,
       blockPastSlots,
       maxAdvanceDays,
+      dryerStyle,
     }),
     [
       openMinutes,
@@ -230,6 +238,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       maxDryerSlotsPerDay,
       blockPastSlots,
       maxAdvanceDays,
+      dryerStyle,
     ]
   );
 
@@ -283,7 +292,17 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const [maintSendEmail, setMaintSendEmail] = useState(true);
   const [maintSelectedTimes, setMaintSelectedTimes] = useState([]);
   const [addingMaint, setAddingMaint] = useState(false);
+  /**
+   * Programările pe care le-ar anula mentenanța din formular, găsite la „Salvează”:
+   * `{ input, list }`, unde `input` sunt datele formularului (trimise apoi la creare) și `list` programările.
+   * Cât timp nu e `null`, e deschis dialogul de confirmare.
+   */
+  const [maintConflicts, setMaintConflicts] = useState(null);
   const [deletingMaintId, setDeletingMaintId] = useState(null);
+  /** Mentenanța pentru care e deschis dialogul „Ștergi intervalul?” (`null` = dialog închis). */
+  const [maintToDelete, setMaintToDelete] = useState(null);
+  /** Eroarea arătată în dialogul de ștergere a mentenanței, dacă serverul refuză. */
+  const [maintDeleteError, setMaintDeleteError] = useState(null);
 
   // Stare Programări
   const [allBookings, setAllBookings] = useState([]);
@@ -417,14 +436,14 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     );
     const pendingUsersCount = users.filter((u) => u.approved === false).length;
     const approvedUsersCount = users.filter((u) => u.approved !== false).length;
-
-    const washers = machines.filter((m) => m.type === 'washer');
-    const dryers = machines.filter((m) => m.type === 'dryer');
-    const enabledWashers = washers.filter((m) => m.enabled !== false).length;
-    const enabledDryers = dryers.filter((m) => m.enabled !== false).length;
-
-    const washerPct = washers.length > 0 ? Math.round((enabledWashers / washers.length) * 100) : 0;
-    const dryerPct = dryers.length > 0 ? Math.round((enabledDryers / dryers.length) * 100) : 0;
+    const washers = machines.filter((machine) => machine.type === 'washer');
+    const dryers = machines.filter((machine) => machine.type === 'dryer');
+    const hasMaintenance = (machine) =>
+      maintenances.some((maintenance) => maintenance.machineIds.includes(machine.id));
+    const functionalWashers = washers.filter((machine) => !hasMaintenance(machine)).length;
+    const functionalDryers = dryers.filter((machine) => !hasMaintenance(machine)).length;
+    const washerPct = washers.length > 0 ? Math.floor((functionalWashers / washers.length) * 100) : 0;
+    const dryerPct = dryers.length > 0 ? Math.floor((functionalDryers / dryers.length) * 100) : 0;
     const usersPct = users.length > 0 ? Math.round((approvedUsersCount / users.length) * 100) : 100;
 
     return {
@@ -433,9 +452,9 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       maintCount: maintenances.length,
       pendingUsers: pendingUsersCount,
       rings: [
-        { label: 'Mașini de spălat active', percent: washerPct, color: 'var(--chart-washer)' },
-        { label: 'Uscătoare active', percent: dryerPct, color: 'var(--chart-dryer)' },
-        { label: 'Conturi aprobate', percent: usersPct, color: 'var(--ok)' },
+        { label: 'Mașini de spălat active', percent: washerPct, color: 'var(--dashboard-ring-washer)' },
+        { label: 'Uscătoare active', percent: dryerPct, color: 'var(--dashboard-ring-dryer)' },
+        { label: 'Conturi aprobate', percent: usersPct, color: 'var(--dashboard-ring-users)' },
       ],
     };
   }, [allBookings, users, machines, maintenances, now]);
@@ -531,7 +550,8 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     activeDraft.maxWasherSlotsPerDay !== saved.maxWasherSlotsPerDay ||
     activeDraft.maxDryerSlotsPerDay !== saved.maxDryerSlotsPerDay ||
     activeDraft.blockPastSlots !== saved.blockPastSlots ||
-    activeDraft.maxAdvanceDays !== saved.maxAdvanceDays;
+    activeDraft.maxAdvanceDays !== saved.maxAdvanceDays ||
+    activeDraft.dryerStyle !== saved.dryerStyle;
   const error = validateSettings(activeDraft);
 
   const patch = (changes) => {
@@ -665,45 +685,85 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       return;
     }
 
+    const input = {
+      machineIds: maintMachineIds,
+      startDate: maintStartDate,
+      endDate: maintEndDate || maintStartDate,
+      startMinutes: ranges[0].startMinutes,
+      endMinutes: ranges[0].endMinutes,
+      motiv,
+      sendEmail: maintSendEmail,
+    };
+
+    /* Pasul 1: întrebăm serverul ce programări s-ar anula. Dacă nu e niciuna, salvăm direct;
+       altfel deschidem dialogul și salvăm abia după confirmare (pasul 2, `saveMaintenance`). */
     setAddingMaint(true);
     try {
-      await maintenanceApi.create({
-        machineIds: maintMachineIds,
-        startDate: maintStartDate,
-        endDate: maintEndDate || maintStartDate,
-        startMinutes: ranges[0].startMinutes,
-        endMinutes: ranges[0].endMinutes,
-        motiv,
-        sendEmail: maintSendEmail,
-      });
+      const conflicts = await maintenanceApi.previewConflicts(input);
+      if (conflicts.length > 0) {
+        setMaintConflicts({ input, list: conflicts });
+        setAddingMaint(false);
+        return;
+      }
+    } catch (err) {
+      logError('admin:maintenance-preview', err);
+      setStatus({ type: 'error', text: userMessage(err) });
+      setAddingMaint(false);
+      return;
+    }
+    await saveMaintenance(input);
+  };
+
+  /**
+   * Pasul 2: creează mentenanța. Backendul anulează programările care se suprapun și trimite fiecărui
+   * student afectat un email personal, cu motivul. Dacă bifa „Trimite email” e activă, restul căminului
+   * primește și anunțul general (cei anulați nu-l mai primesc, au primit deja emailul personal).
+   *
+   * @param {object} input Datele din formular, aceleași trimise la previzualizare.
+   */
+  const saveMaintenance = async (input) => {
+    setAddingMaint(true);
+    try {
+      await maintenanceApi.create(input);
+      const cancelled = maintConflicts?.list.length ?? 0;
+      setMaintConflicts(null);
       setMaintSelectedTimes([]);
       setMaintMachineIds([]);
       setMaintMotiv('');
       setMaintModalOpen(false);
+      const cancelledText = cancelled > 0
+        ? ` ${cancelled === 1 ? 'O programare a fost anulată' : `${cancelled} programări au fost anulate`}, iar studenții afectați au primit email.`
+        : '';
       setStatus({
         type: 'ok',
-        text: maintSendEmail
-          ? 'Mentenanța a fost adăugată. Programările din interval au fost anulate, iar studenții primesc un email.'
-          : 'Mentenanța a fost adăugată. Programările din interval au fost anulate.',
+        text: `Mentenanța a fost adăugată.${cancelledText}${input.sendEmail ? ' Restul căminului primește anunțul pe email.' : ''}`,
       });
     } catch (err) {
       logError('admin:maintenance-create', err);
+      setMaintConflicts(null);
       setStatus({ type: 'error', text: userMessage(err) });
     } finally {
       setAddingMaint(false);
     }
   };
 
-  const handleDeleteMaintenance = async (id) => {
-    if (deletingMaintId) return;
-    setDeletingMaintId(id);
+  /**
+   * Șterge mentenanța aleasă în dialogul de confirmare. După ștergere, aparatele redevin rezervabile în acel
+   * interval, live, pentru toți studenții. Programările anulate de mentenanță NU revin: rămân anulate.
+   */
+  const handleDeleteMaintenance = async () => {
+    const target = maintToDelete;
+    if (!target || deletingMaintId) return;
+    setDeletingMaintId(target.id);
+    setMaintDeleteError(null);
     setStatus(null);
     try {
-      await maintenanceApi.remove(id);
+      await maintenanceApi.remove(target.id);
+      setMaintToDelete(null);
       setStatus({ type: 'ok', text: 'Intervalul de mentenanță a fost șters.' });
     } catch (err) {
       logError('admin:maintenance-delete', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      setMaintDeleteError(userMessage(err));
     } finally {
       setDeletingMaintId(null);
     }
@@ -1467,6 +1527,9 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
               </section>
             </div>
 
+            {/* Consumul de emailuri Gmail al căminului (vezi EmailUsageCard.jsx) */}
+            <EmailUsageCard />
+
             {/* Selector mobil */}
             <div className="adm__mobile-section-bar">
               <h2 className="adm__mobile-section-title">Programări</h2>
@@ -2020,12 +2083,16 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                       </div>
                     ) : (
                       maintenances.map((item) => {
-                        const machineName = machinesMap[item.machineId]?.name ?? item.machineId;
+                        /* O mentenanță poate cuprinde mai multe aparate (ex. M1 și U2), deci le afișăm pe toate,
+                           cu numele lor din listă când îl avem, altfel cu id-ul. */
+                        const machineNames = item.machineIds
+                          .map((id) => machinesMap[id]?.name ?? id)
+                          .join(', ');
                         return (
                           <article key={item.id} className="adm__kcard adm__kcard--purple">
                             <div className="adm__kcard-top">
                               <div>
-                                <h4 className="adm__kcard-title">{machineName}</h4>
+                                <h4 className="adm__kcard-title">{machineNames}</h4>
                                 <span className="adm__kcard-tag adm__kcard-tag--purple">
                                   Mentenanță programată
                                 </span>
@@ -2033,7 +2100,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                               <button
                                 type="button"
                                 disabled={deletingMaintId === item.id}
-                                onClick={() => handleDeleteMaintenance(item.id)}
+                                onClick={() => setMaintToDelete(item)}
                                 className="adm__kcard-btn adm__kcard-btn--danger"
                               >
                                 <FiTrash2 size={13} />
@@ -2051,6 +2118,12 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                                 {formatClock(item.startMinutes)} – {formatClock(item.endMinutes)}
                               </span>
                             </div>
+
+                            {item.reason && (
+                              <p className="adm__kcard-desc">
+                                Motiv: <strong>{item.reason}</strong>
+                              </p>
+                            )}
                           </article>
                         );
                       })
@@ -2553,6 +2626,28 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                   </div>
                 </div>
               </section>
+
+              {/* Card 5: cum se folosesc uscătoarele (cu orar sau primul venit, primul servit) */}
+              <section className="adm__panel-card adm__panel-card--wide">
+                <h3 className="adm__card-heading">Cum se folosesc uscătoarele</h3>
+                <p className="adm__card-sub">
+                  Alege dacă studenții rezervă uscătoarele din timp, ca mașinile, sau le pornesc pe loc când le găsesc
+                  libere. Mașinile de spălat se rezervă întotdeauna din timp.
+                </p>
+                <DryerStyleChoice
+                  name="admin-dryer-style"
+                  value={activeDraft.dryerStyle}
+                  onChange={(dryerStyle) => patch({ dryerStyle })}
+                  disabled={saving}
+                />
+                {activeDraft.dryerStyle !== saved.dryerStyle && (
+                  <p className="adm__note">
+                    {activeDraft.dryerStyle === DRYER_STYLES.FIRST_COME
+                      ? 'Rezervările deja făcute la uscătoare rămân valabile. După salvare, studenții nu mai pot face rezervări noi din timp: pornesc uscătorul liber cu „Pornește acum”.'
+                      : 'După salvare, uscătoarele primesc din nou orar și pot fi rezervate din timp, ca mașinile.'}
+                  </p>
+                )}
+              </section>
             </div>
 
             <div className="adm__settings-footer">
@@ -2674,6 +2769,61 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
           onClose={() => setDeletingUser(null)}
         >
           {deletingUser.name || deletingUser.email} · {deletingUser.email} · camera {deletingUser.room || '—'}
+        </ConfirmDialog>
+      )}
+
+      {maintConflicts && (
+        <ConfirmDialog
+          title={
+            maintConflicts.list.length === 1
+              ? 'Mentenanța anulează o programare'
+              : `Mentenanța anulează ${maintConflicts.list.length} programări`
+          }
+          text="Programările de mai jos se suprapun cu mentenanța și vor fi anulate. Fiecare student primește un email cu motivul."
+          confirmLabel="Anulează-le și salvează"
+          cancelLabel="Înapoi"
+          danger
+          busy={addingMaint}
+          onConfirm={() => saveMaintenance(maintConflicts.input)}
+          onClose={() => setMaintConflicts(null)}
+        >
+          <ul className="adm__conflicts">
+            {maintConflicts.list.map((c) => (
+              <li key={c.id} className="adm__conflicts-item">
+                <span>
+                  {c.userName || 'Student'}
+                  {c.room && <span className="adm__conflicts-muted"> · camera {c.room}</span>}
+                </span>
+                <span className="adm__conflicts-muted">
+                  {machinesMap[c.machineId]?.name ?? c.machineId} · {formatMaintDateRange(c.date)} ·{' '}
+                  {formatClock(c.startMinutes)} – {formatClock(c.endMinutes)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </ConfirmDialog>
+      )}
+
+      {maintToDelete && (
+        <ConfirmDialog
+          title="Ștergi intervalul de mentenanță?"
+          text="Aparatele redevin rezervabile în acest interval. Programările anulate de mentenanță rămân anulate."
+          confirmLabel="Da, șterge"
+          cancelLabel="Renunță"
+          danger
+          busy={deletingMaintId === maintToDelete.id}
+          error={maintDeleteError}
+          onConfirm={handleDeleteMaintenance}
+          onClose={() => {
+            setMaintToDelete(null);
+            setMaintDeleteError(null);
+          }}
+        >
+          {maintToDelete.machineIds.map((id) => machinesMap[id]?.name ?? id).join(', ')}
+          {' · '}
+          {formatMaintDateRange(maintToDelete.startDate, maintToDelete.endDate)}
+          {' · '}
+          {formatClock(maintToDelete.startMinutes)} – {formatClock(maintToDelete.endMinutes)}
         </ConfirmDialog>
       )}
     </div>

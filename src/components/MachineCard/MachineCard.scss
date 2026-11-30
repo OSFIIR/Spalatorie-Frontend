@@ -117,3 +117,12 @@
     }
   }
 }
+
+// textul mic de sub buton la uscătoarele „primul venit, primul servit” (de ce nu se poate porni acum, sau regula)
+.machine-card__hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.1rem;
+  color: var(--card-muted);
+  text-align: center;
+}

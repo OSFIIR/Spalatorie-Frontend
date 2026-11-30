@@ -111,6 +111,9 @@ const LoginPage = () => {
           disabled={submitting}
           error={visibleErrors.password}
         />
+        <Link to="/password/forgot" className="auth-page__forgot">
+          Ai uitat parola?
+        </Link>
 
         {notice && !formError && (
           <p role="status" className="auth-page__error">

@@ -11,6 +11,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { FiEdit2 } from 'react-icons/fi';
 import { REGULATION_SIGN_URL, STEPS, roomsFromRanges } from '../createCaminModel';
+import { DRYER_STYLES } from '@/models/settingsModel';
 
 /**
  * Fereastra de semnare se încarcă doar când e deschisă (`lazy`). Biblioteca DocuSeal e mare, iar fără asta
@@ -59,7 +60,7 @@ export default function ReviewStep({ form, onEditStep, signed, onSignedChange })
   /** Secțiunile rezumatului: titlu, pasul la care se editează, rândurile de afișat. */
   const sections = [
     { step: 0, rows: [['Nume', `${values.lastName} ${values.firstName}`.trim()], ['Email', values.email], ['Telefon', values.phone], ['Camera ta', values.room]] },
-    { step: 1, rows: [['Cămin', values.caminName], ['Program', `${values.startTime} – ${values.endTime}`], ['Mașini / uscătoare', `${values.nrMasini} / ${values.nrUscatoare}`], ['Intervale pe zi', values.intervaleMax], ['Zile în avans', values.nrMaxZile]] },
+    { step: 1, rows: [['Cămin', values.caminName], ['Program', `${values.startTime} – ${values.endTime}`], ['Mașini / uscătoare', `${values.nrMasini} / ${values.nrUscatoare}`], ['Uscătoare', values.dryerStyle === DRYER_STYLES.FIRST_COME ? 'Primul venit, primul servit' : 'Cu orar, ca mașinile'], ['Intervale pe zi', values.intervaleMax], ['Zile în avans', values.nrMaxZile]] },
     { step: 2, rows: [['Email cămin', values.caminEmail], ['Parolă aplicație', values.caminPassword ? 'completată' : '—']] },
     { step: 3, rows: [['Locuri / cameră', values.nrLocCamera], ['Camere', `${rooms.length}`]] },
     { step: 4, rows: [['Documente', values.documents.map((d) => d.file.name).join(', ') || '—']] },
