@@ -12,8 +12,9 @@
  * - noile intervale nu pot lăsa pe dinafară camere în care stau deja studenți;
  * - căminul trebuie să rămână cu cel puțin un document.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { caminApi } from '@/api/caminApi';
+import { useCamin } from '@/hooks/useCamin';
 import { userMessage } from '@/api/errors';
 import { logError } from '@/utils/logger';
 import { EMAIL_RE } from '@/models/profileModel';
@@ -103,19 +104,11 @@ const formatSize = (bytes) =>
  * @returns {import('react').JSX.Element}
  */
 const CaminDetailsCard = () => {
-  const [camin, setCamin] = useState(null);
+  const { camin } = useCamin();
   const [draft, setDraft] = useState(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
-
-  useEffect(() => {
-    const unsubscribe = caminApi.subscribe(
-      (data) => setCamin(data),
-      (error) => logError('admin:camin', error)
-    );
-    return () => unsubscribe();
-  }, []);
 
   if (!camin) return null;
 

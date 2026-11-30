@@ -27,7 +27,6 @@ export default function LiveSync() {
     if (!userId) return undefined;
     connectLive({
       camin: activeCamin,
-      userId,
       isAdmin,
       approved: isApproved,
       onMe: applyServerUser,

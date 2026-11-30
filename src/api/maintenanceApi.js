@@ -1,6 +1,4 @@
 import AXIOS, { send } from "@/utils/Axios_config";
-import { invalidate, subscribe } from "@/live/cache";
-import { cacheKeys, isBookingsKey } from "@/live/keys";
 import { requireActiveCamin } from "@/context/sessionStore";
 import { isoToApiDate, minutesToTime, timeToMinutes } from "@/utils/apiFormat";
 
@@ -38,36 +36,15 @@ const toRequestBody = (input, caminName) => ({
   sendEmail: input.sendEmail,
 });
 
-const refresh = (camin) =>
-  invalidate(
-    (key) =>
-      key === cacheKeys.maintenanceAll(camin) ||
-      key.startsWith(cacheKeys.maintenancePrefix(camin)) ||
-      isBookingsKey(camin)(key)
-  );
-
-const subscribeList = (key, path, onData, onError) =>
-  subscribe(
-    key,
-    async () => (await send(AXIOS.get(path))) || [],
-    (list) => onData(list.map(toMaintenance)),
-    onError
-  );
+const getList = async (path) => ((await send(AXIOS.get(path))) || []).map(toMaintenance);
 
 export const maintenanceApi = {
-  subscribeAll(onData, onError) {
-    const camin = requireActiveCamin();
-    return subscribeList(cacheKeys.maintenanceAll(camin), `/mentenante/${camin}`, onData, onError);
+  getAll(camin) {
+    return getList(`/mentenante/${camin}`);
   },
 
-  subscribeMachine(machineId, onData, onError) {
-    const camin = requireActiveCamin();
-    return subscribeList(
-      cacheKeys.maintenance(camin, machineId),
-      `/mentenante/${camin}/${machineId}`,
-      onData,
-      onError
-    );
+  getForMachine(camin, machineId) {
+    return getList(`/mentenante/${camin}/${machineId}`);
   },
 
   async previewConflicts(input) {
@@ -77,21 +54,11 @@ export const maintenanceApi = {
       .sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes);
   },
 
-  async create(input) {
-    const camin = requireActiveCamin();
-    try {
-      return await send(AXIOS.post("/mentenante/", toRequestBody(input, camin)));
-    } finally {
-      await refresh(camin);
-    }
+  create(input) {
+    return send(AXIOS.post("/mentenante/", toRequestBody(input, requireActiveCamin())));
   },
 
-  async remove(id) {
-    const camin = requireActiveCamin();
-    try {
-      return await send(AXIOS.delete(`/mentenante/${id}`));
-    } finally {
-      await refresh(camin);
-    }
+  remove(id) {
+    return send(AXIOS.delete(`/mentenante/${id}`));
   },
 };

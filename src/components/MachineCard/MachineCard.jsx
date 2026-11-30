@@ -3,7 +3,7 @@ import { format, isSameDay } from "date-fns";
 import { useSession } from "@/context/SessionProvider";
 import { getBookings, toBooking } from "@/api/bookingsApi";
 import { maintenanceApi } from "@/api/maintenanceApi";
-import { onBookingsChange } from "@/live/socket";
+import { onLive } from "@/live/socket";
 import { useCountdown } from "@/hooks/useCountdown";
 import { availableDurations, formatCountdown } from "@/models/startNowModel";
 import MachineIcon from "@/components/MachineIcon/MachineIcon";
@@ -27,12 +27,22 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
     };
 
     load();
-    return onBookingsChange(load);
+    return onLive("programari", load);
   }, [activeCamin]);
 
   useEffect(() => {
-    return maintenanceApi.subscribeMachine(machine.id, setMaintenances);
-  }, [machine.id]);
+    if (!activeCamin) return;
+
+    const load = () => {
+      maintenanceApi
+        .getForMachine(activeCamin, machine.id)
+        .then(setMaintenances)
+        .catch((err) => console.error("MachineCard", err));
+    };
+
+    load();
+    return onLive("mentenante", load);
+  }, [activeCamin, machine.id]);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 60000);

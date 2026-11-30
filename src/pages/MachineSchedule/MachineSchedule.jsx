@@ -9,7 +9,7 @@ import { getBookings, createBooking, deleteBooking, toBooking } from "@/api/book
 import { holdsApi } from "@/api/holdsApi";
 import { maintenanceApi } from "@/api/maintenanceApi";
 import { popupApi } from "@/api/popupApi";
-import { onBookingsChange } from "@/live/socket";
+import { onLive } from "@/live/socket";
 import { userMessage } from "@/api/errors";
 import { toast_error, toast_warn } from "@/utils/Toasts";
 import { useSettings } from "@/hooks/useSettings";
@@ -70,7 +70,7 @@ const MachineSchedule = () => {
     };
 
     load();
-    return onBookingsChange(load);
+    return onLive("programari", load);
   }, [activeCamin]);
 
   useEffect(() => {
@@ -79,15 +79,27 @@ const MachineSchedule = () => {
   }, []);
 
   useEffect(() => {
-    if (!machine?.id) return;
-    const day = new Date(`${dayKey}T00:00:00`);
-    const stopMaint = maintenanceApi.subscribeMachine(machine.id, setMaintenances);
-    const stopHolds = holdsApi.subscribeMachine(machine.id, day, setHolds);
-    return () => {
-      stopMaint();
-      stopHolds();
+    if (!activeCamin || !machine?.id) return;
+
+    const load = () => {
+      maintenanceApi.getForMachine(activeCamin, machine.id).then(setMaintenances).catch(() => {});
     };
-  }, [machine?.id, dayKey]);
+
+    load();
+    return onLive("mentenante", load);
+  }, [activeCamin, machine?.id]);
+
+  useEffect(() => {
+    if (!activeCamin || !machine?.id) return;
+    const day = new Date(`${dayKey}T00:00:00`);
+
+    const load = () => {
+      holdsApi.getForMachine(activeCamin, machine.id, day).then(setHolds).catch(() => {});
+    };
+
+    load();
+    return onLive("holds", load);
+  }, [activeCamin, machine?.id, dayKey]);
 
   const events = bookings.filter(
     (b) => b.machineId === machine?.id && b.status === "active" && isSameDay(b.start, currentDate)
