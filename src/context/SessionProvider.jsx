@@ -123,6 +123,12 @@ export function SessionProvider({ children }) {
     sessionStore.endWithNotice('Contul tău a fost șters de un administrator.');
   }, []);
 
+  /** Încheie sesiunea după ce userul și-a șters propriul cont. */
+  const handleSelfDeleted = useCallback(() => {
+    clearAll();
+    sessionStore.endWithNotice('Contul și datele asociate au fost șterse.');
+  }, []);
+
   /** Super adminul iese din căminul ales și revine în căminul lui. */
   const exitActing = useCallback(() => {
     clearAll();
@@ -167,9 +173,10 @@ export function SessionProvider({ children }) {
       changeCamin,
       applyServerUser,
       handleAccountDeleted,
+      handleSelfDeleted,
       exitActing,
     };
-  }, [status, error, notice, user, actingCamin, retry, login, register, logout, updateProfile, changeCamin, applyServerUser, handleAccountDeleted, exitActing]);
+  }, [status, error, notice, user, actingCamin, retry, login, register, logout, updateProfile, changeCamin, applyServerUser, handleAccountDeleted, handleSelfDeleted, exitActing]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
@@ -197,6 +204,7 @@ export function SessionProvider({ children }) {
  *   changeCamin: (data: { camin: string, room: string }) => Promise<object>,
  *   applyServerUser: (raw: object) => void,
  *   handleAccountDeleted: () => void,
+ *   handleSelfDeleted: () => void,
  *   exitActing: () => void,
  * }}
  * @throws {Error} Dacă e folosit în afara `<SessionProvider>` (greșeală de programare).
