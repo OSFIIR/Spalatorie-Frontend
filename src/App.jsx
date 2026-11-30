@@ -10,6 +10,8 @@
  * `LiveSync` și `AppRoutes` stau în interiorul `SessionProvider`, deci pot chema `useSession()`.
  */
 import { BrowserRouter } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { SessionProvider } from '@/context/SessionProvider';
 import { useTheme } from '@/hooks/useTheme';
 import AppRoutes from '@/routes/AppRoutes';
@@ -25,6 +27,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ToastContainer autoClose={3000} stacked theme="colored" />
       <SessionProvider>
         <LiveSync />
         <AppRoutes theme={theme} toggleTheme={toggleTheme} />
