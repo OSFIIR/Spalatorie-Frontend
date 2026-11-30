@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { FiUser, FiLogOut } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error, toast_success } from '@/utils/Toasts';
 import ChangeCaminCard from './ChangeCaminCard';
 import ChangePasswordCard from './ChangePasswordCard';
 import AccountDataCard from './AccountDataCard';
@@ -51,7 +51,6 @@ const ProfilePage = () => {
   const [draft, setDraft] = useState(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState(null);
 
   const values = draft ?? saved;
   const cleaned = cleanProfile(values);
@@ -64,7 +63,6 @@ const ProfilePage = () => {
    * @param {string} key Câmpul modificat; prima modificare creează draft-ul.
    */
   const handleChange = (key) => (e) => {
-    setStatus(null);
     setDraft({ ...values, [key]: e.target.value });
   };
 
@@ -82,7 +80,6 @@ const ProfilePage = () => {
     }
 
     setSaving(true);
-    setStatus(null);
     try {
       await updateProfile({
         lastName: cleaned.lastName,
@@ -92,10 +89,9 @@ const ProfilePage = () => {
       });
       setDraft(null);
       setShowErrors(false);
-      setStatus({ type: 'ok', text: 'Profilul a fost actualizat.' });
+      toast_success('Profilul a fost actualizat.');
     } catch (err) {
-      logError('profile:update', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
     } finally {
       setSaving(false);
     }
@@ -133,15 +129,6 @@ const ProfilePage = () => {
           </p>
         )}
 
-        {status && (
-          <p
-            role="status"
-            className={`profile-page__status profile-page__status--${status.type}`}
-          >
-            {status.text}
-          </p>
-        )}
-
         <div className="profile-page__actions">
           <button
             type="button"
@@ -150,7 +137,6 @@ const ProfilePage = () => {
             onClick={() => {
               setDraft(null);
               setShowErrors(false);
-              setStatus(null);
             }}
           >
             Renunță

@@ -22,7 +22,7 @@
  * Starea propriu-zisă stă în `sessionStore.js`; aici doar o legăm de React.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
-import { onUnauthorized } from '@/api/client';
+import { onUnauthorized } from '@/utils/Axios_config';
 import { clearAll } from '@/live/cache';
 import { logError } from '@/utils/logger';
 import { activeCaminFor, isSuperAdmin, sessionStore } from './sessionStore';

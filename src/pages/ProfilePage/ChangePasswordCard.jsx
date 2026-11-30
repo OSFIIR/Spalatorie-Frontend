@@ -18,7 +18,7 @@ import { FiLock } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { authApi } from '@/api/authApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error, toast_success } from '@/utils/Toasts';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from '@/models/profileModel';
 import FormField from '@/components/FormField/FormField';
 
@@ -34,8 +34,6 @@ const ChangePasswordCard = () => {
   /** Arătăm erorile de validare abia după prima încercare de salvare, nu cât timp userul scrie. */
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
-  /** Mesajul de după salvare: `{ type: 'ok' | 'error', text }`, sau `null`. */
-  const [status, setStatus] = useState(null);
 
   const errors = validatePassword(values.password, values.passwordConfirm);
   const visible = showErrors ? errors : {};
@@ -43,7 +41,6 @@ const ChangePasswordCard = () => {
 
   /** @param {'password' | 'passwordConfirm'} key */
   const handleChange = (key) => (e) => {
-    setStatus(null);
     setValues((v) => ({ ...v, [key]: e.target.value }));
   };
 
@@ -57,15 +54,13 @@ const ChangePasswordCard = () => {
     }
 
     setSaving(true);
-    setStatus(null);
     try {
       await authApi.changePassword(user.email, values.password);
       setValues(EMPTY);
       setShowErrors(false);
-      setStatus({ type: 'ok', text: 'Parola a fost schimbată. Data viitoare intri în cont cu parola nouă.' });
+      toast_success('Parola a fost schimbată. Data viitoare intri în cont cu parola nouă.');
     } catch (err) {
-      logError('profile:change-password', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
     } finally {
       setSaving(false);
     }
@@ -103,12 +98,6 @@ const ChangePasswordCard = () => {
         disabled={saving}
         error={visible.passwordConfirm}
       />
-
-      {status && (
-        <p role="status" className={`profile-page__status profile-page__status--${status.type}`}>
-          {status.text}
-        </p>
-      )}
 
       <button
         type="submit"

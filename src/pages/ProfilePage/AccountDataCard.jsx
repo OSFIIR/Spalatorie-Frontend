@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { FiDownload, FiShield, FiTrash2 } from 'react-icons/fi';
 import { authApi } from '@/api/authApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error, toast_success } from '@/utils/Toasts';
 import { useSession } from '@/context/SessionProvider';
 
 const downloadJson = (data) => {
@@ -29,7 +29,6 @@ const AccountDataCard = () => {
   const [confirmEmail, setConfirmEmail] = useState('');
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [status, setStatus] = useState(null);
   const busy = exporting || deleting;
   const canDelete = user?.role !== 'SUPER_ADMIN';
   const emailMatches = confirmEmail.trim() === user?.email;
@@ -37,14 +36,12 @@ const AccountDataCard = () => {
   const handleExport = async () => {
     if (busy) return;
     setExporting(true);
-    setStatus(null);
     try {
       const data = await authApi.exportMyData();
       downloadJson(data);
-      setStatus({ type: 'ok', text: 'Fișierul cu datele tale a fost descărcat.' });
+      toast_success('Fișierul cu datele tale a fost descărcat.');
     } catch (error) {
-      logError('profile:export-data', error);
-      setStatus({ type: 'error', text: userMessage(error) });
+      toast_error(userMessage(error));
     } finally {
       setExporting(false);
     }
@@ -55,14 +52,12 @@ const AccountDataCard = () => {
     if (busy || !emailMatches || !canDelete) return;
 
     setDeleting(true);
-    setStatus(null);
     try {
       const deleted = await authApi.deleteMyData(confirmEmail.trim());
       if (deleted !== true) throw new Error('Serverul nu a confirmat ștergerea contului.');
       handleSelfDeleted();
     } catch (error) {
-      logError('profile:delete-data', error);
-      setStatus({ type: 'error', text: userMessage(error) });
+      toast_error(userMessage(error));
       setDeleting(false);
     }
   };
@@ -110,7 +105,6 @@ const AccountDataCard = () => {
               value={confirmEmail}
               onChange={(event) => {
                 setConfirmEmail(event.target.value);
-                setStatus(null);
               }}
               disabled={busy}
             />
@@ -128,12 +122,6 @@ const AccountDataCard = () => {
           </p>
         )}
       </form>
-
-      {status && (
-        <p role={status.type === 'error' ? 'alert' : 'status'} className={`profile-page__status profile-page__status--${status.type}`}>
-          {status.text}
-        </p>
-      )}
     </section>
   );
 };

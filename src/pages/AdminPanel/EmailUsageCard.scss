@@ -190,6 +190,10 @@
   }
 }
 
+:root[data-theme="dark"] .email-usage__day-track {
+  background: var(--card-icon-bg);
+}
+
 @keyframes email-usage-spin {
   to {
     transform: rotate(360deg);

@@ -13,7 +13,7 @@ import { FiHome } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { caminApi } from '@/api/caminApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error } from '@/utils/Toasts';
 import { CAMINE } from '@/config/env';
 import FormField from '@/components/FormField/FormField';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
@@ -43,7 +43,6 @@ const ChangeCaminCard = () => {
   const [showErrors, setShowErrors] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -59,9 +58,8 @@ const ChangeCaminCard = () => {
       })
       .catch((err) => {
         if (!active) return;
-        logError('profile:camine', err);
         setCamine([]);
-        setError(userMessage(err));
+        toast_error(userMessage(err));
       });
     return () => {
       active = false;
@@ -78,7 +76,6 @@ const ChangeCaminCard = () => {
 
   /** Pasul 1: validează și deschide confirmarea. */
   const handleContinue = () => {
-    setError(null);
     if (Object.keys(errors).length > 0) {
       setShowErrors(true);
       return;
@@ -89,12 +86,10 @@ const ChangeCaminCard = () => {
   /** Pasul 2: trimite mutarea. */
   const handleConfirm = async () => {
     setBusy(true);
-    setError(null);
     try {
       await changeCamin({ camin, room: room.trim() });
     } catch (err) {
-      logError('profile:change-camin', err);
-      setError(userMessage(err));
+      toast_error(userMessage(err));
       setConfirming(false);
       setBusy(false);
     }
@@ -117,10 +112,7 @@ const ChangeCaminCard = () => {
           id="profile-camin"
           className={`form-field__input ${visible.camin ? 'form-field__input--invalid' : ''}`}
           value={camin}
-          onChange={(e) => {
-            setError(null);
-            setCamin(e.target.value);
-          }}
+          onChange={(e) => setCamin(e.target.value)}
           disabled={busy || camine === null || list.length === 0}
         >
           <option value="">{camine === null ? 'Se încarcă căminele...' : 'Alege căminul'}</option>
@@ -128,7 +120,7 @@ const ChangeCaminCard = () => {
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
-        {camine !== null && list.length === 0 && !error && (
+        {camine !== null && list.length === 0 && (
           <p className="form-field__hint">Nu există alt cămin înregistrat în aplicație.</p>
         )}
         {visible.camin && list.length > 0 && <p className="form-field__error">{visible.camin}</p>}
@@ -139,17 +131,10 @@ const ChangeCaminCard = () => {
         inputMode="numeric"
         autoComplete="off"
         value={room}
-        onChange={(e) => {
-          setError(null);
-          setRoom(e.target.value);
-        }}
+        onChange={(e) => setRoom(e.target.value)}
         disabled={busy}
         error={visible.room}
       />
-
-      {error && !confirming && (
-        <p role="alert" className="profile-page__status profile-page__status--error">{error}</p>
-      )}
 
       <button
         type="button"
