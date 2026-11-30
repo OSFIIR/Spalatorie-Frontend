@@ -1,27 +1,5 @@
-/**
- * @fileoverview Erorile venite de la server și textele afișate utilizatorului.
- *
- * CUM RĂSPUNDE BACKENDUL?
- * Aproape orice răspuns are forma `{ responseStatus: "OK" | "<CodEroare>", body: ... }`.
- * Când ceva nu merge (parolă greșită, interval deja luat), backendul pune în `responseStatus`
- * un cod precum `InvalidCredentials` sau `ExistentProgramare`.
- *
- * CE FACEM NOI CU ELE?
- * `client.js` transformă orice eșec într-un `ApiError` (clasa de mai jos). Paginile prind eroarea
- * cu `try { ... } catch (error) { ... }` și afișează `userMessage(error)`, un text în română
- * pe înțelesul studentului. Așa traducerea codurilor stă într-un singur loc.
- */
 
-/**
- * Eroare de API cu informațiile de care au nevoie paginile.
- * Extinde `Error`, deci poate fi aruncată (`throw`) și prinsă (`catch`) ca orice eroare JavaScript.
- */
 export class ApiError extends Error {
-  /**
-   * @param {number} status Codul HTTP (0 = serverul nu a putut fi contactat, 401 = neautentificat etc.).
-   * @param {string} [code] Codul de business din `responseStatus` (ex. `TooManyIntervals`).
-   * @param {unknown} [details] `body`-ul răspunsului de eroare; la `ValidationError` conține mesajele pe câmpuri.
-   */
   constructor(status, code = 'ERROR', details = null) {
     super(code);
     this.name = 'ApiError';
@@ -31,10 +9,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Ce status HTTP „logic” are fiecare cod de business. Backendul trimite aceste erori cu HTTP 200,
- * iar noi le dăm un status ca restul codului să poată decide simplu (ex. 401 → sesiune, 409 → conflict).
- */
 export const STATUS_BY_CODE = {
   InvalidCredentials: 401,
   NonExistentUser: 401,
@@ -58,7 +32,6 @@ export const STATUS_BY_CODE = {
   InvalidParameter: 400,
 };
 
-/** Textul afișat pentru fiecare cod de business cunoscut. */
 const CODE_MESSAGES = {
   InvalidCredentials: 'Email sau parolă greșită.',
   ExistentUser: 'Există deja un cont cu acest email.',
@@ -80,24 +53,6 @@ const CODE_MESSAGES = {
   InvalidParameter: 'Datele trimise nu sunt valide.',
 };
 
-/**
- * Transformă orice eroare într-un mesaj scurt, în română, potrivit pentru afișat în pagină.
- *
- * Ordinea de căutare:
- * 1. la `ValidationError`, primul mesaj de câmp trimis de backend (ex. „Telefonul nu este valid”);
- * 2. textul din `CODE_MESSAGES` pentru codul de business;
- * 3. un text generic după statusul HTTP.
- *
- * @param {ApiError | Error | undefined} error Eroarea prinsă în `catch`.
- * @returns {string}
- *
- * @example
- * try {
- *   await bookingsApi.create(machineId, ranges);
- * } catch (error) {
- *   setMessage(userMessage(error));
- * }
- */
 export function userMessage(error) {
   if (error?.code === 'ValidationError' && error.details && typeof error.details === 'object') {
     const first = Object.values(error.details).find(Boolean);
