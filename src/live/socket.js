@@ -117,6 +117,13 @@ const jsonHandler = (fn) => (message) => {
  * @param {{ camin: string, userId: string, isAdmin: boolean }} options
  * @returns {Record<string, (payload: any) => void>} Topic → funcția care tratează mesajul.
  */
+const bookingsListeners = new Set();
+
+export const onBookingsChange = (fn) => {
+  bookingsListeners.add(fn);
+  return () => bookingsListeners.delete(fn);
+};
+
 const caminHandlers = ({ camin, userId, isAdmin }) => {
   const topic = (name) => `/topic/camin/${camin}/${name}`;
   const handlers = {
@@ -127,6 +134,7 @@ const caminHandlers = ({ camin, userId, isAdmin }) => {
         c.action === 'USER' ? sameId(c.userId, userId) : sameId(c.programare?.userId, userId)
       );
       if (mine.length) patch((key) => key === cacheKeys.myBookings(camin), applyBookingChanges(mine, false));
+      bookingsListeners.forEach((fn) => fn());
     },
 
     [topic('config')]: (next) => {

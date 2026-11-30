@@ -1,22 +1,5 @@
-import AXIOS from "@/utils/Axios_config";
+import AXIOS, { send } from "@/utils/Axios_config";
 import { joinName, toUser } from "@/models/userModel";
-
-async function send(request) {
-  let data;
-  try {
-    const response = await request;
-    data = response.data;
-  } catch (error) {
-    if (!error.response) throw error;
-    data = error.response.data;
-    if (!data.responseStatus) throw { status: error.response.status };
-  }
-
-  if (data.responseStatus !== "OK") {
-    throw { code: data.responseStatus, details: data.body };
-  }
-  return data.body;
-}
 
 export const authApi = {
   async me() {
