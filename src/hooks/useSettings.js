@@ -7,7 +7,7 @@
  */
 import { useState, useEffect } from 'react';
 import { settingsApi } from '@/api/caminApi';
-import { DEFAULT_SETTINGS, validateSettings } from '@/models/settingsModel';
+import { DEFAULT_SETTINGS, toDryerStyle, validateSettings } from '@/models/settingsModel';
 import { logError } from '@/utils/logger';
 
 /**
@@ -39,6 +39,7 @@ export function useSettings() {
           maxAdvanceDays: Number.isInteger(raw?.maxAdvanceDays) && raw.maxAdvanceDays >= 1 && raw.maxAdvanceDays <= 90
             ? raw.maxAdvanceDays
             : DEFAULT_SETTINGS.maxAdvanceDays,
+          dryerStyle: toDryerStyle(raw?.dryerStyle),
         };
         const safe = validateSettings(candidate) ? DEFAULT_SETTINGS : candidate;
         setState({ ...safe, loading: false });

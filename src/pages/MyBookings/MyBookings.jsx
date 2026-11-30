@@ -11,7 +11,8 @@
  * O singură abonare, `bookingsApi.subscribeMyBookings`. Serverul știe cine ești din cookie, nu-i trimitem
  * noi id-ul. Lista se actualizează live: dacă un admin îți anulează o rezervare, cardul devine „anulată”.
  *
- * `now` e în state și se actualizează în fiecare minut, ca „Începe în 15min” să scadă singur.
+ * `now` e în state și se actualizează în fiecare minut, ca „Începe în 15min” să scadă singur. Rezervarea în
+ * desfășurare arată timpul rămas ca ceas (`LiveRemaining`), actualizat în fiecare secundă.
  */
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -27,7 +28,21 @@ import Loading from '@/components/Loading/Loading';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
 import { useMachines } from '@/hooks/useMachines';
 import { formatDuration } from '@/models/settingsModel';
+import { formatCountdown } from '@/models/startNowModel';
+import { useCountdown } from '@/hooks/useCountdown';
 import './MyBookings.scss';
+
+/**
+ * Timpul rămas dintr-o rezervare în desfășurare, ca ceas care scade la fiecare secundă (`47:05`).
+ *
+ * E o componentă separată ca doar ea să se redeseneze în fiecare secundă, nu toată pagina.
+ *
+ * @param {{ end: Date }} props
+ */
+const LiveRemaining = ({ end }) => {
+  const seconds = useCountdown(end);
+  return <span className="my-bookings__countdown">{formatCountdown(seconds)}</span>;
+};
 
 /**
  * Eticheta unei zile în listă.
@@ -260,7 +275,6 @@ const MyBookings = () => {
     const isPast = !isCancelled && b.end <= now;
     const inProgress = !isCancelled && b.start <= now && b.end > now;
     const minutesToStart = differenceInMinutes(b.start, now);
-    const minutesLeft = differenceInMinutes(b.end, now);
 
     let status = null;
     if (isCancelled) {
@@ -268,7 +282,7 @@ const MyBookings = () => {
     } else if (isPast) {
       status = { text: 'Finalizată', mod: 'done' };
     } else if (inProgress) {
-      status = { text: `În desfășurare · încă ${formatDuration(Math.max(minutesLeft, 1))}`, mod: 'active' };
+      status = { text: <>În desfășurare · încă <LiveRemaining end={b.end} /></>, mod: 'active' };
     } else if (minutesToStart < 24 * 60) {
       status = { text: `Începe în ${formatDuration(Math.max(minutesToStart, 1))}`, mod: 'soon' };
     }

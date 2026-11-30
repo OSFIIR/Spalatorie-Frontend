@@ -55,7 +55,7 @@ import { logError } from '@/utils/logger';
 import MachineIcon from '@/components/MachineIcon/MachineIcon';
 import { useSettings } from '@/hooks/useSettings';
 import { useMachines } from '@/hooks/useMachines';
-import { SLOT_MINUTES, formatDuration } from '@/models/settingsModel';
+import { DRYER_STYLES, SLOT_MINUTES, formatDuration } from '@/models/settingsModel';
 import Loading from '@/components/Loading/Loading';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
 import './MachineSchedule.scss';
@@ -123,6 +123,8 @@ const MachineCalendar = () => {
     blockPastSlots,
     maxSlots,
     maxAdvanceDays,
+    dryerStyle,
+    loading: settingsLoading,
   } = useSettings();
 
   const dailyLimitText = `${maxSlots} ${maxSlots === 1 ? 'interval' : 'intervale'} (${formatDuration(maxSlots * SLOT_MINUTES)})`;
@@ -433,6 +435,12 @@ const MachineCalendar = () => {
     if (machinesLoading) {
       return <Loading />;
     }
+    return <Navigate to="/" replace />;
+  }
+
+  /* Uscătoarele „primul venit, primul servit” nu au orar: se pornesc de pe cardul lor („Pornește acum”).
+     Dacă cineva ajunge aici (link vechi, adresă scrisă de mână), îl trimitem înapoi la listă. */
+  if (machine.type === 'dryer' && !settingsLoading && dryerStyle === DRYER_STYLES.FIRST_COME) {
     return <Navigate to="/" replace />;
   }
 

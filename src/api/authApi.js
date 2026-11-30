@@ -84,8 +84,54 @@ export const authApi = {
     return toUser(await http.put('/auth/update', { email: currentEmail, camin, camera: room }));
   },
 
+  /**
+   * Schimbă parola userului logat.
+   *
+   * Folosește același endpoint ca profilul (`PUT /auth/update`), dar trimite DOAR emailul (ca să știe serverul
+   * al cui cont e) și parola nouă. Câmpurile lipsă rămân neschimbate, iar schimbarea parolei NU cere
+   * reaprobarea contului de către admin. Serverul acceptă parola doar pentru propriul cont: un admin nu poate
+   * schimba parola altcuiva.
+   *
+   * @param {string} currentEmail Emailul userului logat.
+   * @param {string} password Parola nouă, 8–72 de caractere.
+   * @returns {Promise<object | null>} Userul (neschimbat în afară de parolă, care nu e trimisă înapoi).
+   */
+  async changePassword(currentEmail, password) {
+    return toUser(await http.put('/auth/update', { email: currentEmail, password }));
+  },
+
   /** Serverul invalidează tokenul și șterge cookie-ul. */
   logout() {
     return http.post('/auth/logout');
+  },
+
+  /**
+   * Cere un link de resetare a parolei pe email.
+   *
+   * Serverul răspunde MEREU „OK”, chiar dacă emailul nu are cont. Așa nimeni nu poate afla, încercând
+   * adrese la rând, cine are cont în aplicație. De aceea pagina afișează un mesaj neutru
+   * („Dacă există un cont…”), nu „Ți-am trimis emailul”.
+   *
+   * @param {string} email
+   * @returns {Promise<boolean>}
+   * @throws {ApiError} `TooManyRequests` dacă s-au cerut prea multe linkuri de pe același calculator.
+   */
+  forgotPassword(email) {
+    return http.post('/auth/forgot-password', { email: normalizeEmail(email) });
+  },
+
+  /**
+   * Salvează parola nouă, folosind tokenul din linkul primit pe email.
+   *
+   * După succes, serverul închide toate sesiunile vechi ale contului (pe orice dispozitiv),
+   * deci userul trebuie să se logheze din nou, cu parola nouă.
+   *
+   * @param {string} token Tokenul din link (`?token=...`).
+   * @param {string} password Parola nouă, 8–72 de caractere.
+   * @returns {Promise<boolean>}
+   * @throws {ApiError} `ResetPasswordPastValidation` dacă linkul a expirat sau a fost deja folosit.
+   */
+  resetPassword(token, password) {
+    return http.post('/auth/reset-password', { token, password });
   },
 };
