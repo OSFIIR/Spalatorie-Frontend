@@ -152,11 +152,12 @@ const caminHandlers = ({ camin, userId, isAdmin }) => {
     },
 
     [topic('mentenante')]: ({ action, mentenanta }) => {
-      (mentenanta?.machines ?? []).forEach((machine) => {
-        patch((key) => key === cacheKeys.maintenance(camin, machine), (list) =>
-          action === 'DELETE' ? removeById(list, mentenanta) : upsertById(list, mentenanta)
-        );
+      if (!mentenanta?.id) return;
+      const apply = (list) => (action === 'DELETE' ? removeById(list, mentenanta) : upsertById(list, mentenanta));
+      (mentenanta.machines ?? []).forEach((machine) => {
+        patch((key) => key === cacheKeys.maintenance(camin, machine), apply);
       });
+      patch((key) => key === cacheKeys.maintenanceAll(camin), apply);
     },
   };
 

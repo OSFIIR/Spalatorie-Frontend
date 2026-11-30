@@ -11,6 +11,7 @@
 import { MAX_MACHINES } from '@/config/features';
 import { CAMINE, DEFAULT_CAMIN } from '@/config/env';
 import { EMAIL_RE, EMPTY_PROFILE, validatePassword, validateProfile } from '@/models/profileModel';
+import { DRYER_STYLES, toDryerStyle } from '@/models/settingsModel';
 
 /** Camera: 1–3 cifre. */
 export const ROOM_RE = /^\d{1,3}$/;
@@ -56,6 +57,8 @@ export const INITIAL = {
   nrMaxZile: '7',
   nrMasini: '3',
   nrUscatoare: '1',
+  /** Cum se folosesc uscătoarele: `SAME` (cu orar, ca mașinile) sau `FIRST_COME` (pornești pe loc). */
+  dryerStyle: DRYER_STYLES.SAME,
   nrLocCamera: '2',
   camere: [{ cameraStart: '', cameraEnd: '' }],
   documents: [],
@@ -216,6 +219,7 @@ export const toCreatePayload = (values, profile, joinName) => ({
   intervaleMax: toInt(values.intervaleMax),
   nrMasini: toInt(values.nrMasini),
   nrUscatoare: toInt(values.nrUscatoare),
+  dryerStyle: toDryerStyle(values.dryerStyle),
   program: { startTime: `${values.startTime}:00`, endTime: `${values.endTime}:00` },
   nrMaxZile: toInt(values.nrMaxZile),
   nrLocCamera: toInt(values.nrLocCamera),

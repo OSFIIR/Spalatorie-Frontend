@@ -27,9 +27,12 @@ export const STATUS_BY_CODE = {
   NonAcceptTerms: 422,
   InvalidDate: 422,
   TooManyIntervals: 422,
+  NotAllowedProgram: 422,
   ValidationError: 422,
   InvalidRequestBody: 400,
   InvalidParameter: 400,
+  TooManyRequests: 429,
+  ResetPasswordPastValidation: 410,
 };
 
 const CODE_MESSAGES = {
@@ -47,10 +50,13 @@ const CODE_MESSAGES = {
   ExistentProgramare: 'Intervalul a fost rezervat între timp. Alege altul.',
   NonExistentProgramare: 'Rezervarea nu mai există.',
   ExistentMentenance: 'Există deja o mentenanță pe unul dintre aparate în aceste zile.',
-  InvalidDate: 'Data aleasă nu este permisă.',
+  InvalidDate: 'Data sau ora aleasă nu mai este permisă (poate a trecut deja). Alege alt interval.',
   TooManyIntervals: 'Rezervarea depășește numărul maxim de intervale permise.',
+  NotAllowedProgram: 'Intervalul ales nu este permis: e în afara programului sau, la uscătoarele „primul venit, primul servit”, nu începe acum.',
   InvalidRequestBody: 'Datele trimise nu sunt valide.',
   InvalidParameter: 'Datele trimise nu sunt valide.',
+  TooManyRequests: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.',
+  ResetPasswordPastValidation: 'Linkul de resetare a expirat sau a fost deja folosit. Cere unul nou.',
 };
 
 export function userMessage(error) {

@@ -31,6 +31,7 @@ import ProfilePage from '@/pages/ProfilePage/ProfilePage';
 import SegmentedTabs from '@/components/SegmentedTabs/SegmentedTabs';
 import Navbar from '@/components/Navbar/Navbar';
 import Footer from '@/components/Footer/Footer';
+import FinishNotifier from '@/components/FinishNotifier/FinishNotifier';
 import { SCENES, sceneForPath, viewForPath } from './scenes';
 
 /** Tab-urile de navigare de sub meniu. */
@@ -115,6 +116,9 @@ export default function AppShell({ theme, toggleTheme }) {
       </div>
 
       <Footer isAdmin={canAdminister} />
+
+      {/* Notificare „Uscătorul 1 a terminat” la finalul rezervărilor tale (doar dacă ai dat permisiunea). */}
+      {isApproved && caminStatus === 'active' && <FinishNotifier />}
     </div>
   );
 }

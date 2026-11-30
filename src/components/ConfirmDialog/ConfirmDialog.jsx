@@ -20,7 +20,7 @@ import './ConfirmDialog.scss';
  * @param {object} props
  * @param {string} props.title
  * @param {string} [props.text] Explicația de sub titlu.
- * @param {import('react').ReactNode} [props.children] Un rând cu detalii (mașina, data, ora).
+ * @param {import('react').ReactNode} [props.children] Detaliile: un rând (mașina, data, ora) sau o listă.
  * @param {string} [props.error] Mesaj de eroare afișat deasupra butoanelor.
  * @param {string} props.confirmLabel
  * @param {string} props.cancelLabel
@@ -60,7 +60,9 @@ const ConfirmDialog = ({
       >
         <h3 className="confirm-dialog__title">{title}</h3>
         {text && <p className="confirm-dialog__text">{text}</p>}
-        {children && <p className="confirm-dialog__meta">{children}</p>}
+        {/* `<div>`, nu `<p>`: detaliile pot fi și o listă (ex. programările anulate de o mentenanță),
+            iar HTML nu permite o listă în interiorul unui paragraf */}
+        {children && <div className="confirm-dialog__meta">{children}</div>}
 
         {error && (
           <p role="alert" className="confirm-dialog__error">

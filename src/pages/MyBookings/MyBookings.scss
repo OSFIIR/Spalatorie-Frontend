@@ -385,3 +385,9 @@
     color: var(--on-bg);
   }
 }
+
+// timpul rămas al rezervării în desfășurare: cifre de lățime egală, ca textul să nu „tremure” la fiecare secundă
+.my-bookings__countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}

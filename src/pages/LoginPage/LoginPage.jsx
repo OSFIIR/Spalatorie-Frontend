@@ -73,6 +73,10 @@ const LoginPage = () => {
           disabled={loading}
         />
 
+        <Link to="/password/forgot" className="auth-page__forgot">
+          Ai uitat parola?
+        </Link>
+
         <button type="submit" className="auth-page__submit" disabled={loading}>
           {loading ? "Se încarcă..." : "Intră în cont"}
         </button>

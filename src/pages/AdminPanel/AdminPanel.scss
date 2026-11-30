@@ -1719,3 +1719,35 @@
     }
   }
 }
+
+/* Lista programărilor pe care le-ar anula o mentenanță (dialogul de la „Salvează Mentenanța”).
+   Are înălțime maximă și scroll, ca dialogul să încapă pe ecran și când sunt multe programări. */
+.adm__conflicts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.adm__conflicts-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  background: var(--card-inner-bg);
+}
+
+.adm__conflicts-muted {
+  font-weight: 400;
+  color: var(--card-muted);
+}
+
+/* Cardul „Cum se folosesc uscătoarele” ocupă toată lățimea grilei de setări (are două variante una lângă alta). */
+.adm__panel-card--wide {
+  grid-column: 1 / -1;
+}

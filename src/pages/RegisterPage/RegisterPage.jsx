@@ -29,6 +29,7 @@ import { logError } from '@/utils/logger';
 import {
   PROFILE_FIELDS,
   EMPTY_PROFILE,
+  PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   cleanProfile,
   validateProfile,
@@ -188,7 +189,7 @@ const RegisterPage = () => {
           onChange={handleChange('password')}
           disabled={submitting}
           error={visibleErrors.password}
-          hint={`Cel puțin ${PASSWORD_MIN_LENGTH} caractere.`}
+          hint={`Între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`}
         />
         <FormField
           label="Confirmă parola"
