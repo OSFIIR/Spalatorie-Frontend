@@ -8,15 +8,27 @@ const AXIOS = axios.create({
   withCredentials: true,
 });
 
+const unauthorizedListeners = new Set();
+
+export const onUnauthorized = (fn) => {
+  unauthorizedListeners.add(fn);
+  return () => unauthorizedListeners.delete(fn);
+};
+
 export async function send(request) {
   let data;
   try {
     const response = await request;
     data = response.data;
   } catch (error) {
-    if (!error.response) throw error;
+    if (!error.response) throw { status: 0 };
+
+    const status = error.response.status;
     data = error.response.data;
-    if (!data.responseStatus) throw { status: error.response.status };
+    if (!data?.responseStatus) {
+      if (status === 401 || status === 403) unauthorizedListeners.forEach((fn) => fn());
+      throw { status };
+    }
   }
 
   if (data.responseStatus !== "OK") {
