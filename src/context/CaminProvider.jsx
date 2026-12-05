@@ -18,15 +18,21 @@ export function CaminProvider({ children }) {
     };
 
     load();
-    return onLive("config", load);
+    return onLive("config", (camin) => {
+      if (camin) setState({ name: activeCamin, camin, error: null });
+      else load();
+    });
   }, [activeCamin]);
 
-  const ready = state.name === activeCamin;
-  const value = {
-    camin: ready ? state.camin : null,
-    error: ready ? state.error : null,
-    loading: !ready,
-  };
+  let value = { camin: null, error: null, loading: false };
+  if (activeCamin) {
+    const ready = state.name === activeCamin;
+    value = {
+      camin: ready ? state.camin : null,
+      error: ready ? state.error : null,
+      loading: !ready,
+    };
+  }
 
   return <CaminContext.Provider value={value}>{children}</CaminContext.Provider>;
 }

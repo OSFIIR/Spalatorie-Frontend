@@ -4,6 +4,8 @@ import { format, isSameDay, addDays, subDays, differenceInMinutes } from "date-f
 import ro from "date-fns/locale/ro";
 import { useSession } from "@/context/SessionProvider";
 import { getMyBookings, deleteBooking, toBooking } from "@/api/bookingsApi";
+import { getCurrentUserId } from "@/context/sessionStore";
+import { useBookings } from "@/hooks/useBookings";
 import { onLive } from "@/live/socket";
 import { userMessage } from "@/api/errors";
 import { toast_error, toast_success } from "@/utils/Toasts";
@@ -93,6 +95,14 @@ const MyBookings = () => {
   const [now, setNow] = useState(new Date());
   const [toCancel, setToCancel] = useState(null);
   const [busy, setBusy] = useState(false);
+  const { reload: reloadCamin } = useBookings();
+
+  const reload = () => {
+    reloadCamin();
+    return getMyBookings(activeCamin)
+      .then((list) => setBookings((list || []).map(toBooking)))
+      .catch((err) => toast_error(userMessage(err)));
+  };
 
   useEffect(() => {
     if (!activeCamin) return;
@@ -104,8 +114,13 @@ const MyBookings = () => {
         .finally(() => setLoading(false));
     };
 
+    const isMine = (change) =>
+      String(change.userId ?? change.programare?.userId) === String(getCurrentUserId());
+
     load();
-    return onLive("programari", load);
+    return onLive("programari", (message) => {
+      if (!message || message.changes?.some(isMine)) load();
+    });
   }, [activeCamin]);
 
   useEffect(() => {
@@ -122,6 +137,7 @@ const MyBookings = () => {
     } catch (err) {
       toast_error(userMessage(err));
     }
+    await reload();
     setBusy(false);
   };
 

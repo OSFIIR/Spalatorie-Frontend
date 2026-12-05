@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "@/context/SessionProvider";
 import { createBooking } from "@/api/bookingsApi";
+import { useBookings } from "@/hooks/useBookings";
 import { userMessage } from "@/api/errors";
 import { toast_error, toast_success } from "@/utils/Toasts";
 import { formatClock, formatDuration } from "@/models/settingsModel";
@@ -10,6 +11,7 @@ import "./StartNowDialog.scss";
 
 const StartNowDialog = ({ machine, durations, onClose }) => {
   const { user, activeCamin } = useSession();
+  const { reload } = useBookings();
   const [duration, setDuration] = useState(durations.includes(60) ? 60 : durations[0] || 0);
   const [busy, setBusy] = useState(false);
 
@@ -34,6 +36,7 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
 
     try {
       await createBooking(activeCamin, machine.id, startNowRange(new Date(), duration));
+      reload();
       toast_success(`${machine.name} a pornit.`);
       onClose();
     } catch (err) {

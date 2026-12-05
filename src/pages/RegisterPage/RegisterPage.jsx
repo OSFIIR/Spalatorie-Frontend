@@ -25,7 +25,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
 import { caminApi } from '@/api/caminApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error } from '@/utils/Toasts';
 import {
   PROFILE_FIELDS,
   EMPTY_PROFILE,
@@ -55,16 +55,12 @@ const RegisterPage = () => {
   });
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState(null);
   const [camine, setCamine] = useState(null);
-  const [camineError, setCamineError] = useState(null);
 
   useEffect(() => {
-    let active = true;
     caminApi
       .names()
       .then((names) => {
-        if (!active) return;
         const order = (name) => {
           const i = CAMINE.indexOf(name);
           return i === -1 ? CAMINE.length : i;
@@ -74,14 +70,9 @@ const RegisterPage = () => {
         setValues((v) => (sorted.includes(v.camin) ? v : { ...v, camin: sorted.length === 1 ? sorted[0] : '' }));
       })
       .catch((err) => {
-        if (!active) return;
-        logError('auth:camine', err);
         setCamine([]);
-        setCamineError(userMessage(err));
+        toast_error(userMessage(err));
       });
-    return () => {
-      active = false;
-    };
   }, []);
 
   const camineLoading = camine === null;
@@ -101,7 +92,6 @@ const RegisterPage = () => {
    * @param {string} key
    */
   const handleChange = (key) => (e) => {
-    setFormError(null);
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setValues((v) => ({ ...v, [key]: value }));
   };
@@ -120,7 +110,6 @@ const RegisterPage = () => {
     }
 
     setSubmitting(true);
-    setFormError(null);
     try {
       await register({
         ...cleanProfile(values),
@@ -130,8 +119,7 @@ const RegisterPage = () => {
       });
       navigate('/', { replace: true });
     } catch (err) {
-      logError('auth:register', err);
-      setFormError(userMessage(err));
+      toast_error(userMessage(err));
       setSubmitting(false);
     }
   };
@@ -172,8 +160,7 @@ const RegisterPage = () => {
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
-          {camineError && <p className="form-field__error">{camineError}</p>}
-          {!camineLoading && !camineError && camineList.length === 0 && (
+          {!camineLoading && camineList.length === 0 && (
             <p className="form-field__hint">Niciun cămin nu este încă înregistrat în aplicație.</p>
           )}
           {visibleErrors.camin && camineList.length > 0 && (
@@ -213,12 +200,6 @@ const RegisterPage = () => {
           </span>
         </label>
         {visibleErrors.accepted && <p className="form-field__error">{visibleErrors.accepted}</p>}
-
-        {formError && (
-          <p role="alert" className="auth-page__error">
-            {formError}
-          </p>
-        )}
 
         <button type="submit" className="auth-page__submit" disabled={submitting}>
           {submitting ? 'Se încarcă...' : 'Creează contul'}

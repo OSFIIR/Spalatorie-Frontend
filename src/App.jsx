@@ -14,6 +14,7 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { SessionProvider } from '@/context/SessionProvider';
 import { CaminProvider } from '@/context/CaminProvider';
+import { BookingsProvider } from '@/context/BookingsProvider';
 import { useTheme } from '@/hooks/useTheme';
 import AppRoutes from '@/routes/AppRoutes';
 import LiveSync from '@/live/LiveSync';
@@ -32,7 +33,9 @@ export default function App() {
       <SessionProvider>
         <LiveSync />
         <CaminProvider>
-          <AppRoutes theme={theme} toggleTheme={toggleTheme} />
+          <BookingsProvider>
+            <AppRoutes theme={theme} toggleTheme={toggleTheme} />
+          </BookingsProvider>
         </CaminProvider>
       </SessionProvider>
     </BrowserRouter>

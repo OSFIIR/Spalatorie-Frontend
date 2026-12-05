@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '@/api/authApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error } from '@/utils/Toasts';
 import { EMAIL_RE } from '@/models/profileModel';
 import AuthLayout from '@/components/AuthLayout/AuthLayout';
 import FormField from '@/components/FormField/FormField';
@@ -26,7 +26,6 @@ const ForgotPasswordPage = () => {
   /** Arătăm erorile de validare abia după prima încercare de trimitere, nu cât timp scrie. */
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState(null);
   /** Adresa la care am trimis, ca s-o arătăm în mesajul de confirmare. `null` = încă n-am trimis. */
   const [sentTo, setSentTo] = useState(null);
 
@@ -34,7 +33,6 @@ const ForgotPasswordPage = () => {
   const emailError = EMAIL_RE.test(cleanEmail) ? null : 'Adresa de email nu este validă.';
 
   const handleSubmit = async (e) => {
-    // fără asta, browserul ar reîncărca pagina la trimiterea formularului
     e.preventDefault();
     if (submitting) return;
     if (emailError) {
@@ -43,16 +41,13 @@ const ForgotPasswordPage = () => {
     }
 
     setSubmitting(true);
-    setFormError(null);
     try {
       await authApi.forgotPassword(cleanEmail);
       setSentTo(cleanEmail);
     } catch (err) {
-      logError('auth:forgot-password', err);
-      setFormError(userMessage(err));
-    } finally {
-      setSubmitting(false);
+      toast_error(userMessage(err));
     }
+    setSubmitting(false);
   };
 
   return (
@@ -94,19 +89,10 @@ const ForgotPasswordPage = () => {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => {
-              setFormError(null);
-              setEmail(e.target.value);
-            }}
+            onChange={(e) => setEmail(e.target.value)}
             disabled={submitting}
             error={showErrors ? emailError : null}
           />
-
-          {formError && (
-            <p role="alert" className="auth-page__error">
-              {formError}
-            </p>
-          )}
 
           <button type="submit" className="auth-page__submit" disabled={submitting}>
             {submitting ? 'Se trimite...' : 'Trimite linkul'}

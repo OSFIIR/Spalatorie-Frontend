@@ -20,7 +20,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '@/api/authApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error } from '@/utils/Toasts';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from '@/models/profileModel';
 import AuthLayout from '@/components/AuthLayout/AuthLayout';
 import FormField from '@/components/FormField/FormField';
@@ -35,18 +35,7 @@ import FormField from '@/components/FormField/FormField';
  *
  * @returns {string} Tokenul sau text gol dacă lipsește.
  */
-const readTokenFromUrl = () => {
-  const query = window.location.search.replace(/^\?/, '');
-  const pair = query.split('&').find((part) => part.startsWith('token='));
-  if (!pair) return '';
-  const raw = pair.slice('token='.length);
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    // o secvență `%` stricată: trimitem textul brut, serverul va spune dacă e valid
-    return raw;
-  }
-};
+const readTokenFromUrl = () => new URLSearchParams(window.location.search).get("token") || "";
 
 const ResetPasswordPage = () => {
   /**
@@ -57,7 +46,6 @@ const ResetPasswordPage = () => {
   const [values, setValues] = useState({ password: '', passwordConfirm: '' });
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -68,7 +56,6 @@ const ResetPasswordPage = () => {
   const visibleErrors = showErrors ? errors : {};
 
   const handleChange = (key) => (e) => {
-    setFormError(null);
     setValues((v) => ({ ...v, [key]: e.target.value }));
   };
 
@@ -81,16 +68,13 @@ const ResetPasswordPage = () => {
     }
 
     setSubmitting(true);
-    setFormError(null);
     try {
       await authApi.resetPassword(token, values.password);
       setDone(true);
     } catch (err) {
-      logError('auth:reset-password', err);
-      setFormError(userMessage(err));
-    } finally {
-      setSubmitting(false);
+      toast_error(userMessage(err));
     }
+    setSubmitting(false);
   };
 
   /* Fără token în link nu avem ce trimite: probabil linkul a fost copiat incomplet. */
@@ -155,12 +139,6 @@ const ResetPasswordPage = () => {
           disabled={submitting}
           error={visibleErrors.passwordConfirm}
         />
-
-        {formError && (
-          <p role="alert" className="auth-page__error">
-            {formError}
-          </p>
-        )}
 
         <button type="submit" className="auth-page__submit" disabled={submitting}>
           {submitting ? 'Se salvează...' : 'Salvează parola'}

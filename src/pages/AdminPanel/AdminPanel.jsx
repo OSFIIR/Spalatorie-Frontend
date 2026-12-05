@@ -50,7 +50,8 @@ import {
 import { useSession } from '@/context/SessionProvider';
 import { features, MAX_MACHINES } from '@/config/features';
 import { machinesApi } from '@/api/machinesApi';
-import { getBookings, toBooking, adminCancelBooking, deleteBooking } from '@/api/bookingsApi';
+import { adminCancelBooking, deleteBooking } from '@/api/bookingsApi';
+import { useBookings } from '@/hooks/useBookings';
 import { onLive } from '@/live/socket';
 import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
 import { settingsApi } from '@/api/caminApi';
@@ -306,7 +307,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const [maintDeleteError, setMaintDeleteError] = useState(null);
 
   // Stare Programări
-  const [allBookings, setAllBookings] = useState([]);
+  const { bookings: allBookings, reload: reloadBookings } = useBookings();
   const [bookingSearch, setBookingSearch] = useState('');
   const [onlyConsecutive, setOnlyConsecutive] = useState(false);
   const [sortDesc, setSortDesc] = useState(true);
@@ -337,13 +338,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     loadMaintenances();
     const unsubMaint = onLive("mentenante", loadMaintenances);
 
-    const loadBookings = () => {
-      getBookings(activeCamin, new Date())
-        .then((list) => setAllBookings((list || []).map(toBooking)))
-        .catch((err) => toast_error(userMessage(err)));
-    };
-    loadBookings();
-    const unsubBookings = onLive("programari", loadBookings);
 
     const loadUsers = () => {
       usersApi
@@ -356,7 +350,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
 
     return () => {
       unsubMaint();
-      unsubBookings();
       unsubUsers();
     };
   }, [isAdmin, activeCamin]);
@@ -770,6 +763,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     setReasonErrorId(null);
     try {
       await adminCancelBooking(booking.id, reason);
+      reloadBookings();
       toast_success('Programarea a fost anulată.');
     } catch (err) {
       toast_error(userMessage(err));
@@ -782,6 +776,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     setBusyBookingId(booking.id);
     try {
       await deleteBooking(booking.id);
+      reloadBookings();
       toast_success('Programarea a fost ștearsă integral.');
     } catch (err) {
       toast_error(userMessage(err));
