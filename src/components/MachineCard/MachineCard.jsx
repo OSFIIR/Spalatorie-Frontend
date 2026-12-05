@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { format, isSameDay } from "date-fns";
 import { useSession } from "@/context/SessionProvider";
-import { getBookings, toBooking } from "@/api/bookingsApi";
-import { maintenanceApi } from "@/api/maintenanceApi";
+import { useBookings } from "@/hooks/useBookings";
+import { maintenanceApi, applyMaintenanceChange } from "@/api/maintenanceApi";
 import { onLive } from "@/live/socket";
 import { useCountdown } from "@/hooks/useCountdown";
 import { availableDurations, formatCountdown } from "@/models/startNowModel";
@@ -12,23 +12,10 @@ import "./MachineCard.scss";
 
 const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) => {
   const { activeCamin, isApproved } = useSession();
-  const [bookings, setBookings] = useState([]);
+  const { bookings } = useBookings();
   const [maintenances, setMaintenances] = useState([]);
   const [now, setNow] = useState(new Date());
   const [startOpen, setStartOpen] = useState(false);
-
-  useEffect(() => {
-    if (!activeCamin) return;
-
-    const load = () => {
-      getBookings(activeCamin, new Date())
-        .then((list) => setBookings((list || []).map(toBooking)))
-        .catch((err) => console.error("MachineCard", err));
-    };
-
-    load();
-    return onLive("programari", load);
-  }, [activeCamin]);
 
   useEffect(() => {
     if (!activeCamin) return;
@@ -41,7 +28,10 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
     };
 
     load();
-    return onLive("mentenante", load);
+    return onLive("mentenante", (message) => {
+      if (message) setMaintenances((list) => applyMaintenanceChange(list, message, machine.id));
+      else load();
+    });
   }, [activeCamin, machine.id]);
 
   useEffect(() => {

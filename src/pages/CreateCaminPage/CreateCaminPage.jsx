@@ -24,7 +24,7 @@ import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { caminApi } from '@/api/caminApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error } from '@/utils/Toasts';
 import { joinName } from '@/models/userModel';
 import { cleanProfile } from '@/models/profileModel';
 import AuthLayout from '@/components/AuthLayout/AuthLayout';
@@ -53,7 +53,6 @@ export default function CreateCaminPage() {
   const [touchedSteps, setTouchedSteps] = useState(() => new Set());
   const [signed, setSigned] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState(null);
 
   const errors = validate(values);
   const isLast = step === STEPS.length - 1;
@@ -77,14 +76,10 @@ export default function CreateCaminPage() {
     errors: visible,
     disabled: submitting,
     change: (key) => (e) => {
-      setFormError(null);
       const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       setValues((v) => ({ ...v, [key]: value }));
     },
-    set: (patch) => {
-      setFormError(null);
-      setValues((v) => ({ ...v, ...patch }));
-    },
+    set: (patch) => setValues((v) => ({ ...v, ...patch })),
   };
 
   /**
@@ -122,14 +117,12 @@ export default function CreateCaminPage() {
 
     const profile = cleanProfile(values);
     setSubmitting(true);
-    setFormError(null);
     try {
       await caminApi.create(toCreatePayload(values, profile, joinName), values.documents.map((d) => d.file));
       await login(profile.email, values.password);
       navigate('/', { replace: true });
     } catch (err) {
-      logError('camin:create', err);
-      setFormError(userMessage(err));
+      toast_error(userMessage(err));
       setSubmitting(false);
     }
   };
@@ -154,12 +147,6 @@ export default function CreateCaminPage() {
             <StepComponent form={form} />
           )}
         </div>
-
-        {formError && (
-          <p role="alert" className="auth-page__error">
-            {formError}
-          </p>
-        )}
 
         <div className="create-camin__nav">
           {step > 0 && (

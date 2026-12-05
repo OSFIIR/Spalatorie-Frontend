@@ -36,6 +36,13 @@ const toRequestBody = (input, caminName) => ({
   sendEmail: input.sendEmail,
 });
 
+export const applyMaintenanceChange = (list, { action, mentenanta }, machineId) => {
+  const rest = list.filter((m) => m.id !== String(mentenanta.id));
+  if (action === "DELETE") return rest;
+  if (machineId && !mentenanta.machines.includes(machineId)) return rest;
+  return [...rest, toMaintenance(mentenanta)];
+};
+
 const getList = async (path) => ((await send(AXIOS.get(path))) || []).map(toMaintenance);
 
 export const maintenanceApi = {

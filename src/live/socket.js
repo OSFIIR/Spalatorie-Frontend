@@ -1,20 +1,24 @@
 import { Client } from "@stomp/stompjs";
 import { WS_URL } from "@/config/env";
 
-const listeners = {
-  programari: new Set(),
-  config: new Set(),
-  mentenante: new Set(),
-  holds: new Set(),
-  admin: new Set(),
-};
+const listeners = {};
 
 export const onLive = (topic, fn) => {
+  if (!listeners[topic]) listeners[topic] = new Set();
   listeners[topic].add(fn);
   return () => listeners[topic].delete(fn);
 };
 
-const emit = (topic) => listeners[topic].forEach((fn) => fn());
+const emit = (topic, payload) => listeners[topic]?.forEach((fn) => fn(payload));
+
+const readJson = (message) => {
+  try {
+    return JSON.parse(message.body);
+  } catch {
+    console.error("WebSocket: mesaj stricat", message.body);
+    return null;
+  }
+};
 
 let client = null;
 
@@ -32,7 +36,8 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted }) {
 
     onConnect: () => {
       current.subscribe("/user/queue/me", (message) => {
-        const me = JSON.parse(message.body);
+        const me = readJson(message);
+        if (!me) return;
         if (me.deleted) onDeleted();
         else onMe(me);
       });
@@ -40,8 +45,11 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted }) {
       if (!approved || !camin) return;
 
       topics.forEach((topic) => {
-        current.subscribe(`/topic/camin/${camin}/${topic}`, () => emit(topic));
-        emit(topic);
+        current.subscribe(`/topic/camin/${camin}/${topic}`, (message) => {
+          const payload = readJson(message);
+          if (payload) emit(topic, payload);
+        });
+        emit(topic, null);
       });
     },
 

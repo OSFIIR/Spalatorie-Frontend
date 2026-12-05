@@ -10,21 +10,27 @@ const holdBody = (caminName, machineId, day, ranges) => ({
   intervale: ranges.map(toApiRange),
 });
 
-export const holdsApi = {
-  async getForMachine(camin, machineId, day) {
-    const holds = (await send(AXIOS.get(`/programari/${camin}/hold`))) || [];
+export const applyHoldChange = (holds, hold) => {
+  const rest = holds.filter((h) => String(h.userId) !== String(hold.userId));
+  return hold.intervale?.length ? [...rest, hold] : rest;
+};
 
-    return holds
-      .filter((h) => String(h.userId) !== String(getCurrentUserId()))
-      .filter((h) => h.machine === machineId && isSameDay(parseApiDate(h.data), day))
-      .flatMap((h) =>
-        h.intervale.map((iv) => ({
-          userId: String(h.userId),
-          name: h.numeComplet || "",
-          start: atMinutes(day, timeToMinutes(iv.startTime)),
-          end: atMinutes(day, timeToMinutes(iv.endTime)),
-        }))
-      );
+export const holdsForMachine = (holds, machineId, day) =>
+  holds
+    .filter((h) => String(h.userId) !== String(getCurrentUserId()))
+    .filter((h) => h.machine === machineId && isSameDay(parseApiDate(h.data), day))
+    .flatMap((h) =>
+      h.intervale.map((iv) => ({
+        userId: String(h.userId),
+        name: h.numeComplet || "",
+        start: atMinutes(day, timeToMinutes(iv.startTime)),
+        end: atMinutes(day, timeToMinutes(iv.endTime)),
+      }))
+    );
+
+export const holdsApi = {
+  async getAll(camin) {
+    return (await send(AXIOS.get(`/programari/${camin}/hold`))) || [];
   },
 
   set(machineId, day, ranges) {

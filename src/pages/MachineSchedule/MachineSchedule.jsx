@@ -5,9 +5,10 @@ import { FiArrowLeft, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { format, addDays, subDays, isSameDay, differenceInCalendarDays } from "date-fns";
 import ro from "date-fns/locale/ro";
 import { useSession } from "@/context/SessionProvider";
-import { getBookings, createBooking, deleteBooking, toBooking } from "@/api/bookingsApi";
-import { holdsApi } from "@/api/holdsApi";
-import { maintenanceApi } from "@/api/maintenanceApi";
+import { createBooking, deleteBooking } from "@/api/bookingsApi";
+import { holdsApi, applyHoldChange, holdsForMachine } from "@/api/holdsApi";
+import { maintenanceApi, applyMaintenanceChange } from "@/api/maintenanceApi";
+import { useBookings } from "@/hooks/useBookings";
 import { popupApi } from "@/api/popupApi";
 import { onLive } from "@/live/socket";
 import { userMessage } from "@/api/errors";
@@ -44,9 +45,9 @@ const MachineSchedule = () => {
   const { openMinutes, closeMinutes, blockPastSlots, maxSlots, maxAdvanceDays, dryerStyle, loading: settingsLoading } =
     useSettings();
 
-  const [bookings, setBookings] = useState([]);
+  const { bookings, reload } = useBookings();
   const [maintenances, setMaintenances] = useState([]);
-  const [holds, setHolds] = useState([]);
+  const [allHolds, setAllHolds] = useState([]);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [now, setNow] = useState(new Date());
   const [selectedKeys, setSelectedKeys] = useState([]);
@@ -61,19 +62,6 @@ const MachineSchedule = () => {
   const isDryer = machine?.type === "dryer";
 
   useEffect(() => {
-    if (!activeCamin) return;
-
-    const load = () => {
-      getBookings(activeCamin, new Date())
-        .then((list) => setBookings((list || []).map(toBooking)))
-        .catch((err) => toast_error(userMessage(err)));
-    };
-
-    load();
-    return onLive("programari", load);
-  }, [activeCamin]);
-
-  useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(interval);
   }, []);
@@ -81,25 +69,33 @@ const MachineSchedule = () => {
   useEffect(() => {
     if (!activeCamin || !machine?.id) return;
 
+    const id = machine.id;
     const load = () => {
-      maintenanceApi.getForMachine(activeCamin, machine.id).then(setMaintenances).catch(() => {});
+      maintenanceApi.getForMachine(activeCamin, id).then(setMaintenances).catch(() => {});
     };
 
     load();
-    return onLive("mentenante", load);
+    return onLive("mentenante", (message) => {
+      if (message) setMaintenances((list) => applyMaintenanceChange(list, message, id));
+      else load();
+    });
   }, [activeCamin, machine?.id]);
 
   useEffect(() => {
-    if (!activeCamin || !machine?.id) return;
-    const day = new Date(`${dayKey}T00:00:00`);
+    if (!activeCamin) return;
 
     const load = () => {
-      holdsApi.getForMachine(activeCamin, machine.id, day).then(setHolds).catch(() => {});
+      holdsApi.getAll(activeCamin).then(setAllHolds).catch(() => {});
     };
 
     load();
-    return onLive("holds", load);
-  }, [activeCamin, machine?.id, dayKey]);
+    return onLive("holds", (hold) => {
+      if (hold) setAllHolds((list) => applyHoldChange(list, hold));
+      else load();
+    });
+  }, [activeCamin]);
+
+  const holds = machine ? holdsForMachine(allHolds, machine.id, new Date(`${dayKey}T00:00:00`)) : [];
 
   const events = bookings.filter(
     (b) => b.machineId === machine?.id && b.status === "active" && isSameDay(b.start, currentDate)
@@ -254,6 +250,7 @@ const MachineSchedule = () => {
     } catch (err) {
       toast_error(userMessage(err));
     }
+    await reload();
     setSaving(false);
   };
 
@@ -265,6 +262,7 @@ const MachineSchedule = () => {
     } catch (err) {
       toast_error(userMessage(err));
     }
+    reload();
   };
 
   const changeDay = (date) => {
