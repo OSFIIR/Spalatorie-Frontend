@@ -14,13 +14,13 @@
     flex-direction: column;
     gap: 0.45rem;
     padding: 0.9rem 1rem;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
     border: 2px solid var(--card-inner-border);
     background: var(--card-inner-bg);
     color: var(--card-title);
     cursor: pointer;
     text-align: left;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 
     &--checked {
       border-color: var(--btn-bg);
@@ -67,17 +67,17 @@
 
   &__option--checked &__icon {
     background: var(--btn-bg);
-    color: var(--btn-text, #ffffff);
+    color: var(--on-accent);
   }
 
   &__title {
-    font-weight: 800;
+    font-weight: 500;
     font-size: 0.95rem;
   }
 
   &__summary {
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   &__details {

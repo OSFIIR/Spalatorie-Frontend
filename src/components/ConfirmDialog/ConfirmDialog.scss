@@ -9,19 +9,17 @@
   justify-content: center;
   padding: 1rem;
   background-color: var(--cal-overlay);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 
   &__box {
     width: 100%;
     max-width: 24rem;
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     padding: 1.5rem;
     background-color: var(--card-bg);
     border: 1px solid var(--card-border);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow-sm);
     color: var(--card-title);
-    animation: confirm-dialog-in 0.22s ease-out;
+    animation: confirm-dialog-in var(--dur-enter) var(--ease);
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
@@ -31,7 +29,7 @@
   &__title {
     font-size: 1.25rem;
     line-height: 1.75rem;
-    font-weight: 800;
+    font-weight: 500;
     margin: 0 0 0.25rem;
   }
 
@@ -45,14 +43,14 @@
   &__meta {
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 700;
+    font-weight: 500;
     margin: 0 0 1.25rem;
   }
 
   &__error {
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--cal-danger);
     margin: 0 0 0.75rem;
   }
@@ -65,10 +63,10 @@
   &__btn {
     flex: 1;
     padding: 0.75rem 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
+    border-radius: var(--radius-md);
+    font-weight: 500;
     cursor: pointer;
-    transition: transform 0.1s ease;
+    transition: transform var(--dur-fast) var(--ease);
 
     &:active:not(:disabled) {
       transform: scale(0.98);
@@ -88,7 +86,7 @@
     &--danger {
       border: 0;
       background-color: var(--cal-danger);
-      color: #ffffff;
+      color: var(--on-danger);
     }
 
     &--primary {

@@ -43,18 +43,18 @@
   &__label {
     font-size: 0.75rem;
     line-height: 1rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--card-muted);
   }
 
   &__input {
     width: 100%;
     padding: 0.7rem 0.875rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--cal-row-border);
     background-color: var(--card-inner-bg);
     color: var(--card-title);
-    font-weight: 600;
+    font-weight: 500;
 
     &::placeholder {
       color: var(--card-muted);
@@ -84,7 +84,7 @@
   }
 
   &__error {
-    font-weight: 700;
+    font-weight: 500;
     color: var(--cal-danger);
   }
 

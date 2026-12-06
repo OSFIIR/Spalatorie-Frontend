@@ -91,19 +91,19 @@ const StartNowDialog = ({ machine, durations, onClose, onStarted }) => {
         className="start-now__panel"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 id="start-now-title" className="start-now__title">Rezervarea uscătorului</h3>
+        <h3 id="start-now-title" className="start-now__title">Pornește {machine.name}</h3>
 
         <div className="start-now__cards">
           <section className="start-now__card start-now__card--user">
             <h4>Utilizator</h4>
             <strong>{user?.name || 'Utilizator'}</strong>
-            {user?.room && <strong>(cam. {user.room})</strong>}
-            {user?.phone && <strong>{user.phone}</strong>}
+            {user?.room && <p>Camera {user.room}</p>}
+            {user?.phone && <p>{user.phone}</p>}
           </section>
 
           <section className="start-now__card">
-            <h4>{machine.name}</h4>
-            <p>Echipament selectat</p>
+            <h4>Uscător</h4>
+            <strong>{machine.name}</strong>
           </section>
 
           <section className="start-now__card start-now__card--duration">
@@ -123,7 +123,7 @@ const StartNowDialog = ({ machine, durations, onClose, onStarted }) => {
                     setDuration((Number.isFinite(hours) ? hours : 0) * 60 + (duration % 60));
                   }}
                 />
-                <span>h</span>
+                <span>ore</span>
               </label>
               <label>
                 <span className="start-now__sr-only">Minute</span>
@@ -139,19 +139,19 @@ const StartNowDialog = ({ machine, durations, onClose, onStarted }) => {
                     setDuration((Math.floor(duration / 60) * 60) + (Number.isFinite(minutes) ? minutes : 0));
                   }}
                 />
-                <span>m</span>
+                <span>min</span>
               </label>
             </div>
           </section>
 
           <section className="start-now__card">
-            <h4>{formatClock(start)}</h4>
-            <p>Start</p>
+            <h4>Start</h4>
+            <span className="start-now__time">{formatClock(start)}</span>
           </section>
 
           <section className="start-now__card">
-            <h4>{canStart ? formatClock(start + duration) : '--'}</h4>
-            <p>Final estimat</p>
+            <h4>Final estimat</h4>
+            <span className="start-now__time start-now__time--end">{canStart ? formatClock(start + duration) : '--:--'}</span>
           </section>
         </div>
 

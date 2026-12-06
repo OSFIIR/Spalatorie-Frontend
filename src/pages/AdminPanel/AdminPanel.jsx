@@ -1021,11 +1021,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                 type="button"
                 disabled={isBusy}
                 onClick={() => handleDeleteBooking(b)}
-                className="adm__kcard-btn adm__kcard-btn--danger"
+                className="adm__kcard-btn adm__kcard-btn--danger adm__kcard-btn--icon"
+                aria-label="Șterge"
                 title="Șterge definitiv"
               >
                 <FiTrash2 size={14} aria-hidden="true" />
-                Șterge
               </button>
             </div>
           </div>
@@ -1087,7 +1087,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
               className="adm__kcard-btn adm__kcard-btn--ghost"
             >
               <FiShield size={13} aria-hidden="true" />
-              {isAdminRole ? 'Remove Admin' : 'Make Admin'}
+              {isAdminRole ? 'Scoate din admini' : 'Fă-l admin'}
             </button>
           )}
           <button
@@ -1110,10 +1110,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
               setDeleteError(null);
               setDeletingUser(u);
             }}
-            className="adm__kcard-btn adm__kcard-btn--danger"
+            className="adm__kcard-btn adm__kcard-btn--danger adm__kcard-btn--icon"
+            aria-label="Șterge"
+            title="Șterge definitiv"
           >
             <FiTrash2 size={13} aria-hidden="true" />
-            Șterge
           </button>
         </div>
       </article>
@@ -1144,11 +1145,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const disabledMachinesList = machines.filter((m) => m.enabled === false);
 
   const sectionTitles = {
-    dashboard: 'Panou de Control',
-    bookings: 'Management Programări',
-    machines: 'Mașini & Mentenanță',
-    users: 'Utilizatori & Acces',
-    settings: 'Configurare Sistem',
+    dashboard: 'Panou de control',
+    bookings: 'Programări',
+    machines: 'Mașini și mentenanță',
+    users: 'Utilizatori și acces',
+    settings: 'Setări',
   };
 
   return (
@@ -1181,7 +1182,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
 
         <div className="adm__workspace-box">
           <div className="adm__workspace-label">
-            <span>Panou Administrator</span>
+            <span>Panou de administrare</span>
             <FiSliders size={14} aria-hidden="true" />
           </div>
         </div>
@@ -1206,7 +1207,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
           >
             <span className="adm__nav-item-left">
               <FiTool size={18} aria-hidden="true" />
-              <span>Mașini &amp; Mentenanță</span>
+              <span>Mașini și mentenanță</span>
             </span>
             <span className="adm__nav-badge">{machines.length}</span>
           </button>
@@ -1324,7 +1325,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
               {formatClock(activeDraft.openMinutes)} - {formatClock(activeDraft.closeMinutes)}
             </span>
           </div>
-          <p className="adm__schedule-widget-title">Program Spălătorie</p>
+          <p className="adm__schedule-widget-title">Programul spălătoriei</p>
           <p className="adm__schedule-widget-sub">
             {totalSlots} intervale / zi · avans {activeDraft.maxAdvanceDays} zile
           </p>
@@ -1451,7 +1452,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                       <strong className="adm__stat-num">{stats.recentTotal}</strong>
                     </div>
                     <div className="adm__stat-info">
-                      <p className="adm__stat-value">{stats.recentTotal} Programări</p>
+                      <p className="adm__stat-value">{stats.recentTotal} programări</p>
                       <p className="adm__stat-sub">Programări (7 zile)</p>
                     </div>
                   </div>
@@ -1464,7 +1465,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                       <strong className="adm__stat-num">{stats.recentDone}</strong>
                     </div>
                     <div className="adm__stat-info">
-                      <p className="adm__stat-value">{stats.recentDone} Finalizate</p>
+                      <p className="adm__stat-value">{stats.recentDone} finalizate</p>
                       <p className="adm__stat-sub">Finalizate (7 zile)</p>
                     </div>
                   </div>
@@ -1480,10 +1481,10 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                     </div>
                     <div className="adm__stat-info">
                       <p className="adm__stat-value">
-                        {features.maintenanceList ? `${stats.maintCount} Mentenanțe` : `${machines.length} Aparate`}
+                        {features.maintenanceList ? `${stats.maintCount} mentenanțe` : `${machines.length} aparate`}
                       </p>
                       <p className="adm__stat-sub">
-                        {features.maintenanceList ? 'Intervale mentenanță' : 'Echipamente active'}
+                        {features.maintenanceList ? 'Intervale de mentenanță' : 'Aparate active'}
                       </p>
                     </div>
                   </div>
@@ -1496,7 +1497,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                       <strong className="adm__stat-num">{stats.pendingUsers}</strong>
                     </div>
                     <div className="adm__stat-info">
-                      <p className="adm__stat-value">{stats.pendingUsers} Conturi</p>
+                      <p className="adm__stat-value">{stats.pendingUsers} conturi</p>
                       <p className="adm__stat-sub">Conturi în așteptare</p>
                     </div>
                   </div>
@@ -1735,7 +1736,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                 <div className="adm__kanban-col">
                   <div className="adm__kanban-head">
                     <span className="adm__shape adm__shape--star-mint" />
-                    <h3 className="adm__kanban-title">Finalizate &amp; Anulate</h3>
+                    <h3 className="adm__kanban-title">Finalizate și anulate</h3>
                     <span className="adm__kanban-count">
                       {categorizedBookings.completed.length + categorizedBookings.cancelled.length}
                     </span>
@@ -1926,7 +1927,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                     }
                     className="adm__btn adm__btn--primary"
                   >
-                    {addingMaint ? 'Se adaugă...' : 'Salvează Mentenanța'}
+                    {addingMaint ? 'Se adaugă...' : 'Salvează mentenanța'}
                   </button>
                 </div>
               </section>
@@ -1983,7 +1984,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
               >
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--circle-mint" />
-                  <h3 className="adm__kanban-title">Mașini Active</h3>
+                  <h3 className="adm__kanban-title">Mașini active</h3>
                   <span className="adm__kanban-count">{activeMachinesList.length}</span>
                 </div>
 
@@ -2024,7 +2025,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                                   type="button"
                                   disabled={togglingMachineId === m.id}
                                   onClick={() => handleToggleMachine(m)}
-                                  className="adm__kcard-btn adm__kcard-btn--danger"
+                                  className="adm__kcard-btn adm__kcard-btn--warn"
                                 >
                                   Dezactivează {isDryer ? 'uscătorul' : 'mașina'}
                                 </button>
@@ -2057,22 +2058,22 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                 >
                   <div className="adm__kanban-head">
                     <span className="adm__shape adm__shape--triangle-purple" />
-                    <h3 className="adm__kanban-title">Intervale Mentenanță</h3>
+                    <h3 className="adm__kanban-title">Intervale de mentenanță</h3>
                     {features.maintenanceList && (
                       <span className="adm__kanban-count">{maintenances.length}</span>
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setMaintModalOpen((o) => !o)}
-                    className="adm__kanban-add"
-                  >
-                    <FiPlus size={16} />
-                    <span>Adaugă interval mentenanță</span>
-                  </button>
-
                   <div className="adm__kanban-list">
+                    {/* butonul de adăugare stă primul în grilă, de mărimea unui card */}
+                    <button
+                      type="button"
+                      onClick={() => setMaintModalOpen((o) => !o)}
+                      className="adm__kanban-add"
+                    >
+                      <FiPlus size={16} aria-hidden="true" />
+                      <span>Adaugă interval de mentenanță</span>
+                    </button>
                     {!features.maintenanceList ? (
                       <div className="adm__kanban-empty">
                         Poți adăuga intervale de mentenanță din butonul de mai sus. Programările noi peste interval vor fi blocate automat.
@@ -2101,10 +2102,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                                 type="button"
                                 disabled={deletingMaintId === item.id}
                                 onClick={() => setMaintToDelete(item)}
-                                className="adm__kcard-btn adm__kcard-btn--danger"
+                                className="adm__kcard-btn adm__kcard-btn--danger adm__kcard-btn--icon"
+                                aria-label="Șterge"
+                                title="Șterge definitiv"
                               >
                                 <FiTrash2 size={13} />
-                                Șterge
                               </button>
                             </div>
 
@@ -2140,7 +2142,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
               >
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--square-red" />
-                  <h3 className="adm__kanban-title">Mașini Oprite</h3>
+                  <h3 className="adm__kanban-title">Mașini oprite</h3>
                   <span className="adm__kanban-count">{disabledMachinesList.length}</span>
                 </div>
 
@@ -2238,7 +2240,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                     type="button"
                     disabled={!userEmailValid || Boolean(busyUserId)}
                     onClick={() => handleUserByEmail('disable')}
-                    className="adm__kcard-btn adm__kcard-btn--danger"
+                    className="adm__kcard-btn adm__kcard-btn--warn"
                   >
                     Dezactivează
                   </button>
@@ -2347,7 +2349,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                   >
                     <div className="adm__kanban-head">
                       <span className="adm__shape adm__shape--circle-cyan" />
-                      <h3 className="adm__kanban-title">Locatari Activi</h3>
+                      <h3 className="adm__kanban-title">Locatari activi</h3>
                       <span className="adm__kanban-count">{standardUsersList.length}</span>
                     </div>
 

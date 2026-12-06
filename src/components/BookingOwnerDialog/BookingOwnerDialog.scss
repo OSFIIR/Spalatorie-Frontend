@@ -7,20 +7,18 @@
   justify-content: center;
   padding: 1rem;
   background-color: var(--cal-overlay);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 
   &__box {
     position: relative;
     width: 100%;
     max-width: 24rem;
     padding: 1.5rem;
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     border: 0;
     background-color: var(--card-bg);
     color: var(--card-title);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    animation: owner-dialog-in 0.22s ease-out;
+    box-shadow: var(--shadow-sm);
+    animation: owner-dialog-in var(--dur-enter) var(--ease);
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
@@ -47,7 +45,7 @@
     margin: 0 0 0.25rem;
     font-size: 1.25rem;
     line-height: 1.75rem;
-    font-weight: 800;
+    font-weight: 500;
   }
 
   &__when {
@@ -62,7 +60,7 @@
     gap: 0.5rem;
     margin-bottom: 1.25rem;
     padding: 0.75rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     border: 0;
     background-color: var(--card-inner-bg);
   }
@@ -81,7 +79,7 @@
     justify-content: center;
     width: 1.9rem;
     height: 1.9rem;
-    border-radius: 0.6rem;
+    border-radius: var(--radius-md);
     background: var(--card-icon-bg);
   }
 
@@ -91,7 +89,7 @@
 
   &__value {
     justify-self: end;
-    font-weight: 700;
+    font-weight: 500;
     text-align: right;
     overflow-wrap: anywhere;
 
@@ -104,10 +102,10 @@
     width: 100%;
     padding: 0.75rem 0;
     border: 0;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     background: var(--btn-bg);
-    color: #ffffff;
-    font-weight: 700;
+    color: var(--on-accent);
+    font-weight: 500;
     cursor: pointer;
   }
 }

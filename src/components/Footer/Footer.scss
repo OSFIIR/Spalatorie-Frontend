@@ -1,51 +1,33 @@
 @use '@/styles/mixins' as *;
 
+// Subsolul: pe fundalul paginii, separat doar de o linie subțire. Fără card, fără umbră, fără decor.
 .app-footer {
-  position: relative;
-  z-index: 10;
   width: 100%;
   margin-top: auto;
-  padding: 2rem 1rem 0;
-  overflow: hidden;
+  padding: 0 16px;
+  border-top: 1px solid var(--hairline);
 
   @media (min-width: 1024px) {
-    padding: 3rem 2rem 0;
+    padding: 0 32px;
   }
 
   &__container {
     width: 100%;
     max-width: 64rem;
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  &__card {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    @include card;
-    border-radius: 1.5rem;
-    padding: 1.75rem 1.5rem 1.5rem;
-    box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.16);
-
-    @media (min-width: 768px) {
-      padding: 2.5rem 2.75rem 1.75rem;
-    }
+    padding: 40px 0 24px;
   }
 
   &__top {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: 1.75rem;
+    gap: 32px;
+    padding-bottom: 32px;
 
     @media (min-width: 860px) {
       flex-direction: row;
-      align-items: flex-start;
-      gap: 3rem;
+      justify-content: space-between;
+      gap: 48px;
     }
   }
 
@@ -53,60 +35,56 @@
     max-width: 22rem;
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 12px;
   }
 
   &__brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    color: var(--card-title);
+    gap: 12px;
+    color: var(--on-bg);
     text-decoration: none;
     width: fit-content;
   }
 
   &__logo {
-    height: 2rem;
-    color: var(--card-title);
+    height: 24px;
   }
 
   &__brand-name {
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--card-title);
+    font-size: 1rem;
+    font-weight: 500;
   }
 
   &__desc {
     margin: 0;
     font-size: 0.8125rem;
-    line-height: 1.55;
-    color: var(--card-muted);
+    line-height: 20px;
+    color: var(--on-bg-muted);
   }
 
   &__cols {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.75rem;
+    gap: 24px;
 
     @media (min-width: 520px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2.5rem;
+      grid-template-columns: repeat(2, minmax(0, 12rem));
+      gap: 48px;
     }
   }
 
   &__col {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 12px;
   }
 
   &__col-title {
     margin: 0;
     font-size: 0.8125rem;
-    font-weight: 800;
-    color: var(--card-title);
-    letter-spacing: 0.01em;
+    font-weight: 500;
+    color: var(--on-bg);
   }
 
   &__list {
@@ -115,38 +93,37 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 8px;
   }
 
   &__link {
     font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--card-muted);
+    color: var(--on-bg-muted);
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color var(--dur-fast) var(--ease);
 
     @include hover() {
-      color: var(--card-title);
+      color: var(--on-bg);
     }
   }
 
   &__empty {
     font-size: 0.8125rem;
-    color: var(--card-muted);
+    color: var(--on-bg-muted);
   }
 
   &__bottom {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--cal-row-border);
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
     font-size: 0.75rem;
-    color: var(--card-muted);
+    color: var(--on-bg-muted);
 
     @media (min-width: 640px) {
       flex-direction: row;
+      justify-content: space-between;
       align-items: center;
     }
   }
@@ -155,47 +132,8 @@
   &__made-by {
     margin: 0;
 
-    strong {
-      color: var(--card-title);
-      font-weight: 700;
+    span {
+      color: var(--on-bg);
     }
   }
-
-  /* Textul gigant "OSFIIR" decupat la jumătatea superioară */
-  &__watermark {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    height: 0.54em;
-    overflow: hidden;
-    text-align: center;
-    font-size: clamp(5.5rem, 22vw, 15.5rem);
-    font-weight: 900;
-    line-height: 0.85;
-    letter-spacing: -0.04em;
-    margin-top: 0.12em;
-    user-select: none;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.24) 0%,
-      rgba(255, 255, 255, 0.03) 62%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-:root[data-theme="dark"] .app-footer__watermark {
-  background: linear-gradient(
-    180deg,
-    rgba(241, 245, 249, 0.15) 0%,
-    rgba(241, 245, 249, 0.02) 62%,
-    rgba(241, 245, 249, 0) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }

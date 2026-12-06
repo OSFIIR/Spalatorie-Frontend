@@ -8,10 +8,10 @@
   background-color: var(--cal-btn-bg);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, opacity 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 
   &--on {
-    background-color: #22c55e;
+    background-color: var(--accent);
   }
 
   &:disabled {
@@ -27,8 +27,8 @@
     height: 1.25rem;
     border-radius: 9999px;
     background-color: #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s ease;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--dur-fast) var(--ease);
 
     &--on {
       transform: translateX(1.375rem);

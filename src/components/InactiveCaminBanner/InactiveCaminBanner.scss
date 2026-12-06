@@ -6,11 +6,11 @@
   max-width: 32rem;
   margin: 2rem auto 0;
   padding: 2rem 1.5rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   border: 0;
   background-color: var(--card-bg);
   color: var(--card-title);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
   text-align: center;
 
   &__icon {
@@ -27,7 +27,7 @@
   &__title {
     margin: 0;
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 500;
   }
 
   &__text {

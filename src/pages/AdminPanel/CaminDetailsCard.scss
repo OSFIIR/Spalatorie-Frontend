@@ -9,7 +9,7 @@
 
   .admin-panel__card-title {
     font-size: 1.05rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--card-title);
     margin: 0;
   }
@@ -23,7 +23,7 @@
   .admin-panel__status {
     margin: 0;
     font-size: 0.875rem;
-    font-weight: 700;
+    font-weight: 500;
 
     &--ok {
       color: var(--ok);
@@ -60,11 +60,11 @@
 
   &__remove,
   &__add {
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--cal-row-border);
     background: var(--card-inner-bg);
     color: var(--card-title);
-    font-weight: 700;
+    font-weight: 500;
     cursor: pointer;
 
     &:disabled {
@@ -99,7 +99,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--cal-row-border);
     background: var(--card-inner-bg);
     color: var(--card-title);
@@ -141,7 +141,7 @@
     background: var(--card-bg);
     color: var(--card-title);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 500;
     cursor: pointer;
 
     &:disabled {
@@ -180,12 +180,12 @@
     .admin-panel__btn-reset,
     .admin-panel__btn-save {
       padding: 0.65rem 1.25rem;
-      border-radius: 0.75rem;
+      border-radius: var(--radius-md);
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 500;
       cursor: pointer;
       border: 0;
-      transition: background-color 0.15s ease, opacity 0.15s ease;
+      transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 
       &:disabled {
         opacity: 0.45;
@@ -204,7 +204,7 @@
 
     .admin-panel__btn-save {
       background-color: var(--btn-bg);
-      color: var(--btn-text, #ffffff);
+      color: var(--on-accent);
 
       @include hover(':not(:disabled)') {
         background-color: var(--btn-hover);
