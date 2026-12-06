@@ -189,7 +189,7 @@ const MachineList = () => {
         {washers.length > 0 ? (
           <MachineSlider items={washers} onSelectMachine={handleSelectMachine} />
         ) : (
-          <p className="machine-list__empty">nu exista</p>
+          <p className="machine-list__empty">Niciun aparat de acest tip în cămin</p>
         )}
       </section>
 
@@ -203,7 +203,7 @@ const MachineList = () => {
             settings={settings}
           />
         ) : (
-          <p className="machine-list__empty">nu exista</p>
+          <p className="machine-list__empty">Niciun aparat de acest tip în cămin</p>
         )}
       </section>
     </div>

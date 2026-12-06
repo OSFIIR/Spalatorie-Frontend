@@ -8,16 +8,16 @@
   justify-content: center;
   padding: 1rem;
   color: var(--on-bg);
-  font-weight: 700;
+  font-weight: 500;
   text-align: center;
 
   &__retry {
     padding: 0.6rem 1.2rem;
     border: 0;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     background: var(--btn-bg);
-    color: #ffffff;
-    font-weight: 700;
+    color: var(--on-accent);
+    font-weight: 500;
     cursor: pointer;
   }
 }
@@ -31,7 +31,7 @@
   flex-direction: column;
   font-family: inherit;
   color: var(--on-bg);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color var(--dur-enter) var(--ease), color var(--dur-enter) var(--ease);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

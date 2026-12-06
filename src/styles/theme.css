@@ -1,319 +1,272 @@
+/*
+ * Tema aplicației: culori, font, raze și mișcare, ca variabile CSS.
+ *
+ * DIRECȚIA
+ * Spălătoria de la subsolul căminului: metal emailat alb, gresie, cadranul programatorului. Suprafețele sunt
+ * neutre (gri cu o nuanță foarte rece), ca oamenii să se uite la orar, nu la fundal. Singura culoare din
+ * „rama” aplicației e albastrul OSFIIR (`--accent`): butonul principal, selecția, linia „acum”.
+ * Culorile de stare (verde liber, roșu ocupat, chihlimbar mentenanță) apar doar unde înseamnă ceva.
+ *
+ * CUM SE FOLOSESC
+ * Componentele citesc variabilele (`var(--card-bg)`), deci tema deschisă și cea închisă schimbă doar valorile de
+ * aici. `data-theme="dark"` pe `<html>` (pus de `useTheme`) alege tema închisă.
+ */
+
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* Aplicație */
-  --app-bg: #3a60a6;
-  --navbar-bg: rgba(45, 75, 138, 0.86);
-  --blob-1: #2d4b8a;
-  --blob-2: #1e366a;
-  --blob-3: #4167b1;
-  --on-bg: #f4f7fb;
-  --on-bg-muted: #dbeafe;
+  /* Font, raze, mișcare (aceleași pe ambele teme) */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-enter: 320ms;
 
-  /* Carduri (MachineCard) */
-  --card-bg: #f4f7fb;
-  --card-border: transparent;
-  --card-title: #2d4b8a;
-  --card-muted: #64748b;
-  --card-icon-bg: #e1e9f4;
-  --card-inner-bg: #ebf0f7;
-  --card-inner-border: transparent;
-  --ok: #16a34a;
-  --busy-text: #f97316;
-  --timer: #f59e0b;
-  --btn-bg: #3b5b9d;
-  --btn-hover: #2d4b8a;
-  --btn-active: #1e366a;
+  /* Rampa neutră: pagină, suprafețe, text */
+  --app-bg: #f5f6f8;
+  --navbar-bg: #f5f6f8;
+  --on-bg: #14171c;
+  --on-bg-muted: #4d5563;
+  --hairline: rgba(20, 23, 28, 0.09);
+  --hairline-strong: rgba(20, 23, 28, 0.16);
+  --shadow-sm: 0 1px 2px rgba(15, 18, 24, 0.05);
+  --shadow-float: 0 8px 24px rgba(15, 18, 24, 0.08);
+
+  /* Accentul: albastrul OSFIIR */
+  --accent: #3a60a6;
+  --accent-hover: #2f5292;
+  --accent-ink: #2f5292;
+  --accent-soft: rgba(58, 96, 166, 0.1);
+  --on-accent: #ffffff;
+
+  /* Carduri */
+  --card-bg: #ffffff;
+  --card-border: rgba(20, 23, 28, 0.09);
+  --card-title: #14171c;
+  --card-muted: #667080;
+  --card-icon-bg: #eef0f3;
+  --card-inner-bg: #f3f4f6;
+  --card-inner-border: rgba(20, 23, 28, 0.07);
+  --ok: #16833f;
+  --busy-text: #c2410c;
+  --timer: #b45309;
+  --btn-bg: #3a60a6;
+  --btn-hover: #2f5292;
+  --btn-active: #284780;
   --btn-text: #ffffff;
 
-  /* Buton de temă */
-  --toggle-bg: rgba(255, 255, 255, 0.16);
-  --toggle-hover: rgba(255, 255, 255, 0.28);
-  --toggle-icon: #f4f7fb;
-  --tab-active-bg: #f4f7fb;
-  --tab-active-text: #2d4b8a;
-  --chart-washer: #3b5b9d;
-  --chart-dryer: #0ea5e9;
-  --dashboard-ring-washer: #3b5b9d;
-  --dashboard-ring-dryer: #0ea5e9;
-  --dashboard-ring-users: #16a34a;
-  --dashboard-ring-track: #e1e9f4;
-  --field-border: transparent;
+  /* Controale pe fundalul paginii */
+  --toggle-bg: transparent;
+  --toggle-hover: rgba(20, 23, 28, 0.06);
+  --toggle-icon: #4d5563;
+  --tab-active-bg: #ffffff;
+  --tab-active-text: #14171c;
+  --chart-washer: #3a60a6;
+  --chart-dryer: #9aa3b2;
+  --dashboard-ring-washer: #3a60a6;
+  --dashboard-ring-dryer: #8b95a5;
+  --dashboard-ring-users: #c3c9d3;
+  --dashboard-ring-track: #eceef2;
+  --field-border: rgba(20, 23, 28, 0.14);
 
-  /* Calendar */
-  --cal-root-bg: #f4f7fb;
-  --cal-text: #0f172a;
-  --cal-muted: #64748b;
-  --cal-btn-bg: #e1e9f4;
-  --cal-btn-hover: #d5e0ef;
-  --cal-nav-bg: #ebf0f7;
-  --cal-nav-border: transparent;
-  --cal-nav-icon: #475569;
-  --cal-nav-icon-hover: #0f172a;
-  --cal-link: #2563eb;
-  --cal-table-bg: #f4f7fb;
-  --cal-table-border: transparent;
-  --cal-head-bg: #e1e9f4;
-  --cal-head-text: #334155;
-  --cal-row-border: rgba(45, 75, 138, 0.08);
+  /* Orarul (calendar) */
+  --cal-root-bg: #ffffff;
+  --cal-text: #14171c;
+  --cal-muted: #667080;
+  --cal-btn-bg: #f3f4f6;
+  --cal-btn-hover: #e9ebef;
+  --cal-nav-bg: #ffffff;
+  --cal-nav-border: rgba(20, 23, 28, 0.09);
+  --cal-nav-icon: #4d5563;
+  --cal-nav-icon-hover: #14171c;
+  --cal-link: #2f5292;
+  --cal-table-bg: #ffffff;
+  --cal-table-border: rgba(20, 23, 28, 0.09);
+  --cal-head-bg: #f7f8fa;
+  --cal-head-text: #4d5563;
+  --cal-row-border: rgba(20, 23, 28, 0.06);
 
-  --cal-free-bg: #dcfce7;
-  --cal-free-text: #15803d;
-  --cal-free-edge: #22c55e;
-  --cal-free-hover: #bbf7d0;
-  --cal-busy-bg: #fee2e2;
-  --cal-busy-text: #b91c1c;
-  --cal-busy-edge: #ef4444;
-  --cal-mine-bg: #dbeafe;
-  --cal-mine-text: #1d4ed8;
-  --cal-mine-edge: #3b82f6;
-  --cal-mine-hover: #bfdbfe;
-  --cal-sel-bg: #ede9fe;
-  --cal-sel-text: #6d28d9;
-  --cal-sel-edge: #8b5cf6;
-  --cal-held-bg: rgba(14, 165, 233, 0.18);
-  --cal-held-text: #0369a1;
-  --cal-held-edge: #0ea5e9;
-  --cal-past-bg: #f1f5f9;
-  --cal-past-text: #94a3b8;
-  --cal-past-edge: #cbd5e1;
-  --cal-maint-bg: #fef3c7;
-  --cal-maint-text: #b45309;
-  --cal-maint-edge: #f59e0b;
+  --cal-free-bg: #ffffff;
+  --cal-free-text: #16833f;
+  --cal-free-edge: #3fae6b;
+  --cal-free-hover: #f2f8f4;
+  --cal-busy-bg: #f4f5f7;
+  --cal-busy-text: #4d5563;
+  --cal-busy-edge: #b9c0cb;
+  --cal-mine-bg: rgba(58, 96, 166, 0.09);
+  --cal-mine-text: #2f5292;
+  --cal-mine-edge: #3a60a6;
+  --cal-mine-hover: rgba(58, 96, 166, 0.14);
+  --cal-sel-bg: #3a60a6;
+  --cal-sel-text: #ffffff;
+  --cal-sel-edge: #284780;
+  --cal-held-bg: #fbf6ec;
+  --cal-held-text: #8a5a12;
+  --cal-held-edge: #d8a648;
+  --cal-past-bg: #f7f8fa;
+  --cal-past-text: #9aa1ad;
+  --cal-past-edge: #dfe2e7;
+  --cal-maint-bg: #fdf4e3;
+  --cal-maint-text: #92560b;
+  --cal-maint-edge: #d99a2b;
 
-  --cal-panel-bg: rgba(244, 247, 251, 0.97);
-  --cal-panel-border: transparent;
-  --cal-panel-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
-  --cal-badge-bg: rgba(14, 165, 233, 0.15);
-  --cal-badge-text: #0369a1;
-  --cal-warn: #b45309;
-  --cal-ghost-border: transparent;
-  --cal-ghost-text: #475569;
-  --cal-overlay: rgba(15, 23, 42, 0.55);
-  --cal-danger: #dc2626;
+  --cal-panel-bg: #ffffff;
+  --cal-panel-border: rgba(20, 23, 28, 0.09);
+  --cal-panel-shadow: 0 16px 40px rgba(15, 18, 24, 0.14);
+  --cal-badge-bg: #eef0f3;
+  --cal-badge-text: #4d5563;
+  --cal-warn: #a15c07;
+  --cal-ghost-border: rgba(20, 23, 28, 0.12);
+  --cal-ghost-text: #4d5563;
+  --cal-overlay: rgba(15, 18, 24, 0.45);
+  --cal-danger: #c62828;
+  --on-danger: #ffffff;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Deep navy and soft blue accents */
-  --app-bg: #0b1220;
-  --navbar-bg: rgba(11, 18, 32, 0.9);
-  --blob-1: #142443;
-  --blob-2: #0e1b31;
-  --blob-3: #183454;
-  --on-bg: #eef5ff;
-  --on-bg-muted: #9fb3d0;
+  /* Rampa neutră: pagină, suprafețe, text */
+  --app-bg: #111317;
+  --navbar-bg: #111317;
+  --on-bg: #eceef2;
+  --on-bg-muted: #a6adba;
+  --hairline: rgba(236, 238, 242, 0.08);
+  --hairline-strong: rgba(236, 238, 242, 0.14);
+  --shadow-sm: none;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  /* Accentul: același albastru OSFIIR pe butoane (contrast 6:1 cu alb), o nuanță deschisă ca text */
+  --accent: #3a60a6;
+  --accent-hover: #4670bb;
+  --accent-ink: #9db7ea;
+  --accent-soft: rgba(124, 158, 224, 0.14);
+  --on-accent: #ffffff;
 
   /* Carduri */
-  --card-bg: #121d30;
-  --card-border: rgba(147, 184, 235, 0.12);
-  --card-title: #eef5ff;
-  --card-muted: #9fb3d0;
-  --card-icon-bg: #1e2c43;
-  --card-inner-bg: #0d1728;
-  --card-inner-border: rgba(147, 184, 235, 0.14);
-  --ok: #46d3a0;
-  --busy-text: #fb923c;
-  --timer: #fbbf24;
-  --btn-bg: #24466f;
-  --btn-hover: #315b8e;
-  --btn-active: #1b385d;
-  --btn-text: #f3f8ff;
+  --card-bg: #171a1f;
+  --card-border: rgba(236, 238, 242, 0.08);
+  --card-title: #eceef2;
+  --card-muted: #8b93a1;
+  --card-icon-bg: #20242b;
+  --card-inner-bg: #1d2026;
+  --card-inner-border: rgba(236, 238, 242, 0.07);
+  --ok: #5bc98a;
+  --busy-text: #f0a06b;
+  --timer: #e7b25a;
+  --btn-bg: #3a60a6;
+  --btn-hover: #4670bb;
+  --btn-active: #315594;
+  --btn-text: #ffffff;
 
-  /* Buton de temă */
-  --toggle-bg: rgba(147, 184, 235, 0.12);
-  --toggle-hover: rgba(147, 184, 235, 0.22);
-  --toggle-icon: #eef5ff;
-  --tab-active-bg: #24466f;
-  --tab-active-text: #f3f8ff;
-  --chart-washer: #75aaff;
-  --chart-dryer: #45c5e0;
-  --dashboard-ring-washer: #5b85d9;
-  --dashboard-ring-dryer: #38bdf8;
-  --dashboard-ring-users: #34d399;
-  --dashboard-ring-track: #1e2430;
-  --field-border: rgba(147, 184, 235, 0.2);
+  /* Controale pe fundalul paginii */
+  --toggle-bg: transparent;
+  --toggle-hover: rgba(236, 238, 242, 0.08);
+  --toggle-icon: #a6adba;
+  --tab-active-bg: #252930;
+  --tab-active-text: #eceef2;
+  --chart-washer: #7c9ee0;
+  --chart-dryer: #6b7382;
+  --dashboard-ring-washer: #7c9ee0;
+  --dashboard-ring-dryer: #6b7382;
+  --dashboard-ring-users: #474e5a;
+  --dashboard-ring-track: #22262d;
+  --field-border: rgba(236, 238, 242, 0.12);
 
-  /* Calendar */
-  --cal-root-bg: #121d30;
-  --cal-text: #eef5ff;
-  --cal-muted: #9fb3d0;
-  --cal-btn-bg: #1e2c43;
-  --cal-btn-hover: #293d5b;
-  --cal-nav-bg: #0d1728;
-  --cal-nav-border: rgba(147, 184, 235, 0.14);
-  --cal-nav-icon: #a9bfdc;
-  --cal-nav-icon-hover: #ffffff;
-  --cal-link: #9cc5ff;
-  --cal-table-bg: #0d1728;
-  --cal-table-border: rgba(147, 184, 235, 0.12);
-  --cal-head-bg: #1e2c43;
-  --cal-head-text: #eef5ff;
-  --cal-row-border: rgba(238, 245, 255, 0.08);
+  /* Orarul (calendar) */
+  --cal-root-bg: #171a1f;
+  --cal-text: #eceef2;
+  --cal-muted: #8b93a1;
+  --cal-btn-bg: #20242b;
+  --cal-btn-hover: #282d35;
+  --cal-nav-bg: #171a1f;
+  --cal-nav-border: rgba(236, 238, 242, 0.08);
+  --cal-nav-icon: #a6adba;
+  --cal-nav-icon-hover: #eceef2;
+  --cal-link: #9db7ea;
+  --cal-table-bg: #171a1f;
+  --cal-table-border: rgba(236, 238, 242, 0.08);
+  --cal-head-bg: #1b1e24;
+  --cal-head-text: #a6adba;
+  --cal-row-border: rgba(236, 238, 242, 0.06);
 
-  --cal-free-bg: #15362f;
-  --cal-free-text: #8cebd0;
-  --cal-free-edge: #46d3a0;
-  --cal-free-hover: #1b4439;
-  --cal-busy-bg: #3b202c;
-  --cal-busy-text: #ffc0ad;
-  --cal-busy-edge: #fb8297;
-  --cal-mine-bg: #172a46;
-  --cal-mine-text: #c8ddff;
-  --cal-mine-edge: #75aaff;
-  --cal-mine-hover: #20385b;
-  --cal-sel-bg: #1e3c62;
-  --cal-sel-text: #dceaff;
-  --cal-sel-edge: #8bbaff;
-  --cal-held-bg: rgba(69, 197, 224, 0.18);
-  --cal-held-text: #c3f3fb;
-  --cal-held-edge: #45c5e0;
-  --cal-past-bg: #101a2b;
-  --cal-past-text: #6d819d;
-  --cal-past-edge: #29384f;
-  --cal-maint-bg: #3b2d16;
-  --cal-maint-text: #ffda7a;
-  --cal-maint-edge: #fbbf24;
+  --cal-free-bg: #171a1f;
+  --cal-free-text: #6fd29a;
+  --cal-free-edge: #3f9c66;
+  --cal-free-hover: #1b2420;
+  --cal-busy-bg: #1d2026;
+  --cal-busy-text: #a6adba;
+  --cal-busy-edge: #4a515d;
+  --cal-mine-bg: rgba(124, 158, 224, 0.13);
+  --cal-mine-text: #b9cdf3;
+  --cal-mine-edge: #7c9ee0;
+  --cal-mine-hover: rgba(124, 158, 224, 0.2);
+  --cal-sel-bg: #3a60a6;
+  --cal-sel-text: #ffffff;
+  --cal-sel-edge: #7c9ee0;
+  --cal-held-bg: #241f15;
+  --cal-held-text: #e9c27b;
+  --cal-held-edge: #b8873a;
+  --cal-past-bg: #14161a;
+  --cal-past-text: #5f6673;
+  --cal-past-edge: #2a2e35;
+  --cal-maint-bg: #2a2214;
+  --cal-maint-text: #ecc06e;
+  --cal-maint-edge: #c08a2c;
 
-  --cal-panel-bg: rgba(18, 29, 48, 0.97);
-  --cal-panel-border: transparent;
-  --cal-panel-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
-  --cal-badge-bg: rgba(69, 197, 224, 0.16);
-  --cal-badge-text: #c3f3fb;
-  --cal-warn: #fbbf24;
-  --cal-ghost-border: transparent;
-  --cal-ghost-text: #c4d2e6;
-  --cal-overlay: rgba(4, 10, 20, 0.8);
-  --cal-danger: #ff8fa3;
+  --cal-panel-bg: #1b1e24;
+  --cal-panel-border: rgba(236, 238, 242, 0.08);
+  --cal-panel-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  --cal-badge-bg: #252930;
+  --cal-badge-text: #a6adba;
+  --cal-warn: #e7b25a;
+  --cal-ghost-border: rgba(236, 238, 242, 0.12);
+  --cal-ghost-text: #c4c9d2;
+  --cal-overlay: rgba(5, 6, 8, 0.7);
+  --cal-danger: #f07a7a;
+  --on-danger: #111317;
 }
 
-/* Tranziție lină la schimbarea temei */
+/* Fontul și cifrele de lățime egală (orele și numerele nu „tremură” când se schimbă) */
+html,
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+/* Tranziție scurtă la schimbarea temei */
 body,
 .theme-fade {
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 @media (prefers-reduced-motion: reduce) {
   body,
   .theme-fade { transition: none; }
 }
 
-/* Apariția conținutului la schimbarea paginii */
+/* Apariția conținutului la schimbarea paginii: scurtă, de la jos câțiva pixeli, fără să pornească de la invizibil */
 .view-enter {
-  animation: view-in 0.5s ease-out backwards;
+  animation: view-in var(--dur-enter) var(--ease) backwards;
 }
 @keyframes view-in {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0.4; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .view-enter { animation: none; }
 }
 
+/* Cercurile decorative de fundal au fost scoase; clasa rămâne ascunsă dacă mai e folosită undeva */
 .bg-blob {
-  position: fixed;
-  border-radius: 9999px;
-  pointer-events: none;
-  transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-@media (prefers-reduced-motion: reduce) {
-  .bg-blob { transition: none; }
+  display: none;
 }
 
-.bg-blob-1 {
-  top: -110px;
-  right: -120px;
-  width: 340px;
-  height: 340px;
-  background-color: var(--blob-1);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.22);
-  opacity: 0.92;
-}
-
-.bg-blob-2 {
-  top: 460px;
-  left: -130px;
-  width: 380px;
-  height: 380px;
-  background-color: var(--blob-2);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.22);
-  opacity: 0.95;
-}
-
-.bg-blob-3 {
-  top: 280px;
-  right: -140px;
-  width: 260px;
-  height: 260px;
-  background-color: var(--blob-3);
-  opacity: 0.45;
-}
-
-@media (min-width: 768px) {
-  .bg-blob-1 {
-    top: -140px;
-    right: -90px;
-    width: 540px;
-    height: 540px;
-  }
-
-  .bg-blob-2 {
-    top: auto;
-    bottom: -160px;
-    left: -110px;
-    width: 620px;
-    height: 620px;
-  }
-
-  .bg-blob-3 {
-    top: 260px;
-    right: -120px;
-    width: 420px;
-    height: 420px;
-    opacity: 0.5;
-  }
-}
-
-@media (min-width: 1024px) {
-  .bg-blob-1 {
-    top: -180px;
-    right: -80px;
-    width: 720px;
-    height: 720px;
-  }
-
-  .bg-blob-2 {
-    top: auto;
-    bottom: -200px;
-    left: -100px;
-    width: 800px;
-    height: 800px;
-  }
-
-  .bg-blob-3 {
-    top: 240px;
-    right: -110px;
-    width: 520px;
-    height: 520px;
-    opacity: 0.5;
-  }
-}
-
-@media (min-width: 1440px) {
-  .bg-blob-1 {
-    width: 860px;
-    height: 860px;
-  }
-
-  .bg-blob-2 {
-    width: 940px;
-    height: 940px;
-  }
-
-  .bg-blob-3 {
-    width: 640px;
-    height: 640px;
-  }
+/* Focus vizibil pentru tastatură, pe orice element interactiv */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

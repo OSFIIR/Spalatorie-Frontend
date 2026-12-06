@@ -3,7 +3,7 @@
  *
  * CE E UN LAYOUT?
  * Partea care rămâne la fel când schimbi pagina: meniul de sus, tab-urile „Mașini / Rezervările mele”,
- * cercurile din fundal. Doar zona din mijloc (`<main>`) se schimbă după adresă.
+ * subsolul paginii. Doar zona din mijloc (`<main>`) se schimbă după adresă.
  *
  * RUTE IMBRICATE
  * `AppRoutes` trimite aici orice adresă (`/*`). Aici avem un al doilea `<Routes>` care alege pagina:
@@ -32,7 +32,7 @@ import SegmentedTabs from '@/components/SegmentedTabs/SegmentedTabs';
 import Navbar from '@/components/Navbar/Navbar';
 import Footer from '@/components/Footer/Footer';
 import FinishNotifier from '@/components/FinishNotifier/FinishNotifier';
-import { SCENES, sceneForPath, viewForPath } from './scenes';
+import { viewForPath } from './scenes';
 
 /** Tab-urile de navigare de sub meniu. */
 const NAV_OPTIONS = [
@@ -55,15 +55,11 @@ export default function AppShell({ theme, toggleTheme }) {
 
   /** Pozițiile celor 3 cercuri decorative din fundal pentru pagina curentă. */
   const activeView = viewForPath(location.pathname);
-  const blobs = SCENES[sceneForPath(location.pathname)];
 
   if (activeView === 'admin' && caminStatus === 'active') {
     if (!canAdminister) return <Navigate to="/" replace />;
     return (
       <div className="app-shell">
-        {blobs.map((transform, index) => (
-          <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
-        ))}
         <AdminPanel theme={theme} toggleTheme={toggleTheme} />
       </div>
     );
@@ -71,9 +67,6 @@ export default function AppShell({ theme, toggleTheme }) {
 
   return (
     <div className="app-shell">
-      {blobs.map((transform, index) => (
-        <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
-      ))}
 
       <Navbar theme={theme} toggleTheme={toggleTheme} isAdmin={canAdminister} user={user} />
 

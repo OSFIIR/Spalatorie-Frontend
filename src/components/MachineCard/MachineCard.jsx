@@ -1,13 +1,14 @@
 /**
- * @fileoverview Cardul unei mașini pe pagina principală: iconiță, nume, status și butonul de acțiune.
+ * @fileoverview Cardul unei mașini pe pagina principală: nume, stare, cadranul (`MachineDial`) și butonul de acțiune.
  *
  * CUM AFLĂ STATUSUL?
  * Se abonează la programările de azi ale mașinii și la mentenanțele ei. `checkStatus` verifică dacă
- * ACUM e cineva programat (→ „În utilizare” + timp rămas) sau e mentenanță (→ „Indisponibil”).
+ * ACUM e cineva programat (→ „Ocupată până la 14:30”, iar cadranul arată inelul de timp rămas) sau e
+ * mentenanță (→ „În mentenanță”).
  * Un `setInterval` reface calculul în fiecare minut, fără cereri noi, ca statusul să se schimbe singur.
  *
  * DOUĂ FELURI DE CARD
- * - Normal (mașinile de spălat și uscătoarele cu orar): butonul „Vezi Orarul & Rezervă” duce la orarul mașinii.
+ * - Normal (mașinile de spălat și uscătoarele cu orar): butonul „Vezi orarul” duce la orarul mașinii.
  * - Uscător în modul „primul venit, primul servit” (`firstCome`): nu are orar. Când e liber, butonul e
  *   „Pornește acum” și deschide `StartNowDialog`; când e ocupat, arată ora la care se eliberează, iar timpul rămas
  *   scade la fiecare secundă (`useCountdown`).
@@ -22,8 +23,8 @@ import { maintenanceApi } from '@/api/maintenanceApi';
 import { logError } from '@/utils/logger';
 import { useSession } from '@/context/SessionProvider';
 import { useCountdown } from '@/hooks/useCountdown';
-import { availableDurations, formatCountdown } from '@/models/startNowModel';
-import MachineIcon from '@/components/MachineIcon/MachineIcon';
+import { availableDurations } from '@/models/startNowModel';
+import MachineDial from './MachineDial';
 import StartNowDialog from '@/components/StartNowDialog/StartNowDialog';
 import './MachineCard.scss';
 
@@ -41,6 +42,8 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
   const [inMaintenanceNow, setInMaintenanceNow] = useState(false);
   /** Când se termină programarea care rulează acum (`null` = nimeni nu folosește aparatul). */
   const [busyUntil, setBusyUntil] = useState(null);
+  /** Când a început programarea care rulează acum (pentru cât din inelul de timp e plin). */
+  const [busyFrom, setBusyFrom] = useState(null);
   /** Minutul (de la miezul nopții) la care începe următoarea programare de azi, sau `null`. */
   const [nextStartMinutes, setNextStartMinutes] = useState(null);
   /** Ora curentă, reîmprospătată o dată pe minut, ca duratele din „Pornește acum” să fie mereu corecte. */
@@ -71,6 +74,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
         setIsAvailable(false);
         setInMaintenanceNow(false);
         setBusyUntil(activeBooking.end);
+        setBusyFrom(activeBooking.start);
         return;
       }
 
@@ -85,6 +89,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
       setInMaintenanceNow(activeMaint);
       setIsAvailable(!activeMaint);
       setBusyUntil(null);
+      setBusyFrom(null);
     };
 
     const unsubBookings = bookingsApi.subscribeMachineBookings(
@@ -118,17 +123,17 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
   /* Programarea s-a terminat între două verificări de minut: countdown-ul a ajuns la 0, deci aparatul e liber. */
   const busy = !isAvailable && !inMaintenanceNow && !(busyUntil && secondsLeft === 0);
 
-  const statusMod = isDisabled || inMaintenanceNow
-    ? 'machine-card__status-value--disabled'
-    : busy
-      ? 'machine-card__status-value--busy'
-      : 'machine-card__status-value--available';
+  /** Starea afișată: decide culoarea punctului, textul și cum arată cadranul. */
+  const state = isDisabled ? 'off' : inMaintenanceNow ? 'maintenance' : busy ? 'busy' : 'free';
 
-  const statusText = isDisabled || inMaintenanceNow
-    ? 'Indisponibil (În mentenanță)'
-    : busy
-      ? 'În utilizare'
-      : 'Disponibil';
+  const statusText = {
+    off: 'Oprită',
+    maintenance: 'În mentenanță',
+    busy: busyUntil ? `Ocupată până la ${format(busyUntil, 'HH:mm')}` : 'Ocupată',
+    free: 'Liberă acum',
+  }[state];
+
+  const totalSeconds = busyFrom && busyUntil ? Math.round((busyUntil - busyFrom) / 1000) : 0;
 
   /* Duratele pe care le poate alege studentul acum (goale = spălătoria e închisă sau urmează o programare). */
   const durations = firstCome && settings ? availableDurations(now, settings, nextStartMinutes) : [];
@@ -145,37 +150,25 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
   const hint = firstComeHint();
 
   return (
-    <div className={`machine-card ${isDisabled ? 'machine-card--disabled' : ''}`}>
-      <div className="machine-card__icon">
-        <MachineIcon type={machine.type} size={34} />
-      </div>
-
-      <h3 className="machine-card__title">{machine.name}</h3>
-
-      <p className="machine-card__status">
-        Status:{' '}
-        <span className={`machine-card__status-value ${statusMod}`}>
+    <article className={`machine-card machine-card--${state}`}>
+      <header className="machine-card__head">
+        <h3 className="machine-card__title">{machine.name}</h3>
+        <p className="machine-card__status">
+          <span className="machine-card__dot" aria-hidden="true" />
           {statusText}
-        </span>
-      </p>
+        </p>
+      </header>
 
-      {!isDisabled && busy && (
-        <div className="machine-card__timer">
-          <p className="machine-card__timer-label">Timp rămas</p>
-          <p className="machine-card__timer-value" aria-live="off">
-            {formatCountdown(secondsLeft)}
-          </p>
-        </div>
-      )}
+      <MachineDial state={state} type={machine.type} secondsLeft={secondsLeft} totalSeconds={totalSeconds} />
 
       {firstCome ? (
         <button
           type="button"
           onClick={() => canStart && setStartOpen(true)}
           disabled={!canStart}
-          className="machine-card__btn"
+          className={`machine-card__btn ${canStart ? 'machine-card__btn--primary' : ''}`}
         >
-          {isDisabled || inMaintenanceNow ? 'Indisponibil' : busy ? 'Ocupat' : 'Pornește acum'}
+          {state === 'off' || state === 'maintenance' ? 'Indisponibil' : busy ? 'Ocupat' : 'Pornește acum'}
         </button>
       ) : (
         <button
@@ -184,7 +177,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
           disabled={isDisabled}
           className="machine-card__btn"
         >
-          {isDisabled ? 'Indisponibil' : 'Vezi Orarul & Rezervă'}
+          {isDisabled ? 'Indisponibil' : 'Vezi orarul'}
         </button>
       )}
 
@@ -193,7 +186,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) 
       {startOpen && (
         <StartNowDialog machine={machine} durations={durations} onClose={() => setStartOpen(false)} />
       )}
-    </div>
+    </article>
   );
 };
 

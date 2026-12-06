@@ -11,7 +11,7 @@
   border-bottom: 1px solid var(--cal-row-border);
 
   &__text strong {
-    font-weight: 700;
+    font-weight: 500;
   }
 
   &__actions {
@@ -29,7 +29,7 @@
     background: var(--card-inner-bg);
     color: var(--card-title);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 0.8125rem;
     text-decoration: none;
     cursor: pointer;

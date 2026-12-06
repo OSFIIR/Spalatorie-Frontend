@@ -42,8 +42,8 @@
     background: var(--card-bg);
     color: var(--card-muted);
     font-size: 0.85rem;
-    font-weight: 800;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    font-weight: 500;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 
     &:disabled {
       cursor: default;
@@ -60,14 +60,14 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--card-muted);
   }
 
   &__item--active &__dot {
     border-color: var(--btn-bg);
     background: var(--btn-bg);
-    color: #ffffff;
+    color: var(--on-accent);
   }
 
   &__item--active &__title {
@@ -75,8 +75,8 @@
   }
 
   &__item--done &__dot {
-    border-color: #22c55e;
-    background: #22c55e;
+    border-color: var(--accent);
+    background: var(--accent);
     color: #ffffff;
   }
 
@@ -90,7 +90,7 @@
       display: block;
       height: 100%;
       background: var(--btn-bg);
-      transition: width 0.3s ease;
+      transition: width var(--dur-enter) var(--ease);
     }
   }
 

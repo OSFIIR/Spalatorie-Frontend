@@ -65,10 +65,10 @@ const ROW_HEIGHT = 48;
 
 /** Textul afișat în celulă pentru fiecare stare a slotului. */
 const CELL_LABELS = {
-  free: 'Disponibil',
+  free: 'Liber',
   busy: 'Ocupat',
   mine: 'Rezervarea mea',
-  selected: '✓ Selectat',
+  selected: 'Selectat',
   past: 'Trecut',
   maintenance: 'Mentenanță',
   held: 'Rezervat de altcineva',
@@ -510,14 +510,17 @@ const MachineCalendar = () => {
               state.status === 'past' ||
               state.status === 'maintenance' ||
               state.status === 'held';
+            /* Rândul care conține ora de acum primește linia „acum” (doar azi). */
+            const isNowRow = isToday && now >= slot.start && now < slot.end;
             const label = state.status === 'held' && state.hold?.name
               ? `Rezervat de ${state.hold.name}`
               : CELL_LABELS[styleKey];
 
             return (
-              <div key={slot.key} className="mc-row">
+              <div key={slot.key} className={`mc-row ${isNowRow ? 'mc-row--now' : ''}`}>
                 <div className="mc-time">
-                  {format(slot.start, 'HH:mm')} - {format(slot.end, 'HH:mm')}
+                  <span>{format(slot.start, 'HH:mm')}</span>
+                  <span className="mc-time-end">{format(slot.end, 'HH:mm')}</span>
                 </div>
                 <button
                   type="button"

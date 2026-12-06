@@ -4,7 +4,7 @@
   &__title {
     margin: 0.25rem 0 0;
     font-size: 1.3rem;
-    font-weight: 800;
+    font-weight: 500;
     color: var(--card-title);
   }
 
@@ -12,7 +12,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
-    animation: create-camin-step-in 0.25s ease-out;
+    animation: create-camin-step-in var(--dur-enter) var(--ease);
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;
@@ -33,7 +33,7 @@
   &__subtitle {
     margin: 0.4rem 0 -0.25rem;
     font-size: 0.95rem;
-    font-weight: 800;
+    font-weight: 500;
     color: var(--card-title);
   }
 
@@ -65,7 +65,7 @@
   &__dash {
     padding-bottom: 0.75rem;
     color: var(--card-muted);
-    font-weight: 700;
+    font-weight: 500;
   }
 
   &__info {
@@ -74,13 +74,13 @@
     flex-direction: column;
     gap: 0.6rem;
     padding: 1rem 1.1rem;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--cal-row-border);
     background: var(--card-icon-bg);
 
     a {
       color: var(--btn-bg);
-      font-weight: 700;
+      font-weight: 500;
     }
 
     &--accent {
@@ -100,7 +100,7 @@
   &__info-title {
     margin: 0;
     font-size: 0.95rem;
-    font-weight: 800;
+    font-weight: 500;
     color: var(--card-title);
   }
 
@@ -139,7 +139,7 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 0.45rem 0.75rem;
-      border-radius: 0.6rem;
+      border-radius: var(--radius-md);
       background: var(--card-bg);
       font-size: 0.875rem;
       color: var(--card-muted);
@@ -171,7 +171,7 @@
 
   &__rooms-count {
     font-size: 0.8rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--card-muted);
   }
 
@@ -194,14 +194,14 @@
     border: 1px solid var(--cal-row-border);
     color: var(--card-title);
     font-size: 0.8rem;
-    font-weight: 700;
+    font-weight: 500;
     text-align: center;
     font-variant-numeric: tabular-nums;
 
     &--mine {
       border-color: var(--btn-bg);
       background: var(--btn-bg);
-      color: #ffffff;
+      color: var(--on-accent);
     }
   }
 
@@ -212,13 +212,13 @@
     align-items: center;
     gap: 0.35rem;
     padding: 1.5rem 1rem;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
     border: 2px dashed var(--card-muted);
     background: var(--card-inner-bg);
     color: var(--card-title);
     text-align: center;
     cursor: pointer;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 
     &:hover {
       border-color: var(--btn-bg);
@@ -240,7 +240,7 @@
   }
 
   &__dropzone-title {
-    font-weight: 800;
+    font-weight: 500;
   }
 
   &__doc-list {
@@ -257,7 +257,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.4rem 0.4rem 0.75rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--cal-row-border);
     background: var(--card-inner-bg);
     color: var(--card-title);
@@ -282,7 +282,7 @@
     width: 2.25rem;
     height: 2.25rem;
     margin-top: 1.6rem;
-    border-radius: 0.6rem;
+    border-radius: var(--radius-md);
     border: 0;
     background: var(--card-inner-bg);
     color: var(--card-title);
@@ -313,7 +313,7 @@
 
   &__summary-section {
     padding: 0.8rem 1rem;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--cal-row-border);
     background: var(--card-inner-bg);
   }
@@ -329,7 +329,7 @@
   &__summary-title {
     margin: 0;
     font-size: 0.9rem;
-    font-weight: 800;
+    font-weight: 500;
     color: var(--card-title);
   }
 
@@ -343,7 +343,7 @@
     background: var(--card-icon-bg);
     color: var(--card-title);
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 500;
     cursor: pointer;
   }
 
@@ -366,7 +366,7 @@
     dd {
       margin: 0;
       color: var(--card-title);
-      font-weight: 600;
+      font-weight: 500;
       overflow-wrap: anywhere;
     }
 
@@ -378,7 +378,7 @@
 
   &__accept {
     padding: 0.85rem 1rem;
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--cal-row-border);
     background: var(--card-inner-bg);
   }

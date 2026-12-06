@@ -14,9 +14,8 @@
   &__title {
     font-size: 1.25rem;
     line-height: 1.75rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--on-bg);
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
     padding: 0 0.5rem;
     margin: 0;
   }
@@ -24,7 +23,7 @@
   &__day-heading {
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--on-bg-muted);
     text-transform: capitalize;
     padding: 0 0.5rem;
@@ -52,10 +51,10 @@
   &__card {
     background-color: var(--card-bg);
     border: 1px solid var(--card-border);
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     padding: 1rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--dur-enter) var(--ease), color var(--dur-enter) var(--ease);
 
     &--cancelled {
       border-color: var(--cal-danger);
@@ -93,7 +92,7 @@
 
   &__card-name {
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--card-title);
     white-space: nowrap;
     overflow: hidden;
@@ -109,14 +108,14 @@
   }
 
   &__card-hours {
-    font-weight: 700;
+    font-weight: 500;
   }
 
   &__card-status {
     margin: 0.75rem 0 0;
     font-size: 0.75rem;
     line-height: 1rem;
-    font-weight: 700;
+    font-weight: 500;
 
     &--active {
       color: var(--ok);
@@ -138,7 +137,7 @@
   &__card-reason {
     margin-top: 0.625rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 0.625rem;
+    border-radius: var(--radius-md);
     background-color: var(--card-inner-bg);
     border: 1px solid var(--card-inner-border);
     font-size: 0.8125rem;
@@ -147,7 +146,7 @@
   }
 
   &__card-reason-label {
-    font-weight: 700;
+    font-weight: 500;
     color: var(--cal-danger);
   }
 
@@ -159,14 +158,14 @@
     margin-top: 0.75rem;
     width: 100%;
     padding: 0.625rem 0;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-md);
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 700;
+    font-weight: 500;
     border: 2px solid transparent;
     background: transparent;
     cursor: pointer;
-    transition: transform 0.15s ease;
+    transition: transform var(--dur-fast) var(--ease);
 
     &:active {
       transform: scale(0.98);
@@ -175,7 +174,7 @@
     &--release {
       border: 0;
       background-color: var(--btn-bg);
-      color: var(--btn-text, #ffffff);
+      color: var(--on-accent);
 
       @include hover() {
         background-color: var(--btn-hover);
@@ -191,11 +190,11 @@
   &__empty {
     background-color: var(--card-bg);
     border: 1px solid var(--card-border);
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     padding: 1.5rem;
     text-align: center;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--dur-enter) var(--ease), color var(--dur-enter) var(--ease);
   }
 
   &__empty-text {
@@ -206,12 +205,12 @@
   &__empty-btn {
     padding: 0.75rem 1.25rem;
     border: 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    color: #ffffff;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    color: var(--on-accent);
     background-color: var(--btn-bg);
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition: background-color var(--dur-fast) var(--ease);
 
     @include hover() {
       background-color: var(--btn-hover);
@@ -231,10 +230,10 @@
   &__stat-tile {
     background-color: var(--card-bg);
     border: 1px solid var(--card-border);
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     padding: 1rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--dur-enter) var(--ease), color var(--dur-enter) var(--ease);
   }
 
   &__stat-label {
@@ -246,7 +245,7 @@
 
   &__stat-value {
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 500;
     color: var(--card-title);
     line-height: 1.25;
     margin: 0;
@@ -255,10 +254,10 @@
   &__chart {
     background-color: var(--card-bg);
     border: 1px solid var(--card-border);
-    border-radius: 1rem;
+    border-radius: var(--radius-lg);
     padding: 1rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--dur-enter) var(--ease), color var(--dur-enter) var(--ease);
   }
 
   &__chart-header {
@@ -270,7 +269,7 @@
 
   &__chart-title {
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--card-title);
     margin: 0;
   }
@@ -327,7 +326,7 @@
     text-overflow: ellipsis;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--card-title);
   }
 
@@ -341,7 +340,7 @@
     flex-shrink: 0;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--card-title);
   }
 
@@ -381,7 +380,7 @@
   }
 
   &__top-machine-name {
-    font-weight: 700;
+    font-weight: 500;
     color: var(--on-bg);
   }
 }
@@ -389,5 +388,5 @@
 // timpul rămas al rezervării în desfășurare: cifre de lățime egală, ca textul să nu „tremure” la fiecare secundă
 .my-bookings__countdown {
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 500;
 }

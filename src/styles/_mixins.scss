@@ -11,27 +11,27 @@
   }
 }
 
-// Suprafața albă (sau albastru închis în tema întunecată) a cardurilor.
+// Suprafața unui card: fundalul cardului, o linie subțire în jur și o umbră foarte mică (doar pe tema deschisă).
 @mixin card {
   background-color: var(--card-bg);
-  border: 0;
-  border-radius: 1rem;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
-// Butonul principal (plin, albastru).
+// Butonul principal (plin, albastrul OSFIIR). Se folosește o singură dată pe ecran, pentru acțiunea principală.
 @mixin btn-primary {
   border: 0;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  color: var(--btn-text, #ffffff);
-  background-color: var(--btn-bg);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  color: var(--on-accent);
+  background-color: var(--accent);
   cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 
   @include hover(':not(:disabled)') {
-    background-color: var(--btn-hover);
+    background-color: var(--accent-hover);
   }
 
   &:active:not(:disabled) {
