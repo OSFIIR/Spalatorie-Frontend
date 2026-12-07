@@ -28,6 +28,31 @@ export const getBookings = async (camin, from) => {
   }
 };
 
+export const applyChanges = (list, changes, keepCancelled = false) => {
+  let next = [...list];
+
+  changes.forEach((change) => {
+    if (change.action === "USER") {
+      next = next.map((p) =>
+        String(p.userId) === String(change.userId)
+          ? { ...p, numeComplet: change.numeCompletUser, camera: change.camera }
+          : p
+      );
+      return;
+    }
+
+    const p = change.programare;
+    next = next.filter((old) => String(old.id) !== String(p.id));
+    if (change.action === "DELETE") return;
+    if (p.status === "OK" || keepCancelled) next.push(p);
+  });
+
+  return next;
+};
+
+export const getAdminBookings = (camin) =>
+  send(AXIOS.get(`/programari/${camin}/admin`));
+
 export const getMyBookings = (camin) =>
   send(AXIOS.get(`/programari/${camin}/me`));
 

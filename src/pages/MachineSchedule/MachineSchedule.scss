@@ -216,10 +216,6 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-
-  &--padded {
-    padding-bottom: 15rem;
-  }
 }
 
 .mc-row {

@@ -107,7 +107,7 @@ export default function AppShell({ theme, toggleTheme }) {
               <Route path="/masini/:machineId" element={<MachineSchedule />} />
               <Route path="/rezervari" element={<MyBookings />} />
               <Route path="/profil" element={<ProfilePage />} />
-              <Route path="/admin" element={canAdminister ? <AdminPanel theme={theme} toggleTheme={toggleTheme} /> : <Navigate to="/" replace />} />
+              <Route path="/admin/*" element={canAdminister ? <AdminPanel theme={theme} toggleTheme={toggleTheme} /> : <Navigate to="/" replace />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             )}

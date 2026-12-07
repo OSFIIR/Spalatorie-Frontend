@@ -21,7 +21,6 @@ const Footer = ({ isAdmin }) => {
             <div className="app-footer__brand-col">
               <Link to="/" className="app-footer__brand">
                 <Logo className="app-footer__logo" />
-                <span className="app-footer__brand-name">Spălătorie</span>
               </Link>
               <p className="app-footer__desc">
                 Platformă digitală pentru programarea și gestionarea mașinilor de spălat și a
@@ -85,7 +84,7 @@ const Footer = ({ isAdmin }) => {
 
           <div className="app-footer__bottom">
             <p className="app-footer__copy">
-              © {year} OSFIIR. Toate drepturile rezervate.
+              © OSFIIR {year}. All rights reserved.
             </p>
             <p className="app-footer__made-by">
               Realizat de <strong>Drăguțu Matei</strong> &amp; <strong>Păvăloiu Robert</strong>

@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import { format, isSameDay } from "date-fns";
 import { useSession } from "@/context/SessionProvider";
 import { useBookings } from "@/hooks/useBookings";
-import { maintenanceApi, applyMaintenanceChange } from "@/api/maintenanceApi";
-import { onLive } from "@/live/socket";
+import { useMaintenances } from "@/hooks/useMaintenances";
 import { useCountdown } from "@/hooks/useCountdown";
 import { availableDurations, formatCountdown } from "@/models/startNowModel";
 import MachineIcon from "@/components/MachineIcon/MachineIcon";
@@ -11,28 +10,11 @@ import StartNowDialog from "@/components/StartNowDialog/StartNowDialog";
 import "./MachineCard.scss";
 
 const MachineCard = ({ machine, onSelect, firstCome = false, settings = null }) => {
-  const { activeCamin, isApproved } = useSession();
+  const { isApproved } = useSession();
   const { bookings } = useBookings();
-  const [maintenances, setMaintenances] = useState([]);
+  const maintenances = useMaintenances(machine.id);
   const [now, setNow] = useState(new Date());
   const [startOpen, setStartOpen] = useState(false);
-
-  useEffect(() => {
-    if (!activeCamin) return;
-
-    const load = () => {
-      maintenanceApi
-        .getForMachine(activeCamin, machine.id)
-        .then(setMaintenances)
-        .catch((err) => console.error("MachineCard", err));
-    };
-
-    load();
-    return onLive("mentenante", (message) => {
-      if (message) setMaintenances((list) => applyMaintenanceChange(list, message, machine.id));
-      else load();
-    });
-  }, [activeCamin, machine.id]);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 60000);

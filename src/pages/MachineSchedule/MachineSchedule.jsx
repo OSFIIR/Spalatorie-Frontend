@@ -7,7 +7,7 @@ import ro from "date-fns/locale/ro";
 import { useSession } from "@/context/SessionProvider";
 import { createBooking, deleteBooking } from "@/api/bookingsApi";
 import { holdsApi, applyHoldChange, holdsForMachine } from "@/api/holdsApi";
-import { maintenanceApi, applyMaintenanceChange } from "@/api/maintenanceApi";
+import { useMaintenances } from "@/hooks/useMaintenances";
 import { useBookings } from "@/hooks/useBookings";
 import { popupApi } from "@/api/popupApi";
 import { onLive } from "@/live/socket";
@@ -30,7 +30,7 @@ const CELL_LABELS = {
   free: "Disponibil",
   busy: "Ocupat",
   mine: "Rezervarea mea",
-  selected: "✓ Selectat",
+  selected: "Selectat",
   past: "Trecut",
   maintenance: "Mentenanță",
   held: "Rezervat de altcineva",
@@ -46,7 +46,6 @@ const MachineSchedule = () => {
     useSettings();
 
   const { bookings, reload } = useBookings();
-  const [maintenances, setMaintenances] = useState([]);
   const [allHolds, setAllHolds] = useState([]);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [now, setNow] = useState(new Date());
@@ -58,6 +57,7 @@ const MachineSchedule = () => {
   const bodyRef = useRef(null);
 
   const machine = machinesById[machineId] || location.state?.machine || null;
+  const maintenances = useMaintenances(machine?.id);
   const dayKey = format(currentDate, "yyyy-MM-dd");
   const isDryer = machine?.type === "dryer";
 
@@ -66,20 +66,6 @@ const MachineSchedule = () => {
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    if (!activeCamin || !machine?.id) return;
-
-    const id = machine.id;
-    const load = () => {
-      maintenanceApi.getForMachine(activeCamin, id).then(setMaintenances).catch(() => {});
-    };
-
-    load();
-    return onLive("mentenante", (message) => {
-      if (message) setMaintenances((list) => applyMaintenanceChange(list, message, id));
-      else load();
-    });
-  }, [activeCamin, machine?.id]);
 
   useEffect(() => {
     if (!activeCamin) return;
@@ -227,8 +213,19 @@ const MachineSchedule = () => {
       toast_warn("Contul tău nu este aprobat încă. Vei putea rezerva după ce un administrator îl aprobă.");
       return;
     }
+    const first = selectedSlots[0];
+    const last = selectedSlots[selectedSlots.length - 1];
+
     if (selectedKeys.includes(slot.key)) {
+      if (slot.key !== first.key && slot.key !== last.key) {
+        toast_warn("Poți scoate doar primul sau ultimul interval, ca selecția să rămână continuă.");
+        return;
+      }
       setSelectedKeys(selectedKeys.filter((k) => k !== slot.key));
+      return;
+    }
+    if (first && slot.start.getTime() !== last.end.getTime() && slot.end.getTime() !== first.start.getTime()) {
+      toast_warn("Intervalele trebuie să fie consecutive. Alege unul lipit de selecție.");
       return;
     }
     if (selectedSlots.length >= remaining) {
@@ -326,7 +323,7 @@ const MachineSchedule = () => {
           <div className="mc-head-machine">{machine.name}</div>
         </div>
 
-        <div ref={bodyRef} className={`mc-body ${selectedSlots.length > 0 ? "mc-body--padded" : ""}`}>
+        <div ref={bodyRef} className="mc-body">
           {slots.map((slot, i) => {
             const state = states[i];
             const isSelected = state.status === "free" && selectedKeys.includes(slot.key);
