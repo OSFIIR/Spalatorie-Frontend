@@ -13,7 +13,7 @@
  * 5. Setări: program, zile în avans, număr mașini/uscătoare, limită zilnică și datele căminului (`CaminDetailsCard`).
  */
 import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiChevronDown,
   FiChevronUp,
@@ -50,16 +50,16 @@ import {
 import { useSession } from '@/context/SessionProvider';
 import { features, MAX_MACHINES } from '@/config/features';
 import { machinesApi } from '@/api/machinesApi';
-import { adminCancelBooking, deleteBooking } from '@/api/bookingsApi';
 import { useBookings } from '@/hooks/useBookings';
+import { adminCancelBooking, applyChanges, deleteBooking, getAdminBookings, toBooking } from '@/api/bookingsApi';
 import { onLive } from '@/live/socket';
 import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
 import { settingsApi } from '@/api/caminApi';
 import { maintenanceApi } from '@/api/maintenanceApi';
+import { useMaintenances } from '@/hooks/useMaintenances';
 import { usersApi } from '@/api/usersApi';
 import { EMAIL_RE } from '@/models/profileModel';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
 import { useSettings } from '@/hooks/useSettings';
 import { useMachines } from '@/hooks/useMachines';
 import MachineIcon from '@/components/MachineIcon/MachineIcon';
@@ -208,6 +208,30 @@ const ConcentricRings = ({ items }) => {
  * @param {{ theme?: 'light' | 'dark', toggleTheme?: () => void }} props
  * @returns {import('react').JSX.Element}
  */
+const SECTION_PATHS = {
+  dashboard: '',
+  machines: 'masini',
+  bookings: 'programari',
+  users: 'utilizatori',
+  settings: 'setari',
+};
+
+const BOOKING_FILTER_PATHS = {
+  all: '',
+  in_progress: 'in-curs',
+  upcoming: 'viitoare',
+  cancelled: 'anulate',
+};
+
+const keyForPath = (paths, part, fallback) =>
+  Object.keys(paths).find((key) => paths[key] === part) ?? fallback;
+
+const adminPath = (section, filter = null) => {
+  const parts = ['/admin', SECTION_PATHS[section]];
+  if (section === 'bookings' && filter) parts.push(BOOKING_FILTER_PATHS[filter]);
+  return parts.filter(Boolean).join('/');
+};
+
 const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const { isAdmin, user, activeCamin } = useSession();
   const {
@@ -257,8 +281,14 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   );
 
   // Navigare Sidebar / Bottom Bar
-  const [activeSection, setActiveSection] = useState('dashboard'); // 'dashboard' | 'bookings' | 'machines' | 'users' | 'settings'
-  const [bookingsSubFilter, setBookingsSubFilter] = useState('all'); // 'all' | 'in_progress' | 'upcoming' | 'cancelled'
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [, sectionPart = '', filterPart = ''] = location.pathname.split('/').filter(Boolean);
+  const activeSection = keyForPath(SECTION_PATHS, sectionPart, 'dashboard');
+  const bookingsSubFilter = keyForPath(BOOKING_FILTER_PATHS, filterPart, 'all');
+
+  const setActiveSection = (section) => navigate(adminPath(section));
+  const setBookingsSubFilter = (filter) => navigate(adminPath('bookings', filter));
   const [bookingsNavOpen, setBookingsNavOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -274,7 +304,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const [washerCountDraft, setWasherCountDraft] = useState(null);
   const [dryerCountDraft, setDryerCountDraft] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState(null); // { type: 'ok' | 'error', text }
 
   // Stare Utilizatori
   const [users, setUsers] = useState([]);
@@ -286,7 +315,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const [deleteError, setDeleteError] = useState(null);
 
   // Stare Mentenanță
-  const [maintenances, setMaintenances] = useState([]);
+  const allMaintenances = useMaintenances();
+  const maintenances = useMemo(
+    () => [...allMaintenances].sort((a, b) => b.startDate.localeCompare(a.startDate) || b.startMinutes - a.startMinutes),
+    [allMaintenances]
+  );
   const [maintStartDate, setMaintStartDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [maintEndDate, setMaintEndDate] = useState('');
   const [maintMachineIds, setMaintMachineIds] = useState([]);
@@ -307,7 +340,36 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const [maintDeleteError, setMaintDeleteError] = useState(null);
 
   // Stare Programări
-  const { bookings: allBookings, reload: reloadBookings } = useBookings();
+  const { reload: reloadBookings } = useBookings();
+  const [adminRaw, setAdminRaw] = useState([]);
+  const allBookings = useMemo(() => adminRaw.map(toBooking), [adminRaw]);
+
+  useEffect(() => {
+    if (!isAdmin || !activeCamin) return;
+
+    const load = () => {
+      getAdminBookings(activeCamin)
+        .then((list) => setAdminRaw(list || []))
+        .catch((err) => toast_error(userMessage(err)));
+    };
+
+    load();
+    return onLive('programari', (message) => {
+      if (message) setAdminRaw((list) => applyChanges(list, message.changes || [], true));
+      else load();
+    });
+  }, [isAdmin, activeCamin]);
+
+  const changeLocal = (id, change) =>
+    setAdminRaw((list) =>
+      list.flatMap((p) => {
+        if (String(p.id) !== String(id)) return [p];
+        return change ? [{ ...p, ...change }] : [];
+      })
+    );
+
+  const putBack = (original) =>
+    setAdminRaw((list) => [...list.filter((p) => String(p.id) !== String(original.id)), original]);
   const [bookingSearch, setBookingSearch] = useState('');
   const [onlyConsecutive, setOnlyConsecutive] = useState(false);
   const [sortDesc, setSortDesc] = useState(true);
@@ -325,20 +387,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   useEffect(() => {
     if (!isAdmin) return undefined;
 
-    const loadMaintenances = () => {
-      maintenanceApi
-        .getAll(activeCamin)
-        .then((list) =>
-          setMaintenances(
-            list.sort((a, b) => b.startDate.localeCompare(a.startDate) || b.startMinutes - a.startMinutes)
-          )
-        )
-        .catch((err) => toast_error(userMessage(err)));
-    };
-    loadMaintenances();
-    const unsubMaint = onLive("mentenante", loadMaintenances);
-
-
     const loadUsers = () => {
       usersApi
         .getAll(activeCamin)
@@ -348,18 +396,8 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     loadUsers();
     const unsubUsers = onLive("admin", loadUsers);
 
-    return () => {
-      unsubMaint();
-      unsubUsers();
-    };
+    return unsubUsers;
   }, [isAdmin, activeCamin]);
-
-  // Mesajul "Salvat" dispare singur
-  useEffect(() => {
-    if (status?.type !== 'ok') return undefined;
-    const t = setTimeout(() => setStatus(null), 3500);
-    return () => clearTimeout(t);
-  }, [status]);
 
   // Butoanele de timp pentru mentenanță (de la openMinutes la closeMinutes inclusiv, din 30 în 30 min)
   const maintTimeOptions = useMemo(() => {
@@ -553,7 +591,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const error = validateSettings(activeDraft);
 
   const patch = (changes) => {
-    setStatus(null);
     setDraft((d) => {
       const base = d ?? saved;
       const next = { ...base, ...changes };
@@ -569,23 +606,17 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     const nextVal = !activeDraft.blockPastSlots;
     const nextDraft = { ...activeDraft, blockPastSlots: nextVal };
     setDraft(nextDraft);
-    setStatus(null);
     try {
       await settingsApi.update(nextDraft);
-      setStatus({
-        type: 'ok',
-        text: `Blocarea orelor trecute a fost ${nextVal ? 'activată' : 'dezactivată'}.`,
-      });
+      toast_success(`Blocarea orelor trecute a fost ${nextVal ? 'activată' : 'dezactivată'}.`);
     } catch (err) {
-      logError('settings:blockPast', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
     }
   };
 
   const handleSave = async () => {
     if (error || !dirty || saving) return;
     setSaving(true);
-    setStatus(null);
     try {
       if (countsDirty) {
         await machinesApi.syncCounts(activeWasherCount, activeDryerCount);
@@ -594,10 +625,9 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       setDraft(null);
       setWasherCountDraft(null);
       setDryerCountDraft(null);
-      setStatus({ type: 'ok', text: 'Setările au fost salvate.' });
+      toast_success('Setările au fost salvate.');
     } catch (err) {
-      logError('settings:update', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
     } finally {
       setSaving(false);
     }
@@ -635,32 +665,31 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
 
   const handleAddMaintenance = async () => {
     if (addingMaint) return;
-    setStatus(null);
 
     if (!maintStartDate) {
-      setStatus({ type: 'error', text: 'Selectează data de început pentru mentenanță.' });
+      toast_error('Selectează data de început pentru mentenanță.');
       return;
     }
     if (maintEndDate && maintEndDate < maintStartDate) {
-      setStatus({ type: 'error', text: 'Data de sfârșit nu poate fi înaintea datei de început.' });
+      toast_error('Data de sfârșit nu poate fi înaintea datei de început.');
       return;
     }
     if (maintMachineIds.length === 0) {
-      setStatus({ type: 'error', text: 'Selectează cel puțin un aparat pentru mentenanță.' });
+      toast_error('Selectează cel puțin un aparat pentru mentenanță.');
       return;
     }
     const ranges = buildMaintenanceRanges(maintSelectedTimes, closeMinutes);
     if (ranges.length === 0) {
-      setStatus({ type: 'error', text: 'Selectează cel puțin un interval orar.' });
+      toast_error('Selectează cel puțin un interval orar.');
       return;
     }
     if (ranges.length > 1) {
-      setStatus({ type: 'error', text: 'Selectează un singur interval orar continuu.' });
+      toast_error('Selectează un singur interval orar continuu.');
       return;
     }
     const motiv = maintMotiv.trim();
     if (motiv.length < 6 || motiv.length > 500) {
-      setStatus({ type: 'error', text: 'Motivul trebuie să aibă între 6 și 500 de caractere.' });
+      toast_error('Motivul trebuie să aibă între 6 și 500 de caractere.');
       return;
     }
 
@@ -685,8 +714,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
         return;
       }
     } catch (err) {
-      logError('admin:maintenance-preview', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
       setAddingMaint(false);
       return;
     }
@@ -713,14 +741,10 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       const cancelledText = cancelled > 0
         ? ` ${cancelled === 1 ? 'O programare a fost anulată' : `${cancelled} programări au fost anulate`}, iar studenții afectați au primit email.`
         : '';
-      setStatus({
-        type: 'ok',
-        text: `Mentenanța a fost adăugată.${cancelledText}${input.sendEmail ? ' Restul căminului primește anunțul pe email.' : ''}`,
-      });
+      toast_success(`Mentenanța a fost adăugată.${cancelledText}${input.sendEmail ? ' Restul căminului primește anunțul pe email.' : ''}`);
     } catch (err) {
-      logError('admin:maintenance-create', err);
       setMaintConflicts(null);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
     } finally {
       setAddingMaint(false);
     }
@@ -735,13 +759,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     if (!target || deletingMaintId) return;
     setDeletingMaintId(target.id);
     setMaintDeleteError(null);
-    setStatus(null);
     try {
       await maintenanceApi.remove(target.id);
       setMaintToDelete(null);
-      setStatus({ type: 'ok', text: 'Intervalul de mentenanță a fost șters.' });
+      toast_success('Intervalul de mentenanță a fost șters.');
     } catch (err) {
-      logError('admin:maintenance-delete', err);
       setMaintDeleteError(userMessage(err));
     } finally {
       setDeletingMaintId(null);
@@ -759,13 +781,16 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       return;
     }
 
+    const original = adminRaw.find((p) => String(p.id) === String(booking.id));
     setBusyBookingId(booking.id);
     setReasonErrorId(null);
+    changeLocal(booking.id, { status: 'CANCEL', adminMessage: reason });
     try {
       await adminCancelBooking(booking.id, reason);
       reloadBookings();
       toast_success('Programarea a fost anulată.');
     } catch (err) {
+      if (original) putBack(original);
       toast_error(userMessage(err));
     }
     setBusyBookingId(null);
@@ -773,12 +798,15 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
 
   const handleDeleteBooking = async (booking) => {
     if (busyBookingId) return;
+    const original = adminRaw.find((p) => String(p.id) === String(booking.id));
     setBusyBookingId(booking.id);
+    changeLocal(booking.id, null);
     try {
       await deleteBooking(booking.id);
       reloadBookings();
       toast_success('Programarea a fost ștearsă integral.');
     } catch (err) {
+      if (original) putBack(original);
       toast_error(userMessage(err));
     }
     setBusyBookingId(null);
@@ -789,18 +817,13 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     if (busyUserId) return;
     const nextApproved = !targetUser.approved;
     setBusyUserId(targetUser.id);
-    setStatus(null);
     try {
       await usersApi.setApproved(targetUser.email, nextApproved);
-      setStatus({
-        type: 'ok',
-        text: `Utilizatorul ${targetUser.name || targetUser.email || targetUser.id} a fost ${
+      toast_success(`Utilizatorul ${targetUser.name || targetUser.email || targetUser.id} a fost ${
           nextApproved ? 'activat' : 'dezactivat'
-        }.`,
-      });
+        }.`);
     } catch (err) {
-      logError('admin:user-approved', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
     } finally {
       setBusyUserId(null);
     }
@@ -810,16 +833,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     if (busyUserId) return;
     const nextRole = targetUser.role === 'admin' ? 'user' : 'admin';
     setBusyUserId(targetUser.id);
-    setStatus(null);
     try {
       await usersApi.setRole(targetUser.email, nextRole);
-      setStatus({
-        type: 'ok',
-        text: `Rolul utilizatorului ${targetUser.name || targetUser.email || targetUser.id} a fost schimbat în ${nextRole}.`,
-      });
+      toast_success(`Rolul utilizatorului ${targetUser.name || targetUser.email || targetUser.id} a fost schimbat în ${nextRole}.`);
     } catch (err) {
-      logError('admin:user-role', err);
-      setStatus({ type: 'error', text: userMessage(err) });
+      toast_error(userMessage(err));
     } finally {
       setBusyUserId(null);
     }
@@ -833,9 +851,8 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     try {
       await usersApi.remove(target.id);
       setDeletingUser(null);
-      setStatus({ type: 'ok', text: `Utilizatorul ${target.name || target.email} a fost șters.` });
+      toast_success(`Utilizatorul ${target.name || target.email} a fost șters.`);
     } catch (err) {
-      logError('admin:user-delete', err);
       setDeleteError(userMessage(err));
     } finally {
       setBusyUserId(null);
@@ -847,7 +864,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
 
   const handleUserByEmail = (action) => {
     if (!userEmailValid) {
-      setStatus({ type: 'error', text: 'Introdu un email valid.' });
+      toast_error('Introdu un email valid.');
       return;
     }
     const target = { id: cleanUserEmail, email: cleanUserEmail };
@@ -1066,7 +1083,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
             type="button"
             disabled={isBusy}
             onClick={() => {
-              setStatus(null);
               setMovingUser(u);
             }}
             className="adm__kcard-btn adm__kcard-btn--ghost"
@@ -1078,7 +1094,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
             type="button"
             disabled={isBusy}
             onClick={() => {
-              setStatus(null);
               setDeleteError(null);
               setDeletingUser(u);
             }}
@@ -1093,8 +1108,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   };
 
   const selectSection = (sec, sub = null) => {
-    setActiveSection(sec);
-    if (sub) setBookingsSubFilter(sub);
+    navigate(adminPath(sec, sub));
     setMobileSidebarOpen(false);
   };
 
@@ -1139,7 +1153,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
         <div className="adm__brand">
           <Link to="/" className="adm__brand-link" aria-label="Pagina principală">
             <Logo className="adm__brand-svg" />
-            <span className="adm__brand-name">Spălătorie</span>
           </Link>
           <button
             type="button"
@@ -1377,29 +1390,12 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
           </div>
         </header>
 
-        {/* Notificare status / eroare */}
-        {(status || error) && (
+        {error && (
           <div className="adm__alerts">
             {error && (
               <div className="adm__alert adm__alert--error">
                 <FiAlertCircle size={16} />
                 <span>{error}</span>
-              </div>
-            )}
-            {status && (
-              <div className={`adm__alert adm__alert--${status.type}`} role="status">
-                <span>
-                  {status.type === 'ok' ? '✓ ' : ''}
-                  {status.text}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setStatus(null)}
-                  className="adm__alert-close"
-                  aria-label="Închide notificarea"
-                >
-                  <FiX size={15} />
-                </button>
               </div>
             )}
           </div>
@@ -2468,7 +2464,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                         aria-label="Scade numărul de mașini de spălat"
                         disabled={activeWasherCount <= 1}
                         onClick={() => {
-                          setStatus(null);
                           setWasherCountDraft(Math.max(1, activeWasherCount - 1));
                         }}
                       >
@@ -2484,7 +2479,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                         aria-label="Crește numărul de mașini de spălat"
                         disabled={activeWasherCount >= MAX_MACHINES}
                         onClick={() => {
-                          setStatus(null);
                           setWasherCountDraft(Math.min(MAX_MACHINES, activeWasherCount + 1));
                         }}
                       >
@@ -2505,7 +2499,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                         aria-label="Scade numărul de uscătoare"
                         disabled={activeDryerCount <= 0}
                         onClick={() => {
-                          setStatus(null);
                           setDryerCountDraft(Math.max(0, activeDryerCount - 1));
                         }}
                       >
@@ -2521,7 +2514,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
                         aria-label="Crește numărul de uscătoare"
                         disabled={activeDryerCount >= MAX_MACHINES}
                         onClick={() => {
-                          setStatus(null);
                           setDryerCountDraft(Math.min(MAX_MACHINES, activeDryerCount + 1));
                         }}
                       >
@@ -2605,19 +2597,6 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
               <div className="adm__settings-actions">
                 <button
                   type="button"
-                  disabled={saving}
-                  onClick={() => {
-                    setStatus(null);
-                    setDraft({ ...DEFAULT_SETTINGS });
-                    setWasherCountDraft(null);
-                    setDryerCountDraft(null);
-                  }}
-                  className="adm__btn adm__btn--ghost"
-                >
-                  Valori implicite
-                </button>
-                <button
-                  type="button"
                   disabled={!dirty || !!error || saving}
                   onClick={handleSave}
                   className="adm__btn adm__btn--primary"
@@ -2698,7 +2677,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
           onClose={() => setMovingUser(null)}
           onMoved={(text) => {
             setMovingUser(null);
-            setStatus({ type: 'ok', text });
+            toast_success(text);
           }}
         />
       )}

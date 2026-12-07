@@ -21,7 +21,6 @@ import { ro } from 'date-fns/locale';
 import { FiAlertTriangle, FiMail, FiRefreshCw } from 'react-icons/fi';
 import { emailUsageApi } from '@/api/emailUsageApi';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
 import './EmailUsageCard.scss';
 
 /** Cât de des reîncărcăm cifrele, în milisecunde (1 minut). */
@@ -79,11 +78,9 @@ const EmailUsageCard = () => {
       setUsage(await emailUsageApi.forActiveCamin());
       setError(null);
     } catch (err) {
-      logError('admin:email-usage', err);
       setError(userMessage(err));
-    } finally {
-      setRefreshing(false);
     }
+    setRefreshing(false);
   }, []);
 
   useEffect(() => {

@@ -12,6 +12,7 @@ export const SCENES = {
   schedule: ['translate(-18%, 22%) scale(1.06)', 'translate(18%, -18%) scale(0.96)', 'translate(-15%, 18%) scale(1.08)'],
   bookings: ['translate(-32%, 38%) scale(1.1)', 'translate(28%, -32%) scale(1.04)', 'translate(-22%, -25%) scale(1.12)'],
   admin: ['translate(-24%, 28%) scale(1.08)', 'translate(22%, -24%) scale(1.05)', 'translate(18%, 20%) scale(0.95)'],
+  auth: ['translate(-20%, 10%) scale(1.25)', 'translate(10%, -30%) scale(1.15)', 'translate(-30%, 40%) scale(1.3)'],
 };
 
 /**

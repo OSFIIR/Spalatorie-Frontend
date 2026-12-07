@@ -1,29 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "@/context/SessionProvider";
-import { getBookings, toBooking } from "@/api/bookingsApi";
+import { applyChanges, getBookings, toBooking } from "@/api/bookingsApi";
 import { onLive } from "@/live/socket";
 import { BookingsContext } from "@/hooks/useBookings";
-
-const applyChanges = (list, changes) => {
-  let next = [...list];
-
-  changes.forEach((change) => {
-    if (change.action === "USER") {
-      next = next.map((p) =>
-        String(p.userId) === String(change.userId)
-          ? { ...p, numeComplet: change.numeCompletUser, camera: change.camera }
-          : p
-      );
-      return;
-    }
-
-    const p = change.programare;
-    next = next.filter((old) => String(old.id) !== String(p.id));
-    if (change.action !== "DELETE" && p.status === "OK") next.push(p);
-  });
-
-  return next;
-};
 
 export function BookingsProvider({ children }) {
   const { activeCamin, isApproved } = useSession();

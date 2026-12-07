@@ -1656,6 +1656,16 @@
       @include hover(':not(:disabled)') {
         background-color: var(--btn-hover);
       }
+
+      :root:not([data-theme="dark"]) .adm__settings-actions & {
+        background-color: #ffffff;
+        color: var(--btn-bg);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+
+        @include hover(':not(:disabled)') {
+          background-color: var(--card-icon-bg);
+        }
+      }
     }
 
     &--ghost {

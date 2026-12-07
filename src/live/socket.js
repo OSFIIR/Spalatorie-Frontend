@@ -27,6 +27,7 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted }) {
 
   const topics = ["programari", "config", "mentenante", "holds"];
   if (isAdmin) topics.push("admin");
+  let reconnect = false;
 
   const current = new Client({
     brokerURL: WS_URL,
@@ -49,8 +50,9 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted }) {
           const payload = readJson(message);
           if (payload) emit(topic, payload);
         });
-        emit(topic, null);
+        if (reconnect) emit(topic, null);
       });
+      reconnect = true;
     },
 
     onStompError: (frame) => console.error("WebSocket", frame.headers.message),

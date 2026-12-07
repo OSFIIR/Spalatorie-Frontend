@@ -16,10 +16,12 @@ import { useState } from 'react';
 import { caminApi } from '@/api/caminApi';
 import { useCamin } from '@/hooks/useCamin';
 import { userMessage } from '@/api/errors';
-import { logError } from '@/utils/logger';
+import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
 import { EMAIL_RE } from '@/models/profileModel';
 import { GMAIL_LIMIT_HINT } from '@/config/env';
 import FormField from '@/components/FormField/FormField';
+import { roomsFromRanges } from '@/pages/CreateCaminPage/createCaminModel';
+import '@/pages/CreateCaminPage/CreateCaminPage.scss';
 import './CaminDetailsCard.scss';
 
 /** Camera: 1–3 cifre. */
@@ -108,12 +110,12 @@ const CaminDetailsCard = () => {
   const [draft, setDraft] = useState(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState(null);
 
   if (!camin) return null;
 
   const saved = toForm(camin);
   const form = draft ?? saved;
+  const rooms = roomsFromRanges(form.camere);
   const currentSeats = Number(camin.nrLocCamera) || 1;
   const savedDocs = Array.isArray(camin.documents) ? camin.documents : [];
   const errors = validate(form, currentSeats, savedDocs.length);
@@ -148,9 +150,7 @@ const CaminDetailsCard = () => {
     e.target.value = '';
     const ok = picked.filter((file) => file.size > 0 && file.size <= DOC_MAX_BYTES);
     if (ok.length < picked.length) {
-      setStatus({ type: 'error', text: `Unele fișiere au fost ignorate (goale sau peste ${formatSize(DOC_MAX_BYTES)}).` });
-    } else {
-      setStatus(null);
+      toast_warn(`Unele fișiere au fost ignorate (goale sau peste ${formatSize(DOC_MAX_BYTES)}).`);
     }
     if (ok.length === 0) return;
     setDraft({
@@ -165,7 +165,6 @@ const CaminDetailsCard = () => {
    * @param {Partial<ReturnType<typeof toForm>>} patch
    */
   const update = (patch) => {
-    setStatus(null);
     setDraft({ ...form, ...patch });
   };
 
@@ -181,23 +180,19 @@ const CaminDetailsCard = () => {
       return;
     }
     setSaving(true);
-    setStatus(null);
     try {
       await caminApi.update(changes, form.fisiereNoi.map((d) => d.file));
       setDraft(null);
       setShowErrors(false);
-      setStatus({ type: 'ok', text: 'Datele căminului au fost salvate.' });
+      toast_success('Datele căminului au fost salvate.');
     } catch (err) {
-      logError('admin:camin-update', err);
-      setStatus({
-        type: 'error',
-        text: err?.code === 'NoPermission' && changes.camere
+      toast_error(
+        err.code === 'NoPermission' && changes.camere
           ? 'Noile intervale lasă pe dinafară camere în care stau studenți, sau nu ai drepturi pe acest cămin.'
-          : userMessage(err),
-      });
-    } finally {
-      setSaving(false);
+          : userMessage(err)
+      );
     }
+    setSaving(false);
   };
 
   return (
@@ -277,8 +272,29 @@ const CaminDetailsCard = () => {
           onClick={() => update({ camere: [...form.camere, { cameraStart: '', cameraEnd: '' }] })}
           disabled={saving}
         >
-          Adaugă interval
+          + Adaugă interval
         </button>
+      </div>
+
+      <div className="create-camin__info">
+        <div className="create-camin__rooms-head">
+          <h3 className="create-camin__info-title">Camerele căminului</h3>
+          {rooms.length > 0 && (
+            <span className="create-camin__rooms-count">
+              {rooms.length} {rooms.length === 1 ? 'cameră' : 'camere'}
+              {Number(form.nrLocCamera) > 0 ? ` · ${rooms.length * Number(form.nrLocCamera)} locuri` : ''}
+            </span>
+          )}
+        </div>
+        {rooms.length === 0 ? (
+          <p className="create-camin__note">Camerele apar aici pe măsură ce completezi intervalele.</p>
+        ) : (
+          <ul className="create-camin__room-list">
+            {rooms.map((room) => (
+              <li key={room} className="create-camin__room">{room}</li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="camin-details__docs">
@@ -336,12 +352,6 @@ const CaminDetailsCard = () => {
         {visible.documents && <p className="form-field__error">{visible.documents}</p>}
       </div>
 
-      {status && (
-        <p role="status" className={`admin-panel__status admin-panel__status--${status.type}`}>
-          {status.text}
-        </p>
-      )}
-
       <div className="camin-details__actions">
         <button
           type="button"
@@ -350,7 +360,6 @@ const CaminDetailsCard = () => {
           onClick={() => {
             setDraft(null);
             setShowErrors(false);
-            setStatus(null);
           }}
         >
           Renunță

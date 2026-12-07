@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { FiArrowRight } from "react-icons/fi";
 import { useSession } from "@/context/SessionProvider";
 import { createBooking } from "@/api/bookingsApi";
-import { useBookings } from "@/hooks/useBookings";
 import { userMessage } from "@/api/errors";
+import { useBookings } from "@/hooks/useBookings";
 import { toast_error, toast_success } from "@/utils/Toasts";
 import { formatClock, formatDuration } from "@/models/settingsModel";
-import { currentSlotStart, startNowRange } from "@/models/startNowModel";
+import { START_NOW_DURATIONS, currentSlotStart, startNowRange } from "@/models/startNowModel";
+import MachineIcon from "@/components/MachineIcon/MachineIcon";
 import "./StartNowDialog.scss";
 
 const StartNowDialog = ({ machine, durations, onClose }) => {
@@ -16,9 +18,6 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
   const [busy, setBusy] = useState(false);
 
   const start = currentSlotStart(new Date());
-  const canStart = durations.includes(duration);
-  const hours = Math.floor(duration / 60);
-  const minutes = duration % 60;
 
   useEffect(() => {
     const onKey = (e) => {
@@ -45,69 +44,50 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
     }
   };
 
-  let hint = `Durata selectată: ${formatDuration(duration)}. Uscătorul se eliberează automat la final.`;
-  if (duration === 0) hint = "Durata trebuie să fie mai mare de 0 minute.";
-  else if (!canStart) hint = "Alege o durată disponibilă pentru acest uscător.";
-
   return createPortal(
     <div className="start-now" onClick={() => !busy && onClose()}>
       <div role="dialog" aria-modal="true" className="start-now__panel" onClick={(e) => e.stopPropagation()}>
-        <h3 className="start-now__title">Rezervarea uscătorului</h3>
-
-        <div className="start-now__cards">
-          <section className="start-now__card start-now__card--user">
-            <h4>Utilizator</h4>
-            <strong>{user?.name || "Utilizator"}</strong>
-            {user?.room && <strong>(cam. {user.room})</strong>}
-            {user?.phone && <strong>{user.phone}</strong>}
-          </section>
-
-          <section className="start-now__card">
-            <h4>{machine.name}</h4>
-            <p>Echipament selectat</p>
-          </section>
-
-          <section className="start-now__card start-now__card--duration">
-            <h4>Durata</h4>
-            <div className="start-now__duration-fields">
-              <label>
-                <input
-                  type="number"
-                  min="0"
-                  max="2"
-                  value={hours}
-                  disabled={busy}
-                  onChange={(e) => setDuration(Number(e.target.value) * 60 + minutes)}
-                />
-                <span>h</span>
-              </label>
-              <label>
-                <input
-                  type="number"
-                  min="0"
-                  max="30"
-                  step="30"
-                  value={minutes}
-                  disabled={busy}
-                  onChange={(e) => setDuration(hours * 60 + Number(e.target.value))}
-                />
-                <span>m</span>
-              </label>
-            </div>
-          </section>
-
-          <section className="start-now__card">
-            <h4>{formatClock(start)}</h4>
-            <p>Start</p>
-          </section>
-
-          <section className="start-now__card">
-            <h4>{canStart ? formatClock(start + duration) : "--"}</h4>
-            <p>Final estimat</p>
-          </section>
+        <div className="start-now__head">
+          <span className="start-now__icon">
+            <MachineIcon type="dryer" size={26} />
+          </span>
+          <div>
+            <h3 className="start-now__title">Pornește {machine.name}</h3>
+            <p className="start-now__user">
+              {user?.name}
+              {user?.room && ` · cam. ${user.room}`}
+            </p>
+          </div>
         </div>
 
-        <p className="start-now__hint">{hint}</p>
+        <p className="start-now__label">Cât timp?</p>
+        <div className="start-now__durations">
+          {START_NOW_DURATIONS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              disabled={busy || !durations.includes(d)}
+              onClick={() => setDuration(d)}
+              className={`start-now__duration ${d === duration ? "start-now__duration--active" : ""}`}
+            >
+              {formatDuration(d)}
+            </button>
+          ))}
+        </div>
+
+        <div className="start-now__time">
+          <div>
+            <span className="start-now__time-label">Start</span>
+            <strong>{formatClock(start)}</strong>
+          </div>
+          <FiArrowRight size={20} className="start-now__time-arrow" />
+          <div>
+            <span className="start-now__time-label">Final</span>
+            <strong>{formatClock(start + duration)}</strong>
+          </div>
+        </div>
+
+        <p className="start-now__hint">Uscătorul se eliberează singur la final.</p>
 
         <div className="start-now__actions">
           <button type="button" disabled={busy} onClick={onClose} className="start-now__button start-now__button--ghost">
@@ -115,7 +95,7 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
           </button>
           <button
             type="button"
-            disabled={busy || !canStart}
+            disabled={busy || !duration}
             onClick={handleStart}
             className="start-now__button start-now__button--primary"
           >
