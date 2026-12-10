@@ -1,0 +1,70 @@
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.popup-card {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--card-bg);
+  color: var(--cal-text);
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+}
+
+.popup-card--wide {
+  max-width: 40rem;
+  padding: 0;
+  border-radius: 1.5rem;
+}
+
+.popup-card--wide .popup-close {
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.popup-card--html-preview {
+  padding: 0;
+  overflow: hidden;
+}
+
+.popup-card--html-preview.popup-card--wide {
+  max-width: 40rem;
+}
+
+.popup-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--card-icon-bg);
+  color: var(--card-title);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.popup-preview-frame {
+  display: block;
+  width: 100%;
+  height: min(70vh, 44rem);
+  min-height: 18rem;
+  border: 0;
+  background: #ffffff;
+}

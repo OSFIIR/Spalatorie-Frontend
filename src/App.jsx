@@ -1,0 +1,75 @@
+/**
+ * @fileoverview Componenta rădăcină a panoului: decide ce se vede după starea sesiunii.
+ *
+ * - `loading`: „Se încarcă...”;
+ * - `error`: serverul nu răspunde, buton „Încearcă din nou”;
+ * - nelogat (sau logat cu un cont care nu e super admin): pagina de login;
+ * - super admin: antetul cu tab-uri + pagina aleasă (`/`, `/popups`, `/admini`, `/cleanup`, `/stare`);
+ * - super admin acordat (`GIVEN_SUPER_ADMIN`): doar pagina `/popups`; orice altă adresă duce acolo.
+ */
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useTheme } from '@/hooks/useTheme';
+import { useSession } from '@/context/SessionProvider';
+import LoginPage from '@/pages/LoginPage/LoginPage';
+import CaminePage from '@/pages/CaminePage/CaminePage';
+import PopupsPage from '@/pages/PopupsPage/PopupsPage';
+import AdminsPage from '@/pages/AdminsPage/AdminsPage';
+import CleanupPage from '@/pages/CleanupPage/CleanupPage';
+import StatusPage from '@/pages/StatusPage/StatusPage';
+import EmailingPage from '@/pages/EmailingPage/EmailingPage';
+import AppHeader from '@/components/AppHeader/AppHeader';
+import ApiFailuresPanel from '@/components/ApiFailuresPanel/ApiFailuresPanel';
+import { isFullSuperAdmin } from '@/api/authApi';
+
+/**
+ * @returns {import('react').JSX.Element}
+ */
+export default function App() {
+  const [theme, toggleTheme] = useTheme();
+  const { status, user, error, logout, retry } = useSession();
+
+  if (status === 'loading') return <div className="sa-login"><p className="sa-muted">Se încarcă...</p></div>;
+
+  if (status === 'error') {
+    return (
+      <div className="sa-login">
+        <div className="sa-card sa-login__card">
+          <p className="sa-error" role="alert">{error}</p>
+          <button type="button" className="sa-btn sa-btn--primary sa-btn--block" onClick={retry}>
+            Încearcă din nou
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) return <LoginPage />;
+
+  const full = isFullSuperAdmin(user);
+
+  return (
+    <div className="sa-app">
+      <AppHeader theme={theme} onToggleTheme={toggleTheme} onLogout={logout} full={full} />
+      <main className="sa-main">
+        {/* Doar SUPER_ADMIN vede ce API-uri au picat; GIVEN_SUPER_ADMIN nu primește detaliile tehnice. */}
+        {full && <ApiFailuresPanel />}
+        {full ? (
+          <Routes>
+            <Route path="/" element={<CaminePage />} />
+            <Route path="/popups" element={<PopupsPage />} />
+            <Route path="/admini" element={<AdminsPage />} />
+            <Route path="/cleanup" element={<CleanupPage />} />
+            <Route path="/stare" element={<StatusPage />} />
+            <Route path="/emailing" element={<EmailingPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        ) : (
+          <Routes>
+            <Route path="/popups" element={<PopupsPage />} />
+            <Route path="*" element={<Navigate to="/popups" replace />} />
+          </Routes>
+        )}
+      </main>
+    </div>
+  );
+}
