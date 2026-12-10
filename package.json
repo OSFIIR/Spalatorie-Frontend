@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@docuseal/react": "^1.0.76",
     "@stomp/stompjs": "^7.5.0",
     "axios": "^1.7.9",
     "date-fns": "^4.4.0",

@@ -5,6 +5,7 @@
  */
 import FormField from '@/components/FormField/FormField';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROFILE_FIELDS } from '@/models/profileModel';
+import { t } from '@/i18n/i18n';
 
 /**
  * Forma comună a props-urilor primite de fiecare pas.
@@ -26,8 +27,8 @@ export default function AdminStep({ form }) {
   return (
     <>
       <p className="create-camin__lead">
-        Vei fi <strong>administratorul</strong> căminului: aprobi studenții, setezi programul și anunți mentenanțele.
-        Contul tău e activ imediat după înregistrare.
+        {t('Vei fi')} <strong>{t('administratorul')}</strong> {t('căminului: aprobi studenții, setezi programul și anunți mentenanțele.')}{' '}
+        {t('Contul tău e activ imediat după înregistrare.')}
       </p>
 
       <div className="create-camin__grid">
@@ -42,21 +43,21 @@ export default function AdminStep({ form }) {
             onChange={change(field.key)}
             disabled={disabled}
             error={errors[field.key]}
-            hint={field.key === 'room' ? 'Camera în care locuiești tu, în acest cămin.' : undefined}
+            hint={field.key === 'room' ? t('Camera în care locuiești tu, în acest cămin.') : undefined}
           />
         ))}
         <FormField
-          label="Parolă"
+          label={t('Parolă')}
           type="password"
           autoComplete="new-password"
           value={values.password}
           onChange={change('password')}
           disabled={disabled}
           error={errors.password}
-          hint={`Între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`}
+          hint={t('Între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })}
         />
         <FormField
-          label="Confirmă parola"
+          label={t('Confirmă parola')}
           type="password"
           autoComplete="new-password"
           value={values.passwordConfirm}

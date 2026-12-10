@@ -7,6 +7,7 @@
  */
 import { FiCheck } from 'react-icons/fi';
 import './Stepper.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * @param {object} props
@@ -16,9 +17,9 @@ import './Stepper.scss';
  */
 export default function Stepper({ steps, current, onSelect }) {
   return (
-    <nav className="stepper" aria-label="Pașii formularului">
+    <nav className="stepper" aria-label={t('Pașii formularului')}>
       <p className="stepper__mobile">
-        Pasul {current + 1} din {steps.length} · <strong>{steps[current].title}</strong>
+        {t('Pasul {n} din {total}', { n: current + 1, total: steps.length })} · <strong>{t(steps[current].title)}</strong>
       </p>
       <ol className="stepper__list">
         {steps.map((step, index) => {
@@ -32,11 +33,11 @@ export default function Stepper({ steps, current, onSelect }) {
                 onClick={() => onSelect(index)}
                 disabled={!done}
                 aria-current={active ? 'step' : undefined}
-                aria-label={`Pasul ${index + 1}: ${step.title}`}
+                aria-label={t('Pasul {n}: {title}', { n: index + 1, title: t(step.title) })}
               >
                 {done ? <FiCheck size={14} aria-hidden="true" /> : index + 1}
               </button>
-              <span className="stepper__title">{step.title}</span>
+              <span className="stepper__title">{t(step.title)}</span>
             </li>
           );
         })}

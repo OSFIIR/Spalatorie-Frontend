@@ -8,7 +8,8 @@
  * Serverul acceptă un interval de azi cât timp se termină DUPĂ ora curentă, deci 14:00–15:00 e valid la 14:17.
  *
  * CE DURATE OFERIM?
- * 30 min, 1 h, 1 h 30 și 2 h, dar doar pe cele care:
+ * Din jumătate în jumătate de oră (30 min, 1:00, 1:30, ...), cel mult cât îi mai permite studentului limita zilnică
+ * la uscătoare (setată de admin, `maxDryerSlotsPerDay`), și doar pe cele care:
  * - se termină până la închiderea spălătoriei;
  * - se termină înainte să înceapă următoarea programare de azi pe acel uscător (dacă există una, de exemplu
  *   rămasă din perioada în care uscătoarele se rezervau din timp).
@@ -17,8 +18,11 @@
  */
 import { SLOT_MINUTES } from './settingsModel';
 
-/** Duratele oferite în dialog, în minute. */
-export const START_NOW_DURATIONS = [30, 60, 90, 120];
+/** Cu cât crește sau scade durata la un click pe + / − în dialog, în minute. */
+export const START_NOW_STEP = SLOT_MINUTES;
+
+/** Cea mai lungă durată implicită, în minute (3 ore), folosită doar dacă nu primim limita căminului. */
+export const START_NOW_MAX_MINUTES = 180;
 
 /**
  * Minutul (de la miezul nopții) la care începe intervalul care rulează acum.
@@ -38,14 +42,48 @@ export const currentSlotStart = (now) => {
  * @param {{ openMinutes: number, closeMinutes: number }} settings Programul căminului, în minute.
  * @param {number | null} [nextBookingStart] Minutul la care începe următoarea programare de azi pe uscător;
  *   `null` dacă nu mai e niciuna.
+ * @param {number} [maxMinutes] Cât mai poate folosi studentul azi la uscătoare, în minute
+ *   (limita zilnică minus ce a folosit deja). `0` = și-a terminat limita, deci lista iese goală.
  * @returns {number[]} Ex. la 20:17, cu închidere la 21:00 → `[30, 60]`. Listă goală = nu se poate porni acum.
  */
-export const availableDurations = (now, { openMinutes, closeMinutes }, nextBookingStart = null) => {
+export const availableDurations = (
+  now,
+  { openMinutes, closeMinutes },
+  nextBookingStart = null,
+  maxMinutes = START_NOW_MAX_MINUTES
+) => {
   const start = currentSlotStart(now);
   if (start < openMinutes || start >= closeMinutes) return [];
   const limit = nextBookingStart == null ? closeMinutes : Math.min(closeMinutes, nextBookingStart);
-  return START_NOW_DURATIONS.filter((duration) => start + duration <= limit);
+  const durations = [];
+  for (let d = START_NOW_STEP; d <= maxMinutes && start + d <= limit; d += START_NOW_STEP) {
+    durations.push(d);
+  }
+  return durations;
 };
+
+/**
+ * Câte intervale de 30 min a folosit deja userul logat azi la uscătoare (rezervările lui active, pe orice
+ * uscător, inclusiv cele terminate mai devreme azi). Așa numără și serverul.
+ *
+ * @param {Array<{ mine: boolean, status: string, machineId: string, start: Date, end: Date }>} bookings
+ * @param {Date} day
+ * @returns {number}
+ */
+export const dryerSlotsUsed = (bookings, day) =>
+  bookings.reduce((sum, b) => {
+    if (!b.mine || b.status !== 'active' || !b.machineId.startsWith('U')) return sum;
+    if (b.start.toDateString() !== day.toDateString()) return sum;
+    return sum + Math.round((b.end - b.start) / (SLOT_MINUTES * 60_000));
+  }, 0);
+
+/**
+ * Durata ca ore și minute, ca pe un ceas.
+ *
+ * @param {number} minutes Ex. `90`.
+ * @returns {string} Ex. `1:30`; `180` → `3:00`; `30` → `0:30`.
+ */
+export const formatHours = (minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 
 /**
  * Intervalul de trimis la `bookingsApi.create` pentru durata aleasă.

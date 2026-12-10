@@ -20,9 +20,11 @@ import { toast_error, toast_success } from '@/utils/Toasts';
 import ChangeCaminCard from './ChangeCaminCard';
 import ChangePasswordCard from './ChangePasswordCard';
 import AccountDataCard from './AccountDataCard';
+import EmailingCard from './EmailingCard';
 import { PROFILE_FIELDS, cleanProfile, validateProfile } from '@/models/profileModel';
 import FormField from '@/components/FormField/FormField';
 import './ProfilePage.scss';
+import { t } from '@/i18n/i18n';
 
 /** Câmpurile pe care userul le poate modifica (emailul nu). */
 const EDITABLE_KEYS = ['lastName', 'firstName', 'phone', 'room'];
@@ -89,7 +91,7 @@ const ProfilePage = () => {
       });
       setDraft(null);
       setShowErrors(false);
-      toast_success('Profilul a fost actualizat.');
+      toast_success(t('Profilul a fost actualizat.'));
     } catch (err) {
       toast_error(userMessage(err));
     } finally {
@@ -101,7 +103,7 @@ const ProfilePage = () => {
     <div className="profile-page">
       <h2 className="profile-page__title">
         <FiUser size={24} aria-hidden="true" />
-        Profilul meu
+        {t('Profilul meu')}
       </h2>
 
       <form className="profile-page__card" onSubmit={handleSubmit} noValidate>
@@ -117,7 +119,7 @@ const ProfilePage = () => {
               value={values[field.key]}
               onChange={handleChange(field.key)}
               disabled={locked || saving}
-              hint={locked ? 'Emailul folosit la înregistrare nu poate fi modificat.' : undefined}
+              hint={locked ? t('Emailul folosit la înregistrare nu poate fi modificat.') : undefined}
               error={!locked && showErrors ? errors[field.key] : undefined}
             />
           );
@@ -125,7 +127,7 @@ const ProfilePage = () => {
 
         {needsReapproval && dirty && (
           <p className="profile-page__status">
-            După salvare, contul trebuie aprobat din nou de un administrator.
+            {t('După salvare, contul trebuie aprobat din nou de un administrator.')}
           </p>
         )}
 
@@ -139,19 +141,21 @@ const ProfilePage = () => {
               setShowErrors(false);
             }}
           >
-            Renunță
+            {t('Renunță')}
           </button>
           <button
             type="submit"
             className="profile-page__btn profile-page__btn--primary"
             disabled={!dirty || saving}
           >
-            {saving ? 'Se salvează...' : 'Salvează'}
+            {saving ? t('Se salvează...') : t('Salvează')}
           </button>
         </div>
       </form>
 
       <ChangePasswordCard />
+
+      <EmailingCard />
 
       <ChangeCaminCard />
 
@@ -163,7 +167,7 @@ const ProfilePage = () => {
         onClick={logout}
       >
         <FiLogOut size={18} aria-hidden="true" />
-        Deconectare
+        {t('Deconectare')}
       </button>
     </div>
   );

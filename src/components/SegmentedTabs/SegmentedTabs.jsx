@@ -6,6 +6,7 @@
  * că e un grup de tab-uri și care e selectat.
  */
 import './SegmentedTabs.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * @param {object} props
@@ -27,7 +28,7 @@ const SegmentedTabs = ({ options, value, onChange, label }) => (
           onClick={() => onChange(opt.value)}
           className={`segmented-tabs__tab ${active ? 'segmented-tabs__tab--active' : ''}`}
         >
-          {opt.label}
+          {t(opt.label)}
           {opt.badge > 0 && (
             <span
               className={`segmented-tabs__badge ${active ? 'segmented-tabs__badge--active' : ''}`}

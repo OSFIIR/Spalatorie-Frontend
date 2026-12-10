@@ -14,25 +14,42 @@
  * Dacă super adminul a dezactivat căminul (`useCaminStatus`), nu afișăm tab-urile și nicio pagină a
  * spălătoriei, ci doar `InactiveCaminBanner`. Profilul rămâne accesibil (schimbarea căminului, logout).
  *
+ * PAGINI LA CERERE ȘI ERORI
+ * Paginile (în afară de lista de mașini) se descarcă doar când sunt deschise (`lazyPage`); `<Suspense>`
+ * arată între timp scheletul gri al paginii (`RouteSkeleton`). `ErrorBoundary` prinde o pagină care crapă și arată un mesaj în locul ei,
+ * fără să strice meniul. O adresă necunoscută arată pagina „404”. `/admin` e păzit de `RequireAdmin`.
+ *
  * `key={location.pathname}` pe containerul paginii face ca React să recreeze containerul la fiecare
  * schimbare de adresă, deci animația de intrare (`view-enter`) rulează din nou.
  */
+import { Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
 import PendingBanner from '@/components/PendingBanner/PendingBanner';
 import InactiveCaminBanner from '@/components/InactiveCaminBanner/InactiveCaminBanner';
-import Loading from '@/components/Loading/Loading';
+import RouteSkeleton from './RouteSkeleton';
 import { useCaminStatus } from '@/hooks/useCaminStatus';
 import MachineList from '@/pages/MachineList/MachineList';
-import MachineSchedule from '@/pages/MachineSchedule/MachineSchedule';
-import MyBookings from '@/pages/MyBookings/MyBookings';
-import AdminPanel from '@/pages/AdminPanel/AdminPanel';
-import ProfilePage from '@/pages/ProfilePage/ProfilePage';
+import NotFoundPage from '@/pages/NotFoundPage/NotFoundPage';
+import ErrorBoundary from '@/components/ErrorBoundary/ErrorBoundary';
+import ConnectionStatus from '@/components/ConnectionStatus/ConnectionStatus';
+import PromoPopupHost from '@/components/PromoPopupHost/PromoPopupHost';
+import { RequireAdmin } from '@/routes/guards';
+import { lazyPage } from '@/routes/lazyPage';
 import SegmentedTabs from '@/components/SegmentedTabs/SegmentedTabs';
 import Navbar from '@/components/Navbar/Navbar';
 import Footer from '@/components/Footer/Footer';
 import FinishNotifier from '@/components/FinishNotifier/FinishNotifier';
 import { SCENES, sceneForPath, viewForPath } from './scenes';
+import { t } from '@/i18n/i18n';
+
+// Paginile care nu sunt prima vedere se descarcă doar când userul intră pe ele (vezi `routes/lazyPage.js`).
+// Panoul de admin, cel mai mare, nu ajunge deloc în browserul studenților.
+const MachineSchedule = lazyPage(() => import('@/pages/MachineSchedule/MachineSchedule'));
+const MyBookings = lazyPage(() => import('@/pages/MyBookings/MyBookings'));
+const AdminPanel = lazyPage(() => import('@/pages/AdminPanel/AdminPanel'));
+const ProfilePage = lazyPage(() => import('@/pages/ProfilePage/ProfilePage'));
+const TermsPage = lazyPage(() => import('@/pages/TermsPage/TermsPage'));
 
 /** Tab-urile de navigare de sub meniu. */
 const NAV_OPTIONS = [
@@ -57,20 +74,32 @@ export default function AppShell({ theme, toggleTheme }) {
   const activeView = viewForPath(location.pathname);
   const blobs = SCENES[sceneForPath(location.pathname)];
 
-  if (activeView === 'admin' && caminStatus === 'active') {
-    if (!canAdminister) return <Navigate to="/" replace />;
+  // Panoul de admin apare și cât se încarcă datele căminului (`loading`): își arată singur
+  // forma, cu blocuri gri în locul valorilor (vezi `caminLoading` în `AdminPanel`).
+  if (activeView === 'admin' && !caminInactive) {
     return (
-      <div className="app-shell">
-        {blobs.map((transform, index) => (
-          <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
-        ))}
-        <AdminPanel theme={theme} toggleTheme={toggleTheme} />
-      </div>
+      <RequireAdmin allowed={canAdminister}>
+        <div className="app-shell">
+          {blobs.map((transform, index) => (
+            <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
+          ))}
+          <ErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={null}>
+              <AdminPanel theme={theme} toggleTheme={toggleTheme} />
+            </Suspense>
+          </ErrorBoundary>
+          <ConnectionStatus />
+        </div>
+      </RequireAdmin>
     );
   }
 
   return (
     <div className="app-shell">
+      {/* Primul element la Tab: sare peste meniu direct la pagină (pentru tastatură și cititoare de ecran). */}
+      <a className="skip-link" href="#continut">
+        {t('Sari la conținut')}
+      </a>
       {blobs.map((transform, index) => (
         <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
       ))}
@@ -81,9 +110,9 @@ export default function AppShell({ theme, toggleTheme }) {
         {!isApproved && !caminInactive && <PendingBanner />}
 
         {!caminInactive && activeView !== 'profile' && (
-        <nav className="app-shell__nav" aria-label="Navigare principală">
+        <nav className="app-shell__nav" aria-label={t('Navigare principală')}>
           <SegmentedTabs
-            label="Pagini"
+            label={t('Pagini')}
             value={activeView}
             onChange={(next) => navigate(next === 'bookings' ? '/rezervari' : '/')}
             options={NAV_OPTIONS}
@@ -91,26 +120,33 @@ export default function AppShell({ theme, toggleTheme }) {
         </nav>
         )}
 
-        <main className="app-shell__main">
+        <main id="continut" className="app-shell__main" tabIndex={-1}>
           <div key={location.pathname} className="view-enter app-shell__view">
-            {caminStatus === 'loading' && <Loading />}
+            <ErrorBoundary resetKey={location.pathname}>
+            {/* Cât se descarcă codul paginii arătăm deja scheletul ei (vezi `RouteSkeleton`). */}
+            <Suspense fallback={<RouteSkeleton />}>
             {caminInactive && (
               <Routes>
                 <Route path="/profil" element={<ProfilePage />} />
+                <Route path="/termeni" element={<TermsPage />} />
                 <Route path="*" element={<InactiveCaminBanner />} />
               </Routes>
             )}
-            {caminStatus === 'active' && (
+            {/* Și cât se încarcă datele căminului (`loading`) arătăm paginile: fiecare își desenează
+                singură scheletul până îi vin datele. */}
+            {!caminInactive && (
             <Routes>
               <Route path="/" element={<MachineList />} />
               <Route path="/masini" element={<Navigate to="/" replace />} />
               <Route path="/masini/:machineId" element={<MachineSchedule />} />
               <Route path="/rezervari" element={<MyBookings />} />
               <Route path="/profil" element={<ProfilePage />} />
-              <Route path="/admin" element={canAdminister ? <AdminPanel theme={theme} toggleTheme={toggleTheme} /> : <Navigate to="/" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="/termeni" element={<TermsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
             )}
+            </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
       </div>
@@ -119,6 +155,12 @@ export default function AppShell({ theme, toggleTheme }) {
 
       {/* Notificare „Uscătorul 1 a terminat” la finalul rezervărilor tale (doar dacă ai dat permisiunea). */}
       {isApproved && caminStatus === 'active' && <FinishNotifier />}
+
+      {/* Bandă jos când se pierde conexiunea live (vezi `live/connectionStatus.js`). */}
+      <ConnectionStatus />
+
+      {/* Pop-up-ul de promovare de la super admin, cerut după fiecare rezervare reușită. */}
+      <PromoPopupHost />
     </div>
   );
 }

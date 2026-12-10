@@ -70,13 +70,6 @@
     color: var(--card-title);
   }
 
-  &__brand-name {
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--card-title);
-  }
-
   &__desc {
     margin: 0;
     font-size: 0.8125rem;
@@ -128,6 +121,15 @@
     @include hover() {
       color: var(--card-title);
     }
+  }
+
+  &__link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
   }
 
   &__empty {

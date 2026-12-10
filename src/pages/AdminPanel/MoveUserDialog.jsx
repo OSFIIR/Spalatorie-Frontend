@@ -5,16 +5,19 @@
  * Mutarea doar în altă cameră îl păstrează aprobat. Serverul verifică dacă noua cameră există
  * și dacă mai are locuri.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { caminApi } from '@/api/caminApi';
 import { usersApi } from '@/api/usersApi';
 import { userMessage } from '@/api/errors';
 import { logError } from '@/utils/logger';
+import { toast_error, toast_warn } from '@/utils/Toasts';
 import { CAMINE } from '@/config/env';
 import FormField from '@/components/FormField/FormField';
 import '@/components/ConfirmDialog/ConfirmDialog.scss';
 import './MoveUserDialog.scss';
+import { t } from '@/i18n/i18n';
 
 /** Camera: 1–3 cifre. */
 const ROOM_RE = /^\d{1,3}$/;
@@ -41,7 +44,10 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
   const [camin, setCamin] = useState(user.camin);
   const [room, setRoom] = useState(user.room);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
+
+  // Focusul tastaturii intră în fereastră și revine la închidere (vezi `hooks/useDialogFocus.js`).
+  const panelRef = useRef(null);
+  useDialogFocus(panelRef);
 
   useEffect(() => {
     let active = true;
@@ -73,22 +79,21 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
   const cleanRoom = room.trim();
   const changesCamin = camin !== user.camin;
   const changesRoom = cleanRoom !== user.room;
-  const roomError = ROOM_RE.test(cleanRoom) ? null : 'Camera trebuie să fie un număr de maxim 3 cifre.';
+  const roomError = ROOM_RE.test(cleanRoom) ? null : t('Camera trebuie să fie un număr de maxim 3 cifre.');
   const nothingChanged = !changesCamin && !changesRoom;
 
   /** Validează și trimite doar ce s-a schimbat (căminul și/sau camera). */
   const handleSave = async () => {
     if (busy) return;
     if (roomError) {
-      setError(roomError);
+      toast_warn(roomError);
       return;
     }
     if (nothingChanged) {
-      setError('Alege alt cămin sau altă cameră.');
+      toast_warn(t('Alege alt cămin sau altă cameră.'));
       return;
     }
     setBusy(true);
-    setError(null);
     try {
       await usersApi.move(user.email, {
         camin: changesCamin ? camin : undefined,
@@ -96,12 +101,12 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
       });
       onMoved(
         changesCamin
-          ? `${user.name || user.email} a fost mutat în ${camin}, camera ${cleanRoom}. Trebuie aprobat de un administrator din ${camin}.`
-          : `${user.name || user.email} a fost mutat în camera ${cleanRoom}.`
+          ? t('{name} a fost mutat în {camin}, camera {room}. Trebuie aprobat de un administrator din {camin}.', { name: user.name || user.email, camin, room: cleanRoom })
+          : t('{name} a fost mutat în camera {room}.', { name: user.name || user.email, room: cleanRoom })
       );
     } catch (err) {
       logError('admin:move-user', err);
-      setError(userMessage(err));
+      toast_error(userMessage(err));
       setBusy(false);
     }
   };
@@ -109,59 +114,49 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
   return createPortal(
     <div className="confirm-dialog" onClick={() => !busy && onClose()}>
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Mută utilizatorul"
+        aria-label={t('Mută utilizatorul')}
         className="confirm-dialog__box move-user"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="confirm-dialog__title">Mută utilizatorul</h3>
+        <h3 className="confirm-dialog__title">{t('Mută utilizatorul')}</h3>
         <p className="confirm-dialog__text">
-          {user.name || user.email} · acum în {user.camin}, camera {user.room}
+          {t('{name} · acum în {camin}, camera {room}', { name: user.name || user.email, camin: user.camin, room: user.room })}
         </p>
 
         <div className="form-field">
-          <label htmlFor="move-user-camin" className="form-field__label">Cămin</label>
+          <label htmlFor="move-user-camin" className="form-field__label">{t('Cămin')}</label>
           <select
             id="move-user-camin"
             className="form-field__input"
             value={camin}
-            onChange={(e) => {
-              setError(null);
-              setCamin(e.target.value);
-            }}
+            onChange={(e) => setCamin(e.target.value)}
             disabled={busy || camine === null}
           >
             {(camine ?? [user.camin]).map((c) => (
               <option key={c} value={c}>
-                {c === user.camin ? `${c} (actual)` : c}
+                {c === user.camin ? t('{camin} (actual)', { camin: c }) : c}
               </option>
             ))}
           </select>
         </div>
 
         <FormField
-          label="Cameră"
+          label={t('Cameră')}
           inputMode="numeric"
           autoComplete="off"
           value={room}
-          onChange={(e) => {
-            setError(null);
-            setRoom(e.target.value);
-          }}
+          onChange={(e) => setRoom(e.target.value)}
           disabled={busy}
         />
 
         {changesCamin && (
           <p className="move-user__warning">
-            {user.role === 'admin' ? 'Își pierde rolul de administrator. ' : ''}
-            Mutat în alt cămin, contul devine neaprobat până îl aprobă un administrator din {camin}.
-          </p>
-        )}
-
-        {error && (
-          <p role="alert" className="confirm-dialog__error">
-            {error}
+            {user.role === 'admin' ? t('Își pierde rolul de administrator.') + ' ' : ''}
+            {t('Mutat în alt cămin, contul devine neaprobat până îl aprobă un administrator din {camin}.', { camin })}
           </p>
         )}
 
@@ -172,7 +167,7 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
             onClick={onClose}
             className="confirm-dialog__btn confirm-dialog__btn--ghost"
           >
-            Renunță
+            {t('Renunță')}
           </button>
           <button
             type="button"
@@ -180,7 +175,7 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
             onClick={handleSave}
             className="confirm-dialog__btn confirm-dialog__btn--primary"
           >
-            {busy ? 'Se salvează...' : 'Mută'}
+            {busy ? t('Se salvează...') : t('Mută')}
           </button>
         </div>
       </div>

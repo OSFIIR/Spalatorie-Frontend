@@ -5,8 +5,9 @@
  * Fișierele rămân în browser până la trimiterea finală; abia atunci pleacă la server.
  */
 import { useState } from 'react';
-import { FiFileText, FiUpload } from 'react-icons/fi';
+import { FiFileText, FiUpload, FiX } from 'react-icons/fi';
 import { DOC_ACCEPT, DOC_MAX_BYTES, formatSize } from '../createCaminModel';
+import { t } from '@/i18n/i18n';
 
 /**
  * @param {{ form: import('./AdminStep').StepForm }} props
@@ -26,7 +27,7 @@ export default function DocumentsStep({ form }) {
     e.target.value = '';
     if (picked.length === 0) return;
     const bad = picked.filter((file) => file.size === 0 || file.size > DOC_MAX_BYTES);
-    setSkipped(bad.length > 0 ? `Ignorate (goale sau peste ${formatSize(DOC_MAX_BYTES)}): ${bad.map((f) => f.name).join(', ')}` : null);
+    setSkipped(bad.length > 0 ? t('Ignorate (goale sau peste {size}): {files}', { size: formatSize(DOC_MAX_BYTES), files: bad.map((f) => f.name).join(', ') }) : null);
     const accepted = picked.filter((file) => !bad.includes(file)).map((file) => ({ file, key: crypto.randomUUID() }));
     set({ documents: [...values.documents, ...accepted] });
   };
@@ -34,13 +35,13 @@ export default function DocumentsStep({ form }) {
   return (
     <>
       <p className="create-camin__lead">
-        Încarcă regulamentul spălătoriei și orice alt document util studenților. Le vor găsi în meniul
-        <strong> Regulamente</strong> din aplicație și le poți schimba oricând din panoul de admin.
+        {t('Încarcă regulamentul spălătoriei și orice alt document util studenților. Le vor găsi în meniul')}
+        <strong> {t('Regulamente')}</strong> {t('din aplicație și le poți schimba oricând din panoul de admin.')}
       </p>
 
       <label className={`create-camin__dropzone ${disabled ? 'create-camin__dropzone--disabled' : ''}`}>
         <FiUpload size={24} aria-hidden="true" />
-        <span className="create-camin__dropzone-title">Alege fișiere</span>
+        <span className="create-camin__dropzone-title">{t('Alege fișiere')}</span>
         <span className="create-camin__note">PDF, Word sau imagini, maxim {formatSize(DOC_MAX_BYTES)} fiecare.</span>
         <input type="file" multiple accept={DOC_ACCEPT} onChange={addDocuments} disabled={disabled} />
       </label>
@@ -57,9 +58,9 @@ export default function DocumentsStep({ form }) {
                 className="create-camin__remove create-camin__remove--small"
                 onClick={() => set({ documents: values.documents.filter((d) => d.key !== key) })}
                 disabled={disabled}
-                aria-label={`Șterge ${file.name}`}
+                aria-label={t('Șterge {name}', { name: file.name })}
               >
-                ×
+                <FiX size={16} aria-hidden="true" />
               </button>
             </li>
           ))}

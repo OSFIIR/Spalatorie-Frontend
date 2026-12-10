@@ -7,10 +7,11 @@ import { authApi } from '@/api/authApi';
 import { userMessage } from '@/api/errors';
 import { toast_error, toast_success } from '@/utils/Toasts';
 import { useSession } from '@/context/SessionProvider';
+import { t } from '@/i18n/i18n';
 
 const downloadJson = (data) => {
   if (!data || typeof data !== 'object') {
-    throw new Error('Serverul a returnat un export de date invalid.');
+    throw new Error(t('Serverul a returnat un export de date invalid.'));
   }
 
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -39,7 +40,7 @@ const AccountDataCard = () => {
     try {
       const data = await authApi.exportMyData();
       downloadJson(data);
-      toast_success('Fișierul cu datele tale a fost descărcat.');
+      toast_success(t('Fișierul cu datele tale a fost descărcat.'));
     } catch (error) {
       toast_error(userMessage(error));
     } finally {
@@ -54,7 +55,7 @@ const AccountDataCard = () => {
     setDeleting(true);
     try {
       const deleted = await authApi.deleteMyData(confirmEmail.trim());
-      if (deleted !== true) throw new Error('Serverul nu a confirmat ștergerea contului.');
+      if (deleted !== true) throw new Error(t('Serverul nu a confirmat ștergerea contului.'));
       handleSelfDeleted();
     } catch (error) {
       toast_error(userMessage(error));
@@ -66,13 +67,13 @@ const AccountDataCard = () => {
     <section className="profile-page__card profile-page__data-card">
       <h3 className="profile-page__card-title">
         <FiShield size={18} aria-hidden="true" />
-        Datele tale
+        {t('Datele tale')}
       </h3>
 
       <div className="profile-page__privacy-action">
         <div>
-          <h4>Descarcă o copie</h4>
-          <p>Exportă profilul și toate programările tale într-un fișier JSON.</p>
+          <h4>{t('Descarcă o copie')}</h4>
+          <p>{t('Exportă profilul și toate programările tale într-un fișier JSON.')}</p>
         </div>
         <button
           type="button"
@@ -81,21 +82,20 @@ const AccountDataCard = () => {
           onClick={handleExport}
         >
           <FiDownload size={17} aria-hidden="true" />
-          {exporting ? 'Se pregătește...' : 'Descarcă datele'}
+          {exporting ? t('Se pregătește...') : t('Descarcă datele')}
         </button>
       </div>
 
       <form className="profile-page__danger-zone" onSubmit={handleDelete} noValidate>
-        <h4><FiTrash2 size={17} aria-hidden="true" /> Șterge contul</h4>
+        <h4><FiTrash2 size={17} aria-hidden="true" /> {t('Șterge contul')}</h4>
         <p>
-          Ștergerea este definitivă și elimină profilul, programările și sesiunile active.
-          Confirmă introducând adresa de email asociată contului.
+          {t('Ștergerea este definitivă și elimină profilul, programările și sesiunile active. Confirmă introducând adresa de email asociată contului.')}
         </p>
 
         {canDelete ? (
           <>
             <label className="profile-page__confirm-label" htmlFor="delete-account-email">
-              Emailul contului
+              {t('Emailul contului')}
             </label>
             <input
               id="delete-account-email"
@@ -113,12 +113,12 @@ const AccountDataCard = () => {
               className="profile-page__btn profile-page__btn--danger"
               disabled={!emailMatches || busy}
             >
-              {deleting ? 'Se șterge contul...' : 'Șterge definitiv contul'}
+              {deleting ? t('Se șterge contul...') : t('Șterge definitiv contul')}
             </button>
           </>
         ) : (
           <p className="profile-page__status profile-page__status--error">
-            Ștergerea contului de super administrator nu este disponibilă aici.
+            {t('Ștergerea contului de super administrator nu este disponibilă aici.')}
           </p>
         )}
       </form>

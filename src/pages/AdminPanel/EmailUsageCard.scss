@@ -199,3 +199,8 @@
     transform: rotate(360deg);
   }
 }
+
+// Spațiu între rândurile gri afișate cât se încarcă cifrele.
+.email-usage__skeleton-line {
+  margin-top: 0.5rem;
+}

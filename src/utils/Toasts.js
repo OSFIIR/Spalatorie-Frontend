@@ -1,4 +1,5 @@
 import { toast } from "react-toastify";
+import { t } from "@/i18n/i18n";
 
 const options = {
   position: "top-center",
@@ -10,9 +11,9 @@ const toast_promise = async (fct, succ, fail) => {
   return await toast.promise(
     fct,
     {
-      pending: "Se încarcă!",
-      error: fail || "A apărut o eroare",
-      success: succ || "Mesaj transmis cu succes!",
+      pending: t("Se încarcă!"),
+      error: fail || t("A apărut o eroare"),
+      success: succ || t("Mesaj transmis cu succes!"),
     },
     options
   );

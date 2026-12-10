@@ -20,6 +20,7 @@ import { toast_error } from '@/utils/Toasts';
 import { EMAIL_RE } from '@/models/profileModel';
 import AuthLayout from '@/components/AuthLayout/AuthLayout';
 import FormField from '@/components/FormField/FormField';
+import { t } from '@/i18n/i18n';
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -30,7 +31,7 @@ const ForgotPasswordPage = () => {
   const [sentTo, setSentTo] = useState(null);
 
   const cleanEmail = email.trim().toLowerCase();
-  const emailError = EMAIL_RE.test(cleanEmail) ? null : 'Adresa de email nu este validă.';
+  const emailError = EMAIL_RE.test(cleanEmail) ? null : t('Adresa de email nu este validă.');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -52,20 +53,20 @@ const ForgotPasswordPage = () => {
 
   return (
     <AuthLayout
-      subtitle="Resetare parolă"
+      subtitle={t('Resetare parolă')}
       footer={
         <>
-          Ți-ai amintit parola? <Link to="/login">Intră în cont</Link>
+          {t('Ți-ai amintit parola?')} <Link to="/login">{t('Intră în cont')}</Link>
         </>
       }
     >
       {sentTo ? (
         <div className="auth-page__card" role="status">
           <p className="auth-page__text">
-            Dacă există un cont cu adresa <strong>{sentTo}</strong>, ți-am trimis un link pentru o parolă nouă.
+            {t('Dacă există un cont cu adresa')} <strong>{sentTo}</strong>{t(', ți-am trimis un link pentru o parolă nouă.')}
           </p>
           <p className="auth-page__ok">
-            Linkul e valabil 30 de minute și merge o singură dată. Dacă nu-l vezi, verifică și folderul Spam.
+            {t('Linkul e valabil 30 de minute și merge o singură dată. Dacă nu-l vezi, verifică și folderul Spam.')}
           </p>
           <button
             type="button"
@@ -75,17 +76,17 @@ const ForgotPasswordPage = () => {
               setShowErrors(false);
             }}
           >
-            Trimite din nou
+            {t('Trimite din nou')}
           </button>
         </div>
       ) : (
         <form className="auth-page__card" onSubmit={handleSubmit} noValidate>
           <p className="auth-page__text">
-            Scrie emailul contului. Îți trimitem un link de unde îți alegi o parolă nouă.
+            {t('Scrie emailul contului. Îți trimitem un link de unde îți alegi o parolă nouă.')}
           </p>
 
           <FormField
-            label="Email"
+            label={t('Email')}
             type="email"
             autoComplete="email"
             value={email}
@@ -95,7 +96,7 @@ const ForgotPasswordPage = () => {
           />
 
           <button type="submit" className="auth-page__submit" disabled={submitting}>
-            {submitting ? 'Se trimite...' : 'Trimite linkul'}
+            {submitting ? t('Se trimite...') : 'Trimite linkul'}
           </button>
         </form>
       )}

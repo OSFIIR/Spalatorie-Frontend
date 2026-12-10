@@ -10,9 +10,11 @@
  * `e.stopPropagation()` pe cutie: un click în interiorul ferestrei să nu ajungă la fundal,
  * care o închide.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import './ConfirmDialog.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * Se închide la click în afara ei, la Escape sau din butonul de renunțare (dar nu cât timp `busy`).
@@ -41,6 +43,10 @@ const ConfirmDialog = ({
   onConfirm,
   onClose,
 }) => {
+  // Focusul tastaturii intră în fereastră și revine la închidere (vezi `hooks/useDialogFocus.js`).
+  const panelRef = useRef(null);
+  useDialogFocus(panelRef);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && !busy) onClose();
@@ -52,6 +58,8 @@ const ConfirmDialog = ({
   return createPortal(
     <div className="confirm-dialog" onClick={() => !busy && onClose()}>
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -87,7 +95,7 @@ const ConfirmDialog = ({
               danger ? 'confirm-dialog__btn--danger' : 'confirm-dialog__btn--primary'
             }`}
           >
-            {busy ? 'Se salvează...' : confirmLabel}
+            {busy ? t('Se salvează...') : confirmLabel}
           </button>
         </div>
       </div>

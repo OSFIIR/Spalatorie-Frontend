@@ -8,6 +8,7 @@ import { FiGrid, FiLogOut } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { SUPERADMIN_URL } from '@/config/env';
 import './ActingBanner.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * @returns {import('react').JSX.Element | null}
@@ -19,16 +20,16 @@ const ActingBanner = () => {
   return (
     <div className="acting-banner" role="status">
       <span className="acting-banner__text">
-        Super admin · administrezi căminul <strong>{activeCamin}</strong>
+        {t('Super admin · administrezi căminul')} <strong>{activeCamin}</strong>
       </span>
       <div className="acting-banner__actions">
         <a className="acting-banner__btn" href={SUPERADMIN_URL}>
           <FiGrid size={14} aria-hidden="true" />
-          Toate căminele
+          {t('Toate căminele')}
         </a>
         <button type="button" className="acting-banner__btn" onClick={exitActing}>
           <FiLogOut size={14} aria-hidden="true" />
-          Căminul meu
+          {t('Căminul meu')}
         </button>
       </div>
     </div>

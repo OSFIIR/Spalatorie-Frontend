@@ -17,6 +17,7 @@ import { toast_error } from '@/utils/Toasts';
 import { CAMINE } from '@/config/env';
 import FormField from '@/components/FormField/FormField';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
+import { t } from '@/i18n/i18n';
 
 /** Camera: 1–3 cifre. */
 const ROOM_RE = /^\d{1,3}$/;
@@ -68,8 +69,8 @@ const ChangeCaminCard = () => {
 
   const list = camine ?? [];
   const errors = {
-    ...(list.includes(camin) ? {} : { camin: 'Alege noul cămin.' }),
-    ...(ROOM_RE.test(room.trim()) ? {} : { room: 'Camera trebuie să fie un număr de maxim 3 cifre.' }),
+    ...(list.includes(camin) ? {} : { camin: t('Alege noul cămin.') }),
+    ...(ROOM_RE.test(room.trim()) ? {} : { room: t('Camera trebuie să fie un număr de maxim 3 cifre.') }),
   };
   const visible = showErrors ? errors : {};
   const isAdmin = user?.role === 'ADMIN';
@@ -99,15 +100,16 @@ const ChangeCaminCard = () => {
     <section className="profile-page__card">
       <h3 className="profile-page__card-title">
         <FiHome size={18} aria-hidden="true" />
-        Căminul
+        {t('Căminul')}
       </h3>
       <p className="profile-page__card-desc">
-        Acum ești în căminul <strong>{user?.camin}</strong>, camera {user?.room}. Dacă te-ai mutat, alege noul cămin și
-        camera. După mutare, contul trebuie aprobat de un administrator al noului cămin.
+        {t('Acum ești în căminul')} <strong>{user?.camin}</strong>
+        {t(', camera {room}.', { room: user?.room })}{' '}
+        {t('Dacă te-ai mutat, alege noul cămin și camera. După mutare, contul trebuie aprobat de un administrator al noului cămin.')}
       </p>
 
       <div className="form-field">
-        <label htmlFor="profile-camin" className="form-field__label">Noul cămin</label>
+        <label htmlFor="profile-camin" className="form-field__label">{t('Noul cămin')}</label>
         <select
           id="profile-camin"
           className={`form-field__input ${visible.camin ? 'form-field__input--invalid' : ''}`}
@@ -115,19 +117,19 @@ const ChangeCaminCard = () => {
           onChange={(e) => setCamin(e.target.value)}
           disabled={busy || camine === null || list.length === 0}
         >
-          <option value="">{camine === null ? 'Se încarcă căminele...' : 'Alege căminul'}</option>
+          <option value="">{camine === null ? t('Se încarcă căminele...') : t('Alege căminul')}</option>
           {list.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
         {camine !== null && list.length === 0 && (
-          <p className="form-field__hint">Nu există alt cămin înregistrat în aplicație.</p>
+          <p className="form-field__hint">{t('Nu există alt cămin înregistrat în aplicație.')}</p>
         )}
         {visible.camin && list.length > 0 && <p className="form-field__error">{visible.camin}</p>}
       </div>
 
       <FormField
-        label="Camera în noul cămin"
+        label={t('Camera în noul cămin')}
         inputMode="numeric"
         autoComplete="off"
         value={room}
@@ -142,19 +144,19 @@ const ChangeCaminCard = () => {
         onClick={handleContinue}
         disabled={busy || list.length === 0}
       >
-        Schimbă căminul
+        {t('Schimbă căminul')}
       </button>
 
       {confirming && (
         <ConfirmDialog
-          title="Te muți în alt cămin?"
+          title={t('Te muți în alt cămin?')}
           text={
             isAdmin
-              ? `Te muți în ${camin}, camera ${room.trim()}. Pierzi rolul de administrator în ${user?.camin}, iar contul trebuie aprobat din nou de un administrator din ${camin}.`
-              : `Te muți în ${camin}, camera ${room.trim()}. Până te aprobă un administrator din ${camin}, nu vei putea face rezervări.`
+              ? t('Te muți în {camin}, camera {room}. Pierzi rolul de administrator în {oldCamin}, iar contul trebuie aprobat din nou de un administrator din {camin}.', { camin, room: room.trim(), oldCamin: user?.camin })
+              : t('Te muți în {camin}, camera {room}. Până te aprobă un administrator din {camin}, nu vei putea face rezervări.', { camin, room: room.trim() })
           }
-          confirmLabel="Da, mută-mă"
-          cancelLabel="Renunță"
+          confirmLabel={t("Da, mută-mă")}
+          cancelLabel={t("Renunță")}
           danger
           busy={busy}
           onConfirm={handleConfirm}

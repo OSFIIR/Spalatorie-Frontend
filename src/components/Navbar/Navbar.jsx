@@ -26,11 +26,13 @@ import {
 } from 'react-icons/fi';
 import RegulationsMenu from '@/components/RegulationsMenu/RegulationsMenu';
 import ThemeToggle from '@/components/ThemeToggle/ThemeToggle';
+import LanguageToggle from '@/components/LanguageToggle/LanguageToggle';
 import { useCaminDocuments } from '@/hooks/useCaminDocuments';
 import { useDismiss } from '@/hooks/useDismiss';
 import Logo from '@/components/Logo/Logo';
 import ActingBanner from '@/components/ActingBanner/ActingBanner';
 import './Navbar.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * Clasele CSS pentru butoanele rotunde din bară; `isActive` vine de la `NavLink`.
@@ -81,12 +83,12 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
   return (
     <header className="app-navbar">
       <div className="app-navbar__inner">
-        <Link to="/" className="app-navbar__brand" aria-label="Pagina principală" onClick={closeMenu}>
+        <Link to="/" className="app-navbar__brand" aria-label={t('Pagina principală')} onClick={closeMenu}>
           <Logo className="app-navbar__logo" />
         </Link>
 
         <Link to="/" className="app-navbar__brand app-navbar__brand-text" onClick={closeMenu}>
-          Spălătorie
+          {t('Spălătorie')}
         </Link>
 
         <div className="app-navbar__actions">
@@ -94,18 +96,19 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
           {isAdmin && (
             <NavLink
               to="/admin"
-              aria-label="Panou administrator"
-              title="Panou administrator"
+              aria-label={t('Panou administrator')}
+              title={t('Panou administrator')}
               className={roundLinkClass}
             >
               <FiSliders size={22} aria-hidden="true" />
             </NavLink>
           )}
+          <LanguageToggle />
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <NavLink
             to="/profil"
-            aria-label="Profilul meu"
-            title="Profilul meu"
+            aria-label={t('Profilul meu')}
+            title={t('Profilul meu')}
             className={(state) => `${roundLinkClass(state)} app-navbar__avatar`}
           >
             <Avatar size={22} />
@@ -117,7 +120,7 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
             type="button"
             aria-expanded={menuOpen}
             aria-controls="app-navbar-menu"
-            aria-label={menuOpen ? 'Închide meniul' : 'Deschide meniul'}
+            aria-label={menuOpen ? t('Închide meniul') : 'Deschide meniul'}
             onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
             className={`app-navbar__round-btn ${menuOpen ? 'app-navbar__round-btn--active' : ''}`}
           >
@@ -125,13 +128,13 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
           </button>
 
           {menuOpen && (
-            <nav id="app-navbar-menu" aria-label="Meniu" className="app-navbar__menu-panel">
+            <nav id="app-navbar-menu" aria-label={t('Meniu')} className="app-navbar__menu-panel">
               <NavLink to="/profil" onClick={closeMenu} className={menuLinkClass}>
                 <span className="app-navbar__menu-icon app-navbar__avatar">
                   <Avatar size={18} />
                 </span>
                 <span className="app-navbar__menu-text">
-                  Profilul meu
+                  {t('Profilul meu')}
                   {user?.name && <span className="app-navbar__menu-sub">{user.name}</span>}
                 </span>
               </NavLink>
@@ -141,7 +144,7 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
                   <span className="app-navbar__menu-icon">
                     <FiSliders size={18} aria-hidden="true" />
                   </span>
-                  <span className="app-navbar__menu-text">Panou administrator</span>
+                  <span className="app-navbar__menu-text">{t('Panou administrator')}</span>
                 </NavLink>
               )}
 
@@ -150,9 +153,11 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
                   {isDark ? <FiSun size={18} aria-hidden="true" /> : <FiMoon size={18} aria-hidden="true" />}
                 </span>
                 <span className="app-navbar__menu-text">
-                  {isDark ? 'Tema luminoasă' : 'Tema întunecată'}
+                  {isDark ? t('Tema luminoasă') : t('Tema întunecată')}
                 </span>
               </button>
+
+              <LanguageToggle variant="menu" />
 
               <button
                 type="button"
@@ -163,7 +168,7 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
                 <span className="app-navbar__menu-icon">
                   <FiBookOpen size={18} aria-hidden="true" />
                 </span>
-                <span className="app-navbar__menu-text">Regulamente</span>
+                <span className="app-navbar__menu-text">{t('Regulamente')}</span>
                 {regulationsOpen ? (
                   <FiChevronUp size={16} aria-hidden="true" className="app-navbar__menu-chevron" />
                 ) : (
@@ -174,7 +179,7 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
               {regulationsOpen && (
                 <div className="app-navbar__menu-sublist">
                   {documents.length === 0 && (
-                    <p className="app-navbar__menu-subitem">Căminul nu are încă documente.</p>
+                    <p className="app-navbar__menu-subitem">{t('Căminul nu are încă documente.')}</p>
                   )}
                   {documents.map((item) => (
                     <a

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useBookings } from "@/hooks/useBookings";
+import { t } from '@/i18n/i18n';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -14,10 +15,10 @@ export function useFinishNotifications(machinesById) {
       .filter((b) => b.mine && b.end > now && b.end - now < ONE_DAY_MS)
       .map((b) => {
         const machine = machinesById[b.machineId];
-        const where = machine?.type === "dryer" ? "uscător" : "mașină";
+        const where = machine?.type === "dryer" ? t("uscător") : t("mașină");
         return setTimeout(() => {
-          new Notification(`${machine?.name || b.machineId} a terminat`, {
-            body: `Poți să-ți iei hainele din ${where}.`,
+          new Notification(t('{machine} a terminat', { machine: machine?.name || b.machineId }), {
+            body: t('Poți să-ți iei hainele din {where}.', { where }),
             tag: `booking-${b.id}`,
           });
         }, b.end - now);

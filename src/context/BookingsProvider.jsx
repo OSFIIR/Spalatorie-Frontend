@@ -1,29 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "@/context/SessionProvider";
-import { getBookings, toBooking } from "@/api/bookingsApi";
+import { applyBookingChanges, getBookings, toBooking } from "@/api/bookingsApi";
 import { onLive } from "@/live/socket";
 import { BookingsContext } from "@/hooks/useBookings";
-
-const applyChanges = (list, changes) => {
-  let next = [...list];
-
-  changes.forEach((change) => {
-    if (change.action === "USER") {
-      next = next.map((p) =>
-        String(p.userId) === String(change.userId)
-          ? { ...p, numeComplet: change.numeCompletUser, camera: change.camera }
-          : p
-      );
-      return;
-    }
-
-    const p = change.programare;
-    next = next.filter((old) => String(old.id) !== String(p.id));
-    if (change.action !== "DELETE" && p.status === "OK") next.push(p);
-  });
-
-  return next;
-};
+import { logError } from "@/utils/logger";
 
 export function BookingsProvider({ children }) {
   const { activeCamin, isApproved } = useSession();
@@ -33,21 +13,29 @@ export function BookingsProvider({ children }) {
     if (!activeCamin || !isApproved) return Promise.resolve();
     return getBookings(activeCamin, new Date())
       .then((list) => setState({ camin: activeCamin, list: list || [] }))
-      .catch((err) => console.error("Rezervări", err));
+      .catch((err) => {
+        logError("bookings:load", err);
+        // Dacă prima încărcare pică, nu lăsăm paginile cu blocuri gri la nesfârșit:
+        // marcăm căminul ca „încărcat” cu o listă goală. O listă deja primită rămâne neatinsă.
+        setState((s) => (s.camin === activeCamin ? s : { camin: activeCamin, list: [] }));
+      });
   }, [activeCamin, isApproved]);
 
   useEffect(() => {
     reload();
     return onLive("programari", (message) => {
       if (!message) reload();
-      else setState((s) => ({ ...s, list: applyChanges(s.list, message.changes || []) }));
+      else setState((s) => ({ ...s, list: applyBookingChanges(s.list, message.changes || []) }));
     });
   }, [reload]);
 
   const value = useMemo(() => {
     const raw = state.camin === activeCamin ? state.list : [];
-    return { bookings: raw.map(toBooking), reload };
-  }, [state, activeCamin, reload]);
+    // `loading`: încă n-a venit lista pentru căminul curent. Un cont neaprobat nu primește
+    // programări deloc, deci pentru el nu e nimic de așteptat.
+    const loading = Boolean(activeCamin) && isApproved && state.camin !== activeCamin;
+    return { bookings: raw.map(toBooking), reload, loading };
+  }, [state, activeCamin, isApproved, reload]);
 
   return <BookingsContext.Provider value={value}>{children}</BookingsContext.Provider>;
 }

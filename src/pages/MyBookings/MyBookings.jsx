@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { format, isSameDay, addDays, subDays, differenceInMinutes } from "date-fns";
-import ro from "date-fns/locale/ro";
 import { useSession } from "@/context/SessionProvider";
 import { getMyBookings, deleteBooking, toBooking } from "@/api/bookingsApi";
 import { getCurrentUserId } from "@/context/sessionStore";
@@ -15,15 +14,16 @@ import { formatCountdown } from "@/models/startNowModel";
 import { useCountdown } from "@/hooks/useCountdown";
 import MachineIcon from "@/components/MachineIcon/MachineIcon";
 import SegmentedTabs from "@/components/SegmentedTabs/SegmentedTabs";
-import Loading from "@/components/Loading/Loading";
+import MyBookingsSkeleton from "./MyBookingsSkeleton";
 import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog";
 import "./MyBookings.scss";
+import { dateLocale, t } from '@/i18n/i18n';
 
 const dayLabel = (date, now) => {
-  if (isSameDay(date, now)) return "Azi";
-  if (isSameDay(date, addDays(now, 1))) return "Mâine";
-  if (isSameDay(date, subDays(now, 1))) return "Ieri";
-  return format(date, "EEEE, dd MMMM", { locale: ro });
+  if (isSameDay(date, now)) return t("Azi");
+  if (isSameDay(date, addDays(now, 1))) return t("Mâine");
+  if (isSameDay(date, subDays(now, 1))) return t("Ieri");
+  return format(date, "EEEE, dd MMMM", { locale: dateLocale() });
 };
 
 const UsageChart = ({ rows }) => {
@@ -34,14 +34,14 @@ const UsageChart = ({ rows }) => {
   return (
     <div className="my-bookings__chart">
       <div className="my-bookings__chart-header">
-        <h3 className="my-bookings__chart-title">Ore folosite per mașină</h3>
+        <h3 className="my-bookings__chart-title">{t('Ore folosite per mașină')}</h3>
         {hasWashers && hasDryers && (
           <div className="my-bookings__chart-legend">
             <span className="my-bookings__chart-legend-item">
-              <span className="my-bookings__chart-dot my-bookings__chart-dot--washer" /> Spălat
+              <span className="my-bookings__chart-dot my-bookings__chart-dot--washer" /> {t('Spălat')}
             </span>
             <span className="my-bookings__chart-legend-item">
-              <span className="my-bookings__chart-dot my-bookings__chart-dot--dryer" /> Uscat
+              <span className="my-bookings__chart-dot my-bookings__chart-dot--dryer" /> {t('Uscat')}
             </span>
           </div>
         )}
@@ -132,7 +132,7 @@ const MyBookings = () => {
     setBusy(true);
     try {
       await deleteBooking(toCancel.id);
-      toast_success("Rezervarea a fost anulată.");
+      toast_success(t('Rezervarea a fost anulată.'));
       setToCancel(null);
     } catch (err) {
       toast_error(userMessage(err));
@@ -141,7 +141,7 @@ const MyBookings = () => {
     setBusy(false);
   };
 
-  if (loading) return <Loading />;
+  if (loading) return <MyBookingsSkeleton tab={tab} onTabChange={setTab} />;
 
   const sorted = [...bookings].sort((a, b) => b.start - a.start);
 
@@ -167,7 +167,7 @@ const MyBookings = () => {
   const rows = [...ids]
     .map((id) => ({
       id,
-      name: machines[id]?.name ?? "Mașină ștearsă",
+      name: machines[id]?.name ?? t("Mașină ștearsă"),
       type: machines[id]?.type ?? null,
       minutes: minutesById[id] || 0,
     }))
@@ -184,12 +184,12 @@ const MyBookings = () => {
     const minutesToStart = differenceInMinutes(b.start, now);
 
     let status = null;
-    if (isCancelled) status = { text: "Programare anulată", mod: "cancelled" };
-    else if (isPast) status = { text: "Finalizată", mod: "done" };
+    if (isCancelled) status = { text: t("Programare anulată"), mod: "cancelled" };
+    else if (isPast) status = { text: t("Finalizată"), mod: "done" };
     else if (inProgress) {
-      status = { text: <>În desfășurare · încă <TimeLeft end={b.end} /></>, mod: "active" };
+      status = { text: <>{t('În desfășurare · încă')} <TimeLeft end={b.end} /></>, mod: "active" };
     } else if (minutesToStart < 24 * 60) {
-      status = { text: `Începe în ${formatDuration(Math.max(minutesToStart, 1))}`, mod: "soon" };
+      status = { text: t('Începe în {duration}', { duration: formatDuration(Math.max(minutesToStart, 1)) }), mod: "soon" };
     }
 
     let cardMod = "";
@@ -203,7 +203,7 @@ const MyBookings = () => {
             <MachineIcon type={machine?.type} size={26} />
           </div>
           <div className="my-bookings__card-info">
-            <h3 className="my-bookings__card-name">{machine?.name ?? "Mașină ștearsă"}</h3>
+            <h3 className="my-bookings__card-name">{machine?.name ?? t("Mașină ștearsă")}</h3>
             <p className="my-bookings__card-time">
               <span className="my-bookings__card-hours">
                 {format(b.start, "HH:mm")} - {format(b.end, "HH:mm")}
@@ -221,18 +221,19 @@ const MyBookings = () => {
 
         {isCancelled && (
           <div className="my-bookings__card-reason">
-            <span className="my-bookings__card-reason-label">Motiv anulare:</span>{" "}
+            <span className="my-bookings__card-reason-label">{t('Motiv anulare:')}</span>{" "}
             <span className="my-bookings__card-reason-text">{b.cancelReason || "Nespecificat"}</span>
           </div>
         )}
 
-        {!isCancelled && b.start > now && (
+        {/* Se poate anula și o rezervare în desfășurare: mașina devine liberă imediat pentru ceilalți. */}
+        {!isCancelled && b.end > now && (
           <button
             type="button"
             onClick={() => setToCancel(b)}
             className="my-bookings__card-btn my-bookings__card-btn--cancel"
           >
-            Anulează rezervarea
+            {inProgress ? t("Oprește și eliberează mașina") : t("Anulează rezervarea")}
           </button>
         )}
       </li>
@@ -243,17 +244,17 @@ const MyBookings = () => {
     <div className="my-bookings__empty">
       <p className="my-bookings__empty-text">{text}</p>
       <button type="button" onClick={() => navigate("/")} className="my-bookings__empty-btn">
-        Rezervă o mașină
+        {t('Rezervă o mașină')}
       </button>
     </div>
   );
 
   return (
     <div className="my-bookings">
-      <h2 className="my-bookings__title">Rezervările mele</h2>
+      <h2 className="my-bookings__title">{t('Rezervările mele')}</h2>
 
       <SegmentedTabs
-        label="Rezervări și statistici"
+        label={t('Rezervări și statistici')}
         value={tab}
         onChange={setTab}
         options={[
@@ -264,12 +265,12 @@ const MyBookings = () => {
 
       {tab === "upcoming" &&
         (groups.length === 0
-          ? emptyState("Nu ai nicio rezervare înregistrată.")
+          ? emptyState(t("Nu ai nicio rezervare înregistrată."))
           : groups.map((group) => (
               <section key={group.date.toDateString()}>
                 <h3 className="my-bookings__day-heading">
                   {dayLabel(group.date, now)}
-                  <span className="my-bookings__day-date"> · {format(group.date, "dd MMM", { locale: ro })}</span>
+                  <span className="my-bookings__day-date"> · {format(group.date, "dd MMM", { locale: dateLocale() })}</span>
                 </h3>
                 <ul className="my-bookings__list">{group.items.map(renderCard)}</ul>
               </section>
@@ -277,17 +278,17 @@ const MyBookings = () => {
 
       {tab === "stats" &&
         (totalMinutes === 0 ? (
-          emptyState("Statisticile apar după prima ta utilizare a unei mașini.")
+          emptyState(t("Statisticile apar după prima ta utilizare a unei mașini."))
         ) : (
           <>
             <div className="my-bookings__stats-grid">
-              <StatTile label="Timp total folosit" value={formatDuration(totalMinutes)} />
-              <StatTile label="Rezervări folosite" value={sessions} />
+              <StatTile label={t('Timp total folosit')} value={formatDuration(totalMinutes)} />
+              <StatTile label={t('Rezervări folosite')} value={sessions} />
             </div>
             <UsageChart rows={rows} />
             {top && (
               <p className="my-bookings__top-machine">
-                Cea mai folosită: <span className="my-bookings__top-machine-name">{top.name}</span>
+                {t('Cea mai folosită:')} <span className="my-bookings__top-machine-name">{top.name}</span>
               </p>
             )}
           </>
@@ -295,17 +296,21 @@ const MyBookings = () => {
 
       {toCancel && (
         <ConfirmDialog
-          title="Anulezi rezervarea?"
-          text="Intervalul devine liber pentru ceilalți."
-          confirmLabel="Da, anulează"
-          cancelLabel="Păstrează"
+          title={toCancel.start <= new Date() ? t("Oprești rezervarea în desfășurare?") : t("Anulezi rezervarea?")}
+          text={
+            toCancel.start <= new Date()
+              ? t("Rezervarea a început deja. Dacă o anulezi, mașina devine liberă imediat pentru ceilalți.")
+              : t("Intervalul devine liber pentru ceilalți.")
+          }
+          confirmLabel={t("Da, anulează")}
+          cancelLabel={t("Păstrează")}
           danger
           busy={busy}
           onConfirm={handleCancel}
           onClose={() => setToCancel(null)}
         >
-          {machines[toCancel.machineId]?.name ?? "Mașină ștearsă"} ·{" "}
-          {format(toCancel.start, "dd MMM", { locale: ro })}, {format(toCancel.start, "HH:mm")} -{" "}
+          {machines[toCancel.machineId]?.name ?? t("Mașină ștearsă")} ·{" "}
+          {format(toCancel.start, "dd MMM", { locale: dateLocale() })}, {format(toCancel.start, "HH:mm")} -{" "}
           {format(toCancel.end, "HH:mm")}
         </ConfirmDialog>
       )}

@@ -25,7 +25,10 @@ export const toSettings = (camin) => {
     closeMinutes,
     maxSlots: camin.intervaleMax || DEFAULT_SETTINGS.maxSlots,
     maxWasherSlotsPerDay: totalSlots,
-    maxDryerSlotsPerDay: totalSlots,
+    maxDryerSlotsPerDay: Math.max(
+      1,
+      Math.min(camin.dryerMaxInt > 0 ? camin.dryerMaxInt : DEFAULT_SETTINGS.maxDryerSlotsPerDay, totalSlots)
+    ),
     blockPastSlots: true,
     maxAdvanceDays: camin.nrMaxZile || DEFAULT_SETTINGS.maxAdvanceDays,
     dryerStyle: toDryerStyle(camin.dryerStyle ?? camin.dryerSyle),
@@ -64,6 +67,7 @@ export const settingsApi = {
       };
     }
     if (settings.maxSlots !== undefined) changes.intervaleMax = settings.maxSlots;
+    if (settings.maxDryerSlotsPerDay !== undefined) changes.dryerMaxInt = settings.maxDryerSlotsPerDay;
     if (settings.maxAdvanceDays !== undefined) changes.nrMaxZile = settings.maxAdvanceDays;
     return caminApi.update(changes);
   },

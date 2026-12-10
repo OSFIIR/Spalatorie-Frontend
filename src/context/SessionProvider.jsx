@@ -11,7 +11,7 @@
  * - `status`: `'loading'` (încă întrebăm serverul), `'ready'` sau `'error'` (serverul nu răspunde);
  * - `user`: userul logat sau `null`;
  * - informații derivate: `isAdmin`, `isApproved`, `activeCamin` etc.;
- * - acțiuni: `login`, `logout`, `register`, `updateProfile`, `changeCamin`, `exitActing`.
+ * - acțiuni: `login`, `logout`, `register`, `updateProfile`, `updateEmailing`, `changeCamin`, `exitActing`.
  *
  * FLUXUL LA PORNIRE
  * 1. Aplicația pornește cu `status: 'loading'`.
@@ -21,12 +21,13 @@
  *
  * Starea propriu-zisă stă în `sessionStore.js`; aici doar o legăm de React.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { onUnauthorized } from '@/utils/Axios_config';
 import { logError } from '@/utils/logger';
 import { activeCaminFor, isSuperAdmin, sessionStore } from './sessionStore';
 import { authApi } from '@/api/authApi';
 import { isAdminRole, toUser } from '@/models/userModel';
+import { t } from '@/i18n/i18n';
 
 /** Contextul React. E gol până îl umple `SessionProvider`. */
 const SessionContext = createContext(null);
@@ -52,83 +53,59 @@ const loadSession = async () => {
     commitUser(await authApi.me());
   } catch (error) {
     logError('session:me', error);
-    sessionStore.setError('Nu s-a putut contacta serverul. Verifică conexiunea.');
+    sessionStore.setError(t('Nu s-a putut contacta serverul. Verifică conexiunea.'));
   }
 };
 
+/** Emailul userului logat, citit direct din store (acțiunile de mai jos au nevoie de el). */
+const currentEmail = () => sessionStore.getSnapshot().user?.email;
+
 /**
- * Componenta care pune sesiunea în Context. Se pune o singură dată, în `App.jsx`, în jurul rutelor.
+ * Acțiunile sesiunii (login, logout, profil...).
  *
- * `useSyncExternalStore` e hook-ul oficial React pentru a citi date dintr-un store din afara React:
- * îi dăm funcția de abonare și funcția de citire, iar React redesenează când store-ul anunță o schimbare.
- *
- * `useCallback` păstrează aceeași funcție între randări. Fără el, la fiecare randare `login` ar fi
- * o funcție nouă, iar componentele care o primesc s-ar redesena degeaba.
- *
- * @param {{ children: import('react').ReactNode }} props
+ * DE CE STAU ÎN AFARA COMPONENTEI?
+ * Nu folosesc nimic din interiorul componentei: lucrează doar cu `sessionStore` și cu serverul. Definite aici,
+ * sunt create o singură dată, la încărcarea fișierului, deci rămân aceleași funcții la fiecare randare.
+ * Așa nu mai avem nevoie de `useCallback` pentru fiecare și nici de o listă lungă de dependențe
+ * (o dependență uitată acolo e o greșeală ușor de făcut și greu de găsit).
  */
-export function SessionProvider({ children }) {
-  const { status, user, error, actingCamin, notice } = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot);
-
-  useEffect(() => {
-    loadSession();
-  }, []);
-
-  useEffect(() => onUnauthorized(() => {
-    if (sessionStore.getSnapshot().user) loadSession();
-  }), []);
+const actions = {
+  /** Ascunde mesajul de pe pagina de login (ex. „Contul tău a fost șters”). */
+  clearNotice: sessionStore.clearNotice,
 
   /** Reîncearcă `/auth/me` după o eroare de rețea. */
-  const retry = useCallback(() => {
+  retry() {
     sessionStore.setLoading();
     return loadSession();
-  }, []);
+  },
 
   /** Login cu email și parolă. Serverul setează cookie-ul, noi salvăm userul. */
-  const login = useCallback(async (email, password) => commitUser(await authApi.login(email, password)), []);
+  async login(email, password) {
+    return commitUser(await authApi.login(email, password));
+  },
 
   /** Creează cont și loghează imediat userul (contul pornește neaprobat). */
-  const register = useCallback(async (data) => commitUser(await authApi.register(data)), []);
+  async register(data) {
+    return commitUser(await authApi.register(data));
+  },
 
   /** Modifică numele, telefonul sau camera userului logat. */
-  const updateProfile = useCallback(
-    async (changes) => commitUser(await authApi.updateProfile(sessionStore.getSnapshot().user?.email, changes)),
-    []
-  );
+  async updateProfile(changes) {
+    return commitUser(await authApi.updateProfile(currentEmail(), changes));
+  },
+
+  /** Pornește sau oprește primirea emailurilor (știri, anunțuri) pentru userul logat. */
+  async updateEmailing(emailing) {
+    return commitUser(await authApi.updateEmailing(currentEmail(), emailing));
+  },
 
   /** Mută userul logat în alt cămin (contul redevine neaprobat). */
-  const changeCamin = useCallback(
-    async (data) => commitUser(await authApi.changeCamin(sessionStore.getSnapshot().user?.email, data)),
-    []
-  );
-
-  /** Aplică userul trimis de server pe coada live `/user/queue/me` (ex. tocmai a fost aprobat). */
-  const applyServerUser = useCallback((raw) => {
-    const next = toUser(raw);
-    if (next) commitUser(next);
-  }, []);
-
-  /**
-   * Contul a fost șters de un admin cât timp userul era online (mesaj live).
-   * Cookie-ul nu mai e bun la nimic, dar cerem totuși logout ca serverul să-l șteargă din browser.
-   */
-  const handleAccountDeleted = useCallback(() => {
-    authApi.logout().catch(() => {});
-    sessionStore.endWithNotice('Contul tău a fost șters de un administrator.');
-  }, []);
-
-  /** Încheie sesiunea după ce userul și-a șters propriul cont. */
-  const handleSelfDeleted = useCallback(() => {
-    sessionStore.endWithNotice('Contul și datele asociate au fost șterse.');
-  }, []);
-
-  /** Super adminul iese din căminul ales și revine în căminul lui. */
-  const exitActing = useCallback(() => {
-    sessionStore.setActingCamin(null);
-  }, []);
+  async changeCamin(data) {
+    return commitUser(await authApi.changeCamin(currentEmail(), data));
+  },
 
   /** Logout: serverul invalidează cookie-ul; noi golim sesiunea chiar dacă serverul nu răspunde. */
-  const logout = useCallback(async () => {
+  async logout() {
     try {
       await authApi.logout();
     } catch (logoutError) {
@@ -137,38 +114,79 @@ export function SessionProvider({ children }) {
       sessionStore.setActingCamin(null);
       commitUser(null);
     }
-  }, []);
+  },
+
+  /** Aplică userul trimis de server pe coada live `/user/queue/me` (ex. tocmai a fost aprobat). */
+  applyServerUser(raw) {
+    const next = toUser(raw);
+    if (next) commitUser(next);
+  },
 
   /**
-   * Valoarea pusă în Context. `useMemo` o recalculează doar când se schimbă ceva din listă,
-   * ca toate componentele care folosesc `useSession` să nu se redeseneze la fiecare randare.
+   * Contul a fost șters de un admin cât timp userul era online (mesaj live).
+   * Cookie-ul nu mai e bun la nimic, dar cerem totuși logout ca serverul să-l șteargă din browser.
+   */
+  handleAccountDeleted() {
+    authApi.logout().catch(() => {});
+    sessionStore.endWithNotice(t('Contul tău a fost șters de un administrator.'));
+  },
+
+  /** Încheie sesiunea după ce userul și-a șters propriul cont. */
+  handleSelfDeleted() {
+    sessionStore.endWithNotice(t('Contul și datele asociate au fost șterse.'));
+  },
+
+  /** Super adminul iese din căminul ales și revine în căminul lui. */
+  exitActing() {
+    sessionStore.setActingCamin(null);
+  },
+};
+
+/**
+ * Componenta care pune sesiunea în Context. Se pune o singură dată, în `App.jsx`, în jurul rutelor.
+ *
+ * `useSyncExternalStore` e hook-ul oficial React pentru a citi date dintr-un store din afara React:
+ * îi dăm funcția de abonare și funcția de citire, iar React redesenează când store-ul anunță o schimbare.
+ *
+ * @param {{ children: import('react').ReactNode }} props
+ */
+export function SessionProvider({ children }) {
+  const state = useSyncExternalStore(sessionStore.subscribe, sessionStore.getSnapshot);
+
+  useEffect(() => {
+    loadSession();
+  }, []);
+
+  useEffect(
+    () =>
+      onUnauthorized(() => {
+        if (sessionStore.getSnapshot().user) loadSession();
+      }),
+    []
+  );
+
+  /**
+   * Valoarea pusă în Context: starea din store, acțiunile și câteva informații calculate din user.
+   * `useMemo` o recalculează doar când se schimbă starea, ca toate componentele care folosesc
+   * `useSession` să nu se redeseneze la fiecare randare. Acțiunile nu apar în dependențe pentru că
+   * nu se schimbă niciodată (vezi `actions` mai sus).
    */
   const value = useMemo(() => {
-    const activeCamin = activeCaminFor(user, actingCamin);
+    const { status, error, notice, user, actingCamin } = state;
     return {
       status,
       error,
       notice,
-      clearNotice: sessionStore.clearNotice,
       user,
-      activeCamin,
+      ...actions,
+      activeCamin: activeCaminFor(user, actingCamin),
       isAuthenticated: Boolean(user),
       isApproved: user?.enabled === true,
       isAdmin: isAdminRole(user),
       isSuperAdmin: isSuperAdmin(user),
       isActing: isSuperAdmin(user) && Boolean(actingCamin),
-      retry,
-      login,
-      register,
-      logout,
-      updateProfile,
-      changeCamin,
-      applyServerUser,
-      handleAccountDeleted,
-      handleSelfDeleted,
-      exitActing,
     };
-  }, [status, error, notice, user, actingCamin, retry, login, register, logout, updateProfile, changeCamin, applyServerUser, handleAccountDeleted, handleSelfDeleted, exitActing]);
+  }, [state]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
@@ -193,6 +211,7 @@ export function SessionProvider({ children }) {
  *   register: (data: object) => Promise<object>,
  *   logout: () => Promise<void>,
  *   updateProfile: (changes: object) => Promise<object>,
+ *   updateEmailing: (emailing: boolean) => Promise<object>,
  *   changeCamin: (data: { camin: string, room: string }) => Promise<object>,
  *   applyServerUser: (raw: object) => void,
  *   handleAccountDeleted: () => void,

@@ -2,11 +2,37 @@
 <html lang="ro">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Spălătorie</title>
+    <meta name="description" content="Programări la mașinile de spălat și uscătoarele din cămin, live, din telefon. O aplicație OSFIIR." />
+
+    <!-- Culoarea barei browserului pe telefon (se potrivește cu tema aleasă). -->
+    <meta name="theme-color" content="#3a60a6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0d13" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Iconițe: în tab, pe ecranul principal (Android prin manifest, iPhone prin apple-touch-icon). -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Spălătorie" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Previzualizarea linkului când e trimis pe WhatsApp, Facebook etc. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ro_RO" />
+    <meta property="og:site_name" content="Spălătorie OSFIIR" />
+    <meta property="og:title" content="Spălătorie OSFIIR" />
+    <meta property="og:description" content="Rezervi mașina de spălat sau uscătorul din cămin în câteva secunde și vezi live ce e liber." />
+    <meta property="og:image" content="/icons/icon-512.png" />
+
+    <!-- Aplicația e doar pentru studenții logați: nu o indexăm în motoarele de căutare. -->
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
   </head>
   <body>
+    <noscript>Aplicația are nevoie de JavaScript. Activează-l în setările browserului.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

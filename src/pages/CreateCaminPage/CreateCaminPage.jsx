@@ -14,7 +14,7 @@
  * FLUXUL
  * 1. „Continuă” validează doar câmpurile pasului curent. Dacă au erori, le afișează și rămâne pe loc.
  * 2. „Înapoi” sau click pe un pas deja parcurs (în `Stepper`) te întoarce fără validare.
- * 3. Pe ultimul pas, după rezumat, adminul bifează acceptarea regulamentului și îl semnează în DocuSeal.
+ * 3. Pe ultimul pas, după rezumat, adminul bifează acceptarea și citește termenii în fereastra pop-up.
  * 4. „Creează căminul” validează tot. Dacă există o eroare într-un pas anterior, te duce la el.
  * 5. La succes, contul adminului e creat și logat automat, apoi ajunge în aplicație.
  */
@@ -37,6 +37,7 @@ import RoomsStep from './steps/RoomsStep';
 import DocumentsStep from './steps/DocumentsStep';
 import ReviewStep from './steps/ReviewStep';
 import './CreateCaminPage.scss';
+import { t } from '@/i18n/i18n';
 
 /** Componenta fiecărui pas, în aceeași ordine ca `STEPS`. */
 const STEP_COMPONENTS = [AdminStep, CaminStep, EmailStep, RoomsStep, DocumentsStep];
@@ -51,7 +52,6 @@ export default function CreateCaminPage() {
   const [values, setValues] = useState(INITIAL);
   const [step, setStep] = useState(0);
   const [touchedSteps, setTouchedSteps] = useState(() => new Set());
-  const [signed, setSigned] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const errors = validate(values);
@@ -89,7 +89,7 @@ export default function CreateCaminPage() {
    */
   const goTo = (index) => {
     setStep(index);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   /** „Continuă”: trece mai departe doar dacă pasul curent nu are erori. */
@@ -132,17 +132,17 @@ export default function CreateCaminPage() {
   return (
     <AuthLayout
       wide
-      subtitle="Înregistrează un cămin nou"
-      footer={<>Căminul are deja cont? <Link to="/login">Intră în cont</Link></>}
+      subtitle={t('Înregistrează un cămin nou')}
+      footer={<>{t('Căminul are deja cont?')} <Link to="/login">{t('Intră în cont')}</Link></>}
     >
       <form className="auth-page__card create-camin" onSubmit={handleSubmit} noValidate>
         <Stepper steps={STEPS} current={step} onSelect={goTo} />
 
-        <h2 className="create-camin__title">{STEPS[step].title}</h2>
+        <h2 className="create-camin__title">{t(STEPS[step].title)}</h2>
 
         <div key={step} className="create-camin__body">
           {isLast ? (
-            <ReviewStep form={form} onEditStep={goTo} signed={signed} onSignedChange={setSigned} />
+            <ReviewStep form={form} onEditStep={goTo} />
           ) : (
             <StepComponent form={form} />
           )}
@@ -151,7 +151,7 @@ export default function CreateCaminPage() {
         <div className="create-camin__nav">
           {step > 0 && (
             <button type="button" className="auth-page__secondary create-camin__back" onClick={() => goTo(step - 1)} disabled={submitting}>
-              <FiArrowLeft size={16} aria-hidden="true" /> Înapoi
+              <FiArrowLeft size={16} aria-hidden="true" /> {t('Înapoi')}
             </button>
           )}
           <button
@@ -160,8 +160,8 @@ export default function CreateCaminPage() {
             disabled={submitting || (isLast && !values.accepted)}
           >
             {isLast
-              ? (submitting ? 'Se creează...' : 'Creează căminul')
-              : <>Continuă <FiArrowRight size={16} aria-hidden="true" /></>}
+              ? (submitting ? t('Se creează...') : t('Creează căminul'))
+              : <>{t('Continuă')} <FiArrowRight size={16} aria-hidden="true" /></>}
           </button>
         </div>
       </form>

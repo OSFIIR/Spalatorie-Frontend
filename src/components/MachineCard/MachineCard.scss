@@ -110,6 +110,18 @@
       background-color: var(--btn-active);
     }
 
+    /* „Oprește uscătorul”: roșu, ca să se vadă că anulează rezervarea în desfășurare. */
+    &--stop {
+      background-color: var(--cal-busy-bg);
+      color: var(--cal-busy-text);
+      box-shadow: inset 0 0 0 1.5px var(--cal-busy-edge);
+
+      @include hover(':not(:disabled)') {
+        background-color: var(--cal-busy-edge);
+        color: #ffffff;
+      }
+    }
+
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
@@ -119,10 +131,23 @@
 }
 
 // textul mic de sub buton la uscătoarele „primul venit, primul servit” (de ce nu se poate porni acum, sau regula)
+// Explicația și butonul stau lipite, împreună, jos în card: explicația ia spațiul liber de deasupra
+// (`margin-top: auto`), iar butonul de după ea nu mai are nevoie de al lui. Butonul ajunge astfel
+// mereu pe ultimul rând al cardului, la aceeași înălțime ca butoanele vecinilor.
 .machine-card__hint {
-  margin: 0.6rem 0 0;
+  margin: auto 0 0.75rem;
   font-size: 0.75rem;
   line-height: 1.1rem;
   color: var(--card-muted);
   text-align: center;
+}
+
+// Butonul gri din `MachineCardSkeleton` stă jos în card, ca butonul real (`margin-top: auto`).
+.machine-card__btn-skeleton {
+  margin-top: auto;
+}
+
+.machine-card__hint + .machine-card__btn,
+.machine-card__hint + .machine-card__btn-skeleton {
+  margin-top: 0;
 }

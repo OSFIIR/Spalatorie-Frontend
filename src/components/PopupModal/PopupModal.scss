@@ -47,5 +47,7 @@
     font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
+    display: grid;
+    place-items: center;
   }
 }

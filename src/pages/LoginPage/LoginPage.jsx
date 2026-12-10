@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSession } from "@/context/SessionProvider";
+import { safeRedirect } from "@/routes/paths";
 import { userMessage } from "@/api/errors";
 import { toast_error, toast_warn } from "@/utils/Toasts";
 import { EMAIL_RE } from "@/models/profileModel";
 import AuthLayout from "@/components/AuthLayout/AuthLayout";
 import FormField from "@/components/FormField/FormField";
+import { t } from '@/i18n/i18n';
 
 const LoginPage = () => {
   const { login, notice, clearNotice } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,18 +29,19 @@ const LoginPage = () => {
     e.preventDefault();
 
     if (!EMAIL_RE.test(email.trim())) {
-      toast_error("Adresa de email nu este validă.");
+      toast_error(t('Adresa de email nu este validă.'));
       return;
     }
     if (!password) {
-      toast_error("Introdu parola.");
+      toast_error(t('Introdu parola.'));
       return;
     }
 
     setLoading(true);
     try {
       await login(email, password);
-      navigate("/", { replace: true });
+      // Înapoi pe pagina pe care voia s-o deschidă înainte de login (vezi `routes/guards.jsx`).
+      navigate(safeRedirect(location.state?.from), { replace: true });
     } catch (err) {
       toast_error(userMessage(err));
       setLoading(false);
@@ -46,18 +50,18 @@ const LoginPage = () => {
 
   return (
     <AuthLayout
-      subtitle="Intră în cont"
+      subtitle={t('Intră în cont')}
       footer={
         <>
-          Nu ai cont? <Link to="/inregistrare">Creează unul</Link>
+          {t('Nu ai cont?')} <Link to="/inregistrare">{t('Creează unul')}</Link>
           <br />
-          Administrezi un cămin nou? <Link to="/camin-nou">Înregistrează-l</Link>
+          {t('Administrezi un cămin nou?')} <Link to="/camin-nou">{t('Înregistrează-l')}</Link>
         </>
       }
     >
       <form className="auth-page__card" onSubmit={handleSubmit} noValidate>
         <FormField
-          label="Email"
+          label={t('Email')}
           type="email"
           autoComplete="email"
           value={email}
@@ -65,7 +69,7 @@ const LoginPage = () => {
           disabled={loading}
         />
         <FormField
-          label="Parolă"
+          label={t('Parolă')}
           type="password"
           autoComplete="current-password"
           value={password}
@@ -74,11 +78,11 @@ const LoginPage = () => {
         />
 
         <Link to="/password/forgot" className="auth-page__forgot">
-          Ai uitat parola?
+          {t('Ai uitat parola?')}
         </Link>
 
         <button type="submit" className="auth-page__submit" disabled={loading}>
-          {loading ? "Se încarcă..." : "Intră în cont"}
+          {loading ? t("Se încarcă...") : t("Intră în cont")}
         </button>
       </form>
     </AuthLayout>

@@ -10,6 +10,7 @@
 import { useId, useState } from 'react';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import './FormField.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * @param {object} props
@@ -37,7 +38,7 @@ const FormField = ({ label, error, hint, type = 'text', ...inputProps }) => {
   return (
     <div className="form-field">
       <label htmlFor={id} className="form-field__label">
-        {label}
+        {typeof label === 'string' ? t(label) : label}
       </label>
       {type === 'password' ? (
         <div className="form-field__control">
@@ -45,7 +46,7 @@ const FormField = ({ label, error, hint, type = 'text', ...inputProps }) => {
           <button
             type="button"
             className="form-field__password-toggle"
-            aria-label={passwordVisible ? 'Ascunde parola' : 'Afișează parola'}
+            aria-label={passwordVisible ? 'Ascunde parola' : t('Afișează parola')}
             aria-pressed={passwordVisible}
             onClick={() => setPasswordVisible((visible) => !visible)}
             disabled={inputProps.disabled}

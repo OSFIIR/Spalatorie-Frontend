@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import Logo from '@/components/Logo/Logo';
 import { useCaminDocuments } from '@/hooks/useCaminDocuments';
+import { openCookieSettings } from '@/analytics/consent';
 import './Footer.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * Subsolul aplicației pentru paginile principale, cu linkuri rapide și documentele căminului.
@@ -19,40 +21,47 @@ const Footer = ({ isAdmin }) => {
         <div className="app-footer__card">
           <div className="app-footer__top">
             <div className="app-footer__brand-col">
-              <Link to="/" className="app-footer__brand">
+              <Link to="/" className="app-footer__brand" aria-label={t('OSFIIR, pagina principală')}>
                 <Logo className="app-footer__logo" />
-                <span className="app-footer__brand-name">Spălătorie</span>
               </Link>
               <p className="app-footer__desc">
-                Platformă digitală pentru programarea și gestionarea mașinilor de spălat și a
-                uscătoarelor din cămin, dezvoltată în cadrul Organizației Studenților din
-                Facultatea de Inginerie Industrială și Robotică.
+                {t('Platformă digitală pentru programarea și gestionarea mașinilor de spălat și a uscătoarelor din cămin, dezvoltată în cadrul Organizației Studenților din Facultatea de Inginerie Industrială și Robotică.')}
               </p>
             </div>
 
             <div className="app-footer__cols">
               <div className="app-footer__col">
-                <h3 className="app-footer__col-title">Navigare</h3>
+                <h3 className="app-footer__col-title">{t('Navigare')}</h3>
                 <ul className="app-footer__list">
                   <li>
                     <Link to="/" className="app-footer__link">
-                      Mașini &amp; Uscătoare
+                      {t('Mașini & Uscătoare')}
                     </Link>
                   </li>
                   <li>
                     <Link to="/rezervari" className="app-footer__link">
-                      Rezervările mele
+                      {t('Rezervările mele')}
                     </Link>
                   </li>
                   <li>
                     <Link to="/profil" className="app-footer__link">
-                      Profilul meu
+                      {t('Profilul meu')}
                     </Link>
+                  </li>
+                  <li>
+                    <Link to="/termeni" className="app-footer__link">
+                      {t('Termeni și condiții')}
+                    </Link>
+                  </li>
+                  <li>
+                    <button type="button" className="app-footer__link app-footer__link-btn" onClick={openCookieSettings}>
+                      {t('Setări cookie')}
+                    </button>
                   </li>
                   {isAdmin && (
                     <li>
                       <Link to="/admin" className="app-footer__link">
-                        Panou Administrator
+                        {t('Panou Administrator')}
                       </Link>
                     </li>
                   )}
@@ -60,10 +69,10 @@ const Footer = ({ isAdmin }) => {
               </div>
 
               <div className="app-footer__col">
-                <h3 className="app-footer__col-title">Ghiduri &amp; Regulamente</h3>
+                <h3 className="app-footer__col-title">{t('Ghiduri & Regulamente')}</h3>
                 <ul className="app-footer__list">
                   {documents.length === 0 ? (
-                    <li className="app-footer__empty">Fără documente încărcate.</li>
+                    <li className="app-footer__empty">{t('Fără documente încărcate.')}</li>
                   ) : (
                     documents.slice(0, 4).map((item) => (
                       <li key={item.id}>
@@ -85,17 +94,17 @@ const Footer = ({ isAdmin }) => {
 
           <div className="app-footer__bottom">
             <p className="app-footer__copy">
-              © {year} OSFIIR. Toate drepturile rezervate.
+              © OSFIIR {year}. All rights reserved.
             </p>
             <p className="app-footer__made-by">
-              Realizat de <strong>Drăguțu Matei</strong> &amp; <strong>Păvăloiu Robert</strong>
+              {t('Realizat de')} <strong>Drăguțu Matei</strong> &amp; <strong>Păvăloiu Robert</strong>
             </p>
           </div>
         </div>
 
         {/* Textul gigant OSFIIR estompat în partea de jos */}
         <div className="app-footer__watermark" aria-hidden="true">
-          OSFIIR
+          {t('OSFIIR')}
         </div>
       </div>
     </footer>

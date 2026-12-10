@@ -41,6 +41,7 @@ const splitName = (full) => {
  * @property {string} camin Căminul userului (nu neapărat cel activ, vezi super admin).
  * @property {'USER' | 'ADMIN' | 'SUPER_ADMIN'} role
  * @property {boolean} enabled `false` = cont încă neaprobat de admin.
+ * @property {boolean} emailing Dacă userul a acceptat să primească emailuri (știri, anunțuri).
  */
 
 /**
@@ -65,6 +66,8 @@ export function toUser(raw) {
     camin: String(raw.camin ?? ''),
     role,
     enabled: raw.enabled === true,
+    // Doar un `true` explicit de la server înseamnă acord. Lipsa câmpului nu e acord (GDPR).
+    emailing: raw.emailing === true,
   });
 }
 

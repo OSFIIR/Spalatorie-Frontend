@@ -58,6 +58,69 @@
     }
   }
 
+  &__dash {
+    align-self: flex-end;
+    padding-bottom: 0.7rem;
+    color: var(--card-muted);
+    font-weight: 700;
+  }
+
+  &__room-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.85rem;
+    background: var(--card-inner-bg);
+  }
+
+  &__rooms-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+
+    .form-field__label {
+      margin: 0;
+    }
+  }
+
+  &__rooms-count {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--card-muted);
+  }
+
+  &__rooms-empty {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--card-muted);
+  }
+
+  &__room-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    max-height: 12rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__room {
+    min-width: 2.6rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--card-bg);
+    border: 1px solid var(--cal-row-border);
+    color: var(--card-title);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
   &__remove,
   &__add {
     border-radius: 0.75rem;
@@ -81,7 +144,16 @@
     line-height: 1;
   }
 
+  &__remove {
+    display: grid;
+    place-items: center;
+  }
+
   &__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     padding: 0.7rem 1rem;
   }
 

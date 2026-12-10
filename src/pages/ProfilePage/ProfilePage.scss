@@ -55,6 +55,18 @@
     color: var(--card-title);
   }
 
+  // Textul în stânga și comutatorul în dreapta, pe același rând (cardul „Emailuri”).
+  &__switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    .profile-page__card-desc {
+      margin: 0;
+    }
+  }
+
   &__card-desc {
     margin: 0;
     font-size: 0.875rem;

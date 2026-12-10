@@ -38,6 +38,8 @@ import {
 import { CAMINE, DEFAULT_CAMIN } from '@/config/env';
 import AuthLayout from '@/components/AuthLayout/AuthLayout';
 import FormField from '@/components/FormField/FormField';
+import TermsDialog from '@/components/TermsDialog/TermsDialog';
+import { t } from '@/i18n/i18n';
 
 /**
  * @returns {import('react').JSX.Element}
@@ -52,10 +54,24 @@ const RegisterPage = () => {
     password: '',
     passwordConfirm: '',
     accepted: false,
+    // Bifa pentru noutățile OSFIIR pornește BIFATĂ: cine nu le vrea o debifează singur înainte
+    // de a crea contul (sau oricând mai târziu, din profil).
+    emailing: true,
   });
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [camine, setCamine] = useState(null);
+  /** Fereastra cu termenii e deschisă (după ce userul a bifat „Accept termenii”). */
+  const [termsOpen, setTermsOpen] = useState(false);
+
+  /**
+   * Bifa de acceptare: debifarea merge direct; bifarea deschide întâi termenii, iar bifa se pune doar
+   * dacă userul apasă „Accept termenii” în fereastră.
+   */
+  const handleAcceptChange = (e) => {
+    if (e.target.checked) setTermsOpen(true);
+    else setValues((v) => ({ ...v, accepted: false }));
+  };
 
   useEffect(() => {
     caminApi
@@ -81,8 +97,8 @@ const RegisterPage = () => {
   const errors = {
     ...validateProfile(values),
     ...validatePassword(values.password, values.passwordConfirm),
-    ...(camineList.includes(values.camin) ? {} : { camin: 'Alege căminul.' }),
-    ...(values.accepted ? {} : { accepted: 'Trebuie să accepți regulamentul.' }),
+    ...(camineList.includes(values.camin) ? {} : { camin: t('Alege căminul.') }),
+    ...(values.accepted ? {} : { accepted: t('Trebuie să accepți termenii și condițiile.') }),
   };
   const visibleErrors = showErrors ? errors : {};
 
@@ -115,6 +131,7 @@ const RegisterPage = () => {
         ...cleanProfile(values),
         camin: values.camin,
         accepted: values.accepted,
+        emailing: values.emailing,
         password: values.password,
       });
       navigate('/', { replace: true });
@@ -126,8 +143,8 @@ const RegisterPage = () => {
 
   return (
     <AuthLayout
-      subtitle="Creează un cont"
-      footer={<>Ai deja cont? <Link to="/login">Intră în cont</Link></>}
+      subtitle={t('Creează un cont')}
+      footer={<>{t('Ai deja cont?')} <Link to="/login">{t('Intră în cont')}</Link></>}
     >
       <form className="auth-page__card" onSubmit={handleSubmit} noValidate>
         {PROFILE_FIELDS.map((field) => (
@@ -145,7 +162,7 @@ const RegisterPage = () => {
         ))}
 
         <div className="form-field">
-          <label htmlFor="register-camin" className="form-field__label">Cămin</label>
+          <label htmlFor="register-camin" className="form-field__label">{t('Cămin')}</label>
           <select
             id="register-camin"
             className={`form-field__input ${visibleErrors.camin ? 'form-field__input--invalid' : ''}`}
@@ -154,14 +171,14 @@ const RegisterPage = () => {
             disabled={submitting || camineLoading || camineList.length === 0}
           >
             <option value="">
-              {camineLoading ? 'Se încarcă căminele...' : 'Alege căminul'}
+              {camineLoading ? t('Se încarcă căminele...') : t('Alege căminul')}
             </option>
             {camineList.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
           {!camineLoading && camineList.length === 0 && (
-            <p className="form-field__hint">Niciun cămin nu este încă înregistrat în aplicație.</p>
+            <p className="form-field__hint">{t('Niciun cămin nu este încă înregistrat în aplicație.')}</p>
           )}
           {visibleErrors.camin && camineList.length > 0 && (
             <p className="form-field__error">{visibleErrors.camin}</p>
@@ -169,17 +186,17 @@ const RegisterPage = () => {
         </div>
 
         <FormField
-          label="Parolă"
+          label={t('Parolă')}
           type="password"
           autoComplete="new-password"
           value={values.password}
           onChange={handleChange('password')}
           disabled={submitting}
           error={visibleErrors.password}
-          hint={`Între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`}
+          hint={t('Între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })}
         />
         <FormField
-          label="Confirmă parola"
+          label={t('Confirmă parola')}
           type="password"
           autoComplete="new-password"
           value={values.passwordConfirm}
@@ -192,17 +209,44 @@ const RegisterPage = () => {
           <input
             type="checkbox"
             checked={values.accepted}
-            onChange={handleChange('accepted')}
+            onChange={handleAcceptChange}
             disabled={submitting}
           />
           <span>
-            Am citit și accept regulamentul spălătoriei.
+            {t('Am citit și accept')}{' '}
+            <button type="button" className="auth-page__inline-link" onClick={() => setTermsOpen(true)}>
+              {t('termenii și condițiile')}
+            </button>{' '}
+            {t('și regulamentul spălătoriei.')}
           </span>
         </label>
         {visibleErrors.accepted && <p className="form-field__error">{visibleErrors.accepted}</p>}
+        {/* Bifă OPȚIONALĂ, separată de termeni, pornită implicit: contul se creează și dacă userul
+            o debifează. Nu o legăm de termeni, ca renunțarea la noutăți să nu blocheze înregistrarea. */}
+        <label className="auth-page__check">
+          <input
+            type="checkbox"
+            checked={values.emailing}
+            onChange={handleChange('emailing')}
+            disabled={submitting}
+          />
+          <span>
+            {t('Vreau să primesc emailuri cu noutăți de la OSFIIR. Poți renunța oricând din profil.')}
+          </span>
+        </label>
+
+        {termsOpen && (
+          <TermsDialog
+            onAccept={() => {
+              setValues((v) => ({ ...v, accepted: true }));
+              setTermsOpen(false);
+            }}
+            onClose={() => setTermsOpen(false)}
+          />
+        )}
 
         <button type="submit" className="auth-page__submit" disabled={submitting}>
-          {submitting ? 'Se încarcă...' : 'Creează contul'}
+          {submitting ? t('Se încarcă...') : t('Creează contul')}
         </button>
       </form>
     </AuthLayout>
