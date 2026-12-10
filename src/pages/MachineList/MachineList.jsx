@@ -7,16 +7,22 @@
  * USCĂTOARELE
  * Dacă adminul a ales „primul venit, primul servit” (`dryerStyle === 'FIRST_COME'` din setări), cardurile
  * uscătoarelor nu mai duc la orar: au butonul „Pornește acum” (vezi `MachineCard`). Mașinile de spălat rămân la fel.
+ *
+ * Tot atunci citim și hold-urile (vezi `hooks/useHolds.js`): când alt student are deschisă fereastra
+ * „Pornește acum” la un uscător, cardul acelui uscător se blochează pentru ceilalți, live.
+ * Le cerem o singură dată aici, nu în fiecare card, ca să nu facem câte o cerere pentru fiecare uscător.
  */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import MachineCard from '@/components/MachineCard/MachineCard';
-import Loading from '@/components/Loading/Loading';
+import MachineListSkeleton from './MachineListSkeleton';
 import { useMachines } from '@/hooks/useMachines';
 import { useSettings } from '@/hooks/useSettings';
+import { useHolds } from '@/hooks/useHolds';
 import { DRYER_STYLES } from '@/models/settingsModel';
 import './MachineList.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * Slider orizontal cu indicator de poziție (cercuri, ca la Instagram).
@@ -30,9 +36,11 @@ import './MachineList.scss';
  * @param {Array<{ id: string }>} props.items Mașinile de afișat.
  * @param {(machine: object) => void} props.onSelectMachine
  * @param {boolean} [props.firstCome] Cardurile sunt uscătoare în modul „primul venit, primul servit”.
- * @param {{ openMinutes: number, closeMinutes: number }} [props.settings] Programul căminului (pentru „Pornește acum”).
+ * @param {{ openMinutes: number, closeMinutes: number, maxDryerSlotsPerDay: number }} [props.settings] Programul
+ *   căminului și limita zilnică la uscătoare (pentru „Pornește acum”).
+ * @param {Array<object>} [props.holds] Hold-urile tuturor din cămin (vezi `hooks/useHolds.js`).
  */
-const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = null }) => {
+const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = null, holds = [] }) => {
   const containerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -104,7 +112,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
             type="button"
             onClick={() => goTo(activeIndex - 1)}
             disabled={!canPrev}
-            aria-label="Mașina anterioară"
+            aria-label={t('Mașina anterioară')}
             className="machine-list__arrow machine-list__arrow--prev"
           >
             <FiChevronLeft size={22} aria-hidden="true" />
@@ -123,6 +131,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
                 onSelect={() => onSelectMachine(machine)}
                 firstCome={firstCome}
                 settings={settings}
+                holds={holds}
               />
             </div>
           ))}
@@ -133,7 +142,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
             type="button"
             onClick={() => goTo(activeIndex + 1)}
             disabled={!canNext}
-            aria-label="Mașina următoare"
+            aria-label={t('Mașina următoare')}
             className="machine-list__arrow machine-list__arrow--next"
           >
             <FiChevronRight size={22} aria-hidden="true" />
@@ -145,7 +154,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
         <div
           className="machine-list__dots"
           role="tablist"
-          aria-label="Poziția în listă"
+          aria-label={t('Poziția în listă')}
         >
           {items.map((machine, i) => (
             <button
@@ -172,12 +181,16 @@ const MachineList = () => {
   const { machines, loading } = useMachines();
   const settings = useSettings();
   const dryersFirstCome = settings.dryerStyle === DRYER_STYLES.FIRST_COME;
+  // Hold-urile contează aici doar pentru „Pornește acum”, deci le cerem doar în modul ăsta.
+  const holds = useHolds(dryersFirstCome);
 
   const handleSelectMachine = (machine) => {
     navigate(`/masini/${machine.id}`, { state: { machine } });
   };
 
-  if (loading) return <Loading />;
+
+  // Cât vin datele căminului: aceeași pagină, cu carduri gri în locul mașinilor.
+  if (loading) return <MachineListSkeleton />;
 
   const washers = machines.filter((m) => m.type === 'washer');
   const dryers = machines.filter((m) => m.type === 'dryer');
@@ -185,25 +198,26 @@ const MachineList = () => {
   return (
     <div className="machine-list">
       <section>
-        <h2 className="machine-list__heading">Mașini de spălat</h2>
+        <h2 className="machine-list__heading">{t('Mașini de spălat')}</h2>
         {washers.length > 0 ? (
           <MachineSlider items={washers} onSelectMachine={handleSelectMachine} />
         ) : (
-          <p className="machine-list__empty">nu exista</p>
+          <p className="machine-list__empty">{t('nu exista')}</p>
         )}
       </section>
 
       <section>
-        <h2 className="machine-list__heading">Uscătoare</h2>
+        <h2 className="machine-list__heading">{t('Uscătoare')}</h2>
         {dryers.length > 0 ? (
           <MachineSlider
             items={dryers}
             onSelectMachine={handleSelectMachine}
             firstCome={dryersFirstCome}
             settings={settings}
+            holds={holds}
           />
         ) : (
-          <p className="machine-list__empty">nu exista</p>
+          <p className="machine-list__empty">{t('nu exista')}</p>
         )}
       </section>
     </div>

@@ -17,12 +17,13 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { format, subDays } from 'date-fns';
-import { ro } from 'date-fns/locale';
 import { FiAlertTriangle, FiMail, FiRefreshCw } from 'react-icons/fi';
 import { emailUsageApi } from '@/api/emailUsageApi';
 import { userMessage } from '@/api/errors';
 import { logError } from '@/utils/logger';
 import './EmailUsageCard.scss';
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { dateLocale, t } from '@/i18n/i18n';
 
 /** Cât de des reîncărcăm cifrele, în milisecunde (1 minut). */
 const REFRESH_MS = 60_000;
@@ -59,7 +60,7 @@ const fillWeek = (lastWeek) => {
     const found = byDate.get(key);
     return {
       date: key,
-      label: format(day, 'EEEEEE', { locale: ro }),
+      label: format(day, 'EEEEEE', { locale: dateLocale() }),
       sent: found?.sent ?? 0,
       failed: found?.failed ?? 0,
     };
@@ -97,9 +98,19 @@ const EmailUsageCard = () => {
     return (
       <section className="email-usage" aria-busy={!error}>
         <h2 className="email-usage__title">
-          <FiMail aria-hidden="true" /> Emailuri azi
+          <FiMail aria-hidden="true" /> {t('Emailuri azi')}
         </h2>
-        <p className={error ? 'email-usage__error' : 'email-usage__muted'}>{error ?? 'Se încarcă...'}</p>
+        {error ? (
+          <p className="email-usage__error">{error}</p>
+        ) : (
+          // Cât vin cifrele: o bară gri pentru procent și două rânduri pentru text („skeleton”).
+          <div role="status">
+            <span className="skeleton-sr">{t('Se încarcă...')}</span>
+            <Skeleton height="0.75rem" radius="999px" />
+            <Skeleton width="60%" height="0.75rem" className="email-usage__skeleton-line" />
+            <Skeleton width="40%" height="0.75rem" className="email-usage__skeleton-line" />
+          </div>
+        )}
       </section>
     );
   }
@@ -114,15 +125,15 @@ const EmailUsageCard = () => {
     <section className="email-usage">
       <div className="email-usage__head">
         <h2 className="email-usage__title">
-          <FiMail aria-hidden="true" /> Emailuri azi
+          <FiMail aria-hidden="true" /> {t('Emailuri azi')}
         </h2>
         <button
           type="button"
           className="email-usage__refresh"
           onClick={load}
           disabled={refreshing}
-          aria-label="Reîncarcă cifrele"
-          title="Reîncarcă cifrele"
+          aria-label={t('Reîncarcă cifrele')}
+          title={t('Reîncarcă cifrele')}
         >
           <FiRefreshCw aria-hidden="true" className={refreshing ? 'email-usage__spin' : ''} />
         </button>
@@ -140,7 +151,7 @@ const EmailUsageCard = () => {
         aria-valuemin={0}
         aria-valuemax={usage.dailyLimit}
         aria-valuenow={Math.min(usage.sent, usage.dailyLimit)}
-        aria-label="Emailuri trimise azi din limita zilnică"
+        aria-label={t('Emailuri trimise azi din limita zilnică')}
       >
         <div
           className={`email-usage__fill email-usage__fill--${level}`}
@@ -151,8 +162,8 @@ const EmailUsageCard = () => {
       {level !== 'ok' && (
         <p className="email-usage__hint">
           {level === 'danger'
-            ? 'Limita zilnică a fost atinsă. Emailurile pot să nu mai plece până mâine.'
-            : 'Te apropii de limita zilnică. Amână anunțurile mari pe mâine, dacă se poate.'}
+            ? t('Limita zilnică a fost atinsă. Emailurile pot să nu mai plece până mâine.')
+            : t('Te apropii de limita zilnică. Amână anunțurile mari pe mâine, dacă se poate.')}
         </p>
       )}
 
@@ -173,9 +184,9 @@ const EmailUsageCard = () => {
         </div>
       )}
 
-      <div className="email-usage__week" aria-label="Emailuri pe ultimele 7 zile">
+      <div className="email-usage__week" aria-label={t('Emailuri pe ultimele 7 zile')}>
         {week.map((day) => (
-          <div key={day.date} className="email-usage__day" title={`${day.date}: ${day.sent} trimise, ${day.failed} eșuate`}>
+          <div key={day.date} className="email-usage__day" title={t('{date}: {sent} trimise, {failed} eșuate', { date: day.date, sent: day.sent, failed: day.failed })}>
             <span className="email-usage__day-num">{day.sent}</span>
             <div className="email-usage__day-track">
               <div

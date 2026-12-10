@@ -7,6 +7,7 @@
  */
 import { FiSun, FiMoon } from 'react-icons/fi';
 import './ThemeToggle.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * @param {{ theme: 'light' | 'dark', onToggle: () => void }} props
@@ -18,8 +19,8 @@ const ThemeToggle = ({ theme, onToggle }) => {
     <button
       type="button"
       onClick={onToggle}
-      aria-label={isDark ? 'Activează tema luminoasă' : 'Activează tema întunecată'}
-      title={isDark ? 'Tema luminoasă' : 'Tema întunecată'}
+      aria-label={isDark ? t('Activează tema luminoasă') : t('Activează tema întunecată')}
+      title={isDark ? t('Tema luminoasă') : t('Tema întunecată')}
       className="theme-toggle"
     >
       {isDark ? <FiSun size={22} aria-hidden="true" /> : <FiMoon size={22} aria-hidden="true" />}

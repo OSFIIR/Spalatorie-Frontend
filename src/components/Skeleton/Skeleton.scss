@@ -1,0 +1,61 @@
+// Culorile vin din temă (`--card-inner-bg`, `--card-icon-bg`), deci merg și pe tema întunecată.
+
+.skeleton {
+  display: block;
+  width: 100%;
+  height: 1rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--card-inner-bg) 0%,
+    var(--card-icon-bg) 50%,
+    var(--card-inner-bg) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+
+// În rând cu textul (în locul unui număr sau al unui nume dintr-o propoziție).
+.skeleton--inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+// Pe fundalul albastru al aplicației (titluri în afara cardurilor) blocul e alb, semi-transparent.
+.skeleton--on-bg {
+  background: rgba(255, 255, 255, 0.2);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+// Textul „Se încarcă...” există doar pentru cititoarele de ecran: nu se vede, dar se citește.
+.skeleton-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes skeleton-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+// Cine a cerut din sistem „mai puțină mișcare” vede blocurile gri, dar fără animație.
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton--on-bg {
+    animation: none;
+  }
+}

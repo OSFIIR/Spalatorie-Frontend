@@ -80,3 +80,42 @@
     width: 100%;
   }
 }
+
+/*
+ * ACCESIBILITATE: conturul de focus
+ * Cine folosește tastatura (Tab) trebuie să vadă unde se află. `:focus-visible` apare doar la navigarea cu
+ * tastatura, nu și la click cu mouse-ul, deci nu încarcă vizual butoanele pentru restul userilor.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus-ring, #7aa2ff);
+  outline-offset: 2px;
+}
+
+/* Ferestrele primesc focus doar ca „punct de pornire” pentru Tab; nu le desenăm contur. */
+[role='dialog']:focus {
+  outline: none;
+}
+
+/* Linkul „Sari la conținut”: ascuns până primește focus cu Tab, apoi apare în colțul din stânga sus. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  color: #1e293b;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+/* Pagina primește focus de la „Sari la conținut”, fără contur peste tot conținutul. */
+#continut:focus {
+  outline: none;
+}

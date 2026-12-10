@@ -21,6 +21,7 @@ import { userMessage } from '@/api/errors';
 import { toast_error, toast_success } from '@/utils/Toasts';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from '@/models/profileModel';
 import FormField from '@/components/FormField/FormField';
+import { t } from '@/i18n/i18n';
 
 /** Valorile goale ale formularului (și după o salvare reușită). */
 const EMPTY = { password: '', passwordConfirm: '' };
@@ -58,7 +59,7 @@ const ChangePasswordCard = () => {
       await authApi.changePassword(user.email, values.password);
       setValues(EMPTY);
       setShowErrors(false);
-      toast_success('Parola a fost schimbată. Data viitoare intri în cont cu parola nouă.');
+      toast_success(t('Parola a fost schimbată. Data viitoare intri în cont cu parola nouă.'));
     } catch (err) {
       toast_error(userMessage(err));
     } finally {
@@ -70,27 +71,27 @@ const ChangePasswordCard = () => {
     <form className="profile-page__card" onSubmit={handleSubmit} noValidate>
       <h3 className="profile-page__card-title">
         <FiLock size={18} aria-hidden="true" />
-        Parola
+        {t('Parola')}
       </h3>
       <p className="profile-page__card-desc">
-        Alege o parolă nouă pentru cont. Contul nu trebuie aprobat din nou după schimbare.
+        {t('Alege o parolă nouă pentru cont. Contul nu trebuie aprobat din nou după schimbare.')}
       </p>
 
       {/* Câmp ascuns cu emailul: managerul de parole al browserului știe astfel pentru ce cont salvează parola nouă. */}
       <input type="email" name="username" autoComplete="username" value={user?.email ?? ''} readOnly hidden />
 
       <FormField
-        label="Parola nouă"
+        label={t('Parola nouă')}
         type="password"
         autoComplete="new-password"
         value={values.password}
         onChange={handleChange('password')}
         disabled={saving}
         error={visible.password}
-        hint={`Între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`}
+        hint={t('Între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })}
       />
       <FormField
-        label="Confirmă parola nouă"
+        label={t('Confirmă parola nouă')}
         type="password"
         autoComplete="new-password"
         value={values.passwordConfirm}
@@ -104,7 +105,7 @@ const ChangePasswordCard = () => {
         className="profile-page__btn profile-page__btn--primary"
         disabled={saving || empty}
       >
-        {saving ? 'Se salvează...' : 'Schimbă parola'}
+        {saving ? t('Se salvează...') : t('Schimbă parola')}
       </button>
     </form>
   );

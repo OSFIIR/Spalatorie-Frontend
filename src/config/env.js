@@ -74,3 +74,16 @@ export const DORM_SELECT_URL = env.VITE_DORM_SELECT_URL ?? '';
 /** Textul de avertizare despre limitele Gmail, afișat unde adminul setează emailul căminului. */
 export const GMAIL_LIMIT_HINT =
   'Gmail trimite maxim ~100 de destinatari pe mesaj și ~500 pe zi (Google Workspace: ~2000 pe zi). Peste limită, emailurile către studenți nu mai pleacă până a doua zi.';
+
+/**
+ * ID-ul Google Analytics 4 (ex. `G-ABC123XYZ`), din contul GA → Admin → Data streams.
+ * Gol = Google Analytics nu există în aplicație și nu apare nici în bannerul de cookie-uri.
+ * Nu e un secret: oricum ajunge în pagină, ca la orice site cu GA.
+ */
+export const GA_ID = String(env.VITE_GA_ID ?? '').trim();
+
+/**
+ * ID-ul proiectului Microsoft Clarity (heatmap), din clarity.microsoft.com → Settings → Overview.
+ * Gol = Clarity nu există în aplicație.
+ */
+export const CLARITY_ID = String(env.VITE_CLARITY_ID ?? '').trim();

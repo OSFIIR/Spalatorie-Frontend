@@ -5,6 +5,7 @@
  * Regulile sunt aceleași ca în backend (ex. telefon de 10 cifre, cameră de maxim 3 cifre),
  * ca userul să afle de greșeală înainte să trimită formularul.
  */
+import { t } from '@/i18n/i18n';
 
 /**
  * Câmpurile formularului de profil, în ordinea afișării.
@@ -88,20 +89,20 @@ export const validateProfile = (values) => {
   const v = cleanProfile(values);
   const errors = {};
 
-  if (!v.lastName) errors.lastName = 'Introdu numele.';
-  else if (/\s/.test(v.lastName)) errors.lastName = 'Folosește cratimă pentru numele compuse.';
-  else if (!NAME_RE.test(v.lastName)) errors.lastName = 'Numele poate conține doar litere, cratime sau apostrof.';
+  if (!v.lastName) errors.lastName = t('Introdu numele.');
+  else if (/\s/.test(v.lastName)) errors.lastName = t('Folosește cratimă pentru numele compuse.');
+  else if (!NAME_RE.test(v.lastName)) errors.lastName = t('Numele poate conține doar litere, cratime sau apostrof.');
 
-  if (!v.firstName) errors.firstName = 'Introdu prenumele.';
-  else if (!NAME_RE.test(v.firstName)) errors.firstName = 'Prenumele poate conține doar litere, spații sau cratime.';
+  if (!v.firstName) errors.firstName = t('Introdu prenumele.');
+  else if (!NAME_RE.test(v.firstName)) errors.firstName = t('Prenumele poate conține doar litere, spații sau cratime.');
 
-  if (v.lastName.length + v.firstName.length + 1 > 100) errors.firstName = 'Numele complet este prea lung.';
+  if (v.lastName.length + v.firstName.length + 1 > 100) errors.firstName = t('Numele complet este prea lung.');
 
-  if (!EMAIL_RE.test(v.email)) errors.email = 'Adresa de email nu este validă.';
+  if (!EMAIL_RE.test(v.email)) errors.email = t('Adresa de email nu este validă.');
 
-  if (!PHONE_RE.test(v.phone)) errors.phone = 'Numărul de telefon trebuie să aibă 10 cifre.';
+  if (!PHONE_RE.test(v.phone)) errors.phone = t('Numărul de telefon trebuie să aibă 10 cifre.');
 
-  if (!ROOM_RE.test(v.room)) errors.room = 'Camera trebuie să fie un număr de maxim 3 cifre.';
+  if (!ROOM_RE.test(v.room)) errors.room = t('Camera trebuie să fie un număr de maxim 3 cifre.');
 
   return errors;
 };
@@ -117,8 +118,8 @@ export const validatePassword = (password, confirm) => {
   const errors = {};
   const length = String(password ?? '').length;
   if (length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH) {
-    errors.password = `Parola trebuie să aibă între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`;
+    errors.password = t('Parola trebuie să aibă între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH });
   }
-  if (password !== confirm) errors.passwordConfirm = 'Parolele nu coincid.';
+  if (password !== confirm) errors.passwordConfirm = t('Parolele nu coincid.');
   return errors;
 };

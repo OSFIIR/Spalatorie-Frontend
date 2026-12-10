@@ -13,6 +13,7 @@
  * Orele sunt ținute ca număr de minute de la miezul nopții: 08:00 = 480, 21:30 = 1290.
  * Așa comparațiile și calculele sunt simple adunări, fără obiecte de dată.
  */
+import { t } from '@/i18n/i18n';
 
 /** Durata unui interval rezervabil, în minute. Toate orele sunt multipli de 30. */
 export const SLOT_MINUTES = 30;
@@ -49,7 +50,12 @@ export const DEFAULT_SETTINGS = {
   /** Câte intervale de 30 min poate rezerva un student pe zi la mașinile de spălat (4 = 2h). */
   maxSlots: 4,
   maxWasherSlotsPerDay: 4,
-  maxDryerSlotsPerDay: 4,
+  /**
+   * Câte intervale de 30 min poate folosi un student pe zi la uscătoare (`dryerMaxInt` din backend).
+   * 6 = 3 ore, cât era limita fixă înainte să existe setarea. La „primul venit, primul servit” e și
+   * cea mai lungă durată care se poate alege la „Pornește acum”.
+   */
+  maxDryerSlotsPerDay: 6,
   /** Sloturile din trecut nu pot fi rezervate. */
   blockPastSlots: true,
   /** Cu câte zile înainte se poate rezerva. */
@@ -101,41 +107,41 @@ export const validateSettings = (settings) => {
   const isStep = (n) => Number.isInteger(n) && n % SLOT_MINUTES === 0;
 
   if (!isStep(openMinutes) || openMinutes < 0 || openMinutes > 24 * 60 - SLOT_MINUTES) {
-    return 'Ora de deschidere nu este validă.';
+    return t('Ora de deschidere nu este validă.');
   }
   if (!isStep(closeMinutes) || closeMinutes < SLOT_MINUTES || closeMinutes > 24 * 60) {
-    return 'Ora de închidere nu este validă.';
+    return t('Ora de închidere nu este validă.');
   }
   if (closeMinutes <= openMinutes) {
-    return 'Ora de închidere trebuie să fie după ora de deschidere.';
+    return t('Ora de închidere trebuie să fie după ora de deschidere.');
   }
 
   const totalSlots = (closeMinutes - openMinutes) / SLOT_MINUTES;
   if (!Number.isInteger(maxSlots) || maxSlots < 1) {
-    return 'O rezervare trebuie să aibă cel puțin un interval.';
+    return t('O rezervare trebuie să aibă cel puțin un interval.');
   }
   if (maxSlots > totalSlots) {
-    return 'Limita depășește numărul de intervale dintr-o zi.';
+    return t('Limita depășește numărul de intervale dintr-o zi.');
   }
 
   if (maxWasherSlotsPerDay !== undefined) {
     if (!Number.isInteger(maxWasherSlotsPerDay) || maxWasherSlotsPerDay < 1 || maxWasherSlotsPerDay > totalSlots) {
-      return 'Numărul maxim de intervale pe zi pentru mașinile de spălat trebuie să fie între 1 și numărul total de intervale din zi.';
+      return t('Numărul maxim de intervale pe zi pentru mașinile de spălat trebuie să fie între 1 și numărul total de intervale din zi.');
     }
   }
 
   if (maxDryerSlotsPerDay !== undefined) {
     if (!Number.isInteger(maxDryerSlotsPerDay) || maxDryerSlotsPerDay < 1 || maxDryerSlotsPerDay > totalSlots) {
-      return 'Numărul maxim de intervale pe zi pentru uscătoare trebuie să fie între 1 și numărul total de intervale din zi.';
+      return t('Numărul maxim de intervale pe zi pentru uscătoare trebuie să fie între 1 și numărul total de intervale din zi.');
     }
   }
 
   if (blockPastSlots !== undefined && typeof blockPastSlots !== 'boolean') {
-    return 'Setarea pentru blocarea orelor trecute nu este validă.';
+    return t('Setarea pentru blocarea orelor trecute nu este validă.');
   }
 
   if (maxAdvanceDays !== undefined && (!Number.isInteger(maxAdvanceDays) || maxAdvanceDays < 1 || maxAdvanceDays > 90)) {
-    return 'Numărul de zile în avans trebuie să fie între 1 și 90.';
+    return t('Numărul de zile în avans trebuie să fie între 1 și 90.');
   }
 
   return null;

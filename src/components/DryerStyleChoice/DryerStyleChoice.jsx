@@ -15,6 +15,7 @@
 import { FiCalendar, FiZap } from 'react-icons/fi';
 import { DRYER_STYLES } from '@/models/settingsModel';
 import './DryerStyleChoice.scss';
+import { t } from '@/i18n/i18n';
 
 /** Cele două variante, cu textele afișate. Ordinea de aici e ordinea de pe ecran. */
 const OPTIONS = [
@@ -50,7 +51,7 @@ const OPTIONS = [
  * @returns {import('react').JSX.Element}
  */
 const DryerStyleChoice = ({ value, onChange, disabled = false, name = 'dryer-style' }) => (
-  <div className="dryer-style" role="radiogroup" aria-label="Cum se folosesc uscătoarele">
+  <div className="dryer-style" role="radiogroup" aria-label={t('Cum se folosesc uscătoarele')}>
     {OPTIONS.map(({ value: optionValue, icon: Icon, title, summary, details }) => {
       const checked = value === optionValue;
       return (
@@ -73,12 +74,12 @@ const DryerStyleChoice = ({ value, onChange, disabled = false, name = 'dryer-sty
             <span className="dryer-style__icon" aria-hidden="true">
               <Icon size={18} />
             </span>
-            <span className="dryer-style__title">{title}</span>
+            <span className="dryer-style__title">{t(title)}</span>
           </span>
-          <span className="dryer-style__summary">{summary}</span>
+          <span className="dryer-style__summary">{t(summary)}</span>
           <ul className="dryer-style__details">
             {details.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>{t(line)}</li>
             ))}
           </ul>
         </label>

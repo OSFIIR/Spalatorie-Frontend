@@ -1,3 +1,4 @@
+import { t } from '@/i18n/i18n';
 export class ApiError extends Error {
   constructor(status, code = 'ERROR', details = null) {
     super(code);
@@ -63,27 +64,27 @@ export function userMessage(error) {
     const first = Object.values(error.details).find(Boolean);
     if (first) return String(first);
   }
-  if (error?.code && CODE_MESSAGES[error.code]) return CODE_MESSAGES[error.code];
+  if (error?.code && CODE_MESSAGES[error.code]) return t(CODE_MESSAGES[error.code]);
 
   switch (error?.status) {
     case 0:
-      return 'Nu s-a putut contacta serverul. Verifică conexiunea.';
+      return t('Nu s-a putut contacta serverul. Verifică conexiunea.');
     case 401:
-      return 'Sesiunea a expirat. Autentifică-te din nou.';
+      return t('Sesiunea a expirat. Autentifică-te din nou.');
     case 403:
-      return 'Nu ai permisiunea să faci această acțiune.';
+      return t('Nu ai permisiunea să faci această acțiune.');
     case 404:
-      return 'Elementul nu mai există.';
+      return t('Elementul nu mai există.');
     case 409:
-      return 'Intervalul a fost rezervat între timp. Alege altul.';
+      return t('Intervalul a fost rezervat între timp. Alege altul.');
     case 501:
-      return 'Funcția nu este disponibilă încă.';
+      return t('Funcția nu este disponibilă încă.');
     case 400:
     case 422:
-      return 'Datele trimise nu sunt valide.';
+      return t('Datele trimise nu sunt valide.');
     case 429:
-      return 'Prea multe cereri. Încearcă din nou peste puțin timp.';
+      return t('Prea multe cereri. Încearcă din nou peste puțin timp.');
     default:
-      return 'A apărut o eroare. Încearcă din nou.';
+      return t('A apărut o eroare. Încearcă din nou.');
   }
 }

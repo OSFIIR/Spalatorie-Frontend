@@ -20,7 +20,13 @@ export const authApi = {
     return toUser(body.user);
   },
 
-  async register({ lastName, firstName, email, phone, room, password, camin, accepted }) {
+  /**
+   * Creează contul și apoi loghează userul.
+   *
+   * `emailing` e acordul pentru emailuri (bifa opțională din formular). Îl trimitem mereu, `true` sau
+   * `false`, ca serverul să nu fie nevoit să ghicească o valoare implicită.
+   */
+  async register({ lastName, firstName, email, phone, room, password, camin, accepted, emailing }) {
     await send(
       AXIOS.post("/auth/register", {
         email: email.trim().toLowerCase(),
@@ -29,6 +35,7 @@ export const authApi = {
         numarTelefon: phone,
         password,
         accepted,
+        emailing: emailing === true,
         camin,
       })
     );
@@ -44,6 +51,18 @@ export const authApi = {
         camera: room,
       })
     );
+    return toUser(body);
+  },
+
+  /**
+   * Pornește sau oprește primirea emailurilor pentru userul logat.
+   *
+   * @param {string} currentEmail
+   * @param {boolean} emailing
+   * @returns {Promise<import('@/models/userModel').User>} Userul actualizat de server.
+   */
+  async updateEmailing(currentEmail, emailing) {
+    const body = await send(AXIOS.put("/auth/update", { email: currentEmail, emailing }));
     return toUser(body);
   },
 

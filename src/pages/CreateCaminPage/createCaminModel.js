@@ -12,6 +12,7 @@ import { MAX_MACHINES } from '@/config/features';
 import { CAMINE, DEFAULT_CAMIN } from '@/config/env';
 import { EMAIL_RE, EMPTY_PROFILE, validatePassword, validateProfile } from '@/models/profileModel';
 import { DRYER_STYLES, toDryerStyle } from '@/models/settingsModel';
+import { t } from '@/i18n/i18n';
 
 /** Camera: 1–3 cifre. */
 export const ROOM_RE = /^\d{1,3}$/;
@@ -22,8 +23,6 @@ export const DOC_ACCEPT = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
 /** Mărimea maximă a unui document: 10 MB. */
 export const DOC_MAX_BYTES = 10 * 1024 * 1024;
 
-/** Linkul DocuSeal cu regulamentul pe care adminul îl semnează înainte de creare. */
-export const REGULATION_SIGN_URL = 'https://docuseal.com/d/a6i3hMFGbrm8VY';
 
 /** Adresa la care se cere un cont Google Workspace pentru cămin. */
 export const OFFICE_EMAIL = 'office@osfiir.ro';
@@ -35,7 +34,7 @@ export const OFFICE_EMAIL = 'office@osfiir.ro';
  */
 export const STEPS = [
   { id: 'admin', title: 'Contul tău', fields: ['lastName', 'firstName', 'email', 'phone', 'room', 'password', 'passwordConfirm'] },
-  { id: 'camin', title: 'Căminul', fields: ['caminName', 'startTime', 'endTime', 'intervaleMax', 'nrMaxZile', 'nrMasini', 'nrUscatoare'] },
+  { id: 'camin', title: 'Căminul', fields: ['caminName', 'startTime', 'endTime', 'intervaleMax', 'dryerMaxInt', 'nrMaxZile', 'nrMasini', 'nrUscatoare'] },
   { id: 'email', title: 'Email', fields: ['caminEmail', 'caminPassword'] },
   { id: 'rooms', title: 'Camere', fields: ['nrLocCamera', 'camere', 'adminRoomOutside'] },
   { id: 'documents', title: 'Documente', fields: ['documents'] },
@@ -54,6 +53,8 @@ export const INITIAL = {
   startTime: '08:00',
   endTime: '22:00',
   intervaleMax: '4',
+  /** Câte intervale de 30 min pe zi poate folosi un student la uscătoare. 6 = 3 ore. */
+  dryerMaxInt: '6',
   nrMaxZile: '7',
   nrMasini: '3',
   nrUscatoare: '1',
@@ -111,7 +112,7 @@ export const isGmail = (email) => /@(gmail|googlemail)\.com$/i.test(String(email
  */
 const intError = (value, min, label) => {
   const n = toInt(value);
-  return Number.isInteger(n) && n >= min ? null : `${label} trebuie să fie cel puțin ${min}.`;
+  return Number.isInteger(n) && n >= min ? null : t('{label} trebuie să fie cel puțin {min}.', { label: t(label), min });
 };
 
 /**
@@ -145,16 +146,18 @@ export const validate = (v) => {
     ...validatePassword(v.password, v.passwordConfirm),
   };
 
-  if (!CAMINE.includes(v.caminName)) errors.caminName = 'Alege căminul.';
+  if (!CAMINE.includes(v.caminName)) errors.caminName = t('Alege căminul.');
 
   const start = toMinutes(v.startTime);
   const end = toMinutes(v.endTime);
-  if (!Number.isFinite(start)) errors.startTime = 'Alege ora de deschidere.';
-  if (!Number.isFinite(end)) errors.endTime = 'Alege ora de închidere.';
-  else if (Number.isFinite(start) && start >= end) errors.endTime = 'Ora de închidere trebuie să fie după cea de deschidere.';
+  if (!Number.isFinite(start)) errors.startTime = t('Alege ora de deschidere.');
+  if (!Number.isFinite(end)) errors.endTime = t('Alege ora de închidere.');
+  else if (Number.isFinite(start) && start >= end) errors.endTime = t('Ora de închidere trebuie să fie după cea de deschidere.');
 
   const checks = {
     intervaleMax: intError(v.intervaleMax, 1, 'Numărul de intervale'),
+    // Limita la uscătoare contează doar dacă spălătoria are uscătoare.
+    dryerMaxInt: toInt(v.nrUscatoare) > 0 ? intError(v.dryerMaxInt, 1, 'Numărul de intervale la uscătoare') : null,
     nrMaxZile: intError(v.nrMaxZile, 1, 'Numărul de zile'),
     nrMasini: intError(v.nrMasini, 1, 'Numărul de mașini'),
     nrUscatoare: intError(v.nrUscatoare, 0, 'Numărul de uscătoare'),
@@ -164,36 +167,36 @@ export const validate = (v) => {
     if (msg) errors[key] = msg;
   });
   if (!checks.nrMasini && toInt(v.nrMasini) > MAX_MACHINES) {
-    errors.nrMasini = `Pot fi cel mult ${MAX_MACHINES} mașini de spălat.`;
+    errors.nrMasini = t('Pot fi cel mult {max} mașini de spălat.', { max: MAX_MACHINES });
   }
   if (!checks.nrUscatoare && toInt(v.nrUscatoare) > MAX_MACHINES) {
-    errors.nrUscatoare = `Pot fi cel mult ${MAX_MACHINES} uscătoare.`;
+    errors.nrUscatoare = t('Pot fi cel mult {max} uscătoare.', { max: MAX_MACHINES });
   }
 
-  if (!EMAIL_RE.test(v.caminEmail.trim())) errors.caminEmail = 'Adresa de email nu este validă.';
+  if (!EMAIL_RE.test(v.caminEmail.trim())) errors.caminEmail = t('Adresa de email nu este validă.');
   const appPassword = cleanAppPassword(v.caminPassword);
   if (isGmail(v.caminEmail) && !/^[a-zA-Z]{16}$/.test(appPassword)) {
-    errors.caminPassword = 'Parola de aplicație Google are exact 16 litere (spațiile nu contează).';
+    errors.caminPassword = t('Parola de aplicație Google are exact 16 litere (spațiile nu contează).');
   } else if (appPassword.length < 6) {
-    errors.caminPassword = 'Introdu parola de aplicație a emailului.';
+    errors.caminPassword = t('Introdu parola de aplicație a emailului.');
   }
 
   const roomErrors = v.camere.map(({ cameraStart, cameraEnd }) => {
     if (!ROOM_RE.test(cameraStart.trim()) || !ROOM_RE.test(cameraEnd.trim())) {
-      return 'Camerele trebuie să fie numere de maxim 3 cifre.';
+      return t('Camerele trebuie să fie numere de maxim 3 cifre.');
     }
-    if (Number(cameraStart) > Number(cameraEnd)) return 'Prima cameră trebuie să fie mai mică sau egală cu ultima.';
+    if (Number(cameraStart) > Number(cameraEnd)) return t('Prima cameră trebuie să fie mai mică sau egală cu ultima.');
     return null;
   });
-  if (v.camere.length === 0) errors.camere = ['Adaugă cel puțin un interval de camere.'];
+  if (v.camere.length === 0) errors.camere = [t('Adaugă cel puțin un interval de camere.')];
   else if (roomErrors.some(Boolean)) errors.camere = roomErrors;
   else if (ROOM_RE.test(v.room.trim()) && !roomsFromRanges(v.camere).includes(Number(v.room))) {
-    errors.adminRoomOutside = `Camera ta (${v.room.trim()}) nu e în niciun interval. Adaug-o, ca să-ți poți crea contul.`;
+    errors.adminRoomOutside = t('Camera ta ({room}) nu e în niciun interval. Adaug-o, ca să-ți poți crea contul.', { room: v.room.trim() });
   }
 
-  if (v.documents.length === 0) errors.documents = 'Adaugă cel puțin un document (ex. regulamentul spălătoriei).';
+  if (v.documents.length === 0) errors.documents = t('Adaugă cel puțin un document (ex. regulamentul spălătoriei).');
 
-  if (!v.accepted) errors.accepted = 'Trebuie să citești și să semnezi regulamentul.';
+  if (!v.accepted) errors.accepted = t('Trebuie să citești și să accepți termenii și condițiile.');
 
   return errors;
 };
@@ -217,6 +220,9 @@ export const toCreatePayload = (values, profile, joinName) => ({
   caminEmail: values.caminEmail.trim().toLowerCase(),
   caminPassword: cleanAppPassword(values.caminPassword),
   intervaleMax: toInt(values.intervaleMax),
+  // Limita la uscătoare e obligatorie doar dacă există uscătoare. Fără ele câmpul e ascuns și nu îl trimitem
+  // (`undefined` dispare din JSON), iar serverul pune singur valoarea implicită.
+  dryerMaxInt: toInt(values.nrUscatoare) > 0 ? toInt(values.dryerMaxInt) : undefined,
   nrMasini: toInt(values.nrMasini),
   nrUscatoare: toInt(values.nrUscatoare),
   dryerStyle: toDryerStyle(values.dryerStyle),

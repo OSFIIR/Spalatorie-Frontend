@@ -14,10 +14,13 @@
  * Butoanele din pop-up cu atributul `data-popup-close` închid fereastra: ascultăm click-urile pe
  * conținut și verificăm cu `closest` dacă s-a apăsat pe un astfel de element.
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { FiX } from 'react-icons/fi';
 import { createPortal } from 'react-dom';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import DOMPurify from 'dompurify';
 import './PopupModal.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * @param {object} props
@@ -30,6 +33,10 @@ const PopupModal = ({ html, title, onClose }) => {
     () => DOMPurify.sanitize(html ?? '', { ADD_ATTR: ['target', 'data-popup-close'] }),
     [html]
   );
+
+  // Focusul tastaturii intră în fereastră și revine la închidere (vezi `hooks/useDialogFocus.js`).
+  const panelRef = useRef(null);
+  useDialogFocus(panelRef);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -49,13 +56,15 @@ const PopupModal = ({ html, title, onClose }) => {
     <div className="popup-modal" role="presentation" onClick={onClose}>
       <div
         className={`popup-modal__card ${clean.includes('data-popup-wide') ? 'popup-modal__card--wide' : ''}`}
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label={title || 'Anunț'}
+        aria-label={title || t('Anunț')}
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="popup-modal__close" onClick={onClose} aria-label="Închide">
-          ×
+        <button type="button" className="popup-modal__close" onClick={onClose} aria-label={t('Închide')}>
+          <FiX size={18} aria-hidden="true" />
         </button>
         <div onClick={onContentClick} dangerouslySetInnerHTML={{ __html: clean }} />
       </div>

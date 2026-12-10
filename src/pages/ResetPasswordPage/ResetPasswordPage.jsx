@@ -24,6 +24,7 @@ import { toast_error } from '@/utils/Toasts';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from '@/models/profileModel';
 import AuthLayout from '@/components/AuthLayout/AuthLayout';
 import FormField from '@/components/FormField/FormField';
+import { t } from '@/i18n/i18n';
 
 /**
  * Citește tokenul din adresa curentă.
@@ -80,13 +81,13 @@ const ResetPasswordPage = () => {
   /* Fără token în link nu avem ce trimite: probabil linkul a fost copiat incomplet. */
   if (!token) {
     return (
-      <AuthLayout subtitle="Parolă nouă">
+      <AuthLayout subtitle={t('Parolă nouă')}>
         <div className="auth-page__card" role="alert">
           <p className="auth-page__text">
-            Linkul nu e complet. Deschide-l direct din email sau cere unul nou.
+            {t('Linkul nu e complet. Deschide-l direct din email sau cere unul nou.')}
           </p>
           <Link to="/password/forgot" className="auth-page__submit auth-page__link-button">
-            Cere un link nou
+            {t('Cere un link nou')}
           </Link>
         </div>
       </AuthLayout>
@@ -95,15 +96,15 @@ const ResetPasswordPage = () => {
 
   if (done) {
     return (
-      <AuthLayout subtitle="Parolă nouă">
+      <AuthLayout subtitle={t('Parolă nouă')}>
         <div className="auth-page__card" role="status">
-          <p className="auth-page__text">Parola a fost schimbată.</p>
+          <p className="auth-page__text">{t('Parola a fost schimbată.')}</p>
           <p className="auth-page__ok">
-            Din motive de siguranță, ai fost delogat de pe toate dispozitivele. Intră în cont cu parola nouă.
+            {t('Din motive de siguranță, ai fost delogat de pe toate dispozitivele. Intră în cont cu parola nouă.')}
           </p>
           {/* `<a>` simplu, nu `<Link>`: vrem o reîncărcare completă, ca sesiunea veche să dispară din aplicație. */}
           <a href="/login" className="auth-page__submit auth-page__link-button">
-            Intră în cont
+            {t('Intră în cont')}
           </a>
         </div>
       </AuthLayout>
@@ -112,26 +113,26 @@ const ResetPasswordPage = () => {
 
   return (
     <AuthLayout
-      subtitle="Parolă nouă"
+      subtitle={t('Parolă nouă')}
       footer={
         <>
-          Linkul nu mai merge? <Link to="/password/forgot">Cere unul nou</Link>
+          {t('Linkul nu mai merge?')} <Link to="/password/forgot">{t('Cere unul nou')}</Link>
         </>
       }
     >
       <form className="auth-page__card" onSubmit={handleSubmit} noValidate>
         <FormField
-          label="Parola nouă"
+          label={t('Parola nouă')}
           type="password"
           autoComplete="new-password"
           value={values.password}
           onChange={handleChange('password')}
           disabled={submitting}
           error={visibleErrors.password}
-          hint={`Între ${PASSWORD_MIN_LENGTH} și ${PASSWORD_MAX_LENGTH} de caractere.`}
+          hint={t('Între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })}
         />
         <FormField
-          label="Confirmă parola"
+          label={t('Confirmă parola')}
           type="password"
           autoComplete="new-password"
           value={values.passwordConfirm}
@@ -141,7 +142,7 @@ const ResetPasswordPage = () => {
         />
 
         <button type="submit" className="auth-page__submit" disabled={submitting}>
-          {submitting ? 'Se salvează...' : 'Salvează parola'}
+          {submitting ? t('Se salvează...') : t('Salvează parola')}
         </button>
       </form>
     </AuthLayout>

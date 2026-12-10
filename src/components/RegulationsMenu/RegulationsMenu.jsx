@@ -10,6 +10,7 @@ import { FiChevronDown, FiChevronUp, FiDownload } from 'react-icons/fi';
 import { useCaminDocuments } from '@/hooks/useCaminDocuments';
 import { useDismiss } from '@/hooks/useDismiss';
 import './RegulationsMenu.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * @returns {import('react').JSX.Element}
@@ -30,7 +31,7 @@ const RegulationsMenu = () => {
         onClick={() => setOpen((o) => !o)}
         className={`regulations-menu__trigger ${open ? 'regulations-menu__trigger--open' : ''}`}
       >
-        <span>Regulamente</span>
+        <span>{t('Regulamente')}</span>
         {open ? (
           <FiChevronUp size={16} aria-hidden="true" className="regulations-menu__chevron" />
         ) : (
@@ -39,9 +40,9 @@ const RegulationsMenu = () => {
       </button>
 
       {open && (
-        <div role="menu" aria-label="Documentele căminului" className="regulations-menu__dropdown">
+        <div role="menu" aria-label={t('Documentele căminului')} className="regulations-menu__dropdown">
           {documents.length === 0 && (
-            <p className="regulations-menu__empty">Căminul nu are încă documente.</p>
+            <p className="regulations-menu__empty">{t('Căminul nu are încă documente.')}</p>
           )}
           {documents.map((item) => (
             <a

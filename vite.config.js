@@ -9,6 +9,10 @@
  *   Cererile la `/api` și conexiunea `/ws` sunt trimise de Vite mai departe la backend, deci pentru browser
  *   totul pare să vină de pe același server (fără probleme de CORS sau de cookie-uri).
  *   `VITE_PROXY_TARGET` din `.env` permite alt backend.
+ * - `build.sourcemap: false`: build-ul de producție NU conține hărți spre codul sursă (fișierele `.map`).
+ *   Fără ele, în browser (DevTools → Sources) nu apar fișierele din `src/` (componentele, comentariile),
+ *   ci doar codul final, comprimat și greu de citit. Atenție: în dezvoltare (`npm run dev`) Vite
+ *   servește direct fișierele din `src/`, deci acolo se văd mereu; ce ajunge la utilizatori e build-ul.
  */
 import { fileURLToPath, URL } from 'node:url'
 import react from '@vitejs/plugin-react'
@@ -21,6 +25,9 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+    build: {
+      sourcemap: false,
     },
     server: {
       proxy: {

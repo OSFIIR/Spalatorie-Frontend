@@ -216,10 +216,6 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-
-  &--padded {
-    padding-bottom: 15rem;
-  }
 }
 
 .mc-row {
@@ -253,6 +249,8 @@
   cursor: pointer;
   transition: background-color 0.15s;
   -webkit-tap-highlight-color: transparent;
+
+  gap: 0.35rem;
 
   &:disabled {
     cursor: not-allowed;
@@ -309,12 +307,14 @@
     border-left-color: var(--cal-maint-edge);
   }
 
+  // Rezervat temporar de altcineva (încă alege): dungi gri, ca „ocupat pentru moment”, nu definitiv.
   &--held {
-    background: var(--cal-held-bg);
+    background:
+      repeating-linear-gradient(-45deg, var(--cal-held-stripe) 0 6px, transparent 6px 12px),
+      var(--cal-held-bg);
     color: var(--cal-held-text);
     border-left-color: var(--cal-held-edge);
-    box-shadow: inset 0 0 0 1px var(--cal-held-edge);
-    opacity: 0.85;
+    font-style: italic;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -450,4 +450,10 @@
     opacity: 1;
     transform: none;
   }
+}
+
+// Celula unui interval cât nu știm încă dacă e liber sau ocupat (vezi `ScheduleSkeleton.jsx`).
+.mc-cell--skeleton {
+  cursor: default;
+  background-color: transparent;
 }
