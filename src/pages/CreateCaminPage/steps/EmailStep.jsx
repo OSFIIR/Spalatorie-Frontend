@@ -105,7 +105,7 @@ export default function EmailStep({ form }) {
       <div className="create-camin__info create-camin__info--accent">
         <FiMail size={18} aria-hidden="true" className="create-camin__info-icon" />
         <p className="create-camin__note">
-          {t('Vrei o adresă')} <strong>Google Workspace</strong> {t('(ex.')} <em>p20@osfiir.ro</em>
+          {t('Vrei o adresă')} <strong>Google Workspace</strong> {t('(ex.')} <em>caminp4@osfiir.ro</em>
           {t(', până la ~2000 de emailuri pe zi)? Scrie-ne la')} <a href={`mailto:${OFFICE_EMAIL}`}>{OFFICE_EMAIL}</a>.{' '}
           {t('Între timp poți folosi un cont Gmail, pe care îl schimbi ulterior din panoul de admin.')}
         </p>

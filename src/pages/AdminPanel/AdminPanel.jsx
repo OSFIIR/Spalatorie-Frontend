@@ -33,6 +33,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { subDays } from 'date-fns';
 import { useSession } from '@/context/SessionProvider';
 import { useMachines } from '@/hooks/useMachines';
+import { isMaintenanceActiveAt } from '@/api/maintenanceApi';
 import SettingsSkeleton from './sections/SettingsSkeleton';
 import { BOOKING_FILTER_PATHS, SECTION_PATHS, SECTION_TITLES, adminPath, keyForPath } from './adminHelpers';
 import { useAdminSettings } from './hooks/useAdminSettings';
@@ -122,8 +123,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     const approvedUsersCount = users.filter((u) => u.approved !== false).length;
     const washers = machines.filter((machine) => machine.type === 'washer');
     const dryers = machines.filter((machine) => machine.type === 'dryer');
+    // Doar mentenanțele în desfășurare acum scot un aparat din „active” (la fel ca în coloana „Mașini oprite”).
     const hasMaintenance = (machine) =>
-      maintenances.some((maintenance) => maintenance.machineIds.includes(machine.id));
+      maintenances.some(
+        (maintenance) => maintenance.machineIds.includes(machine.id) && isMaintenanceActiveAt(maintenance, now)
+      );
     const functionalWashers = washers.filter((machine) => !hasMaintenance(machine)).length;
     const functionalDryers = dryers.filter((machine) => !hasMaintenance(machine)).length;
     const washerPct = washers.length > 0 ? Math.floor((functionalWashers / washers.length) * 100) : 0;
@@ -186,9 +190,28 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     maintState.setMaintModalOpen(true);
   };
 
-  // Grupare mașini pe 3 coloane Kanban
-  const activeMachinesList = machines.filter((m) => m.enabled !== false);
-  const disabledMachinesList = machines.filter((m) => m.enabled === false);
+  /**
+   * Mentenanța care ține fiecare aparat oprit chiar acum, după id-ul aparatului (ex. `{ M2: {...} }`).
+   * Un aparat apare aici doar în timpul intervalului orar al mentenanței, nu toată ziua și nici înainte
+   * să înceapă. Se recalculează la fiecare randare: când se schimbă lista sau când trece timpul (`now`
+   * avansează la 30 de secunde), așa că aparatul trece singur în „Mașini oprite” la ora de început și
+   * revine în „Mașini active” la final.
+   *
+   * De ce nu `useMemo`? Suntem după `return`-urile de mai sus (acces interzis, adresă greșită), iar React
+   * cere ca hook-urile să fie apelate mereu, în aceeași ordine. Calculul e oricum mic (câteva mentenanțe).
+   */
+  const maintenanceNowById = {};
+  for (const maintenance of maintenances) {
+    if (!isMaintenanceActiveAt(maintenance, now)) continue;
+    for (const machineId of maintenance.machineIds) {
+      if (!maintenanceNowById[machineId]) maintenanceNowById[machineId] = maintenance;
+    }
+  }
+
+  // Grupare mașini pe 3 coloane Kanban. „Oprite” = dezactivate sau în mentenanță chiar acum.
+  const isStopped = (m) => m.enabled === false || Boolean(maintenanceNowById[m.id]);
+  const activeMachinesList = machines.filter((m) => !isStopped(m));
+  const disabledMachinesList = machines.filter(isStopped);
 
   const admin = {
     ...settingsState,
@@ -202,6 +225,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     machinesMap,
     activeMachinesList,
     disabledMachinesList,
+    maintenanceNowById,
     stats,
     activeSection,
     setActiveSection,
