@@ -52,6 +52,26 @@ export const caminApi = {
   documentUrl(camin, id) {
     return `${AXIOS.defaults.baseURL}/camin/${camin}/documents/${id}`;
   },
+
+  /**
+   * Camerele unui cămin, pentru alegerea camerei (`GET /camin/{camin}/camere`).
+   *
+   * Serverul trimite separat intervalele (`cameraResponses`) și camerele speciale (`camereSpeciale`).
+   * Le transformăm aici în forma folosită peste tot în aplicație.
+   *
+   * @param {string} camin Ex. `P4`.
+   * @returns {Promise<{ ranges: Array<{ cameraStart: string, cameraEnd: string }>, specials: string[] }>}
+   */
+  async rooms(camin) {
+    const body = (await send(AXIOS.get(`/camin/${encodeURIComponent(camin)}/camere`))) || {};
+    return {
+      ranges: (body.cameraResponses ?? []).map((c) => ({
+        cameraStart: String(c.cameraStart ?? ''),
+        cameraEnd: String(c.cameraEnd ?? ''),
+      })),
+      specials: (body.camereSpeciale ?? []).map((c) => String(c.cameraName ?? '')).filter(Boolean),
+    };
+  },
 };
 
 export const settingsApi = {

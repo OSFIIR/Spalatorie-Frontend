@@ -1,0 +1,51 @@
+// Banda „căminul tău nu mai există” de deasupra profilului (vezi DeletedCaminNotice.jsx).
+// Folosește culorile de „ocupat” ale temei, ca să se vadă că e o problemă, în light și în dark mode.
+.deleted-camin {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border-left: 4px solid var(--cal-busy-edge);
+  background-color: var(--card-bg);
+  color: var(--card-title);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+
+  &__icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--cal-busy-edge);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--card-muted);
+  }
+
+  &__link {
+    align-self: flex-start;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--cal-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

@@ -2,9 +2,14 @@
  * @fileoverview Regulile datelor de profil: câmpuri, curățare și validare.
  *
  * Folosit de înregistrare, de pagina de profil și de crearea căminului (datele adminului).
- * Regulile sunt aceleași ca în backend (ex. telefon de 10 cifre, cameră de maxim 3 cifre),
- * ca userul să afle de greșeală înainte să trimită formularul.
+ * Regulile sunt aceleași ca în backend (ex. telefon de 10 cifre), ca userul să afle de greșeală
+ * înainte să trimită formularul.
+ *
+ * Camera e un caz aparte: se alege dintr-o listă (`RoomPicker`), deci aici verificăm doar că e aleasă
+ * și că arată a cameră (`roomChoiceError` din `models/roomsModel.js`). Fiecare pagină verifică apoi
+ * că e chiar din lista căminului, pentru că doar pagina știe ce cămin e ales.
  */
+import { roomChoiceError } from '@/models/roomsModel';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -14,7 +19,8 @@ import { t } from '@/i18n/i18n';
 export const PROFILE_FIELDS = [
   { key: 'lastName', label: 'Nume', autoComplete: 'family-name' },
   { key: 'firstName', label: 'Prenume', autoComplete: 'given-name' },
-  { key: 'room', label: 'Cameră', autoComplete: 'off', inputMode: 'numeric' },
+  // Fără `inputMode: 'numeric'`: camera poate fi și una specială, cu litere (ex. `12A`, `Mansardă`).
+  { key: 'room', label: 'Cameră', autoComplete: 'off' },
   { key: 'phone', label: 'Telefon', type: 'tel', autoComplete: 'tel' },
   { key: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
 ];
@@ -38,8 +44,6 @@ export const PASSWORD_MAX_LENGTH = 72;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Exact 10 cifre (ex. 0712345678). */
 const PHONE_RE = /^\d{10}$/;
-/** 1–3 cifre. */
-const ROOM_RE = /^\d{1,3}$/;
 /** Litere (inclusiv diacritice românești), spații, cratimă, apostrof. */
 const NAME_RE = /^[a-zA-ZĂÂÎȘȚăâîșț\s\-']+$/;
 
@@ -76,7 +80,7 @@ export const cleanProfile = (values) => ({
   firstName: fixDiacritics(values.firstName).trim().replace(/\s+/g, ' '),
   email: String(values.email ?? '').trim().toLowerCase(),
   phone: cleanPhone(values.phone),
-  room: String(values.room ?? '').trim(),
+  room: String(values.room ?? '').trim().replace(/\s+/g, ' '),
 });
 
 /**
@@ -102,7 +106,9 @@ export const validateProfile = (values) => {
 
   if (!PHONE_RE.test(v.phone)) errors.phone = t('Numărul de telefon trebuie să aibă 10 cifre.');
 
-  if (!ROOM_RE.test(v.room)) errors.room = t('Camera trebuie să fie un număr de maxim 3 cifre.');
+  // Fără listă (`null`): doar că e completată și arată a cameră. Lista o verifică pagina (`roomChoiceError`).
+  const roomError = roomChoiceError(v.room, null);
+  if (roomError) errors.room = roomError;
 
   return errors;
 };

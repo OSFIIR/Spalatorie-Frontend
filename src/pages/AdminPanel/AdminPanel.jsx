@@ -53,6 +53,7 @@ import AdminBottomNav from './sections/AdminBottomNav';
 import AdminDialogs from './sections/AdminDialogs';
 import './AdminPanel.scss';
 import { t } from '@/i18n/i18n';
+import ClosedCaminNotice from '@/components/ClosedCaminNotice/ClosedCaminNotice';
 
 /** Secțiunile panoului și componenta fiecăreia. */
 const SECTIONS = {
@@ -263,6 +264,8 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       {/* CONȚINUT PRINCIPAL DREAPTA */}
       <main className="adm__main">
         <AdminTopbar admin={admin} />
+        {/* Doar pentru super admin: căminul e închis pentru studenți și admini (vezi ClosedCaminNotice). */}
+        <ClosedCaminNotice />
         <Section admin={admin} />
       </main>
 

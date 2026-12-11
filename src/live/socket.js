@@ -90,8 +90,10 @@ export async function retryLiveNow() {
  * @param {boolean} options.approved Doar userii aprobați primesc datele căminului.
  * @param {(me: object) => void} options.onMe Userul actualizat de server (rol, aprobare...).
  * @param {() => void} options.onDeleted Contul a fost șters.
+ * @param {(camin: string) => void} options.onCaminDeleted Căminul userului a fost șters de super admin.
+ *   Serverul trimite atunci pe `/user/queue/me` mesajul `{ caminDeleted: true, camin: "P4" }`.
  */
-export function connectLive({ camin, isAdmin, approved, onMe, onDeleted }) {
+export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCaminDeleted }) {
   disconnectLive();
 
   const topics = ["programari", "config", "mentenante", "holds"];
@@ -119,6 +121,7 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted }) {
         const me = readJson(message);
         if (!me) return;
         if (me.deleted) onDeleted();
+        else if (me.caminDeleted) onCaminDeleted(me.camin);
         else onMe(me);
       });
 

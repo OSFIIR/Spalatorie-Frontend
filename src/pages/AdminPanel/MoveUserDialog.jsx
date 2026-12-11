@@ -4,6 +4,10 @@
  * Mutarea în alt cămin face contul neaprobat; trebuie aprobat de un admin al noului cămin.
  * Mutarea doar în altă cameră îl păstrează aprobat. Serverul verifică dacă noua cameră există
  * și dacă mai are locuri.
+ *
+ * Camera se alege din camerele căminului selectat (`useRoomOptions` + `RoomPicker`), nu se scrie liber.
+ * Când adminul schimbă căminul, camera se golește (nu mai e din lista noului cămin); dacă revine la
+ * căminul actual, primește înapoi camera de acum.
  */
 import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -14,13 +18,13 @@ import { userMessage } from '@/api/errors';
 import { logError } from '@/utils/logger';
 import { toast_error, toast_warn } from '@/utils/Toasts';
 import { CAMINE } from '@/config/env';
-import FormField from '@/components/FormField/FormField';
+import RoomPicker from '@/components/RoomPicker/RoomPicker';
+import { useRoomOptions } from '@/hooks/useRoomOptions';
+import { matchRoom, roomChoiceError } from '@/models/roomsModel';
 import '@/components/ConfirmDialog/ConfirmDialog.scss';
 import './MoveUserDialog.scss';
 import { t } from '@/i18n/i18n';
 
-/** Camera: 1–3 cifre. */
-const ROOM_RE = /^\d{1,3}$/;
 
 /**
  * Poziția căminului în lista oficială, pentru sortare.
@@ -76,10 +80,13 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [busy, onClose]);
 
-  const cleanRoom = room.trim();
+  // Camera se alege din camerele căminului selectat (camerele din intervale și cele speciale).
+  const rooms = useRoomOptions(camin);
+  // Forma exactă din listă („mansardă” → „Mansardă”, „012” → „12”), ca serverul să recunoască camera.
+  const cleanRoom = matchRoom(room, rooms.options ?? []) ?? room.trim();
   const changesCamin = camin !== user.camin;
   const changesRoom = cleanRoom !== user.room;
-  const roomError = ROOM_RE.test(cleanRoom) ? null : t('Camera trebuie să fie un număr de maxim 3 cifre.');
+  const roomError = roomChoiceError(cleanRoom, rooms.options);
   const nothingChanged = !changesCamin && !changesRoom;
 
   /** Validează și trimite doar ce s-a schimbat (căminul și/sau camera). */
@@ -133,7 +140,11 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
             id="move-user-camin"
             className="form-field__input"
             value={camin}
-            onChange={(e) => setCamin(e.target.value)}
+            onChange={(e) => {
+              // Alt cămin = altă listă de camere: camera de dinainte nu mai e valabilă.
+              setRoom(e.target.value === user.camin ? user.room : '');
+              setCamin(e.target.value);
+            }}
             disabled={busy || camine === null}
           >
             {(camine ?? [user.camin]).map((c) => (
@@ -144,13 +155,15 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
           </select>
         </div>
 
-        <FormField
+        <RoomPicker
+          id="move-user-room"
           label={t('Cameră')}
-          inputMode="numeric"
-          autoComplete="off"
           value={room}
-          onChange={(e) => setRoom(e.target.value)}
+          onChange={setRoom}
+          options={rooms.options}
+          loading={rooms.loading}
           disabled={busy}
+          error={room.trim() && roomError ? roomError : undefined}
         />
 
         {changesCamin && (

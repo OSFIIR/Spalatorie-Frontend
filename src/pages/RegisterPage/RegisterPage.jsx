@@ -4,6 +4,9 @@
  * FLUX
  * 1. La deschidere cerem lista căminelor existente (`caminApi.names()`), pentru câmpul „Cămin”.
  * 2. Userul completează datele. Regulile sunt în `models/profileModel.js`.
+ *    Camera se alege din camerele căminului ales (`useRoomOptions` + `RoomPicker`), de aceea câmpul
+ *    „Cămin” stă înaintea câmpului „Cameră”: întâi alegi căminul, apoi îi vezi camerele.
+ *    Dacă schimbi căminul, camera aleasă se golește (nu mai e din lista noului cămin).
  * 3. La trimitere, `register` creează contul și face login automat.
  * 4. Contul nou e NEAPROBAT: userul intră în aplicație, vede orarul și un banner, dar nu poate rezerva
  *    până nu-l aprobă un admin al căminului.
@@ -39,6 +42,9 @@ import { CAMINE, DEFAULT_CAMIN } from '@/config/env';
 import AuthLayout from '@/components/AuthLayout/AuthLayout';
 import FormField from '@/components/FormField/FormField';
 import TermsDialog from '@/components/TermsDialog/TermsDialog';
+import RoomPicker from '@/components/RoomPicker/RoomPicker';
+import { useRoomOptions } from '@/hooks/useRoomOptions';
+import { matchRoom, roomChoiceError } from '@/models/roomsModel';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -93,9 +99,13 @@ const RegisterPage = () => {
 
   const camineLoading = camine === null;
   const camineList = camine ?? [];
+  const caminChosen = camineList.includes(values.camin);
+  const rooms = useRoomOptions(caminChosen ? values.camin : null);
 
+  const roomError = roomChoiceError(values.room, rooms.options);
   const errors = {
     ...validateProfile(values),
+    ...(roomError ? { room: roomError } : {}),
     ...validatePassword(values.password, values.passwordConfirm),
     ...(camineList.includes(values.camin) ? {} : { camin: t('Alege căminul.') }),
     ...(values.accepted ? {} : { accepted: t('Trebuie să accepți termenii și condițiile.') }),
@@ -109,7 +119,8 @@ const RegisterPage = () => {
    */
   const handleChange = (key) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    setValues((v) => ({ ...v, [key]: value }));
+    // Alt cămin = altă listă de camere: camera aleasă înainte nu mai e valabilă.
+    setValues((v) => ({ ...v, [key]: value, ...(key === 'camin' && value !== v.camin ? { room: '' } : {}) }));
   };
 
   /**
@@ -129,6 +140,8 @@ const RegisterPage = () => {
     try {
       await register({
         ...cleanProfile(values),
+        // Forma exactă din listă („mansardă” → „Mansardă”), ca serverul să recunoască camera.
+        room: matchRoom(values.room, rooms.options ?? []) ?? cleanProfile(values).room,
         camin: values.camin,
         accepted: values.accepted,
         emailing: values.emailing,
@@ -147,7 +160,7 @@ const RegisterPage = () => {
       footer={<>{t('Ai deja cont?')} <Link to="/login">{t('Intră în cont')}</Link></>}
     >
       <form className="auth-page__card" onSubmit={handleSubmit} noValidate>
-        {PROFILE_FIELDS.map((field) => (
+        {PROFILE_FIELDS.filter((field) => field.key !== 'room').map((field) => (
           <FormField
             key={field.key}
             label={field.label}
@@ -184,6 +197,17 @@ const RegisterPage = () => {
             <p className="form-field__error">{visibleErrors.camin}</p>
           )}
         </div>
+
+        <RoomPicker
+          label={t('Cameră')}
+          value={values.room}
+          onChange={(room) => setValues((v) => ({ ...v, room }))}
+          options={rooms.options}
+          loading={rooms.loading}
+          disabled={submitting || !caminChosen}
+          disabledText={t('Alege întâi căminul')}
+          error={visibleErrors.room}
+        />
 
         <FormField
           label={t('Parolă')}
