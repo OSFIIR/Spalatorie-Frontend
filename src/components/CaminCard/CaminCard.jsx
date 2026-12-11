@@ -6,7 +6,7 @@
  * comutator nu trebuie să deschidă căminul. Doar butonul „Administrează” duce în aplicația principală,
  * direct în acest cămin, ca super admin. Folosim `<a href>` pentru că e alt site, nu o pagină a panoului.
  */
-import { FiArrowRight, FiCalendar, FiClock, FiMail } from 'react-icons/fi';
+import { FiArrowRight, FiCalendar, FiClock, FiMail, FiTrash2 } from 'react-icons/fi';
 import { caminApi } from '@/api/caminApi';
 import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
 
@@ -23,11 +23,12 @@ const hhmm = (t) => String(t ?? '').slice(0, 5);
  * @param {boolean} [props.failed] Detaliile nu au putut fi încărcate.
  * @param {boolean} [props.toggling] Se salvează schimbarea activ/inactiv.
  * @param {() => void} props.onToggleActive Chemată la click pe comutator.
+ * @param {() => void} props.onDelete Chemată la click pe „Șterge căminul” (deschide confirmarea).
  * @param {{ sent: number, failed: number, lastError: string | null, lastErrorAt?: string | null } | null} [props.emailUsage]
  *   Emailurile trimise azi de cămin; `null` cât timp nu s-au încărcat. Eșecurile apar cu roșu, iar textul
  *   erorii (ex. „parola de aplicație e greșită”) apare când ții mouse-ul pe ele.
  */
-export default function CaminCard({ name, details, failed, toggling, onToggleActive, emailUsage = null }) {
+export default function CaminCard({ name, details, failed, toggling, onToggleActive, onDelete, emailUsage = null }) {
   const isActive = details?.isActive !== false;
 
   return (
@@ -97,6 +98,11 @@ export default function CaminCard({ name, details, failed, toggling, onToggleAct
       <a className="sa-camin__go" href={caminApi.adminUrl(name)}>
         Administrează <FiArrowRight size={16} aria-hidden="true" />
       </a>
+
+      {/* Ștergerea e rară și definitivă: buton mic, roșu, separat de „Administrează”. */}
+      <button type="button" className="sa-btn sa-btn--danger sa-btn--small sa-camin__delete" onClick={onDelete}>
+        <FiTrash2 size={14} aria-hidden="true" /> Șterge căminul
+      </button>
     </article>
   );
 }

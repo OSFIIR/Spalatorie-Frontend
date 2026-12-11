@@ -42,6 +42,20 @@ export const caminApi = {
   },
 
   /**
+   * Șterge definitiv un cămin (`DELETE /camin/{name}`).
+   *
+   * Serverul șterge căminul, camerele, documentele, programările și mentenanțele lui. Studenții și
+   * adminii căminului își păstrează contul, dar sunt delogați; la următorul login aplicația îi trimite
+   * în profil, să-și aleagă alt cămin.
+   *
+   * @param {string} name Numele căminului, de ex. `P4`.
+   * @returns {Promise<boolean>}
+   */
+  remove(name) {
+    return http.delete(`/camin/${encodeURIComponent(name)}`);
+  },
+
+  /**
    * @param {string} name
    * @returns {string} Link către aplicația principală, în acel cămin.
    */

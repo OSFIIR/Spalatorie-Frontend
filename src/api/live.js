@@ -95,14 +95,17 @@ function connectLive(subscriptions, onReconnect) {
  *
  * @param {object} handlers
  * @param {(camin: object) => void} handlers.onCamin Chemată cu căminul creat sau modificat.
+ * @param {(caminName: string) => void} [handlers.onCaminDeleted] Chemată cu numele căminului șters.
+ *   Serverul trimite atunci `{ action: "DELETE", caminName: "P4" }`.
  * @param {() => void} [handlers.onReconnect] Chemată la reconectarea după o conexiune care a mers.
  * @returns {() => void}
  */
-export function connectCamineLive({ onCamin, onReconnect }) {
+export function connectCamineLive({ onCamin, onCaminDeleted, onReconnect }) {
   return connectLive([{
     destination: CAMINE_TOPIC,
     onMessage: (payload) => {
       if (payload?.action === 'UPSERT' && payload.camin?.caminName) onCamin(payload.camin);
+      if (payload?.action === 'DELETE' && payload.caminName) onCaminDeleted?.(payload.caminName);
     },
   }], onReconnect);
 }

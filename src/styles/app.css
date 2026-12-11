@@ -1249,3 +1249,44 @@ input {
     animation: none;
   }
 }
+
+/* Butonul „Șterge căminul” de pe card: mic, sub „Administrează”, aliniat la dreapta */
+.sa-camin__delete {
+  align-self: flex-end;
+}
+
+/* Fereastra de confirmare a ștergerii unui cămin (DeleteCaminDialog.jsx) */
+.sa-delete-camin__title {
+  margin: 0 2.5rem 0.75rem 0;
+  font-size: 1.1rem;
+  color: var(--card-title);
+}
+
+.sa-delete-camin__list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--card-muted);
+}
+
+.sa-delete-camin__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* Roșu plin: folosit doar pentru acțiunea definitivă, după ce a fost confirmată */
+.sa-btn--danger-solid {
+  background: var(--cal-danger);
+  color: #fff;
+}
+
+.sa-btn--danger-solid:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
