@@ -20,7 +20,8 @@ import { useSession } from '@/context/SessionProvider';
  * @returns {null}
  */
 export default function LiveSync() {
-  const { user, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted } = useSession();
+  const { user, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted, handleCaminDeleted } =
+    useSession();
   const userId = user?.id;
 
   useEffect(() => {
@@ -31,9 +32,10 @@ export default function LiveSync() {
       approved: isApproved,
       onMe: applyServerUser,
       onDeleted: handleAccountDeleted,
+      onCaminDeleted: handleCaminDeleted,
     });
     return disconnectLive;
-  }, [userId, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted]);
+  }, [userId, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted, handleCaminDeleted]);
 
   return null;
 }

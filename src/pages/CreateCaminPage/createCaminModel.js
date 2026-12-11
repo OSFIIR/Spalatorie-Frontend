@@ -12,6 +12,7 @@ import { MAX_MACHINES } from '@/config/features';
 import { CAMINE, DEFAULT_CAMIN } from '@/config/env';
 import { EMAIL_RE, EMPTY_PROFILE, validatePassword, validateProfile } from '@/models/profileModel';
 import { DRYER_STYLES, toDryerStyle } from '@/models/settingsModel';
+import { cleanSpecialRoom, matchRoom, roomOptions, roomsFromRanges, specialRoomError } from '@/models/roomsModel';
 import { t } from '@/i18n/i18n';
 
 /** Camera: 1–3 cifre. */
@@ -36,7 +37,7 @@ export const STEPS = [
   { id: 'admin', title: 'Contul tău', fields: ['lastName', 'firstName', 'email', 'phone', 'room', 'password', 'passwordConfirm'] },
   { id: 'camin', title: 'Căminul', fields: ['caminName', 'startTime', 'endTime', 'intervaleMax', 'dryerMaxInt', 'nrMaxZile', 'nrMasini', 'nrUscatoare'] },
   { id: 'email', title: 'Email', fields: ['caminEmail', 'caminPassword'] },
-  { id: 'rooms', title: 'Camere', fields: ['nrLocCamera', 'camere', 'adminRoomOutside'] },
+  { id: 'rooms', title: 'Camere', fields: ['nrLocCamera', 'camere', 'camereSpeciale', 'adminRoomOutside'] },
   { id: 'documents', title: 'Documente', fields: ['documents'] },
   { id: 'review', title: 'Confirmare', fields: ['accepted'] },
 ];
@@ -64,6 +65,11 @@ export const INITIAL = {
   dryerStyle: DRYER_STYLES.SAME,
   nrLocCamera: '2',
   camere: [{ cameraStart: '', cameraEnd: '' }],
+  /**
+   * Camerele cu nume, în afara intervalelor (ex. `12A`, `Mansardă`). Opționale: lista poate rămâne goală.
+   * Le ținem ca listă de texte; la trimitere devin `[{ cameraName }]`, forma cerută de server.
+   */
+  camereSpeciale: [],
   documents: [],
 };
 
@@ -118,23 +124,10 @@ const intError = (value, min, label) => {
 };
 
 /**
- * Transformă intervalele de camere în lista tuturor camerelor (fără dubluri, sortată).
- * Intervalele invalide sunt ignorate, ca lista să se actualizeze chiar în timp ce userul scrie.
- *
- * @param {Array<{ cameraStart: string, cameraEnd: string }>} ranges
- * @returns {number[]} Ex. `[{1,3},{10,11}]` → `[1, 2, 3, 10, 11]`.
+ * Lista tuturor camerelor din intervale. Regula e în `models/roomsModel.js`, folosită și de alte pagini;
+ * o reexportăm de aici ca pașii formularului să o importe din același loc ca restul regulilor.
  */
-export const roomsFromRanges = (ranges) => {
-  const rooms = new Set();
-  ranges.forEach(({ cameraStart, cameraEnd }) => {
-    if (!ROOM_RE.test(cameraStart.trim()) || !ROOM_RE.test(cameraEnd.trim())) return;
-    const start = Number(cameraStart);
-    const end = Number(cameraEnd);
-    if (start > end) return;
-    for (let room = start; room <= end; room += 1) rooms.add(room);
-  });
-  return [...rooms].sort((a, b) => a - b);
-};
+export { roomsFromRanges };
 
 /**
  * Verifică tot formularul.
@@ -192,8 +185,18 @@ export const validate = (v) => {
   });
   if (v.camere.length === 0) errors.camere = [t('Adaugă cel puțin un interval de camere.')];
   else if (roomErrors.some(Boolean)) errors.camere = roomErrors;
-  else if (ROOM_RE.test(v.room.trim()) && !roomsFromRanges(v.camere).includes(Number(v.room))) {
-    errors.adminRoomOutside = t('Camera ta ({room}) nu e în niciun interval. Adaug-o, ca să-ți poți crea contul.', { room: v.room.trim() });
+
+  // Fiecare cameră specială e verificată față de cele de deasupra ei și față de intervale.
+  const rangeRooms = roomsFromRanges(v.camere);
+  const specialErrors = v.camereSpeciale.map((name, index) =>
+    specialRoomError(cleanSpecialRoom(name), { specials: v.camereSpeciale.slice(0, index).map(cleanSpecialRoom), rangeRooms })
+  );
+  if (specialErrors.some(Boolean)) errors.camereSpeciale = specialErrors;
+
+  // Camera adminului trebuie să fie printre camerele căminului: într-un interval sau printre cele speciale.
+  const adminRoom = cleanSpecialRoom(v.room);
+  if (!errors.camere && adminRoom && !matchRoom(adminRoom, roomOptions(v.camere, v.camereSpeciale))) {
+    errors.adminRoomOutside = t('Camera ta ({room}) nu e în niciun interval și nici printre camerele speciale. Adaug-o, ca să-ți poți crea contul.', { room: adminRoom });
   }
 
   if (v.documents.length === 0) errors.documents = t('Adaugă cel puțin un document (ex. regulamentul spălătoriei).');
@@ -232,10 +235,12 @@ export const toCreatePayload = (values, profile, joinName) => ({
   nrMaxZile: toInt(values.nrMaxZile),
   nrLocCamera: toInt(values.nrLocCamera),
   camere: values.camere.map((c) => ({ cameraStart: c.cameraStart.trim(), cameraEnd: c.cameraEnd.trim() })),
+  camereSpeciale: values.camereSpeciale.map(cleanSpecialRoom).filter(Boolean).map((cameraName) => ({ cameraName })),
   admin: {
     email: profile.email,
     numeComplet: joinName(profile.lastName, profile.firstName),
-    camera: profile.room,
+    // Forma exactă din listă (ex. „mansardă” → „Mansardă”, „012” → „12”), ca serverul să o găsească.
+    camera: matchRoom(profile.room, roomOptions(values.camere, values.camereSpeciale)) ?? profile.room,
     numarTelefon: profile.phone,
     password: values.password,
     accepted: values.accepted,

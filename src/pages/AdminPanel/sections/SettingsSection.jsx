@@ -9,6 +9,7 @@ import { MAX_MACHINES, features } from '@/config/features';
 import { DRYER_STYLES, SLOT_MINUTES, formatClock, formatDuration } from '@/models/settingsModel';
 import { FiCalendar, FiClock, FiMinus, FiPlus } from 'react-icons/fi';
 import CaminDetailsCard from '../CaminDetailsCard';
+import SpecialRoomsCard from '../SpecialRoomsCard';
 import { CLOSE_OPTIONS, OPEN_OPTIONS } from '../adminHelpers';
 import { t } from '@/i18n/i18n';
 
@@ -349,6 +350,8 @@ export default function SettingsSection({ admin }) {
 
         <div className="adm__settings-camin">
           <CaminDetailsCard />
+          {/* Camerele cu nume (12A, Mansardă), salvate separat de restul datelor căminului. */}
+          <SpecialRoomsCard />
         </div>
       </div>
     </>

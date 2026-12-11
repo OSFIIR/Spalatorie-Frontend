@@ -14,6 +14,11 @@
  * Dacă super adminul a dezactivat căminul (`useCaminStatus`), nu afișăm tab-urile și nicio pagină a
  * spălătoriei, ci doar `InactiveCaminBanner`. Profilul rămâne accesibil (schimbarea căminului, logout).
  *
+ * CĂMIN ȘTERS
+ * Dacă super adminul a șters căminul (`useCaminStatus` dă `"deleted"`), userul își păstrează contul,
+ * dar poate folosi doar profilul: orice altă adresă îl duce la `/profil`, unde `DeletedCaminNotice`
+ * îi explică ce s-a întâmplat și îl trimite la cardul „Schimbă căminul”.
+ *
  * PAGINI LA CERERE ȘI ERORI
  * Paginile (în afară de lista de mașini) se descarcă doar când sunt deschise (`lazyPage`); `<Suspense>`
  * arată între timp scheletul gri al paginii (`RouteSkeleton`). `ErrorBoundary` prinde o pagină care crapă și arată un mesaj în locul ei,
@@ -27,6 +32,8 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { useSession } from '@/context/SessionProvider';
 import PendingBanner from '@/components/PendingBanner/PendingBanner';
 import InactiveCaminBanner from '@/components/InactiveCaminBanner/InactiveCaminBanner';
+import DeletedCaminNotice from '@/components/DeletedCaminNotice/DeletedCaminNotice';
+import ClosedCaminNotice from '@/components/ClosedCaminNotice/ClosedCaminNotice';
 import RouteSkeleton from './RouteSkeleton';
 import { useCaminStatus } from '@/hooks/useCaminStatus';
 import MachineList from '@/pages/MachineList/MachineList';
@@ -65,7 +72,9 @@ export default function AppShell({ theme, toggleTheme }) {
   const navigate = useNavigate();
   const { user, isAdmin, isApproved } = useSession();
   const caminStatus = useCaminStatus();
-  const caminInactive = caminStatus === 'inactive';
+  const caminDeleted = caminStatus === 'deleted';
+  // Căminul oprit sau șters: nu arătăm spălătoria, doar profilul (și termenii).
+  const caminInactive = caminStatus === 'inactive' || caminDeleted;
 
   /** Panoul de admin apare doar pentru adminii aprobați. Serverul verifică și el rolul. */
   const canAdminister = isAdmin && isApproved && !caminInactive;
@@ -108,6 +117,8 @@ export default function AppShell({ theme, toggleTheme }) {
 
       <div className="app-shell__container">
         {!isApproved && !caminInactive && <PendingBanner />}
+        {/* Super adminul vede spălătoria și când e închisă, dar cu o bandă care spune asta. */}
+        <ClosedCaminNotice />
 
         {!caminInactive && activeView !== 'profile' && (
         <nav className="app-shell__nav" aria-label={t('Navigare principală')}>
@@ -125,7 +136,14 @@ export default function AppShell({ theme, toggleTheme }) {
             <ErrorBoundary resetKey={location.pathname}>
             {/* Cât se descarcă codul paginii arătăm deja scheletul ei (vezi `RouteSkeleton`). */}
             <Suspense fallback={<RouteSkeleton />}>
-            {caminInactive && (
+            {caminDeleted && (
+              <Routes>
+                <Route path="/profil" element={<><DeletedCaminNotice /><ProfilePage /></>} />
+                <Route path="/termeni" element={<TermsPage />} />
+                <Route path="*" element={<Navigate to="/profil" replace />} />
+              </Routes>
+            )}
+            {caminInactive && !caminDeleted && (
               <Routes>
                 <Route path="/profil" element={<ProfilePage />} />
                 <Route path="/termeni" element={<TermsPage />} />

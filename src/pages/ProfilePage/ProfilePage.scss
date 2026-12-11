@@ -23,6 +23,11 @@
     color: var(--on-bg);
   }
 
+  // Cardul la care duce un link `#...`: lasă puțin spațiu deasupra, ca titlul să nu stea lipit de marginea ecranului.
+  &__card--anchor {
+    scroll-margin-top: 1.5rem;
+  }
+
   &__card {
     display: flex;
     flex-direction: column;

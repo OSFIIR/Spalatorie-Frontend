@@ -123,6 +123,25 @@ const actions = {
   },
 
   /**
+   * Căminul userului a fost șters de super admin cât timp userul era online (mesaj live).
+   *
+   * Contul rămâne, dar îl delogăm: tot ce avea deschis (orar, rezervări, panou de admin) ține de un
+   * cămin care nu mai există. Pe pagina de login apare mesajul de mai jos. După ce se loghează din nou,
+   * aplicația vede că acel cămin nu mai există și îl duce direct la profil, să-și aleagă alt cămin
+   * (vezi `useCaminStatus` și `AppShell`).
+   *
+   * @param {string} [camin] Numele căminului șters, pentru mesaj.
+   */
+  handleCaminDeleted(camin) {
+    authApi.logout().catch(() => {});
+    sessionStore.endWithNotice(
+      t('Căminul {camin} a fost șters. Contul tău a rămas: loghează-te din nou și alege-ți noul cămin din profil.', {
+        camin: camin || sessionStore.getSnapshot().user?.camin || '',
+      })
+    );
+  },
+
+  /**
    * Contul a fost șters de un admin cât timp userul era online (mesaj live).
    * Cookie-ul nu mai e bun la nimic, dar cerem totuși logout ca serverul să-l șteargă din browser.
    */
@@ -215,6 +234,7 @@ export function SessionProvider({ children }) {
  *   changeCamin: (data: { camin: string, room: string }) => Promise<object>,
  *   applyServerUser: (raw: object) => void,
  *   handleAccountDeleted: () => void,
+ *   handleCaminDeleted: (camin?: string) => void,
  *   handleSelfDeleted: () => void,
  *   exitActing: () => void,
  * }}

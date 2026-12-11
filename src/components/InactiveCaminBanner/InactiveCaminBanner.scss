@@ -36,4 +36,12 @@
     line-height: 1.55;
     color: var(--card-muted);
   }
+
+  &__link {
+    font-weight: 700;
+    color: var(--cal-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
 }

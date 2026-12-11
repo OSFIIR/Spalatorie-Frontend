@@ -22,6 +22,7 @@ import { EMAIL_RE } from '@/models/profileModel';
 import { GMAIL_LIMIT_HINT } from '@/config/env';
 import { FiPlus, FiX } from 'react-icons/fi';
 import FormField from '@/components/FormField/FormField';
+import { forgetRoomOptions } from '@/hooks/useRoomOptions';
 import { roomsFromRanges } from '@/pages/CreateCaminPage/createCaminModel';
 import './CaminDetailsCard.scss';
 import { t } from '@/i18n/i18n';
@@ -189,6 +190,8 @@ const CaminDetailsCard = () => {
     setSaving(true);
     try {
       await caminApi.update(changes, form.fisiereNoi.map((d) => d.file));
+      // Intervalele s-au putut schimba: lista de camere ținută minte pentru `RoomPicker` e veche.
+      if (changes.camere) forgetRoomOptions(camin.caminName);
       setDraft(null);
       setShowErrors(false);
       toast_success(t('Datele căminului au fost salvate.'));

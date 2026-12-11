@@ -1444,8 +1444,12 @@
     }
   }
 
+  // „Datele căminului” și „Camere speciale”, unul sub altul, cu spațiu între ele.
   &__settings-camin {
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
   }
 
   &__panel-card {

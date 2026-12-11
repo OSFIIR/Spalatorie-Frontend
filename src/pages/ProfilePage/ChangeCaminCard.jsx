@@ -7,6 +7,12 @@
  *    pierde rolul), de aceea cerem confirmare explicită.
  * După succes, sesiunea primește userul cu noul cămin: cache-ul se golește și toată aplicația
  * afișează automat datele noului cămin.
+ *
+ * Camera se alege din camerele noului cămin (`useRoomOptions` + `RoomPicker`). Până alegi căminul,
+ * câmpul e blocat; când schimbi căminul, camera aleasă se golește.
+ *
+ * `id="schimba-camin"` lasă banda „căminul tău nu mai există” (`DeletedCaminNotice`) să trimită userul
+ * direct la acest card, cu un link `#schimba-camin`.
  */
 import { useEffect, useState } from 'react';
 import { FiHome } from 'react-icons/fi';
@@ -15,12 +21,12 @@ import { caminApi } from '@/api/caminApi';
 import { userMessage } from '@/api/errors';
 import { toast_error } from '@/utils/Toasts';
 import { CAMINE } from '@/config/env';
-import FormField from '@/components/FormField/FormField';
+import RoomPicker from '@/components/RoomPicker/RoomPicker';
+import { useRoomOptions } from '@/hooks/useRoomOptions';
+import { matchRoom, roomChoiceError } from '@/models/roomsModel';
 import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
 import { t } from '@/i18n/i18n';
 
-/** Camera: 1–3 cifre. */
-const ROOM_RE = /^\d{1,3}$/;
 
 /**
  * Poziția căminului în lista oficială, pentru sortare (P1, P2, ... în ordinea corectă, nu alfabetică).
@@ -68,9 +74,12 @@ const ChangeCaminCard = () => {
   }, [user?.camin]);
 
   const list = camine ?? [];
+  const caminChosen = list.includes(camin);
+  const rooms = useRoomOptions(caminChosen ? camin : null);
+  const roomError = roomChoiceError(room, rooms.options);
   const errors = {
-    ...(list.includes(camin) ? {} : { camin: t('Alege noul cămin.') }),
-    ...(ROOM_RE.test(room.trim()) ? {} : { room: t('Camera trebuie să fie un număr de maxim 3 cifre.') }),
+    ...(caminChosen ? {} : { camin: t('Alege noul cămin.') }),
+    ...(roomError ? { room: roomError } : {}),
   };
   const visible = showErrors ? errors : {};
   const isAdmin = user?.role === 'ADMIN';
@@ -88,7 +97,8 @@ const ChangeCaminCard = () => {
   const handleConfirm = async () => {
     setBusy(true);
     try {
-      await changeCamin({ camin, room: room.trim() });
+      // Forma exactă din listă („mansardă” → „Mansardă”), ca serverul să recunoască camera.
+      await changeCamin({ camin, room: matchRoom(room, rooms.options ?? []) ?? room.trim() });
     } catch (err) {
       toast_error(userMessage(err));
       setConfirming(false);
@@ -97,7 +107,7 @@ const ChangeCaminCard = () => {
   };
 
   return (
-    <section className="profile-page__card">
+    <section id="schimba-camin" className="profile-page__card profile-page__card--anchor">
       <h3 className="profile-page__card-title">
         <FiHome size={18} aria-hidden="true" />
         {t('Căminul')}
@@ -114,7 +124,11 @@ const ChangeCaminCard = () => {
           id="profile-camin"
           className={`form-field__input ${visible.camin ? 'form-field__input--invalid' : ''}`}
           value={camin}
-          onChange={(e) => setCamin(e.target.value)}
+          onChange={(e) => {
+            // Alt cămin = altă listă de camere: camera aleasă înainte nu mai e valabilă.
+            if (e.target.value !== camin) setRoom('');
+            setCamin(e.target.value);
+          }}
           disabled={busy || camine === null || list.length === 0}
         >
           <option value="">{camine === null ? t('Se încarcă căminele...') : t('Alege căminul')}</option>
@@ -128,13 +142,15 @@ const ChangeCaminCard = () => {
         {visible.camin && list.length > 0 && <p className="form-field__error">{visible.camin}</p>}
       </div>
 
-      <FormField
+      <RoomPicker
+        id="profile-new-room"
         label={t('Camera în noul cămin')}
-        inputMode="numeric"
-        autoComplete="off"
         value={room}
-        onChange={(e) => setRoom(e.target.value)}
-        disabled={busy}
+        onChange={setRoom}
+        options={rooms.options}
+        loading={rooms.loading}
+        disabled={busy || !caminChosen}
+        disabledText={t('Alege întâi căminul')}
         error={visible.room}
       />
 
