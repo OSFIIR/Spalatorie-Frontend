@@ -1,8 +1,8 @@
 /**
  * @fileoverview Login în panoul de super admin.
  *
- * Doar conturile `SUPER_ADMIN` pot intra. Altfel, `authApi.login` deloghează contul și afișăm
- * „Contul nu este super admin”. Cookie-ul e comun cu aplicația principală, deci după login aici
+ * Doar conturile `SUPER_ADMIN` / `GIVEN_SUPER_ADMIN` pot intra. Altfel, `authApi.login` deloghează contul
+ * și `SessionProvider` afișează un toast. Cookie-ul e comun cu aplicația principală, deci după login aici
  * ești logat și acolo.
  */
 import { useState } from 'react';
@@ -17,7 +17,6 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
 
   /**
    * @param {import('react').FormEvent} e
@@ -26,11 +25,10 @@ const LoginPage = () => {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
-    setError(null);
     try {
       await login(email, password);
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      // mesajul e afișat ca toast de `SessionProvider`
     } finally {
       setBusy(false);
     }
@@ -61,8 +59,6 @@ const LoginPage = () => {
             </button>
           </span>
         </label>
-
-        {error && <p className="sa-error" role="alert">{error}</p>}
 
         <button type="submit" className="sa-btn sa-btn--primary sa-btn--block" disabled={busy}>
           {busy ? 'Se verifică...' : 'Intră în cont'}

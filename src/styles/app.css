@@ -1178,3 +1178,74 @@ input {
     grid-row: 1;
   }
 }
+
+
+/* Toast: mesaj scurt în colțul de jos (ex. „Contul nu are acces la panoul de super admin.”). */
+.sa-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  max-width: min(24rem, calc(100vw - 2.5rem));
+  padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  color: var(--card-title);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  animation: sa-toast-in var(--dur-enter) var(--ease);
+}
+
+.sa-toast--error {
+  border-left-color: var(--cal-danger);
+}
+
+.sa-toast__icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.sa-toast--error .sa-toast__icon {
+  color: var(--cal-danger);
+}
+
+.sa-toast__text {
+  flex: 1;
+  font-weight: 500;
+}
+
+.sa-toast__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--card-muted);
+  cursor: pointer;
+}
+
+.sa-toast__close:hover {
+  background: var(--toggle-hover);
+  color: var(--card-title);
+}
+
+@keyframes sa-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-toast {
+    animation: none;
+  }
+}

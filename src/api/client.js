@@ -20,7 +20,9 @@ const MESSAGES = {
   InvalidCredentials: 'Email sau parolă greșită.',
   NonExistentUser: 'Email sau parolă greșită.',
   NoPermission: 'Nu ai permisiunea pentru această acțiune.',
-  NotSuperAdmin: 'Contul nu este super admin.',
+  NotSuperAdmin: 'Contul nu are acces la panoul de super admin.',
+  TooManyRequests: 'Prea multe încercări. Mai încearcă peste un minut.',
+  HTTP_429: 'Prea multe încercări. Mai încearcă peste un minut.',
   ExistentPopup: 'Există deja un pop-up în perioada aleasă.',
   NonExistentPopup: 'Pop-up-ul nu mai există.',
   LastAdmin: 'E singurul admin al căminului: căminul nu poate rămâne fără admin.',
@@ -53,6 +55,14 @@ export class ApiError extends Error {
 
 /** @type {Set<() => void>} */
 const unauthorizedListeners = new Set();
+
+/**
+ * Cererile de autentificare își tratează singure 401/403 (`me()` întoarce `null`, login-ul afișează eroarea).
+ * Dacă ar anunța și ele „sesiune invalidă”, sesiunea ar chema iar `/auth/me` → 403 → iar `/auth/me`...
+ * la infinit (bucla din Network).
+ */
+const AUTH_PATHS = ['/auth/me', '/auth/login', '/auth/logout'];
+const isAuthRequest = (config) => AUTH_PATHS.includes(config?.url ?? '');
 
 /**
  * Înregistrează o funcție chemată când serverul refuză cererea pentru că sesiunea nu mai e validă.
@@ -100,7 +110,9 @@ api.interceptors.response.use(
   ({ status, data, config }) => {
     const code = data && typeof data === 'object' ? data.responseStatus : undefined;
     if (status < 200 || status >= 300) {
-      if ((status === 401 || status === 403) && !code) unauthorizedListeners.forEach((listener) => listener());
+      if ((status === 401 || status === 403) && !code && !isAuthRequest(config)) {
+        unauthorizedListeners.forEach((listener) => listener());
+      }
       throw fail(config, status, code ?? `HTTP_${status}`);
     }
     if (code && code !== 'OK') throw new ApiError(400, code);

@@ -19,12 +19,25 @@ import StatusPage from '@/pages/StatusPage/StatusPage';
 import EmailingPage from '@/pages/EmailingPage/EmailingPage';
 import AppHeader from '@/components/AppHeader/AppHeader';
 import ApiFailuresPanel from '@/components/ApiFailuresPanel/ApiFailuresPanel';
+import Toast from '@/components/Toast/Toast';
 import { isFullSuperAdmin } from '@/api/authApi';
 
 /**
  * @returns {import('react').JSX.Element}
  */
 export default function App() {
+  return (
+    <>
+      <Screen />
+      <Toast />
+    </>
+  );
+}
+
+/**
+ * @returns {import('react').JSX.Element}
+ */
+function Screen() {
   const [theme, toggleTheme] = useTheme();
   const { status, user, error, logout, retry } = useSession();
 
