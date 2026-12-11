@@ -21,6 +21,8 @@ import { caminApi } from '@/api/caminApi';
 import { connectCamineLive } from '@/api/live';
 import { emailUsageApi } from '@/api/emailUsageApi';
 import CaminCard from '@/components/CaminCard/CaminCard';
+import DeleteCaminDialog from '@/components/DeleteCaminDialog/DeleteCaminDialog';
+import { useSession } from '@/context/SessionProvider';
 
 /**
  * Sortare naturală a numelor (P2 înainte de P10).
@@ -41,6 +43,13 @@ export default function CaminePage() {
   const [error, setError] = useState(null);
   /** Emailurile trimise azi, pe cămine (`{ P20: { sent, failed, ... } }`). `null` = încă neîncărcate. */
   const [emailUsage, setEmailUsage] = useState(null);
+  /**
+   * Fereastra de ștergere: `null` când e închisă, altfel ce cămin ștergem, dacă cererea e în curs
+   * (`busy`) și eroarea de la server, dacă a eșuat.
+   * @type {[{ name: string, busy: boolean, error: string | null } | null, Function]}
+   */
+  const [deleting, setDeleting] = useState(null);
+  const { showToast } = useSession();
   const mounted = useRef(true);
 
   /**
@@ -88,19 +97,39 @@ export default function CaminePage() {
     setFailed((prev) => ({ ...prev, [camin.caminName]: false }));
   }, []);
 
+  /**
+   * Scoate din listă un cămin șters (mesaj live). Fără asta, cardul ar rămâne pe ecran până la refresh.
+   *
+   * @param {string} name Numele căminului șters.
+   */
+  const removeLiveCamin = useCallback((name) => {
+    const without = (prev) => {
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    };
+    setNames((prev) => (prev ? prev.filter((n) => n !== name) : prev));
+    setDetails(without);
+    setFailed(without);
+  }, []);
+
   useEffect(() => {
     mounted.current = true;
     queueMicrotask(loadAll);
     queueMicrotask(loadEmailUsage);
     /* emailurile nu vin live: le cerem din nou o dată pe minut, cât timp pagina e deschisă */
     const emailTimer = setInterval(loadEmailUsage, 60_000);
-    const disconnect = connectCamineLive({ onCamin: applyLiveCamin, onReconnect: loadAll });
+    const disconnect = connectCamineLive({
+      onCamin: applyLiveCamin,
+      onCaminDeleted: removeLiveCamin,
+      onReconnect: loadAll,
+    });
     return () => {
       mounted.current = false;
       clearInterval(emailTimer);
       disconnect();
     };
-  }, [loadAll, applyLiveCamin, loadEmailUsage]);
+  }, [loadAll, applyLiveCamin, removeLiveCamin, loadEmailUsage]);
 
   /* totalul pe toate căminele; contează mai ales dacă toate trimit prin același cont (relay Workspace) */
   const emailTotals = Object.values(emailUsage ?? {}).reduce(
@@ -125,6 +154,24 @@ export default function CaminePage() {
       setError(`${name}: ${err.message}`);
     } finally {
       setToggling((prev) => ({ ...prev, [name]: false }));
+    }
+  };
+
+  /**
+   * Șterge căminul din fereastra de confirmare. La succes îl scoatem din listă imediat (nu așteptăm
+   * mesajul live) și arătăm un mesaj. La eroare fereastra rămâne deschisă, cu motivul.
+   */
+  const handleDelete = async () => {
+    if (!deleting || deleting.busy) return;
+    const { name } = deleting;
+    setDeleting({ name, busy: true, error: null });
+    try {
+      await caminApi.remove(name);
+      removeLiveCamin(name);
+      setDeleting(null);
+      showToast(`Căminul ${name} a fost șters.`, 'info');
+    } catch (err) {
+      setDeleting({ name, busy: false, error: err.message });
     }
   };
 
@@ -159,10 +206,21 @@ export default function CaminePage() {
             failed={failed[name]}
             toggling={toggling[name]}
             onToggleActive={() => handleToggleActive(name)}
+            onDelete={() => setDeleting({ name, busy: false, error: null })}
             emailUsage={emailUsage ? emailUsage[name] ?? { sent: 0, failed: 0, lastError: null } : null}
           />
         ))}
       </div>
+
+      {deleting && (
+        <DeleteCaminDialog
+          name={deleting.name}
+          busy={deleting.busy}
+          error={deleting.error}
+          onConfirm={handleDelete}
+          onClose={() => setDeleting(null)}
+        />
+      )}
     </section>
   );
 }
