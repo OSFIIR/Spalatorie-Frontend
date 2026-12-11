@@ -21,6 +21,7 @@ import { useMaintenances } from "@/hooks/useMaintenances";
 import { useCountdown } from "@/hooks/useCountdown";
 import { availableDurations, dryerSlotsUsed, formatCountdown } from "@/models/startNowModel";
 import { holdsForMachine } from "@/api/holdsApi";
+import { isMaintenanceActiveAt } from "@/api/maintenanceApi";
 import { SLOT_MINUTES, formatDuration } from "@/models/settingsModel";
 import MachineIcon from "@/components/MachineIcon/MachineIcon";
 import StartNowDialog from "@/components/StartNowDialog/StartNowDialog";
@@ -66,11 +67,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
 
   const dayKey = format(now, "yyyy-MM-dd");
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const inMaintenance = maintenances.some((m) => {
-    const endDate = m.endDate || m.startDate;
-    if (dayKey < m.startDate || dayKey > endDate) return false;
-    return nowMin >= m.startMinutes && nowMin < m.endMinutes;
-  });
+  const inMaintenance = maintenances.some((m) => isMaintenanceActiveAt(m, now));
 
   const isDisabled = machine.enabled === false || inMaintenance;
   const isBusy = !isDisabled && Boolean(activeBooking) && secondsLeft > 0;

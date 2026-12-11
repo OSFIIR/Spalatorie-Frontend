@@ -741,6 +741,15 @@ const en = {
   "Emailuri": "Emails",
   "Primești emailuri cu noutăți de la OSFIIR. Emailurile despre programările tale vin oricum.": "Receive news emails from OSFIIR. Emails about your bookings are always sent.",
   "Primește emailuri cu noutăți de la OSFIIR": "Receive news emails from OSFIIR",
+  "Date personale": "Personal details",
+  "Contact": "Contact",
+  "Pe acest email primești notificările și te loghezi.": "You receive notifications and log in with this email.",
+  "Parola contului": "Account password",
+  "Câte intervale de 30 min poate folosi un student într-o zi, la uscătoare (rezervate sau pornite pe loc). 6 intervale = 3 ore.": "How many 30-minute slots a student can use per day on the dryers (booked or started on the spot). 6 slots = 3 hours.",
+  "Derulează până la finalul textului ca să poți accepta.": "Scroll to the end of the text to accept.",
+  "Poți accepta în {s} s.": "You can accept in {s} s.",
+  "În mentenanță": "In maintenance",
+  "Oprită până la {time} pentru mentenanță. Nu se pot face rezervări în acest interval.": "Stopped for maintenance until {time}. No bookings can be made in this interval.",
 };
 
 export default en;

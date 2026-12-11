@@ -4,8 +4,14 @@
  * FLUXUL ACCEPTĂRII
  * 1. Adminul bifează „Am citit și accept termenii și condițiile”.
  * 2. În loc să se bifeze direct, se deschide fereastra cu termenii (`TermsDialog`).
- * 3. „Accept termenii” → bifa rămâne și butonul „Creează căminul” devine activ.
- * 4. Închide fereastra fără să accepte → bifa nu se pune.
+ * 3. În fereastră, „Accept termenii” se activează abia după ce adminul a derulat textul până la capăt și
+ *    au trecut 30 de secunde (`TERMS_MIN_READ_SECONDS`): își asumă administrarea căminului, deci termenii
+ *    trebuie măcar parcurși, nu acceptați dintr-un click.
+ * 4. „Accept termenii” → bifa rămâne și butonul „Creează căminul” devine activ.
+ * 5. Închide fereastra fără să accepte → bifa nu se pune.
+ *
+ * Sub acceptare e a doua bifă, separată și opțională: emailuri cu noutăți de la OSFIIR. Pornește bifată
+ * (la fel ca la înregistrarea unui student); cine nu le vrea o debifează. Nu blochează crearea căminului.
  */
 import { useState } from 'react';
 import { FiEdit2 } from 'react-icons/fi';
@@ -13,6 +19,9 @@ import { STEPS, roomsFromRanges } from '../createCaminModel';
 import { DRYER_STYLES } from '@/models/settingsModel';
 import TermsDialog from '@/components/TermsDialog/TermsDialog';
 import { t } from '@/i18n/i18n';
+
+/** Câte secunde trebuie să stea deschiși termenii înainte ca „Accept termenii” să se activeze. */
+const TERMS_MIN_READ_SECONDS = 30;
 
 /**
  * @param {object} props
@@ -76,8 +85,20 @@ export default function ReviewStep({ form, onEditStep }) {
       </label>
       {errors.accepted && <p className="form-field__error">{errors.accepted}</p>}
 
+      <label className="auth-page__check">
+        <input
+          type="checkbox"
+          checked={values.emailing}
+          onChange={(e) => set({ emailing: e.target.checked })}
+          disabled={disabled}
+        />
+        <span>{t('Vreau să primesc emailuri cu noutăți de la OSFIIR. Poți renunța oricând din profil.')}</span>
+      </label>
+
       {termsOpen && (
         <TermsDialog
+          requireScroll
+          minReadSeconds={TERMS_MIN_READ_SECONDS}
           onAccept={() => {
             set({ accepted: true });
             setTermsOpen(false);

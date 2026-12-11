@@ -37,6 +37,7 @@ export default function MachinesSection({ admin }) {
     maintStartDate,
     maintTimeOptions,
     maintenances,
+    maintenanceNowById,
     openMaintModalForMachine,
     setMachinesMobileCol,
     setMaintEndDate,
@@ -423,7 +424,10 @@ export default function MachinesSection({ admin }) {
                   {t('Toate mașinile sunt funcționale în acest moment.')}
                 </KanbanPlaceholder>
               ) : (
-                disabledMachinesList.map((m) => (
+                disabledMachinesList.map((m) => {
+                  // Mentenanța care oprește aparatul acum. Lipsește doar dacă aparatul e dezactivat de tot.
+                  const activeMaint = maintenanceNowById[m.id];
+                  return (
                   <article key={m.id} className="adm__kcard adm__kcard--stopped">
                     <div className="adm__kcard-top">
                       <div className="adm__kcard-machine-head">
@@ -433,15 +437,24 @@ export default function MachinesSection({ admin }) {
                         <div>
                           <h4 className="adm__kcard-title">{m.name}</h4>
                           <span className="adm__kcard-tag adm__kcard-tag--red">
-                            {t('Dezactivată')}
+                            {activeMaint ? t('În mentenanță') : t('Dezactivată')}
                           </span>
                         </div>
                       </div>
                     </div>
 
                     <p className="adm__kcard-desc">
-                      {t('Oprită temporar. Nu se pot efectua rezervări noi pe această mașină.')}
+                      {activeMaint
+                        ? t('Oprită până la {time} pentru mentenanță. Nu se pot face rezervări în acest interval.', {
+                            time: formatClock(activeMaint.endMinutes),
+                          })
+                        : t('Oprită temporar. Nu se pot efectua rezervări noi pe această mașină.')}
                     </p>
+                    {activeMaint?.reason && (
+                      <p className="adm__kcard-desc">
+                        <strong>{t('Motiv:')}</strong> {activeMaint.reason}
+                      </p>
+                    )}
 
                     {features.maintenance && (
                       <div className="adm__kcard-btns">
@@ -456,7 +469,8 @@ export default function MachinesSection({ admin }) {
                       </div>
                     )}
                   </article>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

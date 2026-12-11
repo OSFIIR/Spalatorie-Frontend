@@ -47,6 +47,8 @@ export const INITIAL = {
   password: '',
   passwordConfirm: '',
   accepted: false,
+  /** Adminul primește emailuri cu noutăți de la OSFIIR. Pornește bifat; se debifează din ultimul pas. */
+  emailing: true,
   caminName: DEFAULT_CAMIN,
   caminEmail: '',
   caminPassword: '',
@@ -237,6 +239,7 @@ export const toCreatePayload = (values, profile, joinName) => ({
     numarTelefon: profile.phone,
     password: values.password,
     accepted: values.accepted,
+    emailing: values.emailing,
     camin: values.caminName,
   },
 });

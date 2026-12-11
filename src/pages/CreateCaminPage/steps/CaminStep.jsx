@@ -9,7 +9,6 @@ import FormField from '@/components/FormField/FormField';
 import DryerStyleChoice from '@/components/DryerStyleChoice/DryerStyleChoice';
 import { CAMINE } from '@/config/env';
 import { MAX_MACHINES } from '@/config/features';
-import { DRYER_STYLES } from '@/models/settingsModel';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -17,7 +16,6 @@ import { t } from '@/i18n/i18n';
  */
 export default function CaminStep({ form }) {
   const { values, errors, change, set, disabled } = form;
-  const firstCome = values.dryerStyle === DRYER_STYLES.FIRST_COME;
   const noDryers = Number(values.nrUscatoare) === 0;
 
   /**
@@ -109,9 +107,9 @@ export default function CaminStep({ form }) {
           numberField(
             'dryerMaxInt',
             t('Intervale pe zi la uscătoare'),
-            firstCome
-              ? t('Câte intervale de 30 min poate folosi un student într-o zi, la uscătoare. E și cea mai lungă durată la „Pornește acum”. 6 intervale = 3 ore.')
-              : t('Câte intervale de 30 min poate rezerva un student într-o zi, la uscătoare. 6 intervale = 3 ore.')
+            // Același text pentru ambele moduri de folosire: dacă textul s-ar schimba la alegerea
+            // modului de mai sus, câmpul și-ar schimba înălțimea, iar tot ce e dedesubt s-ar mișca.
+            t('Câte intervale de 30 min poate folosi un student într-o zi, la uscătoare (rezervate sau pornite pe loc). 6 intervale = 3 ore.')
           )}
       </div>
       <div className="create-camin__row">

@@ -61,6 +61,22 @@
     overscroll-behavior: contain;
   }
 
+  // Ce mai lipsește ca „Accept” să se activeze. Stă în stânga butoanelor pe ecrane late și deasupra lor pe
+  // telefon, unde butoanele sunt în coloană inversată (vezi `&__actions`).
+  &__wait {
+    margin: 0 auto 0 0;
+    align-self: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--card-muted);
+
+    @media (max-width: 480px) {
+      order: 1; // ultimul în ordine → primul vizual în coloana inversată
+      margin: 0;
+      text-align: center;
+    }
+  }
+
   &__actions {
     display: flex;
     justify-content: flex-end;

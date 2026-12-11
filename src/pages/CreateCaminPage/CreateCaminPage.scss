@@ -37,6 +37,18 @@
     color: var(--card-title);
   }
 
+  // Un grup de câmpuri din pasul 1 (titlu, explicație scurtă, câmpurile). Spațiul dintre titlu și câmpuri
+  // e mai mic decât cel dintre grupuri, ca fiecare titlu să se lege vizual de câmpurile lui.
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    .create-camin__subtitle {
+      margin: 0;
+    }
+  }
+
   &__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -78,9 +90,14 @@
     border: 1px solid var(--cal-row-border);
     background: var(--card-icon-bg);
 
+    // `--cal-link` e culoarea de link a temei: albastru închis pe fundal deschis, albastru deschis în
+    // dark mode. (`--btn-bg`, folosit înainte, e aproape negru în dark mode, deci linkul nu se vedea.)
     a {
-      color: var(--btn-bg);
+      color: var(--cal-link);
       font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
     }
 
     &--accent {
@@ -88,6 +105,17 @@
       align-items: flex-start;
       border-color: transparent;
       background: var(--cal-badge-bg);
+
+      // Pe fundalul albăstrui al casetei, textul gri obișnuit are contrast prea mic (mai ales în dark mode).
+      // Folosim culoarea textului de titlu, iar exemplul și linkul ies în evidență prin greutate.
+      .create-camin__note {
+        color: var(--card-title);
+      }
+
+      em {
+        font-style: normal;
+        font-weight: 700;
+      }
     }
   }
 
