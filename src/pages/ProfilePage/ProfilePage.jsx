@@ -3,7 +3,7 @@
  *
  * SECȚIUNILE
  * Fiecare parte a profilului are adresa ei (vezi `profileSections.js`): `/profil` (date personale),
- * `/profil/parola`, `/profil/emailuri`, `/profil/camin`, `/profil/date`. Se vede o singură secțiune odată,
+ * `/profil/parola`, `/profil/camin`, `/profil/date`. „Date personale” conține și comutatorul pentru emailuri. Se vede o singură secțiune odată,
  * ca pagina să fie scurtă și să știi mereu unde ești.
  *
  * MENIUL, DUPĂ ECRAN
@@ -33,11 +33,23 @@ import {
 import "./ProfilePage.scss";
 import { t } from "@/i18n/i18n";
 
-/** Ce card arată fiecare secțiune. */
+/**
+ * Secțiunea „Date personale”: formularul cu datele tale și, sub el, acordul pentru emailuri. Stau împreună
+ * fiindcă amândouă sunt despre tine și cum te contactăm.
+ *
+ * @returns {import('react').JSX.Element}
+ */
+const PersonalSection = () => (
+  <>
+    <PersonalDataCard />
+    <EmailingCard />
+  </>
+);
+
+/** Ce arată fiecare secțiune. */
 const SECTION_CONTENT = {
-  personal: PersonalDataCard,
+  personal: PersonalSection,
   password: ChangePasswordCard,
-  emailing: EmailingCard,
   camin: ChangeCaminCard,
   data: AccountDataCard,
 };
