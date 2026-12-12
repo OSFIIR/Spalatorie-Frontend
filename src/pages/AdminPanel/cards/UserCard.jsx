@@ -76,7 +76,7 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
               {isAdminRole ? t('Scoate din admini') : t('Fă admin')}
             </button>
           )}
-          <button type="button" disabled={isBusy} onClick={() => setMovingUser(u)} className="adm__uaction">
+          <button type="button" disabled={isBusy} onClick={() => setMovingUser(u)} className="adm__uaction right">
             <FiRepeat size={13} aria-hidden="true" />
             {t('Mută')}
           </button>
