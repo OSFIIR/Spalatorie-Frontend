@@ -43,6 +43,7 @@ import { t } from '@/i18n/i18n';
 const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = null, holds = [] }) => {
   const containerRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const isDryer = items[0]?.type === 'dryer';
 
   /** Află ce card e cel mai aproape de centrul zonei vizibile. */
   const updateActiveIndex = useCallback(() => {
@@ -112,7 +113,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
             type="button"
             onClick={() => goTo(activeIndex - 1)}
             disabled={!canPrev}
-            aria-label={t('Mașina anterioară')}
+            aria-label={t(isDryer ? 'Uscătorul anterior' : 'Mașina anterioară')}
             className="machine-list__arrow machine-list__arrow--prev"
           >
             <FiChevronLeft size={22} aria-hidden="true" />
@@ -138,7 +139,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
             type="button"
             onClick={() => goTo(activeIndex + 1)}
             disabled={!canNext}
-            aria-label={t('Mașina următoare')}
+            aria-label={t(isDryer ? 'Uscătorul următor' : 'Mașina următoare')}
             className="machine-list__arrow machine-list__arrow--next"
           >
             <FiChevronRight size={22} aria-hidden="true" />

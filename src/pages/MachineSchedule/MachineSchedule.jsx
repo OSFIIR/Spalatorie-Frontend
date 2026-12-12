@@ -22,7 +22,6 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import './MachineSchedule.scss';
 import { dateLocale, t } from '@/i18n/i18n';
 
-const ROW_HEIGHT = 48;
 const HOLD_REFRESH_MS = 20000;
 
 const CELL_LABELS = {
@@ -204,17 +203,17 @@ const MachineSchedule = () => {
     };
   }, [machine?.id, dayKey, isApproved]);
 
+  // Tabelul nu are derulare proprie: se derulează pagina (așa fereastra de rezervare de jos nu mai
+  // „prinde” degetul într-un tabel mic). Azi, pagina coboară la intervalul de acum, ca să nu derulezi
+  // peste orele trecute; în altă zi rămâne sus.
   useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
     const today = new Date();
-    if (dayKey !== format(today, 'yyyy-MM-dd')) {
-      body.scrollTop = 0;
-      return;
-    }
+    if (dayKey !== format(today, 'yyyy-MM-dd')) return;
     const nowMin = today.getHours() * 60 + today.getMinutes();
     const index = Math.max(0, Math.floor((nowMin - openMinutes) / SLOT_MINUTES));
-    body.scrollTop = index * ROW_HEIGHT;
+    body.children[index]?.scrollIntoView({ block: 'center', behavior: 'instant' });
   }, [dayKey, openMinutes, machine?.id]);
 
   const handleSlotClick = (slot, state) => {
@@ -300,7 +299,9 @@ const MachineSchedule = () => {
   }
 
   return (
-    <div className="mc-root">
+    // `--with-panel`: cât e deschisă fereastra de rezervare (fixată jos), pagina primește loc în plus dedesubt,
+    // ca ultimele intervale să poată fi derulate deasupra ferestrei.
+    <div className={`mc-root ${selectedSlots.length > 0 ? 'mc-root--with-panel' : ''}`}>
       <div className="mc-top">
         <button className="mc-back" onClick={() => navigate('/')} aria-label={t('Înapoi')}>
           <FiArrowLeft size={18} />
