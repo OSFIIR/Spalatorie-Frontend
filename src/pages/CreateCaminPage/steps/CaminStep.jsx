@@ -5,8 +5,8 @@
  * valoare asupra studenților. Toate valorile pot fi schimbate ulterior din panoul de admin („Setări”), deci aici
  * e suficientă o primă variantă.
  */
-import FormField from '@/components/FormField/FormField';
-import DryerStyleChoice from '@/components/DryerStyleChoice/DryerStyleChoice';
+import FormField from '@/components/forms/FormField/FormField';
+import DryerStyleChoice from '@/components/forms/DryerStyleChoice/DryerStyleChoice';
 import { CAMINE } from '@/config/env';
 import { MAX_MACHINES } from '@/config/features';
 import { t } from '@/i18n/i18n';

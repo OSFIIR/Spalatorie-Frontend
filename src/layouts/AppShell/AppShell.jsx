@@ -30,23 +30,23 @@
 import { Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
-import PendingBanner from '@/components/PendingBanner/PendingBanner';
-import InactiveCaminBanner from '@/components/InactiveCaminBanner/InactiveCaminBanner';
-import DeletedCaminNotice from '@/components/DeletedCaminNotice/DeletedCaminNotice';
-import ClosedCaminNotice from '@/components/ClosedCaminNotice/ClosedCaminNotice';
+import PendingBanner from '@/components/banners/PendingBanner/PendingBanner';
+import InactiveCaminBanner from '@/components/banners/InactiveCaminBanner/InactiveCaminBanner';
+import DeletedCaminNotice from '@/components/banners/DeletedCaminNotice/DeletedCaminNotice';
+import ClosedCaminNotice from '@/components/banners/ClosedCaminNotice/ClosedCaminNotice';
 import RouteSkeleton from './RouteSkeleton';
 import { useCaminStatus } from '@/hooks/useCaminStatus';
 import MachineList from '@/pages/MachineList/MachineList';
 import NotFoundPage from '@/pages/NotFoundPage/NotFoundPage';
-import ErrorBoundary from '@/components/ErrorBoundary/ErrorBoundary';
-import ConnectionStatus from '@/components/ConnectionStatus/ConnectionStatus';
-import PromoPopupHost from '@/components/PromoPopupHost/PromoPopupHost';
+import ErrorBoundary from '@/components/layout/ErrorBoundary/ErrorBoundary';
+import ConnectionStatus from '@/components/layout/ConnectionStatus/ConnectionStatus';
+import PromoPopupHost from '@/components/popups/PromoPopupHost/PromoPopupHost';
 import { RequireAdmin } from '@/routes/guards';
 import { lazyPage } from '@/routes/lazyPage';
-import SegmentedTabs from '@/components/SegmentedTabs/SegmentedTabs';
-import Navbar from '@/components/Navbar/Navbar';
-import Footer from '@/components/Footer/Footer';
-import FinishNotifier from '@/components/FinishNotifier/FinishNotifier';
+import SegmentedTabs from '@/components/ui/SegmentedTabs/SegmentedTabs';
+import Navbar from '@/components/layout/Navbar/Navbar';
+import Footer from '@/components/layout/Footer/Footer';
+import FinishNotifier from '@/components/machines/FinishNotifier/FinishNotifier';
 import { SCENES, sceneForPath, viewForPath } from './scenes';
 import { t } from '@/i18n/i18n';
 
@@ -115,7 +115,8 @@ export default function AppShell({ theme, toggleTheme }) {
 
       <Navbar theme={theme} toggleTheme={toggleTheme} isAdmin={canAdminister} user={user} />
 
-      <div className="app-shell__container">
+      {/* Profilul are meniu în stânga de la tabletă, deci are nevoie de pagina lată mai devreme (`--wide`). */}
+      <div className={`app-shell__container ${activeView === 'profile' ? 'app-shell__container--wide' : ''}`}>
         {!isApproved && !caminInactive && <PendingBanner />}
         {/* Super adminul vede spălătoria și când e închisă, dar cu o bandă care spune asta. */}
         <ClosedCaminNotice />
@@ -138,14 +139,14 @@ export default function AppShell({ theme, toggleTheme }) {
             <Suspense fallback={<RouteSkeleton />}>
             {caminDeleted && (
               <Routes>
-                <Route path="/profil" element={<><DeletedCaminNotice /><ProfilePage /></>} />
+                <Route path="/profil/*" element={<><DeletedCaminNotice /><ProfilePage /></>} />
                 <Route path="/termeni" element={<TermsPage />} />
                 <Route path="*" element={<Navigate to="/profil" replace />} />
               </Routes>
             )}
             {caminInactive && !caminDeleted && (
               <Routes>
-                <Route path="/profil" element={<ProfilePage />} />
+                <Route path="/profil/*" element={<ProfilePage />} />
                 <Route path="/termeni" element={<TermsPage />} />
                 <Route path="*" element={<InactiveCaminBanner />} />
               </Routes>
@@ -158,7 +159,7 @@ export default function AppShell({ theme, toggleTheme }) {
               <Route path="/masini" element={<Navigate to="/" replace />} />
               <Route path="/masini/:machineId" element={<MachineSchedule />} />
               <Route path="/rezervari" element={<MyBookings />} />
-              <Route path="/profil" element={<ProfilePage />} />
+              <Route path="/profil/*" element={<ProfilePage />} />
               <Route path="/termeni" element={<TermsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

@@ -9,7 +9,7 @@
  * titlurile reale (sunt text fix, deci apar imediat). În locul câmpurilor stau blocuri gri
  * cât un câmp real; cardul despre uscătoare e lat (`--wide`), ca în pagina reală.
  */
-import { Skeleton, SkeletonStatus } from '@/components/Skeleton/Skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/ui/Skeleton/Skeleton';
 import { t } from '@/i18n/i18n';
 
 /** Titlul fiecărui card și câte câmpuri are, în ordinea din `SettingsSection`. */

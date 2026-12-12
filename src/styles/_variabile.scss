@@ -1,0 +1,358 @@
+// =============================================================================================
+// _variabile.scss: TOATE variabilele de stil ale aplicației (culori, fonturi, dimensiuni).
+//
+// CUM SE FOLOSESC
+// Orice fișier .scss care are nevoie de o culoare începe cu:
+//     @use '@/styles/variabile' as *;
+// și apoi scrie `color: $card-title;`, nu o culoare de mână (`#2d4b8a`) și nici `var(--...)`.
+// Așa, o culoare se schimbă dintr-un singur loc, aici.
+//
+// DE CE UNELE VARIABILE AU VALOAREA `var(--...)`?
+// Variabilele SCSS (`$ceva`) există doar când se construiește aplicația: în browser ajunge doar
+// valoarea lor. Tema însă se schimbă în browser, la un click (luminos ↔ întunecat), fără reîncărcare.
+// Ca să meargă amândouă:
+//   - culorile fiecărei teme stau în hărțile `$tema-luminoasa` și `$tema-intunecata` (secțiunea 4);
+//   - `styles/_teme.scss` le transformă în variabile CSS (`--card-bg`), câte un set pentru fiecare temă;
+//   - aici, `$card-bg: var(--card-bg);` dă fiecărei culori de temă un nume SCSS.
+// Rezultatul: în componente scrii doar `$card-bg`; `var(--...)` apare DOAR în acest fișier.
+//
+// CE SĂ MODIFICI
+// - o culoare care diferă între teme → în ambele hărți (secțiunea 4), cu aceeași cheie;
+// - o culoare nouă de temă → cheia în ambele hărți + o linie `$cheie: var(--cheie);` în secțiunea 5;
+// - o culoare fixă, un font sau o dimensiune → secțiunile 1–3.
+// =============================================================================================
+
+// ---------------------------------------------------------------------------------------------
+// 1. CULORI FIXE
+// Culori care NU se schimbă cu tema (arată la fel în modul luminos și în cel întunecat).
+// Pentru o transparență folosește-le cu `rgba()`: `rgba($negru, 0.1)` = negru cu opacitate 10%.
+// ---------------------------------------------------------------------------------------------
+$alb: #ffffff;
+$negru: #000000;
+$bleumarin: #0f172a;
+$ardezie: #1e293b;
+$gri-deschis: #f1f5f9;
+$albastru-deschis: #7aa2ff;
+
+$verde: #22c55e;
+$verde-inchis: #16a34a;
+$verde-foarte-inchis: #166534;
+$verde-pal: #f0fdf4;
+
+$rosu: #ef4444;
+$rosu-inchis: #dc2626;
+$rosu-foarte-inchis: #b91c1c;
+
+/** Fundalul butoanelor roșii pline (ex. „Da, mută-mă”, „Șterge”). E același pe ambele teme: roșul de temă
+ *  (`$cal-danger`) e prea deschis pe tema întunecată ca textul alb de pe buton să se citească bine. */
+$buton-pericol: $rosu-inchis;
+$buton-pericol-hover: $rosu-foarte-inchis;
+
+$portocaliu: #f59e0b;
+$portocaliu-inchis: #d97706;
+$portocaliu-pal: #fff7ed;
+$maro: #7c2d12;
+
+/** Conturul care arată pe ce element e focusul tastaturii (Tab). */
+$focus-ring: $albastru-deschis;
+
+// ---------------------------------------------------------------------------------------------
+// 2. FONTURI
+// ---------------------------------------------------------------------------------------------
+/** Fontul aplicației: fontul sistemului (San Francisco pe Apple, Segoe UI pe Windows, Roboto pe Android). */
+$font-baza: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+  Arial, sans-serif;
+$font-inaltime-rand: 1.5;
+
+// ---------------------------------------------------------------------------------------------
+// 3. DIMENSIUNI
+// ---------------------------------------------------------------------------------------------
+/** Butoanele rotunde din bara de sus (temă, limbă, profil). Pe telefoane înguste, puțin mai mici. */
+$nav-btn-size: 2.75rem;
+$nav-btn-size-mic: 2.5rem;
+
+/** Sub această lățime a ecranului (telefon, tabletă), butoanele din bara de sus se mută în meniul derulant. */
+$navbar-meniu-latime: 900px;
+
+/** Sub această lățime (telefon) bara de sus are doar logo-ul și tema; restul e în meniul de jos (`MobileDrawer`). */
+$telefon-max: 767px;
+
+/** Cercurile din indicatorul de pași (`Stepper`), pe ecran mare și pe telefon. Linia dintre pași trece prin mijlocul lor. */
+$stepper-dot: 2.25rem;
+$stepper-dot-mic: 1.75rem;
+
+// ---------------------------------------------------------------------------------------------
+// 4. CULORILE TEMELOR
+// Aceleași chei în ambele hărți, cu valoarea pentru fiecare temă. Le transformă în variabile CSS
+// fișierul `styles/_teme.scss`. În componente NU folosi hărțile direct: folosește secțiunea 5.
+// ---------------------------------------------------------------------------------------------
+$tema-luminoasa: (
+  // Aplicație
+  'app-bg': #3a60a6,
+  'navbar-bg': rgba(45, 75, 138, 0.86),
+  'blob-1': #2d4b8a,
+  'blob-2': #1e366a,
+  'blob-3': #4167b1,
+  'on-bg': #f4f7fb,
+  'on-bg-muted': #dbeafe,
+
+  // Carduri (MachineCard)
+  'card-bg': #f4f7fb,
+  'card-border': transparent,
+  'card-title': #2d4b8a,
+  'card-muted': #64748b,
+  'card-icon-bg': #e1e9f4,
+  'card-inner-bg': #ebf0f7,
+  'card-inner-border': transparent,
+  'ok': #16a34a,
+  'busy-text': #f97316,
+  'timer': #f59e0b,
+  'btn-bg': #3b5b9d,
+  'btn-hover': #2d4b8a,
+  'btn-active': #1e366a,
+  'btn-text': #ffffff,
+
+  // Buton de temă
+  'toggle-bg': rgba(255, 255, 255, 0.16),
+  'toggle-hover': rgba(255, 255, 255, 0.28),
+  'toggle-icon': #f4f7fb,
+  'tab-active-bg': #f4f7fb,
+  'tab-active-text': #2d4b8a,
+  'chart-washer': #3b5b9d,
+  'chart-dryer': #0ea5e9,
+  'dashboard-ring-washer': #3b5b9d,
+  'dashboard-ring-dryer': #0ea5e9,
+  'dashboard-ring-users': #16a34a,
+  'dashboard-ring-track': #e1e9f4,
+  'field-border': transparent,
+
+  // Calendar
+  'cal-root-bg': #f4f7fb,
+  'cal-text': #0f172a,
+  'cal-muted': #64748b,
+  'cal-btn-bg': #e1e9f4,
+  'cal-btn-hover': #d5e0ef,
+  'cal-nav-bg': #ebf0f7,
+  'cal-nav-border': transparent,
+  'cal-nav-icon': #475569,
+  'cal-nav-icon-hover': #0f172a,
+  'cal-link': #2563eb,
+  'cal-table-bg': #f4f7fb,
+  'cal-table-border': transparent,
+  'cal-head-bg': #e1e9f4,
+  'cal-head-text': #334155,
+  'cal-row-border': rgba(45, 75, 138, 0.08),
+  'cal-free-bg': #dcfce7,
+  'cal-free-text': #15803d,
+  'cal-free-edge': #22c55e,
+  'cal-free-hover': #bbf7d0,
+  'cal-busy-bg': #fee2e2,
+  'cal-busy-text': #b91c1c,
+  'cal-busy-edge': #ef4444,
+  'cal-mine-bg': #3b5b9d,
+  'cal-mine-text': #ffffff,
+  'cal-mine-edge': #1e366a,
+  'cal-mine-hover': #2d4b8a,
+  'cal-sel-bg': #16a34a,
+  'cal-sel-text': #ffffff,
+  'cal-sel-edge': #15803d,
+  'cal-held-bg': #eef1f6,
+  'cal-held-stripe': rgba(100, 116, 139, 0.12),
+  'cal-held-text': #475569,
+  'cal-held-edge': #94a3b8,
+  'cal-past-bg': #f1f5f9,
+  'cal-past-text': #94a3b8,
+  'cal-past-edge': #cbd5e1,
+  'cal-maint-bg': #fef3c7,
+  'cal-maint-text': #b45309,
+  'cal-maint-edge': #f59e0b,
+  'cal-panel-bg': rgba(244, 247, 251, 0.97),
+  'cal-panel-border': transparent,
+  'cal-panel-shadow': 0 25px 50px -12px rgba(15, 23, 42, 0.35),
+  'cal-badge-bg': rgba(14, 165, 233, 0.15),
+  'cal-badge-text': #0369a1,
+  'cal-warn': #b45309,
+  'cal-ghost-border': transparent,
+  'cal-ghost-text': #475569,
+  'cal-overlay': rgba(15, 23, 42, 0.55),
+  'cal-danger': #dc2626,
+);
+
+$tema-intunecata: (
+  // Aplicație
+  'app-bg': #0b0d13,
+  'navbar-bg': rgba(11, 13, 19, 0.84),
+  'blob-1': #121826,
+  'blob-2': #0e131f,
+  'blob-3': #172033,
+  'on-bg': #f1f5f9,
+  'on-bg-muted': #8b95a5,
+
+  // Carduri (MachineCard)
+  'card-bg': #151922,
+  'card-border': transparent,
+  'card-title': #f1f5f9,
+  'card-muted': #8b95a5,
+  'card-icon-bg': #1e2430,
+  'card-inner-bg': #10131a,
+  'card-inner-border': transparent,
+  'ok': #34d399,
+  'busy-text': #fb923c,
+  'timer': #fbbf24,
+  'btn-bg': #252c3b,
+  'btn-hover': #2f384b,
+  'btn-active': #1d2330,
+  'btn-text': #f1f5f9,
+
+  // Buton de temă
+  'toggle-bg': rgba(255, 255, 255, 0.08),
+  'toggle-hover': rgba(255, 255, 255, 0.16),
+  'toggle-icon': #f1f5f9,
+  'tab-active-bg': #252c3b,
+  'tab-active-text': #f1f5f9,
+  'chart-washer': #5b85d9,
+  'chart-dryer': #38bdf8,
+  'dashboard-ring-washer': #5b85d9,
+  'dashboard-ring-dryer': #38bdf8,
+  'dashboard-ring-users': #34d399,
+  'dashboard-ring-track': #1e2430,
+  'field-border': transparent,
+
+  // Calendar
+  'cal-root-bg': #151922,
+  'cal-text': #f1f5f9,
+  'cal-muted': #8b95a5,
+  'cal-btn-bg': #1e2430,
+  'cal-btn-hover': #283040,
+  'cal-nav-bg': #10131a,
+  'cal-nav-border': transparent,
+  'cal-nav-icon': #8b95a5,
+  'cal-nav-icon-hover': #ffffff,
+  'cal-link': #7dd3fc,
+  'cal-table-bg': #10131a,
+  'cal-table-border': transparent,
+  'cal-head-bg': #1e2430,
+  'cal-head-text': #f1f5f9,
+  'cal-row-border': rgba(255, 255, 255, 0.05),
+  'cal-free-bg': #0f2922,
+  'cal-free-text': #34d399,
+  'cal-free-edge': #10b981,
+  'cal-free-hover': #13352c,
+  'cal-busy-bg': #2a151e,
+  'cal-busy-text': #fca5a5,
+  'cal-busy-edge': #ef4444,
+  'cal-mine-bg': #2f4f8f,
+  'cal-mine-text': #eef3ff,
+  'cal-mine-edge': #7aa2ff,
+  'cal-mine-hover': #365aa3,
+  'cal-sel-bg': #059669,
+  'cal-sel-text': #ecfdf5,
+  'cal-sel-edge': #34d399,
+  'cal-held-bg': #171c26,
+  'cal-held-stripe': rgba(148, 163, 184, 0.07),
+  'cal-held-text': #94a3b8,
+  'cal-held-edge': #475569,
+  'cal-past-bg': #0d1016,
+  'cal-past-text': #4b5563,
+  'cal-past-edge': #262c3a,
+  'cal-maint-bg': #2b1f11,
+  'cal-maint-text': #fbbf24,
+  'cal-maint-edge': #f59e0b,
+  'cal-panel-bg': rgba(21, 25, 34, 0.96),
+  'cal-panel-border': transparent,
+  'cal-panel-shadow': 0 25px 50px -12px rgba(0, 0, 0, 0.65),
+  'cal-badge-bg': rgba(56, 189, 248, 0.18),
+  'cal-badge-text': #bae6fd,
+  'cal-warn': #fbbf24,
+  'cal-ghost-border': transparent,
+  'cal-ghost-text': #cbd5e1,
+  'cal-overlay': rgba(4, 6, 12, 0.8),
+  'cal-danger': #f87171,
+);
+
+// ---------------------------------------------------------------------------------------------
+// 5. CULORILE TEMEI, CU NUME SCSS
+// Pe acestea le folosesc componentele. Valoarea se alege în browser, după tema activă.
+// ---------------------------------------------------------------------------------------------
+$app-bg: var(--app-bg);
+$navbar-bg: var(--navbar-bg);
+$blob-1: var(--blob-1);
+$blob-2: var(--blob-2);
+$blob-3: var(--blob-3);
+$on-bg: var(--on-bg);
+$on-bg-muted: var(--on-bg-muted);
+$card-bg: var(--card-bg);
+$card-border: var(--card-border);
+$card-title: var(--card-title);
+$card-muted: var(--card-muted);
+$card-icon-bg: var(--card-icon-bg);
+$card-inner-bg: var(--card-inner-bg);
+$card-inner-border: var(--card-inner-border);
+$ok: var(--ok);
+$busy-text: var(--busy-text);
+$timer: var(--timer);
+$btn-bg: var(--btn-bg);
+$btn-hover: var(--btn-hover);
+$btn-active: var(--btn-active);
+$btn-text: var(--btn-text);
+$toggle-bg: var(--toggle-bg);
+$toggle-hover: var(--toggle-hover);
+$toggle-icon: var(--toggle-icon);
+$tab-active-bg: var(--tab-active-bg);
+$tab-active-text: var(--tab-active-text);
+$chart-washer: var(--chart-washer);
+$chart-dryer: var(--chart-dryer);
+$dashboard-ring-washer: var(--dashboard-ring-washer);
+$dashboard-ring-dryer: var(--dashboard-ring-dryer);
+$dashboard-ring-users: var(--dashboard-ring-users);
+$dashboard-ring-track: var(--dashboard-ring-track);
+$field-border: var(--field-border);
+$cal-root-bg: var(--cal-root-bg);
+$cal-text: var(--cal-text);
+$cal-muted: var(--cal-muted);
+$cal-btn-bg: var(--cal-btn-bg);
+$cal-btn-hover: var(--cal-btn-hover);
+$cal-nav-bg: var(--cal-nav-bg);
+$cal-nav-border: var(--cal-nav-border);
+$cal-nav-icon: var(--cal-nav-icon);
+$cal-nav-icon-hover: var(--cal-nav-icon-hover);
+$cal-link: var(--cal-link);
+$cal-table-bg: var(--cal-table-bg);
+$cal-table-border: var(--cal-table-border);
+$cal-head-bg: var(--cal-head-bg);
+$cal-head-text: var(--cal-head-text);
+$cal-row-border: var(--cal-row-border);
+$cal-free-bg: var(--cal-free-bg);
+$cal-free-text: var(--cal-free-text);
+$cal-free-edge: var(--cal-free-edge);
+$cal-free-hover: var(--cal-free-hover);
+$cal-busy-bg: var(--cal-busy-bg);
+$cal-busy-text: var(--cal-busy-text);
+$cal-busy-edge: var(--cal-busy-edge);
+$cal-mine-bg: var(--cal-mine-bg);
+$cal-mine-text: var(--cal-mine-text);
+$cal-mine-edge: var(--cal-mine-edge);
+$cal-mine-hover: var(--cal-mine-hover);
+$cal-sel-bg: var(--cal-sel-bg);
+$cal-sel-text: var(--cal-sel-text);
+$cal-sel-edge: var(--cal-sel-edge);
+$cal-held-bg: var(--cal-held-bg);
+$cal-held-stripe: var(--cal-held-stripe);
+$cal-held-text: var(--cal-held-text);
+$cal-held-edge: var(--cal-held-edge);
+$cal-past-bg: var(--cal-past-bg);
+$cal-past-text: var(--cal-past-text);
+$cal-past-edge: var(--cal-past-edge);
+$cal-maint-bg: var(--cal-maint-bg);
+$cal-maint-text: var(--cal-maint-text);
+$cal-maint-edge: var(--cal-maint-edge);
+$cal-panel-bg: var(--cal-panel-bg);
+$cal-panel-border: var(--cal-panel-border);
+$cal-panel-shadow: var(--cal-panel-shadow);
+$cal-badge-bg: var(--cal-badge-bg);
+$cal-badge-text: var(--cal-badge-text);
+$cal-warn: var(--cal-warn);
+$cal-ghost-border: var(--cal-ghost-border);
+$cal-ghost-text: var(--cal-ghost-text);
+$cal-overlay: var(--cal-overlay);
+$cal-danger: var(--cal-danger);

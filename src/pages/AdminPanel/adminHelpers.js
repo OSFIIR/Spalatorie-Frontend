@@ -97,6 +97,30 @@ export const SECTION_PATHS = {
   settings: 'setari',
 };
 
+/**
+ * Paginile secțiunii „Setări” și partea lor din adresă (`/admin/setari/camere`).
+ * „Configurare” e chiar `/admin/setari`, ca adresa veche să ducă în același loc.
+ *
+ * - `config`: regulile de programare, programul, numărul de mașini, limitele, uscătoarele;
+ * - `camin`: emailul de pe care pleacă emailurile căminului și parola lui;
+ * - `rooms`: locurile dintr-o cameră, intervalele de camere și camerele speciale;
+ * - `documents`: regulamentele (documentele) pe care le văd studenții.
+ */
+export const SETTINGS_TAB_PATHS = {
+  config: '',
+  camin: 'camin',
+  rooms: 'camere',
+  documents: 'regulamente',
+};
+
+/** Titlul din bara de sus pentru fiecare pagină din „Setări”. */
+export const SETTINGS_TAB_TITLES = {
+  config: 'Configurare',
+  camin: 'Datele căminului',
+  rooms: 'Camere',
+  documents: 'Regulamente',
+};
+
 /** Partea din adresă pentru fiecare filtru al secțiunii „Programări” (`/admin/programari/viitoare`). */
 export const BOOKING_FILTER_PATHS = {
   all: '',
@@ -116,14 +140,17 @@ export const BOOKING_FILTER_PATHS = {
 export const keyForPath = (paths, part) => Object.keys(paths).find((key) => paths[key] === part) ?? null;
 
 /**
- * Adresa unei secțiuni (și, la „Programări”, a unui filtru).
+ * Adresa unei secțiuni și, la „Programări” sau „Setări”, a unei subpagini.
  *
  * @param {keyof typeof SECTION_PATHS} section
- * @param {keyof typeof BOOKING_FILTER_PATHS | null} [filter]
- * @returns {string} Ex. `adminPath('bookings', 'cancelled')` → `/admin/programari/anulate`.
+ * @param {string | null} [sub] Filtrul de programări (`BOOKING_FILTER_PATHS`) sau pagina din setări
+ *   (`SETTINGS_TAB_PATHS`).
+ * @returns {string} Ex. `adminPath('bookings', 'cancelled')` → `/admin/programari/anulate`,
+ *   `adminPath('settings', 'rooms')` → `/admin/setari/camere`.
  */
-export const adminPath = (section, filter = null) => {
+export const adminPath = (section, sub = null) => {
   const parts = ['/admin', SECTION_PATHS[section]];
-  if (section === 'bookings' && filter) parts.push(BOOKING_FILTER_PATHS[filter]);
+  if (section === 'bookings' && sub) parts.push(BOOKING_FILTER_PATHS[sub]);
+  if (section === 'settings' && sub) parts.push(SETTINGS_TAB_PATHS[sub]);
   return parts.filter(Boolean).join('/');
 };

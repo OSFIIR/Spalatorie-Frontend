@@ -39,10 +39,10 @@ import {
   validatePassword,
 } from '@/models/profileModel';
 import { CAMINE, DEFAULT_CAMIN } from '@/config/env';
-import AuthLayout from '@/components/AuthLayout/AuthLayout';
-import FormField from '@/components/FormField/FormField';
-import TermsDialog from '@/components/TermsDialog/TermsDialog';
-import RoomPicker from '@/components/RoomPicker/RoomPicker';
+import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
+import FormField from '@/components/forms/FormField/FormField';
+import TermsDialog from '@/components/legal/TermsDialog/TermsDialog';
+import RoomPicker from '@/components/forms/RoomPicker/RoomPicker';
 import { useRoomOptions } from '@/hooks/useRoomOptions';
 import { matchRoom, roomChoiceError } from '@/models/roomsModel';
 import { t } from '@/i18n/i18n';
@@ -261,6 +261,10 @@ const RegisterPage = () => {
 
         {termsOpen && (
           <TermsDialog
+            // Ca la cămin nou: „Accept termenii” se activează doar după ce userul derulează textul
+            // până la capăt ȘI au trecut 30 de secunde de la deschiderea ferestrei.
+            requireScroll
+            minReadSeconds={30}
             onAccept={() => {
               setValues((v) => ({ ...v, accepted: true }));
               setTermsOpen(false);

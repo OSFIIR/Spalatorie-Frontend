@@ -1,0 +1,190 @@
+@use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
+// Meniul de jos de pe telefon (vezi MobileDrawer.jsx). Pe ecrane de la 768px nu se vede deloc.
+// Itemii din el folosesc stilul rândurilor din meniul barei de sus (`app-navbar__menu-item`, în Navbar.scss).
+
+// Bara mereu vizibilă jos, care deschide meniul: o „pastilă” centrată, cu o liniuță deasupra (ca la
+// meniurile care se trag în sus pe telefon).
+.mobile-drawer__handle {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 1.25rem 0.55rem;
+  border: 1px solid $card-border;
+  border-radius: 9999px;
+  background-color: $card-bg;
+  color: $card-title;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 10px 25px -8px rgba($negru, 0.45);
+  transform: translateX(-50%);
+  cursor: pointer;
+
+  @media (max-width: $telefon-max) {
+    display: inline-flex;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+}
+
+.mobile-drawer__handle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mobile-drawer__grip {
+  display: block;
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: 9999px;
+  background-color: $card-icon-bg;
+}
+
+// Fundalul întunecat + meniul care urcă de jos.
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  background-color: $cal-overlay;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: mobile-drawer-fade 0.18s ease-out;
+
+  @media (min-width: #{$telefon-max + 1px}) {
+    display: none;
+  }
+
+  &__sheet {
+    width: 100%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background-color: $card-bg;
+    box-shadow: 0 -10px 30px -10px rgba($negru, 0.4);
+    outline: none;
+    animation: mobile-drawer-up 0.24s ease-out;
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem 0.75rem;
+    border-bottom: 1px solid $cal-row-border;
+  }
+
+  &__who {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  &__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: $btn-bg;
+    color: $alb;
+  }
+
+  &__who-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong,
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    strong {
+      color: $card-title;
+    }
+
+    span {
+      font-size: 0.8rem;
+      color: $card-muted;
+    }
+  }
+
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 9999px;
+    background: $card-inner-bg;
+    color: $card-title;
+    cursor: pointer;
+  }
+
+  // Lista se derulează dacă nu încape (ex. multe regulamente), iar capul rămâne fix.
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.5rem 0.75rem calc(1rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  &__group {
+    margin: 0.75rem 0.75rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $card-muted;
+
+    &:first-child {
+      margin-top: 0.25rem;
+    }
+  }
+
+  &__logout {
+    margin-top: 0.5rem;
+    color: $cal-danger;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+
+    &__sheet {
+      animation: none;
+    }
+  }
+}
+
+@keyframes mobile-drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mobile-drawer-up {
+  from {
+    transform: translateY(100%);
+  }
+}

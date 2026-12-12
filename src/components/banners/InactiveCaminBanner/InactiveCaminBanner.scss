@@ -1,0 +1,48 @@
+@use '@/styles/variabile' as *;
+.inactive-camin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin: 2rem auto 0;
+  padding: 2rem 1.5rem;
+  border-radius: 1rem;
+  border: 0;
+  background-color: $card-bg;
+  color: $card-title;
+  box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
+  text-align: center;
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 9999px;
+    background: $cal-busy-bg;
+    color: $cal-busy-text;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: $card-muted;
+  }
+
+  &__link {
+    font-weight: 700;
+    color: $cal-link;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+  }
+}

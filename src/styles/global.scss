@@ -1,0 +1,11 @@
+// Punctul de intrare al stilurilor globale, importat o singură dată din `main.jsx`.
+// Fiecare parte stă în fișierul ei (cele cu `_` în față sunt „parțiale”: nu se încarcă singure, doar
+// prin `@use`):
+// - `_variabile.scss`: culorile, fonturile și dimensiunile (folosite de toate fișierele .scss);
+// - `_teme.scss`: culorile temei luminoase și ale celei întunecate;
+// - `_baza.scss`: regulile de bază ale paginii;
+// - `_fundal.scss`: cercurile din fundal și animațiile globale.
+// Stilurile fiecărei componente stau lângă componentă (ex. `Navbar/Navbar.scss`), nu aici.
+@use 'teme';
+@use 'baza';
+@use 'fundal';

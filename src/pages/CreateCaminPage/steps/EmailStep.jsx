@@ -6,7 +6,7 @@
  * pentru trimiterea de emailuri. Pasul explică cum se obține și câte emailuri se pot trimite pe zi.
  */
 import { FiChevronRight, FiExternalLink, FiMail } from 'react-icons/fi';
-import FormField from '@/components/FormField/FormField';
+import FormField from '@/components/forms/FormField/FormField';
 import { OFFICE_EMAIL, isGmail } from '../createCaminModel';
 import { t } from '@/i18n/i18n';
 

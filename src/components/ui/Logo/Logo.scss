@@ -1,0 +1,9 @@
+.logo {
+  display: block;
+  flex-shrink: 0;
+  aspect-ratio: 830 / 336;
+  background-color: currentColor;
+  // `/favicon.svg` vine din folderul `public`; Vite adaugă singur prefixul adresei aplicației, dacă există.
+  -webkit-mask: url('/favicon.svg') center / contain no-repeat;
+  mask: url('/favicon.svg') center / contain no-repeat;
+}

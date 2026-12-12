@@ -4,10 +4,10 @@
  */
 import { features } from '@/config/features';
 import { FiCalendar, FiCheck, FiPlus, FiTool } from 'react-icons/fi';
-import EmailUsageCard from '../EmailUsageCard';
+import EmailUsageCard from '../cards/EmailUsageCard';
 import ConcentricRings from '../cards/ConcentricRings';
 import { KanbanPlaceholder } from '../cards/KanbanCardSkeleton';
-import { Val } from '@/components/Skeleton/Skeleton';
+import { Val } from '@/components/ui/Skeleton/Skeleton';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -110,10 +110,7 @@ export default function DashboardSection({ admin }) {
                 {rings.map((ring, i) => (
                   <li key={ring.label} className="adm__progress-legend-item">
                     <span className="adm__progress-legend-label">
-                      <span
-                        className="adm__progress-dot"
-                        style={{ backgroundColor: ring.color }}
-                      />
+                      <span className={`adm__progress-dot adm__ring--${ring.tone}`} />
                       {t(ring.label)}
                     </span>
                     <strong className="adm__progress-legend-val">

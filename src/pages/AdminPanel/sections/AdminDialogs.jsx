@@ -2,9 +2,9 @@
  * @fileoverview Ferestrele de confirmare ale panoului: mutarea și ștergerea unui utilizator, conflictele
  * mentenanței cu programările și ștergerea unei mentenanțe.
  */
-import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
+import ConfirmDialog from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import { formatClock } from '@/models/settingsModel';
-import MoveUserDialog from '../MoveUserDialog';
+import MoveUserDialog from '../dialogs/MoveUserDialog';
 import { formatMaintDateRange } from '../adminHelpers';
 import { toast_success } from '@/utils/Toasts';
 import { t } from '@/i18n/i18n';

@@ -1,0 +1,60 @@
+@use '@/styles/variabile' as *;
+// Fereastra cu un student din „Harta camerelor” (vezi UserDetailsDialog.jsx). Cardul din ea are deja
+// stilul lui (`adm__kcard` din AdminPanel.scss); aici e doar fundalul întunecat și cutia din mijloc.
+.user-details {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: $cal-overlay;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+
+  &__box {
+    position: relative;
+    width: 100%;
+    max-width: 24rem;
+    outline: none;
+    animation: user-details-in 0.22s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  // X-ul stă în colțul cardului, peste el. Cardul are deja loc sus-dreapta (eticheta e sub titlu).
+  &__close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 9999px;
+    background: $card-inner-bg;
+    color: $card-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $card-title;
+    }
+  }
+}
+
+@keyframes user-details-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

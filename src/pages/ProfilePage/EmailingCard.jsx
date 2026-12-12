@@ -21,7 +21,7 @@ import { FiMail } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { userMessage } from '@/api/errors';
 import { toast_error, toast_success } from '@/utils/Toasts';
-import ToggleSwitch from '@/components/ToggleSwitch/ToggleSwitch';
+import ToggleSwitch from '@/components/forms/ToggleSwitch/ToggleSwitch';
 import { t } from '@/i18n/i18n';
 
 /**

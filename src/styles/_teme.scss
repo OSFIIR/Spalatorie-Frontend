@@ -1,0 +1,27 @@
+@use 'variabile' as *;
+// Transformă culorile temelor (hărțile `$tema-luminoasa` și `$tema-intunecata` din `_variabile.scss`)
+// în variabile CSS, câte un set pentru fiecare temă.
+//
+// CUM SE SCHIMBĂ TEMA?
+// `ThemeToggle` pune pe `<html>` atributul `data-theme="dark"` (sau `light`). Selectorii de mai jos aleg
+// setul de culori potrivit, iar toate `$card-bg`, `$card-title`… (care sunt `var(--card-bg)`…) iau pe loc
+// valorile noii teme, fără reîncărcarea paginii.
+//
+// `@each $cheie, $valoare in $harta` parcurge harta: pentru `'card-bg': #f4f7fb` scrie `--card-bg: #f4f7fb;`.
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  @each $cheie, $valoare in $tema-luminoasa {
+    --#{$cheie}: #{$valoare};
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  @each $cheie, $valoare in $tema-intunecata {
+    --#{$cheie}: #{$valoare};
+  }
+}

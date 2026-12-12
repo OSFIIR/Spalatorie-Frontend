@@ -1,0 +1,30 @@
+@use '@/styles/variabile' as *;
+.pending-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  border: 0;
+  background-color: $card-bg;
+  color: $card-title;
+  box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
+
+  &__icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+
+    strong {
+      font-weight: 700;
+    }
+  }
+}

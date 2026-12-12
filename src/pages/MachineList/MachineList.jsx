@@ -15,7 +15,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
-import MachineCard from '@/components/MachineCard/MachineCard';
+import MachineCard from '@/components/machines/MachineCard/MachineCard';
 import MachineListSkeleton from './MachineListSkeleton';
 import { useMachines } from '@/hooks/useMachines';
 import { useSettings } from '@/hooks/useSettings';

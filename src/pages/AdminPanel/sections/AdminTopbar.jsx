@@ -1,11 +1,11 @@
 /**
  * @fileoverview Bara de sus a panoului (titlul secțiunii, tema, „Înapoi la aplicație”) și eroarea setărilor.
  */
-import Logo from '@/components/Logo/Logo';
+import Logo from '@/components/ui/Logo/Logo';
 import { FiAlertCircle, FiArrowLeft, FiMoon, FiSun } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { t } from '@/i18n/i18n';
-import LanguageToggle from '@/components/LanguageToggle/LanguageToggle';
+import LanguageToggle from '@/components/layout/LanguageToggle/LanguageToggle';
 
 /**
  * @param {{ admin: object }} props Starea și acțiunile panoului, adunate în `AdminPanel.jsx`.
@@ -16,6 +16,8 @@ export default function AdminTopbar({ admin }) {
     activeSection,
     error,
     sectionTitles,
+    settingsTab,
+    settingsTabTitles,
     theme,
     toggleTheme,
   } = admin;
@@ -28,7 +30,10 @@ export default function AdminTopbar({ admin }) {
           <Link to="/" className="adm__mobile-brand" aria-label={t('Pagina principală')}>
             <Logo className="adm__mobile-logo" />
           </Link>
-          <h1 className="adm__page-title">{t(sectionTitles[activeSection])}</h1>
+          {/* În „Setări” titlul e pagina deschisă (ex. „Camere”), ca adminul să știe unde e. */}
+          <h1 className="adm__page-title">
+            {t(activeSection === 'settings' ? settingsTabTitles[settingsTab] : sectionTitles[activeSection])}
+          </h1>
         </div>
 
         <div className="adm__topbar-actions">

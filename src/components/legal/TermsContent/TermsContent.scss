@@ -1,0 +1,86 @@
+@use '@/styles/variabile' as *;
+.terms {
+  color: $card-title;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+
+  section {
+    padding: 1rem 0;
+    border-top: 1px solid $cal-row-border;
+
+    &:first-of-type {
+      border-top: 0;
+    }
+  }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0 0 0.6rem;
+    color: $card-muted;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  strong {
+    color: $card-title;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: $card-muted;
+
+    li + li {
+      margin-top: 0.35rem;
+    }
+  }
+
+  a {
+    color: $cal-link;
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+
+  &__updated {
+    font-size: 0.8125rem;
+  }
+
+  &__highlight {
+    margin: 0.25rem 0;
+    padding: 1rem !important;
+    border: 0 !important;
+    border-radius: 0.85rem;
+    background: $card-inner-bg;
+  }
+
+  &__inline-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $cal-link;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  &__back {
+    padding-top: 1rem;
+  }
+
+  &--compact {
+    font-size: 0.875rem;
+
+    h2 {
+      font-size: 0.95rem;
+    }
+  }
+}

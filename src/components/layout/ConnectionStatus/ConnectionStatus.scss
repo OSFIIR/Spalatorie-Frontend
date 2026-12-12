@@ -1,0 +1,88 @@
+@use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
+
+/* Bară mică, centrată jos, deasupra conținutului (dar sub bannerul de cookie-uri). */
+.conn-status {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 850;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border-radius: 0.85rem;
+  background: $maro;
+  color: $portocaliu-pal;
+  box-shadow: 0 12px 30px -10px rgba($negru, 0.45);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  animation: conn-status-in 0.2s ease-out;
+
+  > svg {
+    flex-shrink: 0;
+  }
+
+  &--ok {
+    padding-right: 1rem;
+    background: $verde-foarte-inchis;
+    color: $verde-pal;
+  }
+
+  &__text {
+    font-weight: 700;
+  }
+
+  &__sub {
+    font-weight: 500;
+    opacity: 0.9;
+  }
+
+  &__btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid rgba($alb, 0.35);
+    border-radius: 0.6rem;
+    background: rgba($alb, 0.12);
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+
+    @include hover {
+      background: rgba($alb, 0.22);
+    }
+  }
+
+  @media (max-width: 640px) {
+    flex-wrap: wrap;
+    width: calc(100vw - 2rem);
+
+    &__btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes conn-status-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}

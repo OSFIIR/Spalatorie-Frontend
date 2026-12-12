@@ -13,8 +13,8 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { format } from 'date-fns';
-import { Skeleton, SkeletonStatus } from '@/components/Skeleton/Skeleton';
-import MachineIcon from '@/components/MachineIcon/MachineIcon';
+import { Skeleton, SkeletonStatus } from '@/components/ui/Skeleton/Skeleton';
+import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
 import { dateLocale, t } from '@/i18n/i18n';
 import './MachineSchedule.scss';
 

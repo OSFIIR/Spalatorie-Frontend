@@ -1,5 +1,5 @@
 /**
- * @fileoverview Starea conexiunii live, citită de bara „Reconectare...” (`components/ConnectionStatus`).
+ * @fileoverview Starea conexiunii live, citită de bara „Reconectare...” (`components/layout/ConnectionStatus`).
  *
  * DE CE UN MIC „STORE” ȘI NU UN CONTEXT?
  * Starea se schimbă din `socket.js`, care nu e o componentă React (nu poate folosi `useState`). Ținem deci

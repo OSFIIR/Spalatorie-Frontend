@@ -1,0 +1,143 @@
+@use '@/styles/variabile' as *;
+// Indicatorul de pași (vezi Stepper.jsx): cercuri numerotate, legate între ele printr-o linie.
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &__mobile {
+    display: none;
+    margin: 0;
+    font-size: 0.875rem;
+    color: $card-muted;
+
+    strong {
+      color: $card-title;
+    }
+  }
+
+  // Fiecare pas ocupă aceeași lățime, ca liniile dintre cercuri să fie egale.
+  &__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+
+    // Linia care leagă pasul de cel dinaintea lui: pornește din mijlocul cercului anterior (`right: 50%`,
+    // lată cât un pas) și se oprește în mijlocul acestui cerc. Stă sub cercuri (`z-index: 0`), care au
+    // fundal plin, deci se vede doar între ele.
+    &:not(:first-child)::before {
+      content: '';
+      position: absolute;
+      z-index: 0;
+      top: calc(#{$stepper-dot} / 2);
+      right: 50%;
+      width: 100%;
+      height: 3px;
+      border-radius: 9999px;
+      background-color: $card-icon-bg;
+      transform: translateY(-50%);
+      transition: background-color 0.3s ease;
+    }
+  }
+
+  &__dot {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $stepper-dot;
+    height: $stepper-dot;
+    border-radius: 9999px;
+    border: 2px solid $card-icon-bg;
+    background: $card-bg;
+    color: $card-muted;
+    font-size: 0.85rem;
+    font-weight: 800;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &:not(:disabled) {
+      cursor: pointer;
+    }
+  }
+
+  &__title {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $card-muted;
+  }
+
+  // Pasul curent: cerc plin, albastru, cu un inel în jur care îl scoate în evidență.
+  &__item--active &__dot {
+    border-color: $btn-bg;
+    background: $btn-bg;
+    color: $alb;
+    box-shadow: 0 0 0 4px $card-icon-bg;
+  }
+
+  &__item--active &__title {
+    color: $card-title;
+    font-weight: 800;
+  }
+
+  // Pașii terminați: cerc verde, cu bifă.
+  &__item--done &__dot {
+    border-color: $verde;
+    background: $verde;
+    color: $alb;
+  }
+
+  &__item--done &__title {
+    color: $card-title;
+  }
+
+  // Drumul parcurs: linia până la un pas terminat sau până la pasul curent e verde.
+  // `:not(:first-child)` e repetat ca regula să fie la fel de „puternică” (specifică) precum cea a liniei
+  // gri de mai sus; altfel CSS ar păstra linia gri.
+  &__item--done:not(:first-child)::before,
+  &__item--active:not(:first-child)::before {
+    background-color: $verde;
+  }
+
+  // Pe telefon: fără titluri (nu încap), cercuri mai mici; textul „Pasul X din N” spune unde ești.
+  @media (max-width: 560px) {
+    &__mobile {
+      display: block;
+    }
+
+    &__title {
+      display: none;
+    }
+
+    &__dot {
+      width: $stepper-dot-mic;
+      height: $stepper-dot-mic;
+      font-size: 0.75rem;
+    }
+
+    &__item:not(:first-child)::before {
+      top: calc(#{$stepper-dot-mic} / 2);
+    }
+  }
+}

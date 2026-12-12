@@ -35,7 +35,15 @@ import { useSession } from '@/context/SessionProvider';
 import { useMachines } from '@/hooks/useMachines';
 import { isMaintenanceActiveAt } from '@/api/maintenanceApi';
 import SettingsSkeleton from './sections/SettingsSkeleton';
-import { BOOKING_FILTER_PATHS, SECTION_PATHS, SECTION_TITLES, adminPath, keyForPath } from './adminHelpers';
+import {
+  BOOKING_FILTER_PATHS,
+  SECTION_PATHS,
+  SECTION_TITLES,
+  SETTINGS_TAB_PATHS,
+  SETTINGS_TAB_TITLES,
+  adminPath,
+  keyForPath,
+} from './adminHelpers';
 import { useAdminSettings } from './hooks/useAdminSettings';
 import { useAdminUsers } from './hooks/useAdminUsers';
 import { useAdminMaintenance } from './hooks/useAdminMaintenance';
@@ -53,7 +61,7 @@ import AdminBottomNav from './sections/AdminBottomNav';
 import AdminDialogs from './sections/AdminDialogs';
 import './AdminPanel.scss';
 import { t } from '@/i18n/i18n';
-import ClosedCaminNotice from '@/components/ClosedCaminNotice/ClosedCaminNotice';
+import ClosedCaminNotice from '@/components/banners/ClosedCaminNotice/ClosedCaminNotice';
 
 /** Secțiunile panoului și componenta fiecăreia. */
 const SECTIONS = {
@@ -89,11 +97,15 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const [, sectionPart = '', filterPart = ''] = location.pathname.split('/').filter(Boolean);
   const activeSection = keyForPath(SECTION_PATHS, sectionPart);
   const bookingsSubFilter = keyForPath(BOOKING_FILTER_PATHS, filterPart);
+  // Pagina din „Setări”: `/admin/setari/camere` → `rooms` (vezi `SETTINGS_TAB_PATHS`).
+  const settingsTab = keyForPath(SETTINGS_TAB_PATHS, filterPart);
   /** Deschide o secțiune: doar navigăm la adresa ei. */
   const setActiveSection = (section) => navigate(adminPath(section));
   /** Alege un filtru de programări (deschide și secțiunea „Programări”). */
   const setBookingsSubFilter = (filter) => navigate(adminPath('bookings', filter));
   const [bookingsNavOpen, setBookingsNavOpen] = useState(true);
+  /** Grupul „Setări” din meniu pornește închis; se deschide la click pe „Setări”. */
+  const [settingsNavOpen, setSettingsNavOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Tab-uri mobile pentru vizualizarea pe câte o singură coloană pe telefon
@@ -141,9 +153,10 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       maintCount: maintenances.length,
       pendingUsers: pendingUsersCount,
       rings: [
-        { label: t('Mașini de spălat active'), percent: washerPct, color: 'var(--dashboard-ring-washer)' },
-        { label: t('Uscătoare active'), percent: dryerPct, color: 'var(--dashboard-ring-dryer)' },
-        { label: t('Conturi aprobate'), percent: usersPct, color: 'var(--dashboard-ring-users)' },
+        // `tone` alege culoarea din SCSS (clasele `adm__ring--washer` etc.), nu o culoare scrisă în JS.
+        { label: t('Mașini de spălat active'), percent: washerPct, tone: 'washer' },
+        { label: t('Uscătoare active'), percent: dryerPct, tone: 'dryer' },
+        { label: t('Conturi aprobate'), percent: usersPct, tone: 'users' },
       ],
     };
   }, [allBookings, users, machines, maintenances, now]);
@@ -162,7 +175,9 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   const caminLoading = settingsState.loading;
 
   // Adresă de admin care nu există (ex. `/admin/ceva` sau `/admin/setari/ceva`): ducem adminul la Dashboard.
-  const unknownFilter = activeSection === 'bookings' ? bookingsSubFilter === null : Boolean(filterPart);
+  let unknownFilter = Boolean(filterPart);
+  if (activeSection === 'bookings') unknownFilter = bookingsSubFilter === null;
+  if (activeSection === 'settings') unknownFilter = settingsTab === null;
   if (activeSection === null || unknownFilter) {
     return <Navigate to="/admin" replace />;
   }
@@ -171,7 +186,8 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
    * Deschide o secțiune (și, la „Programări”, un filtru). Pe telefon închide și meniul.
    *
    * @param {keyof typeof SECTIONS} sec
-   * @param {string | null} [sub] Filtrul de programări (`all`, `in_progress`, `upcoming`, `completed`, `cancelled`).
+   * @param {string | null} [sub] Filtrul de programări (`all`, `in_progress`, `upcoming`, `completed`, `cancelled`)
+   *   sau pagina din setări (`config`, `camin`, `rooms`, `documents`).
    */
   const selectSection = (sec, sub = null) => {
     navigate(adminPath(sec, sub));
@@ -234,6 +250,10 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     setBookingsSubFilter,
     bookingsNavOpen,
     setBookingsNavOpen,
+    settingsTab,
+    settingsTabTitles: SETTINGS_TAB_TITLES,
+    settingsNavOpen,
+    setSettingsNavOpen,
     mobileSidebarOpen,
     setMobileSidebarOpen,
     dashMobileCol,

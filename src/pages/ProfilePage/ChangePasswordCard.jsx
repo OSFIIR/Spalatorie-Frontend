@@ -20,7 +20,7 @@ import { authApi } from '@/api/authApi';
 import { userMessage } from '@/api/errors';
 import { toast_error, toast_success } from '@/utils/Toasts';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from '@/models/profileModel';
-import FormField from '@/components/FormField/FormField';
+import FormField from '@/components/forms/FormField/FormField';
 import { t } from '@/i18n/i18n';
 
 /** Valorile goale ale formularului (și după o salvare reușită). */
