@@ -5,11 +5,15 @@
 // Tranziție lină la schimbarea temei
 body,
 .theme-fade {
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   body,
-  .theme-fade { transition: none; }
+  .theme-fade {
+    transition: none;
+  }
 }
 
 // Apariția conținutului la schimbarea paginii
@@ -17,11 +21,19 @@ body,
   animation: view-in 0.5s ease-out backwards;
 }
 @keyframes view-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .view-enter { animation: none; }
+  .view-enter {
+    animation: none;
+  }
 }
 
 .bg-blob {
@@ -32,7 +44,9 @@ body,
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bg-blob { transition: none; }
+  .bg-blob {
+    transition: none;
+  }
 }
 
 .bg-blob-1 {

@@ -1,12 +1,12 @@
-import AXIOS, { send } from "@/utils/Axios_config";
-import { joinName, toUser } from "@/models/userModel";
+import AXIOS, { send } from '@/utils/Axios_config';
+import { joinName, toUser } from '@/models/userModel';
 
 export const authApi = {
   async me() {
     try {
-      return toUser(await send(AXIOS.get("/auth/me")));
+      return toUser(await send(AXIOS.get('/auth/me')));
     } catch (error) {
-      if (error.status === 401 || error.status === 403 || error.code === "NonExistentUser") {
+      if (error.status === 401 || error.status === 403 || error.code === 'NonExistentUser') {
         return null;
       }
       throw error;
@@ -14,9 +14,7 @@ export const authApi = {
   },
 
   async login(email, password) {
-    const body = await send(
-      AXIOS.post("/auth/login", { email: email.trim().toLowerCase(), password })
-    );
+    const body = await send(AXIOS.post('/auth/login', { email: email.trim().toLowerCase(), password }));
     return toUser(body.user);
   },
 
@@ -28,7 +26,7 @@ export const authApi = {
    */
   async register({ lastName, firstName, email, phone, room, password, camin, accepted, emailing }) {
     await send(
-      AXIOS.post("/auth/register", {
+      AXIOS.post('/auth/register', {
         email: email.trim().toLowerCase(),
         numeComplet: joinName(lastName, firstName),
         camera: room,
@@ -37,19 +35,19 @@ export const authApi = {
         accepted,
         emailing: emailing === true,
         camin,
-      })
+      }),
     );
     return authApi.login(email, password);
   },
 
   async updateProfile(currentEmail, { lastName, firstName, phone, room }) {
     const body = await send(
-      AXIOS.put("/auth/update", {
+      AXIOS.put('/auth/update', {
         email: currentEmail,
         numeComplet: joinName(lastName, firstName),
         numarTelefon: phone,
         camera: room,
-      })
+      }),
     );
     return toUser(body);
   },
@@ -62,39 +60,37 @@ export const authApi = {
    * @returns {Promise<import('@/models/userModel').User>} Userul actualizat de server.
    */
   async updateEmailing(currentEmail, emailing) {
-    const body = await send(AXIOS.put("/auth/update", { email: currentEmail, emailing }));
+    const body = await send(AXIOS.put('/auth/update', { email: currentEmail, emailing }));
     return toUser(body);
   },
 
   async changeCamin(currentEmail, { camin, room }) {
-    const body = await send(
-      AXIOS.put("/auth/update", { email: currentEmail, camin, camera: room })
-    );
+    const body = await send(AXIOS.put('/auth/update', { email: currentEmail, camin, camera: room }));
     return toUser(body);
   },
 
   logout() {
-    return send(AXIOS.post("/auth/logout"));
+    return send(AXIOS.post('/auth/logout'));
   },
 
   async changePassword(currentEmail, password) {
-    const body = await send(AXIOS.put("/auth/update", { email: currentEmail, password }));
+    const body = await send(AXIOS.put('/auth/update', { email: currentEmail, password }));
     return toUser(body);
   },
 
   exportMyData() {
-    return send(AXIOS.get("/auth/me/export"));
+    return send(AXIOS.get('/auth/me/export'));
   },
 
   deleteMyData(confirmEmail) {
-    return send(AXIOS.post("/auth/me/delete", { confirmEmail }));
+    return send(AXIOS.post('/auth/me/delete', { confirmEmail }));
   },
 
   forgotPassword(email) {
-    return send(AXIOS.post("/auth/forgot-password", { email: email.trim().toLowerCase() }));
+    return send(AXIOS.post('/auth/forgot-password', { email: email.trim().toLowerCase() }));
   },
 
   resetPassword(token, password) {
-    return send(AXIOS.post("/auth/reset-password", { token, password }));
+    return send(AXIOS.post('/auth/reset-password', { token, password }));
   },
 };

@@ -1,6 +1,6 @@
-import { useCamin } from "./useCamin";
-import { toSettings } from "@/api/caminApi";
-import { DEFAULT_SETTINGS } from "@/models/settingsModel";
+import { useCamin } from './useCamin';
+import { toSettings } from '@/api/caminApi';
+import { DEFAULT_SETTINGS } from '@/models/settingsModel';
 
 export function useSettings() {
   const { camin, loading } = useCamin();

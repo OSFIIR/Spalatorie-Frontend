@@ -45,10 +45,16 @@ export default function DashboardSection({ admin }) {
                   <span className="adm__stat-circle adm__stat-circle--cyan">
                     <FiCalendar size={18} />
                   </span>
-                  <strong className="adm__stat-num"><Val loading={bookingsLoading}>{stats.recentTotal}</Val></strong>
+                  <strong className="adm__stat-num">
+                    <Val loading={bookingsLoading}>{stats.recentTotal}</Val>
+                  </strong>
                 </div>
                 <div className="adm__stat-info">
-                  <p className="adm__stat-value"><Val loading={bookingsLoading} width="6rem">{t('{count} Programări', { count: stats.recentTotal })}</Val></p>
+                  <p className="adm__stat-value">
+                    <Val loading={bookingsLoading} width="6rem">
+                      {t('{count} Programări', { count: stats.recentTotal })}
+                    </Val>
+                  </p>
                   <p className="adm__stat-sub">{t('Programări (7 zile)')}</p>
                 </div>
               </div>
@@ -58,10 +64,16 @@ export default function DashboardSection({ admin }) {
                   <span className="adm__stat-circle adm__stat-circle--purple">
                     <FiCheck size={18} />
                   </span>
-                  <strong className="adm__stat-num"><Val loading={bookingsLoading}>{stats.recentDone}</Val></strong>
+                  <strong className="adm__stat-num">
+                    <Val loading={bookingsLoading}>{stats.recentDone}</Val>
+                  </strong>
                 </div>
                 <div className="adm__stat-info">
-                  <p className="adm__stat-value"><Val loading={bookingsLoading} width="6rem">{t('{count} Finalizate', { count: stats.recentDone })}</Val></p>
+                  <p className="adm__stat-value">
+                    <Val loading={bookingsLoading} width="6rem">
+                      {t('{count} Finalizate', { count: stats.recentDone })}
+                    </Val>
+                  </p>
                   <p className="adm__stat-sub">{t('Finalizate (7 zile)')}</p>
                 </div>
               </div>
@@ -78,7 +90,9 @@ export default function DashboardSection({ admin }) {
                 <div className="adm__stat-info">
                   <p className="adm__stat-value">
                     <Val loading={caminLoading} width="6rem">
-                      {features.maintenanceList ? t('{count} Mentenanțe', { count: stats.maintCount }) : t('{count} Aparate', { count: machines.length })}
+                      {features.maintenanceList
+                        ? t('{count} Mentenanțe', { count: stats.maintCount })
+                        : t('{count} Aparate', { count: machines.length })}
                     </Val>
                   </p>
                   <p className="adm__stat-sub">
@@ -92,10 +106,16 @@ export default function DashboardSection({ admin }) {
                   <span className="adm__stat-circle adm__stat-circle--pink">
                     <FiPlus size={18} />
                   </span>
-                  <strong className="adm__stat-num"><Val loading={usersLoading}>{stats.pendingUsers}</Val></strong>
+                  <strong className="adm__stat-num">
+                    <Val loading={usersLoading}>{stats.pendingUsers}</Val>
+                  </strong>
                 </div>
                 <div className="adm__stat-info">
-                  <p className="adm__stat-value"><Val loading={usersLoading} width="6rem">{t('{count} Conturi', { count: stats.pendingUsers })}</Val></p>
+                  <p className="adm__stat-value">
+                    <Val loading={usersLoading} width="6rem">
+                      {t('{count} Conturi', { count: stats.pendingUsers })}
+                    </Val>
+                  </p>
                   <p className="adm__stat-sub">{t('Conturi în așteptare')}</p>
                 </div>
               </div>
@@ -114,7 +134,9 @@ export default function DashboardSection({ admin }) {
                       {t(ring.label)}
                     </span>
                     <strong className="adm__progress-legend-val">
-                      <Val loading={ringsLoading[i]} width="2.25rem">{ring.percent}%</Val>
+                      <Val loading={ringsLoading[i]} width="2.25rem">
+                        {ring.percent}%
+                      </Val>
                     </strong>
                   </li>
                 ))}
@@ -137,9 +159,7 @@ export default function DashboardSection({ admin }) {
               role="tab"
               aria-selected={dashMobileCol === 'upcoming'}
               onClick={() => setDashMobileCol('upcoming')}
-              className={`adm__mobile-seg-btn ${
-                dashMobileCol === 'upcoming' ? 'adm__mobile-seg-btn--active' : ''
-              }`}
+              className={`adm__mobile-seg-btn ${dashMobileCol === 'upcoming' ? 'adm__mobile-seg-btn--active' : ''}`}
             >
               Viitoare ({categorizedBookings.upcoming.length})
             </button>
@@ -148,9 +168,7 @@ export default function DashboardSection({ admin }) {
               role="tab"
               aria-selected={dashMobileCol === 'in_progress'}
               onClick={() => setDashMobileCol('in_progress')}
-              className={`adm__mobile-seg-btn ${
-                dashMobileCol === 'in_progress' ? 'adm__mobile-seg-btn--active' : ''
-              }`}
+              className={`adm__mobile-seg-btn ${dashMobileCol === 'in_progress' ? 'adm__mobile-seg-btn--active' : ''}`}
             >
               {t('În curs ({count})', { count: categorizedBookings.inProgress.length })}
             </button>
@@ -159,9 +177,7 @@ export default function DashboardSection({ admin }) {
               role="tab"
               aria-selected={dashMobileCol === 'completed'}
               onClick={() => setDashMobileCol('completed')}
-              className={`adm__mobile-seg-btn ${
-                dashMobileCol === 'completed' ? 'adm__mobile-seg-btn--active' : ''
-              }`}
+              className={`adm__mobile-seg-btn ${dashMobileCol === 'completed' ? 'adm__mobile-seg-btn--active' : ''}`}
             >
               Final ({categorizedBookings.completed.length})
             </button>
@@ -170,68 +186,68 @@ export default function DashboardSection({ admin }) {
 
         {/* Board Kanban pe 3 coloane */}
         <div className="adm__kanban">
-          <div
-            className={`adm__kanban-col ${
-              dashMobileCol !== 'upcoming' ? 'adm__kanban-col--mobile-hidden' : ''
-            }`}
-          >
+          <div className={`adm__kanban-col ${dashMobileCol !== 'upcoming' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--triangle-purple" />
               <h3 className="adm__kanban-title">{t('Viitoare')}</h3>
-              <span className="adm__kanban-count"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.upcoming.length}</Val></span>
+              <span className="adm__kanban-count">
+                <Val loading={bookingsLoading} width="1rem">
+                  {categorizedBookings.upcoming.length}
+                </Val>
+              </span>
             </div>
 
             <div className="adm__kanban-list">
               {categorizedBookings.upcoming.length === 0 ? (
-                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--purple">{t('Nicio programare viitoare.')}</KanbanPlaceholder>
+                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--purple">
+                  {t('Nicio programare viitoare.')}
+                </KanbanPlaceholder>
               ) : (
-                categorizedBookings.upcoming
-                  .slice(0, 6)
-                  .map((b) => renderBookingCard(b, 'adm__kcard--purple'))
+                categorizedBookings.upcoming.slice(0, 6).map((b) => renderBookingCard(b, 'adm__kcard--purple'))
               )}
             </div>
           </div>
 
-          <div
-            className={`adm__kanban-col ${
-              dashMobileCol !== 'in_progress' ? 'adm__kanban-col--mobile-hidden' : ''
-            }`}
-          >
+          <div className={`adm__kanban-col ${dashMobileCol !== 'in_progress' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--circle-cyan" />
               <h3 className="adm__kanban-title">{t('În desfășurare')}</h3>
-              <span className="adm__kanban-count"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.inProgress.length}</Val></span>
+              <span className="adm__kanban-count">
+                <Val loading={bookingsLoading} width="1rem">
+                  {categorizedBookings.inProgress.length}
+                </Val>
+              </span>
             </div>
 
             <div className="adm__kanban-list">
               {categorizedBookings.inProgress.length === 0 ? (
-                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--cyan">{t('Nicio mașină nu rulează în acest moment.')}</KanbanPlaceholder>
+                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--cyan">
+                  {t('Nicio mașină nu rulează în acest moment.')}
+                </KanbanPlaceholder>
               ) : (
-                categorizedBookings.inProgress
-                  .slice(0, 6)
-                  .map((b) => renderBookingCard(b, 'adm__kcard--cyan'))
+                categorizedBookings.inProgress.slice(0, 6).map((b) => renderBookingCard(b, 'adm__kcard--cyan'))
               )}
             </div>
           </div>
 
-          <div
-            className={`adm__kanban-col ${
-              dashMobileCol !== 'completed' ? 'adm__kanban-col--mobile-hidden' : ''
-            }`}
-          >
+          <div className={`adm__kanban-col ${dashMobileCol !== 'completed' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--star-mint" />
               <h3 className="adm__kanban-title">{t('Finalizate')}</h3>
-              <span className="adm__kanban-count"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.completed.length}</Val></span>
+              <span className="adm__kanban-count">
+                <Val loading={bookingsLoading} width="1rem">
+                  {categorizedBookings.completed.length}
+                </Val>
+              </span>
             </div>
 
             <div className="adm__kanban-list">
               {categorizedBookings.completed.length === 0 ? (
-                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--mint">{t('Nicio programare finalizată recent.')}</KanbanPlaceholder>
+                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--mint">
+                  {t('Nicio programare finalizată recent.')}
+                </KanbanPlaceholder>
               ) : (
-                categorizedBookings.completed
-                  .slice(0, 6)
-                  .map((b) => renderBookingCard(b, 'adm__kcard--mint'))
+                categorizedBookings.completed.slice(0, 6).map((b) => renderBookingCard(b, 'adm__kcard--mint'))
               )}
             </div>
           </div>

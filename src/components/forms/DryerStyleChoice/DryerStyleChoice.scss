@@ -21,7 +21,9 @@
     color: $card-title;
     cursor: pointer;
     text-align: left;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
 
     &--checked {
       border-color: $btn-bg;

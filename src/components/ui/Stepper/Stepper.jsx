@@ -24,14 +24,18 @@ export default function Stepper({ steps, current, onSelect }) {
   return (
     <nav className="stepper" aria-label={t('Pașii formularului')}>
       <p className="stepper__mobile">
-        {t('Pasul {n} din {total}', { n: current + 1, total: steps.length })} · <strong>{t(steps[current].title)}</strong>
+        {t('Pasul {n} din {total}', { n: current + 1, total: steps.length })} ·{' '}
+        <strong>{t(steps[current].title)}</strong>
       </p>
       <ol className="stepper__list">
         {steps.map((step, index) => {
           const done = index < current;
           const active = index === current;
           return (
-            <li key={step.id} className={`stepper__item ${done ? 'stepper__item--done' : ''} ${active ? 'stepper__item--active' : ''}`}>
+            <li
+              key={step.id}
+              className={`stepper__item ${done ? 'stepper__item--done' : ''} ${active ? 'stepper__item--active' : ''}`}
+            >
               <button
                 type="button"
                 className="stepper__dot"

@@ -67,7 +67,10 @@
     gap: 1.125rem;
     z-index: 50;
     transform: translateX(-100%);
-    transition: transform 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+    transition:
+      transform 0.25s ease,
+      background-color 0.3s ease,
+      border-color 0.3s ease;
     overflow-y: auto;
 
     &--open {
@@ -132,7 +135,9 @@
     text-align: left;
     font: inherit;
     cursor: pointer;
-    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
 
     @include hover() {
       background-color: $card-icon-bg;
@@ -174,7 +179,10 @@
     font-weight: 600;
     cursor: pointer;
     text-align: left;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease;
 
     @include hover() {
       background-color: $card-icon-bg;
@@ -265,7 +273,9 @@
     font-weight: 600;
     cursor: pointer;
     text-align: left;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
 
     span:nth-child(2) {
       flex: 1;
@@ -425,7 +435,9 @@
     justify-content: center;
     text-decoration: none;
     flex-shrink: 0;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
 
     @include hover() {
       background-color: $card-icon-bg;
@@ -588,7 +600,9 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
 
     &--active {
       background-color: $card-bg;
@@ -757,7 +771,9 @@
     padding: 1rem;
     border-radius: 1.15rem;
     background-color: $card-bg;
-    box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
+    box-shadow:
+      0 10px 15px -3px rgba($negru, 0.1),
+      0 4px 6px -4px rgba($negru, 0.1);
 
     @media (min-width: 768px) {
       flex-direction: row;
@@ -966,7 +982,9 @@
     color: $card-muted;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
 
     &--active {
       background-color: $btn-bg;
@@ -1047,7 +1065,9 @@
     gap: 0.45rem;
     cursor: pointer;
     box-shadow: 0 4px 6px -1px rgba($negru, 0.12);
-    transition: background-color 0.15s ease, transform 0.1s ease;
+    transition:
+      background-color 0.15s ease,
+      transform 0.1s ease;
 
     @include hover() {
       background-color: $btn-hover;
@@ -1304,7 +1324,9 @@
     font-size: 0.76rem;
     font-weight: 700;
     cursor: pointer;
-    transition: opacity 0.15s ease, background-color 0.15s ease;
+    transition:
+      opacity 0.15s ease,
+      background-color 0.15s ease;
 
     &:disabled {
       opacity: 0.45;
@@ -1384,7 +1406,10 @@
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
 
     @include hover(':not(:disabled)') {
       background-color: $card-icon-bg;
@@ -1452,7 +1477,6 @@
       border-radius: 0;
       height: calc(2rem - 2px);
     }
-
   }
 
   /* =========================================================
@@ -1520,7 +1544,9 @@
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
 
     @include hover() {
       background-color: $toggle-hover;
@@ -1865,7 +1891,9 @@
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
 
     &--selected {
       background-color: $chart-washer;
@@ -1902,7 +1930,9 @@
     font-weight: 700;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: background-color 0.15s ease, opacity 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      opacity 0.15s ease;
 
     &:disabled {
       opacity: 0.45;
@@ -1964,7 +1994,9 @@
     font-size: 0.68rem;
     font-weight: 700;
     cursor: pointer;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
 
     span {
       white-space: nowrap;

@@ -2,8 +2,7 @@ import { useState, useLayoutEffect, useEffect, useCallback } from 'react';
 
 const STORAGE_KEY = 'theme';
 
-const getSystemTheme = () =>
-  window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const getSystemTheme = () => (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 const readSavedTheme = () => {
   try {

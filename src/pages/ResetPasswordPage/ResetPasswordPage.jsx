@@ -36,7 +36,7 @@ import { t } from '@/i18n/i18n';
  *
  * @returns {string} Tokenul sau text gol dacă lipsește.
  */
-const readTokenFromUrl = () => new URLSearchParams(window.location.search).get("token") || "";
+const readTokenFromUrl = () => new URLSearchParams(window.location.search).get('token') || '';
 
 const ResetPasswordPage = () => {
   /**
@@ -83,9 +83,7 @@ const ResetPasswordPage = () => {
     return (
       <AuthLayout subtitle={t('Parolă nouă')}>
         <div className="auth-page__card" role="alert">
-          <p className="auth-page__text">
-            {t('Linkul nu e complet. Deschide-l direct din email sau cere unul nou.')}
-          </p>
+          <p className="auth-page__text">{t('Linkul nu e complet. Deschide-l direct din email sau cere unul nou.')}</p>
           <Link to="/password/forgot" className="auth-page__submit auth-page__link-button">
             {t('Cere un link nou')}
           </Link>

@@ -1,8 +1,8 @@
-import AXIOS, { send } from "@/utils/Axios_config";
-import { requireActiveCamin } from "@/context/sessionStore";
+import AXIOS, { send } from '@/utils/Axios_config';
+import { requireActiveCamin } from '@/context/sessionStore';
 
 const toIsoDate = (value) => {
-  const [d, m, y] = value.split(" ")[0].split("/");
+  const [d, m, y] = value.split(' ')[0].split('/');
   return `${y}-${m}-${d}`;
 };
 

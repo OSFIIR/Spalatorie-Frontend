@@ -25,21 +25,21 @@
  * pe al doilea îl refuză cu `ExistentProgramare`. La al doilea, fereastra se închide fără mesaj, iar
  * cardul uscătorului arată pe loc „Ocupat de X” (cerem din nou hold-urile cu `refreshHolds`).
  */
-import { useEffect, useState, useRef } from "react";
-import { FiArrowRight, FiMinus, FiPlus, FiX } from "react-icons/fi";
-import { createPortal } from "react-dom";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
-import { useSession } from "@/context/SessionProvider";
-import { createBooking } from "@/api/bookingsApi";
-import { holdsApi } from "@/api/holdsApi";
-import { refreshHolds } from "@/hooks/useHolds";
-import { useBookings } from "@/hooks/useBookings";
-import { userMessage } from "@/api/errors";
-import { checkPromoPopup } from "@/components/popups/PromoPopupHost/promoPopup";
-import { toast_error, toast_success, toast_warn } from "@/utils/Toasts";
-import { formatClock } from "@/models/settingsModel";
-import { START_NOW_STEP, currentSlotStart, formatHours, startNowRange } from "@/models/startNowModel";
-import "./StartNowDialog.scss";
+import { useEffect, useState, useRef } from 'react';
+import { FiArrowRight, FiMinus, FiPlus, FiX } from 'react-icons/fi';
+import { createPortal } from 'react-dom';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useSession } from '@/context/SessionProvider';
+import { createBooking } from '@/api/bookingsApi';
+import { holdsApi } from '@/api/holdsApi';
+import { refreshHolds } from '@/hooks/useHolds';
+import { useBookings } from '@/hooks/useBookings';
+import { userMessage } from '@/api/errors';
+import { checkPromoPopup } from '@/components/popups/PromoPopupHost/promoPopup';
+import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
+import { formatClock } from '@/models/settingsModel';
+import { START_NOW_STEP, currentSlotStart, formatHours, startNowRange } from '@/models/startNowModel';
+import './StartNowDialog.scss';
 import { t } from '@/i18n/i18n';
 
 /** La câte milisecunde reînnoim hold-ul (serverul îl uită după 60 s fără veste). */
@@ -96,7 +96,7 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
         .catch((err) => {
           // Alt student a deschis „Pornește acum” la același uscător cu o clipă înaintea ta: serverul
           // păstrează doar primul hold și îl refuză pe al tău. Închidem fereastra, iar cardul arată „Ocupat”.
-          if (err?.code === "ExistentProgramare" && !busyRef.current) {
+          if (err?.code === 'ExistentProgramare' && !busyRef.current) {
             refreshHolds();
             onCloseRef.current();
           }
@@ -114,9 +114,9 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
   useEffect(() => {
     const id = machine.id;
     const onPageHide = () => holdsApi.releaseOnUnload(id, today());
-    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener('pagehide', onPageHide);
     return () => {
-      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener('pagehide', onPageHide);
       holdsApi.set(id, today(), []).catch(() => {});
     };
   }, [machine.id]);
@@ -127,15 +127,15 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "Escape" && !busy) onClose();
+      if (e.key === 'Escape' && !busy) onClose();
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [busy, onClose]);
 
   const handleStart = async () => {
     setBusy(true);
-    if ("Notification" in window && Notification.permission === "default") {
+    if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission();
     }
 
@@ -147,7 +147,7 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
       // Și pornirea unui uscător contează ca rezervare pentru pop-up-ul „la fiecare N rezervări”.
       checkPromoPopup();
     } catch (err) {
-      if (err?.code === "ExistentProgramare") {
+      if (err?.code === 'ExistentProgramare') {
         // Uscătorul a fost luat (sau e ținut de altcineva) între timp: închidem fereastra, iar cardul
         // arată cine îl are. Nu mai e nevoie de un mesaj separat.
         refreshHolds();
@@ -160,9 +160,9 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
     }
   };
 
-  let hint = t("Uscătorul se eliberează automat la final.");
-  if (duration === 0) hint = t("Durata trebuie să fie mai mare de 0 minute.");
-  else if (!canStart) hint = t("Alege o durată disponibilă pentru acest uscător.");
+  let hint = t('Uscătorul se eliberează automat la final.');
+  if (duration === 0) hint = t('Durata trebuie să fie mai mare de 0 minute.');
+  else if (!canStart) hint = t('Alege o durată disponibilă pentru acest uscător.');
 
   return createPortal(
     <div className="start-now" onClick={() => !busy && onClose()}>
@@ -178,9 +178,17 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
         <div className="start-now__head">
           <div>
             <p className="start-now__eyebrow">{t('Pornește acum')}</p>
-            <h3 id="start-now-title" className="start-now__title">{machine.name}</h3>
+            <h3 id="start-now-title" className="start-now__title">
+              {machine.name}
+            </h3>
           </div>
-          <button type="button" className="start-now__close" onClick={onClose} disabled={busy} aria-label={t('Închide')}>
+          <button
+            type="button"
+            className="start-now__close"
+            onClick={onClose}
+            disabled={busy}
+            aria-label={t('Închide')}
+          >
             <FiX size={18} />
           </button>
         </div>
@@ -218,20 +226,25 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
           <FiArrowRight className="start-now__arrow" aria-hidden="true" />
           <div>
             <span>{t('Final estimat')}</span>
-            <strong>{canStart ? formatClock(start + duration) : "--:--"}</strong>
+            <strong>{canStart ? formatClock(start + duration) : '--:--'}</strong>
           </div>
         </div>
 
         <p className="start-now__hint">{hint}</p>
 
         <p className="start-now__user">
-          {t('Pe numele')} <strong>{user?.name || t("tău")}</strong>
+          {t('Pe numele')} <strong>{user?.name || t('tău')}</strong>
           {user?.room && <> · cam. {user.room}</>}
           {user?.phone && <> · {user.phone}</>}
         </p>
 
         <div className="start-now__actions">
-          <button type="button" disabled={busy} onClick={onClose} className="start-now__button start-now__button--ghost">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            className="start-now__button start-now__button--ghost"
+          >
             {t('Renunță')}
           </button>
           <button
@@ -240,12 +253,12 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
             onClick={handleStart}
             className="start-now__button start-now__button--primary"
           >
-            {busy ? t("Se pornește...") : t("Pornește acum")}
+            {busy ? t('Se pornește...') : t('Pornește acum')}
           </button>
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

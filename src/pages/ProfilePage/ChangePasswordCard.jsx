@@ -100,11 +100,7 @@ const ChangePasswordCard = () => {
         error={visible.passwordConfirm}
       />
 
-      <button
-        type="submit"
-        className="profile-page__btn profile-page__btn--primary"
-        disabled={saving || empty}
-      >
+      <button type="submit" className="profile-page__btn profile-page__btn--primary" disabled={saving || empty}>
         {saving ? t('Se salvează...') : t('Schimbă parola')}
       </button>
     </form>

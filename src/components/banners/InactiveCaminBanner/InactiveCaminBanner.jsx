@@ -26,16 +26,24 @@ export default function InactiveCaminBanner() {
       <span className="inactive-camin__icon" aria-hidden="true">
         <FiSlash size={28} />
       </span>
-      <h2 className="inactive-camin__title">{t('Spălătoria căminului {camin} nu este activă', { camin: activeCamin })}</h2>
+      <h2 className="inactive-camin__title">
+        {t('Spălătoria căminului {camin} nu este activă', { camin: activeCamin })}
+      </h2>
       {isAdmin ? (
         <p className="inactive-camin__text">
-          {t('Spălătoria a fost închisă de OSFIIR. Cât timp e închisă, studenții nu pot face rezervări, iar panoul de administrare nu poate fi folosit. Pentru redeschidere, scrie-ne la')}{' '}
-          <a className="inactive-camin__link" href={`mailto:${OFFICE_EMAIL}`}>{OFFICE_EMAIL}</a>.{' '}
-          {t('Pagina se actualizează singură când spălătoria este redeschisă.')}
+          {t(
+            'Spălătoria a fost închisă de OSFIIR. Cât timp e închisă, studenții nu pot face rezervări, iar panoul de administrare nu poate fi folosit. Pentru redeschidere, scrie-ne la',
+          )}{' '}
+          <a className="inactive-camin__link" href={`mailto:${OFFICE_EMAIL}`}>
+            {OFFICE_EMAIL}
+          </a>
+          . {t('Pagina se actualizează singură când spălătoria este redeschisă.')}
         </p>
       ) : (
         <p className="inactive-camin__text">
-          {t('Momentan nu se pot face rezervări și nu poți vedea orarul mașinilor. Revino mai târziu sau întreabă administratorul căminului. Pagina se actualizează singură când spălătoria este reactivată.')}
+          {t(
+            'Momentan nu se pot face rezervări și nu poți vedea orarul mașinilor. Revino mai târziu sau întreabă administratorul căminului. Pagina se actualizează singură când spălătoria este reactivată.',
+          )}
         </p>
       )}
     </section>

@@ -15,8 +15,8 @@
  *
  * Super adminul nu ține de un cămin, deci pentru el căminul e mereu „activ”.
  */
-import { useCamin } from "./useCamin";
-import { useSession } from "@/context/SessionProvider";
+import { useCamin } from './useCamin';
+import { useSession } from '@/context/SessionProvider';
 
 /**
  * @returns {"loading" | "active" | "inactive" | "deleted"} Starea căminului curent.
@@ -25,11 +25,11 @@ export function useCaminStatus() {
   const { isSuperAdmin } = useSession();
   const { camin, error } = useCamin();
 
-  if (isSuperAdmin) return "active";
-  if (error?.code === "NonExistentCamin") return "deleted";
-  if (error?.code === "InactiveCamin") return "inactive";
+  if (isSuperAdmin) return 'active';
+  if (error?.code === 'NonExistentCamin') return 'deleted';
+  if (error?.code === 'InactiveCamin') return 'inactive';
   // Altă eroare (de ex. serverul nu răspunde): nu blocăm aplicația, fiecare pagină își arată eroarea.
-  if (error) return "active";
-  if (!camin) return "loading";
-  return camin.isActive === false ? "inactive" : "active";
+  if (error) return 'active';
+  if (!camin) return 'loading';
+  return camin.isActive === false ? 'inactive' : 'active';
 }

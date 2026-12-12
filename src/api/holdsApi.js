@@ -1,7 +1,7 @@
-import { isSameDay } from "date-fns";
-import AXIOS, { send } from "@/utils/Axios_config";
-import { getActiveCamin, getCurrentUserId, requireActiveCamin } from "@/context/sessionStore";
-import { atMinutes, parseApiDate, timeToMinutes, toApiDate, toApiRange } from "@/utils/apiFormat";
+import { isSameDay } from 'date-fns';
+import AXIOS, { send } from '@/utils/Axios_config';
+import { getActiveCamin, getCurrentUserId, requireActiveCamin } from '@/context/sessionStore';
+import { atMinutes, parseApiDate, timeToMinutes, toApiDate, toApiRange } from '@/utils/apiFormat';
 
 const holdBody = (caminName, machineId, day, ranges) => ({
   caminName,
@@ -22,10 +22,10 @@ export const holdsForMachine = (holds, machineId, day) =>
     .flatMap((h) =>
       h.intervale.map((iv) => ({
         userId: String(h.userId),
-        name: h.numeComplet || "",
+        name: h.numeComplet || '',
         start: atMinutes(day, timeToMinutes(iv.startTime)),
         end: atMinutes(day, timeToMinutes(iv.endTime)),
-      }))
+      })),
     );
 
 export const holdsApi = {
@@ -34,15 +34,15 @@ export const holdsApi = {
   },
 
   set(machineId, day, ranges) {
-    return send(AXIOS.put("/programari/hold", holdBody(requireActiveCamin(), machineId, day, ranges)));
+    return send(AXIOS.put('/programari/hold', holdBody(requireActiveCamin(), machineId, day, ranges)));
   },
 
   releaseOnUnload(machineId, day) {
     const caminName = getActiveCamin();
     if (!caminName) return;
 
-    AXIOS.put("/programari/hold", holdBody(caminName, machineId, day, []), {
-      adapter: "fetch",
+    AXIOS.put('/programari/hold', holdBody(caminName, machineId, day, []), {
+      adapter: 'fetch',
       fetchOptions: { keepalive: true },
     }).catch(() => {});
   },

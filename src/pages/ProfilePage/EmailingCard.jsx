@@ -38,7 +38,9 @@ const EmailingCard = () => {
     setSaving(true);
     try {
       await updateEmailing(!enabled);
-      toast_success(enabled ? t('Nu vei mai primi emailuri cu noutăți.') : t('Vei primi emailuri cu noutăți de la OSFIIR.'));
+      toast_success(
+        enabled ? t('Nu vei mai primi emailuri cu noutăți.') : t('Vei primi emailuri cu noutăți de la OSFIIR.'),
+      );
     } catch (err) {
       toast_error(userMessage(err));
     } finally {

@@ -28,7 +28,6 @@ import { matchRoom, roomChoiceError } from '@/models/roomsModel';
 import ConfirmDialog from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import { t } from '@/i18n/i18n';
 
-
 /**
  * Poziția căminului în lista oficială, pentru sortare (P1, P2, ... în ordinea corectă, nu alfabetică).
  *
@@ -61,7 +60,7 @@ const ChangeCaminCard = () => {
         setCamine(
           [...new Set(names)]
             .filter((name) => name !== user?.camin)
-            .sort((a, b) => order(a) - order(b) || a.localeCompare(b, 'ro', { numeric: true }))
+            .sort((a, b) => order(a) - order(b) || a.localeCompare(b, 'ro', { numeric: true })),
         );
       })
       .catch((err) => {
@@ -106,7 +105,11 @@ const ChangeCaminCard = () => {
       setCamin('');
       setRoom('');
       setShowErrors(false);
-      toast_success(t('Te-ai mutat în {camin}. Contul tău așteaptă aprobarea unui administrator din {camin}.', { camin: moved?.camin || camin }));
+      toast_success(
+        t('Te-ai mutat în {camin}. Contul tău așteaptă aprobarea unui administrator din {camin}.', {
+          camin: moved?.camin || camin,
+        }),
+      );
     } catch (err) {
       toast_error(userMessage(err));
     } finally {
@@ -125,11 +128,15 @@ const ChangeCaminCard = () => {
       <p className="profile-page__card-desc">
         {t('Acum ești în căminul')} <strong>{user?.camin}</strong>
         {t(', camera {room}.', { room: user?.room })}{' '}
-        {t('Dacă te-ai mutat, alege noul cămin și camera. După mutare, contul trebuie aprobat de un administrator al noului cămin.')}
+        {t(
+          'Dacă te-ai mutat, alege noul cămin și camera. După mutare, contul trebuie aprobat de un administrator al noului cămin.',
+        )}
       </p>
 
       <div className="form-field">
-        <label htmlFor="profile-camin" className="form-field__label">{t('Noul cămin')}</label>
+        <label htmlFor="profile-camin" className="form-field__label">
+          {t('Noul cămin')}
+        </label>
         <select
           id="profile-camin"
           className={`form-field__input ${visible.camin ? 'form-field__input--invalid' : ''}`}
@@ -143,7 +150,9 @@ const ChangeCaminCard = () => {
         >
           <option value="">{camine === null ? t('Se încarcă căminele...') : t('Alege căminul')}</option>
           {list.map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>
+              {c}
+            </option>
           ))}
         </select>
         {camine !== null && list.length === 0 && (
@@ -178,11 +187,17 @@ const ChangeCaminCard = () => {
           title={t('Te muți în alt cămin?')}
           text={
             isAdmin
-              ? t('Te muți în {camin}, camera {room}. Pierzi rolul de administrator în {oldCamin}, iar contul trebuie aprobat din nou de un administrator din {camin}.', { camin, room: room.trim(), oldCamin: user?.camin })
-              : t('Te muți în {camin}, camera {room}. Până te aprobă un administrator din {camin}, nu vei putea face rezervări.', { camin, room: room.trim() })
+              ? t(
+                  'Te muți în {camin}, camera {room}. Pierzi rolul de administrator în {oldCamin}, iar contul trebuie aprobat din nou de un administrator din {camin}.',
+                  { camin, room: room.trim(), oldCamin: user?.camin },
+                )
+              : t(
+                  'Te muți în {camin}, camera {room}. Până te aprobă un administrator din {camin}, nu vei putea face rezervări.',
+                  { camin, room: room.trim() },
+                )
           }
-          confirmLabel={t("Da, mută-mă")}
-          cancelLabel={t("Renunță")}
+          confirmLabel={t('Da, mută-mă')}
+          cancelLabel={t('Renunță')}
           danger
           busy={busy}
           onConfirm={handleConfirm}

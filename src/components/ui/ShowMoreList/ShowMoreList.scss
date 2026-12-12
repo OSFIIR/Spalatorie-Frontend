@@ -1,0 +1,30 @@
+@use '@/styles/variabile' as *;
+
+// Butonul de sub o listă lungă. `grid-column: 1 / -1` îl întinde pe toată lățimea când lista e o grilă.
+.show-more {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px dashed $card-muted;
+  border-radius: 0.85rem;
+  background: transparent;
+  color: $card-title;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: $card-icon-bg;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus-ring;
+    outline-offset: 2px;
+  }
+}

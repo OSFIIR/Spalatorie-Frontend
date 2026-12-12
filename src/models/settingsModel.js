@@ -39,7 +39,8 @@ export const DRYER_STYLES = Object.freeze({
  * @param {unknown} value
  * @returns {'SAME' | 'FIRST_COME'}
  */
-export const toDryerStyle = (value) => (value === DRYER_STYLES.FIRST_COME ? DRYER_STYLES.FIRST_COME : DRYER_STYLES.SAME);
+export const toDryerStyle = (value) =>
+  value === DRYER_STYLES.FIRST_COME ? DRYER_STYLES.FIRST_COME : DRYER_STYLES.SAME;
 
 /** Valorile folosite până sosesc setările reale ale căminului de la server. */
 export const DEFAULT_SETTINGS = {
@@ -126,13 +127,17 @@ export const validateSettings = (settings) => {
 
   if (maxWasherSlotsPerDay !== undefined) {
     if (!Number.isInteger(maxWasherSlotsPerDay) || maxWasherSlotsPerDay < 1 || maxWasherSlotsPerDay > totalSlots) {
-      return t('Numărul maxim de intervale pe zi pentru mașinile de spălat trebuie să fie între 1 și numărul total de intervale din zi.');
+      return t(
+        'Numărul maxim de intervale pe zi pentru mașinile de spălat trebuie să fie între 1 și numărul total de intervale din zi.',
+      );
     }
   }
 
   if (maxDryerSlotsPerDay !== undefined) {
     if (!Number.isInteger(maxDryerSlotsPerDay) || maxDryerSlotsPerDay < 1 || maxDryerSlotsPerDay > totalSlots) {
-      return t('Numărul maxim de intervale pe zi pentru uscătoare trebuie să fie între 1 și numărul total de intervale din zi.');
+      return t(
+        'Numărul maxim de intervale pe zi pentru uscătoare trebuie să fie între 1 și numărul total de intervale din zi.',
+      );
     }
   }
 
@@ -140,7 +145,10 @@ export const validateSettings = (settings) => {
     return t('Setarea pentru blocarea orelor trecute nu este validă.');
   }
 
-  if (maxAdvanceDays !== undefined && (!Number.isInteger(maxAdvanceDays) || maxAdvanceDays < 1 || maxAdvanceDays > 90)) {
+  if (
+    maxAdvanceDays !== undefined &&
+    (!Number.isInteger(maxAdvanceDays) || maxAdvanceDays < 1 || maxAdvanceDays > 90)
+  ) {
     return t('Numărul de zile în avans trebuie să fie între 1 și 90.');
   }
 

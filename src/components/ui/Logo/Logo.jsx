@@ -11,11 +11,6 @@ import './Logo.scss';
 /**
  * @param {{ className?: string }} props `className` stabilește înălțimea; lățimea urmează proporția logo-ului.
  */
-const Logo = ({ className = '' }) => (
-  <span
-    aria-hidden="true"
-    className={`logo ${className}`}
-  />
-);
+const Logo = ({ className = '' }) => <span aria-hidden="true" className={`logo ${className}`} />;
 
 export default Logo;

@@ -52,7 +52,8 @@ const CODE_MESSAGES = {
   ExistentMentenance: 'Există deja o mentenanță pe unul dintre aparate în aceste zile.',
   InvalidDate: 'Data sau ora aleasă nu mai este permisă (poate a trecut deja). Alege alt interval.',
   TooManyIntervals: 'Rezervarea depășește numărul maxim de intervale permise.',
-  NotAllowedProgram: 'Intervalul ales nu este permis: e în afara programului sau, la uscătoarele „primul venit, primul servit”, nu începe acum.',
+  NotAllowedProgram:
+    'Intervalul ales nu este permis: e în afara programului sau, la uscătoarele „primul venit, primul servit”, nu începe acum.',
   InvalidRequestBody: 'Datele trimise nu sunt valide.',
   InvalidParameter: 'Datele trimise nu sunt valide.',
   TooManyRequests: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.',

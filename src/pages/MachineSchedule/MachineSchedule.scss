@@ -16,7 +16,9 @@
   box-shadow: 0 20px 25px -5px rgba($negru, 0.2);
   color: $cal-text;
   font-family: inherit;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 
   &,
   *,
@@ -303,9 +305,7 @@
 
   // Rezervat temporar de altcineva (încă alege): dungi gri, ca „ocupat pentru moment”, nu definitiv.
   &--held {
-    background:
-      repeating-linear-gradient(-45deg, $cal-held-stripe 0 6px, transparent 6px 12px),
-      $cal-held-bg;
+    background: repeating-linear-gradient(-45deg, $cal-held-stripe 0 6px, transparent 6px 12px), $cal-held-bg;
     color: $cal-held-text;
     font-style: italic;
     overflow: hidden;
@@ -404,7 +404,9 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.1s, background-color 0.15s;
+  transition:
+    transform 0.1s,
+    background-color 0.15s;
 
   &:active {
     transform: scale(0.98);
@@ -437,7 +439,6 @@
       background: $btn-hover;
     }
   }
-
 }
 
 @keyframes mc-slide-up {

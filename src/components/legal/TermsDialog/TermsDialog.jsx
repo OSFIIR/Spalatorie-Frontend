@@ -110,7 +110,9 @@ export default function TermsDialog({ onAccept, onClose, requireScroll = false, 
         onClick={(e) => e.stopPropagation()}
       >
         <div className="terms-dialog__head">
-          <h2 id="terms-dialog-title" className="terms-dialog__title">{t('Termeni și condiții')}</h2>
+          <h2 id="terms-dialog-title" className="terms-dialog__title">
+            {t('Termeni și condiții')}
+          </h2>
           <button type="button" className="terms-dialog__close" onClick={onClose} aria-label={t('Închide')}>
             <FiX size={18} />
           </button>
@@ -137,6 +139,6 @@ export default function TermsDialog({ onAccept, onClose, requireScroll = false, 
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

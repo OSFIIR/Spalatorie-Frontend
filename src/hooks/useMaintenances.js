@@ -29,8 +29,5 @@ export function useMaintenances(machineId) {
   const all = useContext(MaintenancesContext);
 
   // `useMemo`: filtrăm din nou doar când se schimbă lista sau mașina, nu la fiecare randare.
-  return useMemo(
-    () => (machineId ? all.filter((m) => m.machineIds.includes(machineId)) : all),
-    [all, machineId]
-  );
+  return useMemo(() => (machineId ? all.filter((m) => m.machineIds.includes(machineId)) : all), [all, machineId]);
 }

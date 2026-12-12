@@ -9,7 +9,9 @@
   background-color: $cal-btn-bg;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, opacity 0.15s ease;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.15s ease;
 
   &--on {
     background-color: $verde;

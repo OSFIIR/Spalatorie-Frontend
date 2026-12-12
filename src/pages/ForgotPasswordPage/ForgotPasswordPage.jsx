@@ -63,7 +63,8 @@ const ForgotPasswordPage = () => {
       {sentTo ? (
         <div className="auth-page__card" role="status">
           <p className="auth-page__text">
-            {t('Dacă există un cont cu adresa')} <strong>{sentTo}</strong>{t(', ți-am trimis un link pentru o parolă nouă.')}
+            {t('Dacă există un cont cu adresa')} <strong>{sentTo}</strong>
+            {t(', ți-am trimis un link pentru o parolă nouă.')}
           </p>
           <p className="auth-page__ok">
             {t('Linkul e valabil 30 de minute și merge o singură dată. Dacă nu-l vezi, verifică și folderul Spam.')}

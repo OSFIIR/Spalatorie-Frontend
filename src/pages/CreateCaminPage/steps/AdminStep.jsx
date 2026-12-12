@@ -36,7 +36,11 @@ const FIELD = Object.fromEntries(PROFILE_FIELDS.map((field) => [field.key, field
 const GROUPS = [
   { title: 'Date personale', keys: ['lastName', 'firstName'] },
   { title: 'Contact', keys: ['email', 'phone'], note: 'Pe acest email primești notificările și te loghezi.' },
-  { title: 'Camera ta', keys: ['room'], note: 'Camera în care locuiești tu, în acest cămin. Poate fi și o cameră specială, de exemplu 12A, pe care o adaugi la pasul Camere.' },
+  {
+    title: 'Camera ta',
+    keys: ['room'],
+    note: 'Camera în care locuiești tu, în acest cămin. Poate fi și o cameră specială, de exemplu 12A, pe care o adaugi la pasul Camere.',
+  },
 ];
 
 /**
@@ -70,7 +74,8 @@ export default function AdminStep({ form }) {
   return (
     <>
       <p className="create-camin__lead">
-        {t('Vei fi')} <strong>{t('administratorul')}</strong> {t('căminului: aprobi studenții, setezi programul și anunți mentenanțele.')}{' '}
+        {t('Vei fi')} <strong>{t('administratorul')}</strong>{' '}
+        {t('căminului: aprobi studenții, setezi programul și anunți mentenanțele.')}{' '}
         {t('Contul tău e activ imediat după înregistrare.')}
       </p>
 

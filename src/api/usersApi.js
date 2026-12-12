@@ -1,17 +1,17 @@
-import AXIOS, { send } from "@/utils/Axios_config";
+import AXIOS, { send } from '@/utils/Axios_config';
 
 const toAdminUser = (u) => ({
   id: String(u.id),
-  name: u.numeComplet || "",
-  email: u.email || "",
-  room: u.camera || "",
-  phone: u.numarTelefon || "",
-  camin: u.camin || "",
-  role: (u.role || "USER").toLowerCase(),
+  name: u.numeComplet || '',
+  email: u.email || '',
+  room: u.camera || '',
+  phone: u.numarTelefon || '',
+  camin: u.camin || '',
+  role: (u.role || 'USER').toLowerCase(),
   approved: u.enabled === true,
 });
 
-const updateUser = (body) => send(AXIOS.put("/auth/update", body));
+const updateUser = (body) => send(AXIOS.put('/auth/update', body));
 
 export const usersApi = {
   async getAll(camin) {

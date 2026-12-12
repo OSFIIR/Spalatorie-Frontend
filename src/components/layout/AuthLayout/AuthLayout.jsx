@@ -70,7 +70,9 @@ const AuthLayout = ({ subtitle, children, footer, wide = false }) => {
           © OSFIIR {new Date().getFullYear()} · <Link to="/termeni">{t('Termeni și condiții')}</Link>
         </p>
 
-        <div className="auth-page__watermark" aria-hidden="true">{t('OSFIIR')}</div>
+        <div className="auth-page__watermark" aria-hidden="true">
+          {t('OSFIIR')}
+        </div>
       </aside>
 
       <main className="auth-page__main">

@@ -184,19 +184,14 @@
     margin-top: 0.12em;
     user-select: none;
     pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba($alb, 0.24) 0%,
-      rgba($alb, 0.03) 62%,
-      rgba($alb, 0) 100%
-    );
+    background: linear-gradient(180deg, rgba($alb, 0.24) 0%, rgba($alb, 0.03) 62%, rgba($alb, 0) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 }
 
-:root[data-theme="dark"] .app-footer__watermark {
+:root[data-theme='dark'] .app-footer__watermark {
   background: linear-gradient(
     180deg,
     rgba($gri-deschis, 0.15) 0%,

@@ -42,7 +42,9 @@ export default function CaminStep({ form }) {
   return (
     <>
       <div className="form-field">
-        <label htmlFor="create-camin-name" className="form-field__label">{t('Căminul')}</label>
+        <label htmlFor="create-camin-name" className="form-field__label">
+          {t('Căminul')}
+        </label>
         <select
           id="create-camin-name"
           className={`form-field__input ${errors.caminName ? 'form-field__input--invalid' : ''}`}
@@ -52,39 +54,73 @@ export default function CaminStep({ form }) {
         >
           <option value="">{t('Alege căminul')}</option>
           {CAMINE.map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>
+              {c}
+            </option>
           ))}
         </select>
         {errors.caminName ? (
           <p className="form-field__error">{errors.caminName}</p>
         ) : (
-          <p className="form-field__hint">{t('Fiecare cămin poate fi înregistrat o singură dată. Tu devii primul lui administrator.')}</p>
+          <p className="form-field__hint">
+            {t('Fiecare cămin poate fi înregistrat o singură dată. Tu devii primul lui administrator.')}
+          </p>
         )}
       </div>
 
       <h3 className="create-camin__subtitle">{t('Programul spălătoriei')}</h3>
       <p className="create-camin__note">
-        {t('Orele în care spălătoria poate fi folosită. Ziua e împărțită în intervale de 30 de minute (de ex. 08:00–08:30), iar studenții pot rezerva doar intervale din acest program.')}
+        {t(
+          'Orele în care spălătoria poate fi folosită. Ziua e împărțită în intervale de 30 de minute (de ex. 08:00–08:30), iar studenții pot rezerva doar intervale din acest program.',
+        )}
       </p>
       <div className="create-camin__row">
-        <FormField label={t('Deschidere')} type="time" step="1800" value={values.startTime} onChange={change('startTime')} disabled={disabled} error={errors.startTime} hint={t('Ora la care începe primul interval.')} />
-        <FormField label={t('Închidere')} type="time" step="1800" value={values.endTime} onChange={change('endTime')} disabled={disabled} error={errors.endTime} hint={t('Ora la care se termină ultimul interval.')} />
+        <FormField
+          label={t('Deschidere')}
+          type="time"
+          step="1800"
+          value={values.startTime}
+          onChange={change('startTime')}
+          disabled={disabled}
+          error={errors.startTime}
+          hint={t('Ora la care începe primul interval.')}
+        />
+        <FormField
+          label={t('Închidere')}
+          type="time"
+          step="1800"
+          value={values.endTime}
+          onChange={change('endTime')}
+          disabled={disabled}
+          error={errors.endTime}
+          hint={t('Ora la care se termină ultimul interval.')}
+        />
       </div>
 
       <h3 className="create-camin__subtitle">{t('Aparate')}</h3>
       <p className="create-camin__note">
-        {t('Câte mașini de spălat și câte uscătoare are spălătoria. Fiecare apare în aplicație cu numele lui (Mașina 1, Uscător 1…). Dacă se adaugă sau se strică un aparat, schimbi numărul din panoul de admin.')}
+        {t(
+          'Câte mașini de spălat și câte uscătoare are spălătoria. Fiecare apare în aplicație cu numele lui (Mașina 1, Uscător 1…). Dacă se adaugă sau se strică un aparat, schimbi numărul din panoul de admin.',
+        )}
       </p>
       <div className="create-camin__row">
         {numberField('nrMasini', t('Mașini de spălat'), t('Între {min} și {max}.', { min: 1, max: MAX_MACHINES }))}
-        {numberField('nrUscatoare', t('Uscătoare'), t('Între 0 și {max}. 0 = spălătoria nu are uscătoare.', { max: MAX_MACHINES }))}
+        {numberField(
+          'nrUscatoare',
+          t('Uscătoare'),
+          t('Între 0 și {max}. 0 = spălătoria nu are uscătoare.', { max: MAX_MACHINES }),
+        )}
       </div>
 
       <h3 className="create-camin__subtitle">{t('Cum se folosesc uscătoarele')}</h3>
       <p className="create-camin__note">
         {noDryers
-          ? t('Ai pus 0 uscătoare, deci alegerea de mai jos nu contează acum. O poți schimba oricând din setări, dacă adaugi uscătoare.')
-          : t('Alege dacă uscătoarele se rezervă din timp, ca mașinile, sau se folosesc pe loc, de cine le găsește libere. Mașinile de spălat se rezervă întotdeauna din timp.')}
+          ? t(
+              'Ai pus 0 uscătoare, deci alegerea de mai jos nu contează acum. O poți schimba oricând din setări, dacă adaugi uscătoare.',
+            )
+          : t(
+              'Alege dacă uscătoarele se rezervă din timp, ca mașinile, sau se folosesc pe loc, de cine le găsește libere. Mașinile de spălat se rezervă întotdeauna din timp.',
+            )}
       </p>
       <DryerStyleChoice
         name="create-dryer-style"
@@ -95,13 +131,15 @@ export default function CaminStep({ form }) {
 
       <h3 className="create-camin__subtitle">{t('Limite')}</h3>
       <p className="create-camin__note">
-        {t('Limitele împiedică un singur student să ocupe mașinile toată ziua și stabilesc cât de departe în viitor se poate rezerva.')}
+        {t(
+          'Limitele împiedică un singur student să ocupe mașinile toată ziua și stabilesc cât de departe în viitor se poate rezerva.',
+        )}
       </p>
       <div className="create-camin__row">
         {numberField(
           'intervaleMax',
           t('Intervale pe zi / student'),
-          t('Câte intervale de 30 min poate rezerva un student într-o zi, la mașinile de spălat. 4 intervale = 2 ore.')
+          t('Câte intervale de 30 min poate rezerva un student într-o zi, la mașinile de spălat. 4 intervale = 2 ore.'),
         )}
         {!noDryers &&
           numberField(
@@ -109,11 +147,17 @@ export default function CaminStep({ form }) {
             t('Intervale pe zi la uscătoare'),
             // Același text pentru ambele moduri de folosire: dacă textul s-ar schimba la alegerea
             // modului de mai sus, câmpul și-ar schimba înălțimea, iar tot ce e dedesubt s-ar mișca.
-            t('Câte intervale de 30 min poate folosi un student într-o zi, la uscătoare (rezervate sau pornite pe loc). 6 intervale = 3 ore.')
+            t(
+              'Câte intervale de 30 min poate folosi un student într-o zi, la uscătoare (rezervate sau pornite pe loc). 6 intervale = 3 ore.',
+            ),
           )}
       </div>
       <div className="create-camin__row">
-        {numberField('nrMaxZile', t('Zile în avans'), t('De ex. 7: azi se poate rezerva până peste o săptămână. Rezervările mai îndepărtate sunt refuzate.'))}
+        {numberField(
+          'nrMaxZile',
+          t('Zile în avans'),
+          t('De ex. 7: azi se poate rezerva până peste o săptămână. Rezervările mai îndepărtate sunt refuzate.'),
+        )}
       </div>
     </>
   );

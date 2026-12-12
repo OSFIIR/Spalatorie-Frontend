@@ -9,8 +9,16 @@
 /** Pentru fiecare scenă: transformarea cercurilor 1, 2 și 3. */
 export const SCENES = {
   machines: ['translate(0%, 0%) scale(1)', 'translate(0%, 0%) scale(1)', 'translate(0%, 0%) scale(1)'],
-  schedule: ['translate(-18%, 22%) scale(1.06)', 'translate(18%, -18%) scale(0.96)', 'translate(-15%, 18%) scale(1.08)'],
-  bookings: ['translate(-32%, 38%) scale(1.1)', 'translate(28%, -32%) scale(1.04)', 'translate(-22%, -25%) scale(1.12)'],
+  schedule: [
+    'translate(-18%, 22%) scale(1.06)',
+    'translate(18%, -18%) scale(0.96)',
+    'translate(-15%, 18%) scale(1.08)',
+  ],
+  bookings: [
+    'translate(-32%, 38%) scale(1.1)',
+    'translate(28%, -32%) scale(1.04)',
+    'translate(-22%, -25%) scale(1.12)',
+  ],
   admin: ['translate(-24%, 28%) scale(1.08)', 'translate(22%, -24%) scale(1.05)', 'translate(18%, 20%) scale(0.95)'],
 };
 
@@ -47,3 +55,20 @@ export const viewForPath = (pathname) => {
  * @returns {string} Ex. `/profil`.
  */
 export const viewKey = (pathname) => (pathname.startsWith('/profil') ? '/profil' : pathname);
+
+/**
+ * Cât de lată e pagina (clasa `app-shell__container--…` din `App.scss`).
+ * - `narrow`: ecranul principal, cu cardurile mașinilor și uscătoarelor (`/`). Rămâne o coloană îngustă
+ *   (28rem) pe orice ecran, ca acele carduri să nu se întindă pe tot calculatorul.
+ * - `wide`: profilul (meniu în stânga + secțiunea) și orarul unei mașini (`/masini/...`), care au nevoie
+ *   de lățime de la tabletă în sus.
+ * - `normal`: restul (îngust pe telefon, lat de la 1024px).
+ *
+ * @param {string} pathname
+ * @returns {'narrow' | 'wide' | 'normal'}
+ */
+export const containerWidth = (pathname) => {
+  if (pathname === '/') return 'narrow';
+  if (pathname.startsWith('/profil') || pathname.startsWith('/masini/')) return 'wide';
+  return 'normal';
+};

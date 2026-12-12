@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { useSession } from "@/context/SessionProvider";
-import { getCamin } from "@/api/caminApi";
-import { onLive } from "@/live/socket";
-import { CaminContext } from "@/hooks/useCamin";
+import { useEffect, useState } from 'react';
+import { useSession } from '@/context/SessionProvider';
+import { getCamin } from '@/api/caminApi';
+import { onLive } from '@/live/socket';
+import { CaminContext } from '@/hooks/useCamin';
 
 export function CaminProvider({ children }) {
   const { activeCamin } = useSession();
@@ -18,7 +18,7 @@ export function CaminProvider({ children }) {
     };
 
     load();
-    return onLive("config", (camin) => {
+    return onLive('config', (camin) => {
       if (camin) setState({ name: activeCamin, camin, error: null });
       else load();
     });

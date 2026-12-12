@@ -67,7 +67,10 @@ const fixDiacritics = (value) =>
  * @param {unknown} phone Ex. `+40 712-345.678`.
  * @returns {string} Ex. `0712345678`.
  */
-export const cleanPhone = (phone) => String(phone ?? '').replace(/[\s.-]/g, '').replace(/^\+40/, '0');
+export const cleanPhone = (phone) =>
+  String(phone ?? '')
+    .replace(/[\s.-]/g, '')
+    .replace(/^\+40/, '0');
 
 /**
  * Curăță toate câmpurile: spații în plus, diacritice, email cu litere mici.
@@ -78,9 +81,13 @@ export const cleanPhone = (phone) => String(phone ?? '').replace(/[\s.-]/g, '').
 export const cleanProfile = (values) => ({
   lastName: fixDiacritics(values.lastName).trim().replace(/\s+/g, ' '),
   firstName: fixDiacritics(values.firstName).trim().replace(/\s+/g, ' '),
-  email: String(values.email ?? '').trim().toLowerCase(),
+  email: String(values.email ?? '')
+    .trim()
+    .toLowerCase(),
   phone: cleanPhone(values.phone),
-  room: String(values.room ?? '').trim().replace(/\s+/g, ' '),
+  room: String(values.room ?? '')
+    .trim()
+    .replace(/\s+/g, ' '),
 });
 
 /**
@@ -124,7 +131,10 @@ export const validatePassword = (password, confirm) => {
   const errors = {};
   const length = String(password ?? '').length;
   if (length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH) {
-    errors.password = t('Parola trebuie să aibă între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH });
+    errors.password = t('Parola trebuie să aibă între {min} și {max} de caractere.', {
+      min: PASSWORD_MIN_LENGTH,
+      max: PASSWORD_MAX_LENGTH,
+    });
   }
   if (password !== confirm) errors.passwordConfirm = t('Parolele nu coincid.');
   return errors;

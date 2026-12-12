@@ -38,7 +38,7 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
         .finally(() => setUsersLoading(false));
     };
     loadUsers();
-    const unsubUsers = onLive("admin", loadUsers);
+    const unsubUsers = onLive('admin', loadUsers);
 
     return unsubUsers;
   }, [isAdmin, activeCamin]);
@@ -52,13 +52,7 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
       const room = (u.room || '').toLowerCase();
       const phone = (u.phone || '').toLowerCase();
       const role = (u.role || '').toLowerCase();
-      return (
-        name.includes(q) ||
-        email.includes(q) ||
-        room.includes(q) ||
-        phone.includes(q) ||
-        role.includes(q)
-      );
+      return name.includes(q) || email.includes(q) || room.includes(q) || phone.includes(q) || role.includes(q);
     });
   }, [users, userSearch]);
 
@@ -68,9 +62,11 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
     setBusyUserId(targetUser.id);
     try {
       await usersApi.setApproved(targetUser.email, nextApproved);
-      toast_success(`Utilizatorul ${targetUser.name || targetUser.email || targetUser.id} a fost ${
+      toast_success(
+        `Utilizatorul ${targetUser.name || targetUser.email || targetUser.id} a fost ${
           nextApproved ? 'activat' : 'dezactivat'
-        }.`);
+        }.`,
+      );
     } catch (err) {
       logError('admin:user-approved', err);
       toast_error(userMessage(err));
@@ -85,7 +81,12 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
     setBusyUserId(targetUser.id);
     try {
       await usersApi.setRole(targetUser.email, nextRole);
-      toast_success(t('Rolul utilizatorului {name} a fost schimbat în {role}.', { name: targetUser.name || targetUser.email || targetUser.id, role: nextRole }));
+      toast_success(
+        t('Rolul utilizatorului {name} a fost schimbat în {role}.', {
+          name: targetUser.name || targetUser.email || targetUser.id,
+          role: nextRole,
+        }),
+      );
     } catch (err) {
       logError('admin:user-role', err);
       toast_error(userMessage(err));

@@ -30,9 +30,7 @@ const SegmentedTabs = ({ options, value, onChange, label }) => (
         >
           {t(opt.label)}
           {opt.badge > 0 && (
-            <span
-              className={`segmented-tabs__badge ${active ? 'segmented-tabs__badge--active' : ''}`}
-            >
+            <span className={`segmented-tabs__badge ${active ? 'segmented-tabs__badge--active' : ''}`}>
               {opt.badge}
             </span>
           )}

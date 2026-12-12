@@ -24,9 +24,9 @@
  * Starea (conectat / reconectare / fără internet) ajunge în `live/connectionStatus.js`, de unde o citește
  * bara `ConnectionStatus`.
  */
-import { Client, ReconnectionTimeMode } from "@stomp/stompjs";
-import { WS_URL } from "@/config/env";
-import { getConnectionState, setConnectionState } from "./connectionStatus";
+import { Client, ReconnectionTimeMode } from '@stomp/stompjs';
+import { WS_URL } from '@/config/env';
+import { getConnectionState, setConnectionState } from './connectionStatus';
 
 /** Prima pauză și pauza maximă între reîncercări, în milisecunde. */
 const BASE_DELAY = 1000;
@@ -73,7 +73,7 @@ let removeBrowserListeners = null;
  */
 export async function retryLiveNow() {
   const current = client;
-  if (!current || getConnectionState().status === "connected") return;
+  if (!current || getConnectionState().status === 'connected') return;
   delay = BASE_DELAY;
   setConnectionState({ nextRetryAt: null });
   // `deactivate` oprește încercarea programată; `activate` pornește una nouă imediat.
@@ -96,11 +96,11 @@ export async function retryLiveNow() {
 export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCaminDeleted }) {
   disconnectLive();
 
-  const topics = ["programari", "config", "mentenante", "holds"];
-  if (isAdmin) topics.push("admin");
+  const topics = ['programari', 'config', 'mentenante', 'holds'];
+  if (isAdmin) topics.push('admin');
   let connectedBefore = false;
   delay = BASE_DELAY;
-  setConnectionState({ status: "connecting", attempt: 0, nextRetryAt: null });
+  setConnectionState({ status: 'connecting', attempt: 0, nextRetryAt: null });
 
   const current = new Client({
     brokerURL: WS_URL,
@@ -115,9 +115,9 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCamin
       const isReconnect = connectedBefore;
       connectedBefore = true;
       delay = BASE_DELAY;
-      setConnectionState({ status: "connected", attempt: 0, nextRetryAt: null });
+      setConnectionState({ status: 'connected', attempt: 0, nextRetryAt: null });
 
-      current.subscribe("/user/queue/me", (message) => {
+      current.subscribe('/user/queue/me', (message) => {
         const me = readJson(message);
         if (!me) return;
         if (me.deleted) onDeleted();
@@ -141,7 +141,7 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCamin
       if (client !== current || !current.active) return;
       const { attempt } = getConnectionState();
       setConnectionState({
-        status: navigator.onLine ? "reconnecting" : "offline",
+        status: navigator.onLine ? 'reconnecting' : 'offline',
         attempt: attempt + 1,
         nextRetryAt: Date.now() + delay,
       });
@@ -149,22 +149,22 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCamin
     },
 
     onStompError: (frame) => {
-      if (import.meta.env.DEV) console.warn("WebSocket", frame.headers.message);
+      if (import.meta.env.DEV) console.warn('WebSocket', frame.headers.message);
     },
   });
 
   const onOnline = () => retryLiveNow();
-  const onOffline = () => setConnectionState({ status: "offline", nextRetryAt: null });
+  const onOffline = () => setConnectionState({ status: 'offline', nextRetryAt: null });
   const onVisible = () => {
-    if (document.visibilityState === "visible") retryLiveNow();
+    if (document.visibilityState === 'visible') retryLiveNow();
   };
-  window.addEventListener("online", onOnline);
-  window.addEventListener("offline", onOffline);
-  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener('online', onOnline);
+  window.addEventListener('offline', onOffline);
+  document.addEventListener('visibilitychange', onVisible);
   removeBrowserListeners = () => {
-    window.removeEventListener("online", onOnline);
-    window.removeEventListener("offline", onOffline);
-    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener('online', onOnline);
+    window.removeEventListener('offline', onOffline);
+    document.removeEventListener('visibilitychange', onVisible);
   };
 
   client = current;
@@ -180,5 +180,5 @@ export function disconnectLive() {
   const old = client;
   client = null;
   old?.deactivate();
-  setConnectionState({ status: "idle", attempt: 0, nextRetryAt: null });
+  setConnectionState({ status: 'idle', attempt: 0, nextRetryAt: null });
 }

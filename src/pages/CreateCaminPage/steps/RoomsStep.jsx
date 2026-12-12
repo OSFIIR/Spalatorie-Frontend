@@ -31,7 +31,8 @@ export default function RoomsStep({ form }) {
   const specials = values.camereSpeciale.map(cleanSpecialRoom).filter(Boolean);
   const allRooms = [...rooms.map(String), ...specials];
   /** E camera adminului? Comparăm ca text, fără majuscule și fără zerouri în față („012” = „12”). */
-  const isMine = (room) => room.toLocaleLowerCase('ro') === adminRoom || (/^\d+$/.test(adminRoom) && room === String(Number(adminRoom)));
+  const isMine = (room) =>
+    room.toLocaleLowerCase('ro') === adminRoom || (/^\d+$/.test(adminRoom) && room === String(Number(adminRoom)));
 
   /**
    * Modifică un capăt al unui interval.
@@ -66,9 +67,23 @@ export default function RoomsStep({ form }) {
         {values.camere.map((range, index) => (
           <div key={index} className="create-camin__range">
             <div className="create-camin__row create-camin__row--center">
-              <FormField label={t('De la')} inputMode="numeric" value={range.cameraStart} onChange={changeRange(index, 'cameraStart')} disabled={disabled} />
-              <span className="create-camin__dash" aria-hidden="true">–</span>
-              <FormField label={t('Până la')} inputMode="numeric" value={range.cameraEnd} onChange={changeRange(index, 'cameraEnd')} disabled={disabled} />
+              <FormField
+                label={t('De la')}
+                inputMode="numeric"
+                value={range.cameraStart}
+                onChange={changeRange(index, 'cameraStart')}
+                disabled={disabled}
+              />
+              <span className="create-camin__dash" aria-hidden="true">
+                –
+              </span>
+              <FormField
+                label={t('Până la')}
+                inputMode="numeric"
+                value={range.cameraEnd}
+                onChange={changeRange(index, 'cameraEnd')}
+                disabled={disabled}
+              />
               {values.camere.length > 1 && (
                 <button
                   type="button"
@@ -96,9 +111,7 @@ export default function RoomsStep({ form }) {
 
       <div className="create-camin__ranges">
         <p className="form-field__label">{t('Camere speciale (opțional)')}</p>
-        <p className="form-field__hint">
-          {t('Camerele care nu intră în intervale, de exemplu 12A sau Mansardă.')}
-        </p>
+        <p className="form-field__hint">{t('Camerele care nu intră în intervale, de exemplu 12A sau Mansardă.')}</p>
         {values.camereSpeciale.map((name, index) => (
           <div key={index} className="create-camin__range">
             <div className="create-camin__row create-camin__row--center">
@@ -109,7 +122,9 @@ export default function RoomsStep({ form }) {
                 // Un rând nou (gol) primește focusul, ca adminul să scrie direct numele camerei.
                 // `autoFocus` acționează doar când rândul apare, nu la fiecare randare.
                 autoFocus={name === '' && index === values.camereSpeciale.length - 1}
-                onChange={(e) => set({ camereSpeciale: values.camereSpeciale.map((n, i) => (i === index ? e.target.value : n)) })}
+                onChange={(e) =>
+                  set({ camereSpeciale: values.camereSpeciale.map((n, i) => (i === index ? e.target.value : n)) })
+                }
                 disabled={disabled}
               />
               <button

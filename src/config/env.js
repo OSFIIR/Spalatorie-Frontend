@@ -23,7 +23,10 @@ const env = import.meta.env ?? {};
  * @param {unknown} value Valoarea citită din `.env`.
  * @returns {string}
  */
-const trimSlash = (value) => String(value ?? '').trim().replace(/\/+$/, '');
+const trimSlash = (value) =>
+  String(value ?? '')
+    .trim()
+    .replace(/\/+$/, '');
 
 /** `true` când rulezi `npm run dev`, `false` în build-ul de producție. */
 export const IS_DEV = Boolean(env.DEV);
@@ -57,13 +60,11 @@ export const WS_URL = `${wsOrigin()}/ws`;
 export const SUPERADMIN_URL = trimSlash(env.VITE_SUPERADMIN_URL) || 'http://localhost:5174';
 
 /** Lista căminelor cunoscute, folosită în formularele de înregistrare și de mutare. */
-export const CAMINE = [
-  ...Array.from({ length: 27 }, (_, i) => `P${i + 1}`),
-  'LEU1',
-  'LEU2',
-];
+export const CAMINE = [...Array.from({ length: 27 }, (_, i) => `P${i + 1}`), 'LEU1', 'LEU2'];
 
-const envCamin = String(env.VITE_CAMIN_NAME ?? '').trim().toUpperCase();
+const envCamin = String(env.VITE_CAMIN_NAME ?? '')
+  .trim()
+  .toUpperCase();
 
 /** Căminul preselectat în formulare, dacă build-ul e făcut pentru un singur cămin. */
 export const DEFAULT_CAMIN = CAMINE.includes(envCamin) ? envCamin : '';

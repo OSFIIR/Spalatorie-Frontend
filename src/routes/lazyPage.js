@@ -31,7 +31,7 @@ const RELOAD_FLAG = 'lazy-page-reloaded';
 export const isChunkLoadError = (error) =>
   error instanceof Error &&
   /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i.test(
-    error.message
+    error.message,
   );
 
 /**

@@ -19,25 +19,25 @@
  * - noile intervale nu pot lăsa pe dinafară camere în care stau deja studenți;
  * - căminul trebuie să rămână cu cel puțin un document.
  */
-import { useState } from "react";
-import { caminApi } from "@/api/caminApi";
-import { useCamin } from "@/hooks/useCamin";
-import { userMessage } from "@/api/errors";
-import { logError } from "@/utils/logger";
-import { toast_error, toast_success, toast_warn } from "@/utils/Toasts";
-import { EMAIL_RE } from "@/models/profileModel";
-import { GMAIL_LIMIT_HINT } from "@/config/env";
-import { FiPlus, FiX } from "react-icons/fi";
-import FormField from "@/components/forms/FormField/FormField";
-import { forgetRoomOptions } from "@/hooks/useRoomOptions";
-import { roomsFromRanges } from "@/pages/CreateCaminPage/createCaminModel";
-import "./CaminDetailsCard.scss";
-import { t } from "@/i18n/i18n";
+import { useState } from 'react';
+import { caminApi } from '@/api/caminApi';
+import { useCamin } from '@/hooks/useCamin';
+import { userMessage } from '@/api/errors';
+import { logError } from '@/utils/logger';
+import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
+import { EMAIL_RE } from '@/models/profileModel';
+import { GMAIL_LIMIT_HINT } from '@/config/env';
+import { FiPlus, FiX } from 'react-icons/fi';
+import FormField from '@/components/forms/FormField/FormField';
+import { forgetRoomOptions } from '@/hooks/useRoomOptions';
+import { roomsFromRanges } from '@/pages/CreateCaminPage/createCaminModel';
+import './CaminDetailsCard.scss';
+import { t } from '@/i18n/i18n';
 
 /** Camera: 1–3 cifre. */
 const ROOM_RE = /^\d{1,3}$/;
 /** Tipurile de fișiere acceptate. */
-const DOC_ACCEPT = ".pdf,.doc,.docx,.png,.jpg,.jpeg";
+const DOC_ACCEPT = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
 /** 10 MB pe fișier. */
 const DOC_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -47,12 +47,12 @@ const DOC_MAX_BYTES = 10 * 1024 * 1024;
  * @param {object} camin
  */
 const toForm = (camin) => ({
-  caminEmail: camin?.caminEmail ?? "",
-  caminPassword: "",
-  nrLocCamera: String(camin?.nrLocCamera ?? ""),
+  caminEmail: camin?.caminEmail ?? '',
+  caminPassword: '',
+  nrLocCamera: String(camin?.nrLocCamera ?? ''),
   camere: (camin?.camere ?? []).map((c) => ({
-    cameraStart: String(c.cameraStart ?? ""),
-    cameraEnd: String(c.cameraEnd ?? ""),
+    cameraStart: String(c.cameraStart ?? ''),
+    cameraEnd: String(c.cameraEnd ?? ''),
   })),
   documenteSterse: [],
   fisiereNoi: [],
@@ -65,11 +65,7 @@ const toForm = (camin) => ({
  */
 const sameRanges = (a, b) =>
   a.length === b.length &&
-  a.every(
-    (r, i) =>
-      r.cameraStart.trim() === b[i].cameraStart &&
-      r.cameraEnd.trim() === b[i].cameraEnd,
-  );
+  a.every((r, i) => r.cameraStart.trim() === b[i].cameraStart && r.cameraEnd.trim() === b[i].cameraEnd);
 
 /**
  * @param {ReturnType<typeof toForm>} form
@@ -79,42 +75,32 @@ const sameRanges = (a, b) =>
  */
 const validate = (form, currentSeats, savedDocCount) => {
   const errors = {};
-  if (!EMAIL_RE.test(form.caminEmail.trim()))
-    errors.caminEmail = t("Adresa de email nu este validă.");
+  if (!EMAIL_RE.test(form.caminEmail.trim())) errors.caminEmail = t('Adresa de email nu este validă.');
   if (form.caminPassword && form.caminPassword.length < 6) {
-    errors.caminPassword = t("Parola trebuie să aibă cel puțin 6 caractere.");
+    errors.caminPassword = t('Parola trebuie să aibă cel puțin 6 caractere.');
   }
   const seats = Number(form.nrLocCamera);
   if (!/^\d+$/.test(form.nrLocCamera.trim()) || seats < 1) {
-    errors.nrLocCamera = t("Numărul de locuri trebuie să fie cel puțin 1.");
+    errors.nrLocCamera = t('Numărul de locuri trebuie să fie cel puțin 1.');
   } else if (seats < currentSeats) {
-    errors.nrLocCamera = t("Numărul de locuri nu poate scădea sub {seats}.", {
+    errors.nrLocCamera = t('Numărul de locuri nu poate scădea sub {seats}.', {
       seats: currentSeats,
     });
   }
   if (form.camere.length === 0) {
-    errors.camere = [
-      t("Căminul trebuie să aibă cel puțin un interval de camere."),
-    ];
+    errors.camere = [t('Căminul trebuie să aibă cel puțin un interval de camere.')];
   } else {
     const rangeErrors = form.camere.map(({ cameraStart, cameraEnd }) => {
-      if (
-        !ROOM_RE.test(cameraStart.trim()) ||
-        !ROOM_RE.test(cameraEnd.trim())
-      ) {
-        return t("Camerele trebuie să fie numere de maxim 3 cifre.");
+      if (!ROOM_RE.test(cameraStart.trim()) || !ROOM_RE.test(cameraEnd.trim())) {
+        return t('Camerele trebuie să fie numere de maxim 3 cifre.');
       }
-      if (Number(cameraStart) > Number(cameraEnd))
-        return t("Prima cameră trebuie să fie mai mică decât ultima.");
+      if (Number(cameraStart) > Number(cameraEnd)) return t('Prima cameră trebuie să fie mai mică decât ultima.');
       return null;
     });
     if (rangeErrors.some(Boolean)) errors.camere = rangeErrors;
   }
-  if (
-    savedDocCount - form.documenteSterse.length + form.fisiereNoi.length ===
-    0
-  ) {
-    errors.documents = t("Căminul trebuie să aibă cel puțin un document.");
+  if (savedDocCount - form.documenteSterse.length + form.fisiereNoi.length === 0) {
+    errors.documents = t('Căminul trebuie să aibă cel puțin un document.');
   }
   return errors;
 };
@@ -133,27 +119,27 @@ const formatSize = (bytes) =>
  * ca o problemă din altă pagină să nu blocheze salvarea.
  */
 const PART_FIELDS = {
-  camin: ["caminEmail", "caminPassword"],
-  rooms: ["nrLocCamera", "camere"],
-  documents: ["documents"],
+  camin: ['caminEmail', 'caminPassword'],
+  rooms: ['nrLocCamera', 'camere'],
+  documents: ['documents'],
 };
 
 /** Titlul, descrierea și mesajul de succes ale fiecărei pagini. */
 const PART_TEXT = {
   camin: {
-    title: "Datele căminului {camin}",
-    desc: "Emailul de pe care pleacă emailurile căminului (confirmări, anulări, anunțuri).",
-    saved: "Datele căminului au fost salvate.",
+    title: 'Datele căminului {camin}',
+    desc: 'Emailul de pe care pleacă emailurile căminului (confirmări, anulări, anunțuri).',
+    saved: 'Datele căminului au fost salvate.',
   },
   rooms: {
-    title: "Camerele căminului {camin}",
-    desc: "Câți studenți încap într-o cameră și intervalele de camere în care se pot înregistra.",
-    saved: "Camerele au fost salvate.",
+    title: 'Camerele căminului {camin}',
+    desc: 'Câți studenți încap într-o cameră și intervalele de camere în care se pot înregistra.',
+    saved: 'Camerele au fost salvate.',
   },
   documents: {
-    title: "Regulamentele căminului {camin}",
-    desc: "Documentele pe care le văd studenții la „Regulamente”, de exemplu regulamentul spălătoriei.",
-    saved: "Regulamentele au fost salvate.",
+    title: 'Regulamentele căminului {camin}',
+    desc: 'Documentele pe care le văd studenții la „Regulamente”, de exemplu regulamentul spălătoriei.',
+    saved: 'Regulamentele au fost salvate.',
   },
 };
 
@@ -174,11 +160,7 @@ const CaminDetailsCard = ({ part }) => {
   const currentSeats = Number(camin.nrLocCamera) || 1;
   const savedDocs = Array.isArray(camin.documents) ? camin.documents : [];
   const allErrors = validate(form, currentSeats, savedDocs.length);
-  const errors = Object.fromEntries(
-    Object.entries(allErrors).filter(([key]) =>
-      PART_FIELDS[part].includes(key),
-    ),
-  );
+  const errors = Object.fromEntries(Object.entries(allErrors).filter(([key]) => PART_FIELDS[part].includes(key)));
   const text = PART_TEXT[part];
   const visible = showErrors ? errors : {};
   /**
@@ -193,16 +175,14 @@ const CaminDetailsCard = ({ part }) => {
     changes.caminEmail = form.caminEmail.trim().toLowerCase();
   }
   if (form.caminPassword) changes.caminPassword = form.caminPassword;
-  if (form.nrLocCamera.trim() !== saved.nrLocCamera)
-    changes.nrLocCamera = Number(form.nrLocCamera);
+  if (form.nrLocCamera.trim() !== saved.nrLocCamera) changes.nrLocCamera = Number(form.nrLocCamera);
   if (!sameRanges(form.camere, saved.camere)) {
     changes.camere = form.camere.map((c) => ({
       cameraStart: c.cameraStart.trim(),
       cameraEnd: c.cameraEnd.trim(),
     }));
   }
-  if (form.documenteSterse.length > 0)
-    changes.documenteSterse = form.documenteSterse;
+  if (form.documenteSterse.length > 0) changes.documenteSterse = form.documenteSterse;
   const dirty = Object.keys(changes).length > 0 || form.fisiereNoi.length > 0;
 
   /** Marchează / demarchează un document existent pentru ștergere (se șterge abia la „Salvează”). */
@@ -216,13 +196,11 @@ const CaminDetailsCard = ({ part }) => {
   /** Adaugă fișiere noi în draft; le ignoră pe cele goale sau prea mari. */
   const addFiles = (e) => {
     const picked = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    const ok = picked.filter(
-      (file) => file.size > 0 && file.size <= DOC_MAX_BYTES,
-    );
+    e.target.value = '';
+    const ok = picked.filter((file) => file.size > 0 && file.size <= DOC_MAX_BYTES);
     if (ok.length < picked.length) {
       toast_warn(
-        t("Unele fișiere au fost ignorate (goale sau peste {size}).", {
+        t('Unele fișiere au fost ignorate (goale sau peste {size}).', {
           size: formatSize(DOC_MAX_BYTES),
         }),
       );
@@ -230,10 +208,7 @@ const CaminDetailsCard = ({ part }) => {
     if (ok.length === 0) return;
     setDraft({
       ...form,
-      fisiereNoi: [
-        ...form.fisiereNoi,
-        ...ok.map((file) => ({ key: crypto.randomUUID(), file })),
-      ],
+      fisiereNoi: [...form.fisiereNoi, ...ok.map((file) => ({ key: crypto.randomUUID(), file }))],
     });
   };
 
@@ -249,9 +224,7 @@ const CaminDetailsCard = ({ part }) => {
   /** Modifică un capăt al intervalului de camere `index`. */
   const updateRange = (index, key) => (e) =>
     update({
-      camere: form.camere.map((c, i) =>
-        i === index ? { ...c, [key]: e.target.value } : c,
-      ),
+      camere: form.camere.map((c, i) => (i === index ? { ...c, [key]: e.target.value } : c)),
     });
 
   /** Trimite doar ce s-a schimbat, plus fișierele noi. */
@@ -273,12 +246,10 @@ const CaminDetailsCard = ({ part }) => {
       setShowErrors(false);
       toast_success(t(text.saved));
     } catch (err) {
-      logError("admin:camin-update", err);
+      logError('admin:camin-update', err);
       toast_error(
-        err?.code === "NoPermission" && changes.camere
-          ? t(
-              "Noile intervale lasă pe dinafară camere în care stau studenți, sau nu ai drepturi pe acest cămin.",
-            )
+        err?.code === 'NoPermission' && changes.camere
+          ? t('Noile intervale lasă pe dinafară camere în care stau studenți, sau nu ai drepturi pe acest cămin.')
           : userMessage(err),
       );
     } finally {
@@ -288,15 +259,13 @@ const CaminDetailsCard = ({ part }) => {
 
   return (
     <section className="admin-panel__card camin-details">
-      <h3 className="admin-panel__card-title">
-        {t(text.title, { camin: camin.caminName })}
-      </h3>
+      <h3 className="admin-panel__card-title">{t(text.title, { camin: camin.caminName })}</h3>
       <p className="admin-panel__card-desc">{t(text.desc)}</p>
 
-      {part === "camin" && (
+      {part === 'camin' && (
         <>
           <FormField
-            label={t("Emailul căminului")}
+            label={t('Emailul căminului')}
             type="email"
             autoComplete="off"
             value={form.caminEmail}
@@ -306,22 +275,22 @@ const CaminDetailsCard = ({ part }) => {
             hint={t(GMAIL_LIMIT_HINT)}
           />
           <FormField
-            label={t("Parola emailului căminului")}
+            label={t('Parola emailului căminului')}
             type="password"
             autoComplete="new-password"
             value={form.caminPassword}
             onChange={(e) => update({ caminPassword: e.target.value })}
             disabled={saving}
             error={visible.caminPassword}
-            hint={t("Lasă gol ca să păstrezi parola actuală.")}
+            hint={t('Lasă gol ca să păstrezi parola actuală.')}
           />
         </>
       )}
 
-      {part === "rooms" && (
+      {part === 'rooms' && (
         <>
           <FormField
-            label={t("Locuri într-o cameră")}
+            label={t('Locuri într-o cameră')}
             type="number"
             inputMode="numeric"
             min={currentSeats}
@@ -329,31 +298,31 @@ const CaminDetailsCard = ({ part }) => {
             onChange={(e) => update({ nrLocCamera: e.target.value })}
             disabled={saving}
             error={visible.nrLocCamera}
-            hint={t("Poate doar să crească (acum {seats}).", {
+            hint={t('Poate doar să crească (acum {seats}).', {
               seats: currentSeats,
             })}
           />
 
           <div className="camin-details__rooms">
-            <p className="form-field__label">{t("Intervale de camere")}</p>
+            <p className="form-field__label">{t('Intervale de camere')}</p>
             {form.camere.map((range, index) => (
               <div key={index} className="camin-details__range">
                 <div className="camin-details__row">
                   <FormField
-                    label={t("De la")}
+                    label={t('De la')}
                     inputMode="numeric"
                     value={range.cameraStart}
-                    onChange={updateRange(index, "cameraStart")}
+                    onChange={updateRange(index, 'cameraStart')}
                     disabled={saving}
                   />
                   <span className="camin-details__dash" aria-hidden="true">
                     –
                   </span>
                   <FormField
-                    label={t("Până la")}
+                    label={t('Până la')}
                     inputMode="numeric"
                     value={range.cameraEnd}
-                    onChange={updateRange(index, "cameraEnd")}
+                    onChange={updateRange(index, 'cameraEnd')}
                     disabled={saving}
                   />
                   <button
@@ -365,14 +334,12 @@ const CaminDetailsCard = ({ part }) => {
                       })
                     }
                     disabled={saving || form.camere.length <= 1}
-                    aria-label={t("Șterge intervalul")}
+                    aria-label={t('Șterge intervalul')}
                   >
                     <FiX size={18} aria-hidden="true" />
                   </button>
                 </div>
-                {visible.camere?.[index] && (
-                  <p className="form-field__error">{visible.camere[index]}</p>
-                )}
+                {visible.camere?.[index] && <p className="form-field__error">{visible.camere[index]}</p>}
               </div>
             ))}
             <button
@@ -380,37 +347,31 @@ const CaminDetailsCard = ({ part }) => {
               className="camin-details__add"
               onClick={() =>
                 update({
-                  camere: [...form.camere, { cameraStart: "", cameraEnd: "" }],
+                  camere: [...form.camere, { cameraStart: '', cameraEnd: '' }],
                 })
               }
               disabled={saving}
             >
-              <FiPlus size={16} aria-hidden="true" /> {t("Adaugă interval")}
+              <FiPlus size={16} aria-hidden="true" /> {t('Adaugă interval')}
             </button>
           </div>
 
           <div className="camin-details__room-box">
             <div className="camin-details__rooms-head">
-              <p className="form-field__label">{t("Camerele căminului")}</p>
+              <p className="form-field__label">{t('Camerele căminului')}</p>
               {rooms.length > 0 && (
                 <span className="camin-details__rooms-count">
-                  {rooms.length}{" "}
-                  {rooms.length === 1 ? t("cameră") : t("camere")}
-                  {Number.isInteger(seats) && seats > 0
-                    ? t(" · {count} locuri", { count: rooms.length * seats })
-                    : ""}
+                  {rooms.length} {rooms.length === 1 ? t('cameră') : t('camere')}
+                  {Number.isInteger(seats) && seats > 0 ? t(' · {count} locuri', { count: rooms.length * seats }) : ''}
                 </span>
               )}
             </div>
             {rooms.length === 0 ? (
               <p className="camin-details__rooms-empty">
-                {t("Camerele apar aici pe măsură ce completezi intervalele.")}
+                {t('Camerele apar aici pe măsură ce completezi intervalele.')}
               </p>
             ) : (
-              <ul
-                className="camin-details__room-list"
-                aria-label={t("Lista camerelor")}
-              >
+              <ul className="camin-details__room-list" aria-label={t('Lista camerelor')}>
                 {rooms.map((room) => (
                   <li key={room} className="camin-details__room">
                     {room}
@@ -422,17 +383,14 @@ const CaminDetailsCard = ({ part }) => {
         </>
       )}
 
-      {part === "documents" && (
+      {part === 'documents' && (
         <div className="camin-details__docs">
           {(savedDocs.length > 0 || form.fisiereNoi.length > 0) && (
             <ul className="camin-details__doc-list">
               {savedDocs.map((doc) => {
                 const marked = form.documenteSterse.includes(doc.id);
                 return (
-                  <li
-                    key={doc.id}
-                    className={`camin-details__doc ${marked ? "camin-details__doc--deleted" : ""}`}
-                  >
+                  <li key={doc.id} className={`camin-details__doc ${marked ? 'camin-details__doc--deleted' : ''}`}>
                     <a
                       className="camin-details__doc-name"
                       href={caminApi.documentUrl(camin.caminName, doc.id)}
@@ -442,70 +400,52 @@ const CaminDetailsCard = ({ part }) => {
                     >
                       {doc.originalFilename}
                     </a>
-                    <span className="camin-details__doc-size">
-                      {formatSize(doc.size)}
-                    </span>
+                    <span className="camin-details__doc-size">{formatSize(doc.size)}</span>
                     <button
                       type="button"
                       className="camin-details__doc-btn"
                       onClick={() => toggleDelete(doc.id)}
                       disabled={saving}
                     >
-                      {marked ? t("Păstrează") : t("Șterge")}
+                      {marked ? t('Păstrează') : t('Șterge')}
                     </button>
                   </li>
                 );
               })}
               {form.fisiereNoi.map(({ key, file }) => (
-                <li
-                  key={key}
-                  className="camin-details__doc camin-details__doc--new"
-                >
+                <li key={key} className="camin-details__doc camin-details__doc--new">
                   <span className="camin-details__doc-name" title={file.name}>
                     {file.name}
                   </span>
-                  <span className="camin-details__doc-size">
-                    {formatSize(file.size)}
-                  </span>
+                  <span className="camin-details__doc-size">{formatSize(file.size)}</span>
                   <button
                     type="button"
                     className="camin-details__doc-btn"
                     onClick={() =>
                       update({
-                        fisiereNoi: form.fisiereNoi.filter(
-                          (d) => d.key !== key,
-                        ),
+                        fisiereNoi: form.fisiereNoi.filter((d) => d.key !== key),
                       })
                     }
                     disabled={saving}
                   >
-                    {t("Scoate")}
+                    {t('Scoate')}
                   </button>
                 </li>
               ))}
             </ul>
           )}
           <label
-            className={`camin-details__add camin-details__upload ${saving ? "camin-details__upload--disabled" : ""}`}
+            className={`camin-details__add camin-details__upload ${saving ? 'camin-details__upload--disabled' : ''}`}
           >
-            {t("Adaugă documente")}
-            <input
-              type="file"
-              multiple
-              accept={DOC_ACCEPT}
-              onChange={addFiles}
-              disabled={saving}
-            />
+            {t('Adaugă documente')}
+            <input type="file" multiple accept={DOC_ACCEPT} onChange={addFiles} disabled={saving} />
           </label>
           <p className="form-field__hint">
-            {t(
-              "PDF, Word sau imagini, maxim {size} fiecare. Modificările se aplică la salvare.",
-              { size: formatSize(DOC_MAX_BYTES) },
-            )}
+            {t('PDF, Word sau imagini, maxim {size} fiecare. Modificările se aplică la salvare.', {
+              size: formatSize(DOC_MAX_BYTES),
+            })}
           </p>
-          {visible.documents && (
-            <p className="form-field__error">{visible.documents}</p>
-          )}
+          {visible.documents && <p className="form-field__error">{visible.documents}</p>}
         </div>
       )}
 
@@ -519,15 +459,10 @@ const CaminDetailsCard = ({ part }) => {
             setShowErrors(false);
           }}
         >
-          {t("Renunță")}
+          {t('Renunță')}
         </button>
-        <button
-          type="button"
-          className="admin-panel__btn-save"
-          disabled={!dirty || saving}
-          onClick={handleSave}
-        >
-          {saving ? t("Se salvează...") : t("Salvează")}
+        <button type="button" className="admin-panel__btn-save" disabled={!dirty || saving} onClick={handleSave}>
+          {saving ? t('Se salvează...') : t('Salvează')}
         </button>
       </div>
     </section>

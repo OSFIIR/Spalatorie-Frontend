@@ -13,23 +13,23 @@
  * - spălătoria e închisă sau urmează curând o programare.
  * Dacă uscătorul rulează pe numele tău, butonul devine „Oprește uscătorul”.
  */
-import { useState, useEffect } from "react";
-import { format, isSameDay } from "date-fns";
-import { useSession } from "@/context/SessionProvider";
-import { useBookings } from "@/hooks/useBookings";
-import { useMaintenances } from "@/hooks/useMaintenances";
-import { useCountdown } from "@/hooks/useCountdown";
-import { availableDurations, dryerSlotsUsed, formatCountdown } from "@/models/startNowModel";
-import { holdsForMachine } from "@/api/holdsApi";
-import { isMaintenanceActiveAt } from "@/api/maintenanceApi";
-import { SLOT_MINUTES, formatDuration } from "@/models/settingsModel";
-import MachineIcon from "@/components/machines/MachineIcon/MachineIcon";
-import StartNowDialog from "@/components/machines/StartNowDialog/StartNowDialog";
-import ConfirmDialog from "@/components/ui/ConfirmDialog/ConfirmDialog";
-import { deleteBooking } from "@/api/bookingsApi";
-import { userMessage } from "@/api/errors";
-import { toast_error, toast_success } from "@/utils/Toasts";
-import "./MachineCard.scss";
+import { useState, useEffect } from 'react';
+import { format, isSameDay } from 'date-fns';
+import { useSession } from '@/context/SessionProvider';
+import { useBookings } from '@/hooks/useBookings';
+import { useMaintenances } from '@/hooks/useMaintenances';
+import { useCountdown } from '@/hooks/useCountdown';
+import { availableDurations, dryerSlotsUsed, formatCountdown } from '@/models/startNowModel';
+import { holdsForMachine } from '@/api/holdsApi';
+import { isMaintenanceActiveAt } from '@/api/maintenanceApi';
+import { SLOT_MINUTES, formatDuration } from '@/models/settingsModel';
+import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
+import StartNowDialog from '@/components/machines/StartNowDialog/StartNowDialog';
+import ConfirmDialog from '@/components/ui/ConfirmDialog/ConfirmDialog';
+import { deleteBooking } from '@/api/bookingsApi';
+import { userMessage } from '@/api/errors';
+import { toast_error, toast_success } from '@/utils/Toasts';
+import './MachineCard.scss';
 import { t } from '@/i18n/i18n';
 import { Skeleton, Val } from '@/components/ui/Skeleton/Skeleton';
 
@@ -56,30 +56,28 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
     return () => clearInterval(interval);
   }, []);
 
-  const mine = bookings.filter((b) => b.machineId === machine.id && b.status === "active");
+  const mine = bookings.filter((b) => b.machineId === machine.id && b.status === 'active');
   const activeBooking = mine.find((b) => b.start <= now && now < b.end);
-  const nextBooking = mine
-    .filter((b) => b.start > now && isSameDay(b.start, now))
-    .sort((a, b) => a.start - b.start)[0];
+  const nextBooking = mine.filter((b) => b.start > now && isSameDay(b.start, now)).sort((a, b) => a.start - b.start)[0];
 
   const busyUntil = activeBooking ? activeBooking.end : null;
   const secondsLeft = useCountdown(busyUntil);
 
-  const dayKey = format(now, "yyyy-MM-dd");
+  const dayKey = format(now, 'yyyy-MM-dd');
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const inMaintenance = maintenances.some((m) => isMaintenanceActiveAt(m, now));
 
   const isDisabled = machine.enabled === false || inMaintenance;
   const isBusy = !isDisabled && Boolean(activeBooking) && secondsLeft > 0;
 
-  let statusText = "Disponibil";
-  let statusMod = "machine-card__status-value--available";
+  let statusText = 'Disponibil';
+  let statusMod = 'machine-card__status-value--available';
   if (isDisabled) {
-    statusText = t("Indisponibil (În mentenanță)");
-    statusMod = "machine-card__status-value--disabled";
+    statusText = t('Indisponibil (În mentenanță)');
+    statusMod = 'machine-card__status-value--disabled';
   } else if (isBusy) {
-    statusText = t("În utilizare");
-    statusMod = "machine-card__status-value--busy";
+    statusText = t('În utilizare');
+    statusMod = 'machine-card__status-value--busy';
   }
 
   // „Pornește acum” trebuie să se termine înainte de următoarea programare SAU mentenanță de azi
@@ -94,17 +92,16 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   // Limita zilnică la uscătoare: cât a folosit deja userul azi (pe orice uscător) și cât îi mai rămâne.
   const dryerLimit = settings?.maxDryerSlotsPerDay ?? 0;
   const dryerLeft = firstCome ? Math.max(0, dryerLimit - dryerSlotsUsed(bookings, now)) : 0;
-  const durations =
-    firstCome && settings ? availableDurations(now, settings, nextStart, dryerLeft * SLOT_MINUTES) : [];
+  const durations = firstCome && settings ? availableDurations(now, settings, nextStart, dryerLeft * SLOT_MINUTES) : [];
 
   // Alt student are deschisă fereastra „Pornește acum” la acest uscător (hold-urile tale nu apar aici).
   const heldBy = firstCome ? holdsForMachine(holds, machine.id, now).find((h) => h.end > now) : null;
   const isHeld = !isDisabled && !isBusy && Boolean(heldBy);
 
-  const holderName = heldBy?.name || "alt student";
+  const holderName = heldBy?.name || 'alt student';
   if (isHeld) {
     statusText = t('Ocupat de {name}', { name: holderName });
-    statusMod = "machine-card__status-value--busy";
+    statusMod = 'machine-card__status-value--busy';
   }
 
   const canStart = firstCome && !isDisabled && !isBusy && !isHeld && isApproved && durations.length > 0;
@@ -113,23 +110,27 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   if (firstCome && !isDisabled) {
     if (isBusy) hint = t('Se eliberează la {time}.', { time: format(busyUntil, 'HH:mm') });
     else if (isHeld)
-      hint = t('{name} își alege acum durata. Dacă renunță sau pleacă din pagină, uscătorul se eliberează singur.', { name: holderName });
-    else if (!isApproved) hint = t("Poți porni uscătorul după ce contul tău e aprobat.");
+      hint = t('{name} își alege acum durata. Dacă renunță sau pleacă din pagină, uscătorul se eliberează singur.', {
+        name: holderName,
+      });
+    else if (!isApproved) hint = t('Poți porni uscătorul după ce contul tău e aprobat.');
     else if (dryerLeft === 0)
-      hint = t('Ai folosit azi toată limita la uscătoare ({duration}).', { duration: formatDuration(dryerLimit * SLOT_MINUTES) });
+      hint = t('Ai folosit azi toată limita la uscătoare ({duration}).', {
+        duration: formatDuration(dryerLimit * SLOT_MINUTES),
+      });
     else if (durations.length === 0)
-      hint = t("Spălătoria e închisă acum sau uscătorul e rezervat ori în mentenanță în curând.");
-    else hint = t("Primul venit, primul servit: uscătorul nu se rezervă din timp.");
+      hint = t('Spălătoria e închisă acum sau uscătorul e rezervat ori în mentenanță în curând.');
+    else hint = t('Primul venit, primul servit: uscătorul nu se rezervă din timp.');
   }
 
   /** Uscătorul rulează acum pe numele userului logat: îl poate opri, ca să-l elibereze pentru alții. */
   const canStop = firstCome && isBusy && activeBooking?.mine;
 
-  let buttonText = t("Vezi Orarul & Rezervă");
-  if (isDisabled) buttonText = "Indisponibil";
-  else if (canStop) buttonText = t("Oprește uscătorul");
-  else if (isHeld) buttonText = "Ocupat acum";
-  else if (firstCome) buttonText = isBusy ? "Ocupat" : t("Pornește acum");
+  let buttonText = t('Vezi Orarul & Rezervă');
+  if (isDisabled) buttonText = 'Indisponibil';
+  else if (canStop) buttonText = t('Oprește uscătorul');
+  else if (isHeld) buttonText = 'Ocupat acum';
+  else if (firstCome) buttonText = isBusy ? 'Ocupat' : t('Pornește acum');
 
   const handleClick = () => {
     if (canStop) setStopOpen(true);
@@ -152,7 +153,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   };
 
   return (
-    <div className={`machine-card ${machine.enabled === false ? "machine-card--disabled" : ""}`}>
+    <div className={`machine-card ${machine.enabled === false ? 'machine-card--disabled' : ''}`}>
       <div className="machine-card__icon">
         <MachineIcon type={machine.type} size={34} />
       </div>
@@ -160,10 +161,11 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
       <h3 className="machine-card__title">{machine.name}</h3>
 
       <p className="machine-card__status">
-        {t('Status:')}{' '}
-        {/* Starea (liber / ocupat) se află din programări: până vin, un bloc gri în locul ei. */}
+        {t('Status:')} {/* Starea (liber / ocupat) se află din programări: până vin, un bloc gri în locul ei. */}
         <span className={`machine-card__status-value ${statusMod}`}>
-          <Val loading={bookingsLoading} width="5rem">{statusText}</Val>
+          <Val loading={bookingsLoading} width="5rem">
+            {statusText}
+          </Val>
         </span>
       </p>
 
@@ -183,34 +185,32 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
       {firstCome && bookingsLoading ? (
         <Skeleton height="3rem" radius="0.75rem" className="machine-card__btn-skeleton" />
       ) : (
-      <button
-        type="button"
-        onClick={handleClick}
-        disabled={firstCome ? !canStart && !canStop : machine.enabled === false}
-        className={`machine-card__btn ${canStop ? "machine-card__btn--stop" : ""}`}
-      >
-        {buttonText}
-      </button>
+        <button
+          type="button"
+          onClick={handleClick}
+          disabled={firstCome ? !canStart && !canStop : machine.enabled === false}
+          className={`machine-card__btn ${canStop ? 'machine-card__btn--stop' : ''}`}
+        >
+          {buttonText}
+        </button>
       )}
 
       {stopOpen && (
         <ConfirmDialog
           title={t('Oprești uscătorul?')}
-          text={t("Rezervarea ta se anulează și uscătorul devine liber imediat pentru ceilalți.")}
-          confirmLabel={t("Da, oprește")}
-          cancelLabel={t("Lasă-l pornit")}
+          text={t('Rezervarea ta se anulează și uscătorul devine liber imediat pentru ceilalți.')}
+          confirmLabel={t('Da, oprește')}
+          cancelLabel={t('Lasă-l pornit')}
           danger
           busy={stopping}
           onConfirm={handleStop}
           onClose={() => setStopOpen(false)}
         >
-          {machine.name} · {format(activeBooking.start, "HH:mm")} - {format(activeBooking.end, "HH:mm")}
+          {machine.name} · {format(activeBooking.start, 'HH:mm')} - {format(activeBooking.end, 'HH:mm')}
         </ConfirmDialog>
       )}
 
-      {startOpen && (
-        <StartNowDialog machine={machine} durations={durations} onClose={() => setStartOpen(false)} />
-      )}
+      {startOpen && <StartNowDialog machine={machine} durations={durations} onClose={() => setStartOpen(false)} />}
     </div>
   );
 };

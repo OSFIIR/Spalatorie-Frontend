@@ -116,7 +116,9 @@ export default function CookieBanner() {
           <div className="cookie-banner__content">
             <p className="cookie-banner__title">{t('Cookie-uri')}</p>
             <p className="cookie-banner__text">
-              {t('Folosim doar cookie-urile necesare ca să rămâi logat și să-ți ținem minte tema. Nu folosim statistici sau reclame, deci nu ai ce modifica.')}
+              {t(
+                'Folosim doar cookie-urile necesare ca să rămâi logat și să-ți ținem minte tema. Nu folosim statistici sau reclame, deci nu ai ce modifica.',
+              )}
             </p>
           </div>
           <div className="cookie-banner__actions">
@@ -135,8 +137,13 @@ export default function CookieBanner() {
         <div className="cookie-banner__content">
           <p className="cookie-banner__title">{t('Cookie-uri')}</p>
           <p className="cookie-banner__text">
-            {t('Folosim {what} ca să îmbunătățim aplicația, doar dacă ești de acord. Dacă refuzi, totul merge la fel.', { what: t(what) })}{' '}
-            <Link to="/termeni#cookie-uri" onClick={close}>{t('Află mai multe')}</Link>
+            {t(
+              'Folosim {what} ca să îmbunătățim aplicația, doar dacă ești de acord. Dacă refuzi, totul merge la fel.',
+              { what: t(what) },
+            )}{' '}
+            <Link to="/termeni#cookie-uri" onClick={close}>
+              {t('Află mai multe')}
+            </Link>
           </p>
           <button
             type="button"
@@ -172,7 +179,11 @@ export default function CookieBanner() {
               >
                 {t('Refuz')}
               </button>
-              <button type="button" className="cookie-banner__btn" onClick={() => decide({ analytics: true, heatmap: true })}>
+              <button
+                type="button"
+                className="cookie-banner__btn"
+                onClick={() => decide({ analytics: true, heatmap: true })}
+              >
                 {t('Accept')}
               </button>
             </>
@@ -191,7 +202,9 @@ export default function CookieBanner() {
           <li className="cookie-banner__option">
             <div>
               <p className="cookie-banner__option-title">{t('Necesare')}</p>
-              <p className="cookie-banner__option-text">{t('Te țin logat și îți rețin tema. Fără ele aplicația nu merge.')}</p>
+              <p className="cookie-banner__option-text">
+                {t('Te țin logat și îți rețin tema. Fără ele aplicația nu merge.')}
+              </p>
             </div>
             <span className="cookie-banner__always">{t('Mereu active')}</span>
           </li>

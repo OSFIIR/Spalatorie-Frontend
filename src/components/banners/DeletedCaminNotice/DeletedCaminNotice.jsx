@@ -30,7 +30,9 @@ export default function DeletedCaminNotice() {
           {t('Căminul {camin} nu mai există în aplicație', { camin: user?.camin })}
         </p>
         <p className="deleted-camin__text">
-          {t('Contul tău a rămas. Ca să poți folosi din nou spălătoria, alege căminul în care stai acum. Până te aprobă un administrator de acolo, nu vei putea face rezervări.')}
+          {t(
+            'Contul tău a rămas. Ca să poți folosi din nou spălătoria, alege căminul în care stai acum. Până te aprobă un administrator de acolo, nu vei putea face rezervări.',
+          )}
         </p>
         <Link className="deleted-camin__link" to="/profil/camin#schimba-camin">
           {t('Alege noul cămin')}

@@ -18,8 +18,12 @@
   background-color: $card-bg;
   border: 0;
   border-radius: 1rem;
-  box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  box-shadow:
+    0 10px 15px -3px rgba($negru, 0.1),
+    0 4px 6px -4px rgba($negru, 0.1);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 // Butonul principal (plin, albastru).
@@ -30,7 +34,10 @@
   color: $btn-text;
   background-color: $btn-bg;
   cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.15s ease;
 
   @include hover(':not(:disabled)') {
     background-color: $btn-hover;

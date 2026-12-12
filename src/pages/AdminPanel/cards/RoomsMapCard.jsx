@@ -29,7 +29,9 @@ import './RoomsMapCard.scss';
  * @returns {string} „12”, „mansardă”.
  */
 const roomKey = (room) => {
-  const clean = String(room ?? '').trim().replace(/\s+/g, ' ');
+  const clean = String(room ?? '')
+    .trim()
+    .replace(/\s+/g, ' ');
   return /^\d{1,3}$/.test(clean) ? String(Number(clean)) : clean.toLocaleLowerCase('ro');
 };
 
@@ -40,7 +42,10 @@ const roomKey = (room) => {
  * @returns {string}
  */
 const shortName = (user) => {
-  const parts = String(user.name || '').trim().split(/\s+/).filter(Boolean);
+  const parts = String(user.name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   if (parts.length === 0) return user.email || t('Fără nume');
   return parts.length === 1 ? parts[0] : parts[parts.length - 1];
 };
@@ -52,8 +57,15 @@ const shortName = (user) => {
  * @returns {string}
  */
 const initials = (user) => {
-  const parts = String(user.name || user.email || '?').trim().split(/\s+/).filter(Boolean);
-  return parts.slice(0, 2).map((p) => p[0]).join('').toLocaleUpperCase('ro');
+  const parts = String(user.name || user.email || '?')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  return parts
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toLocaleUpperCase('ro');
 };
 
 /**
@@ -92,8 +104,11 @@ export default function RoomsMapCard({ admin }) {
     byRoom.forEach((people) => people.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ro')));
 
     // Camerele căminului, în ordinea din listă. Fără listă de la server: camerele în care stă cineva.
-    const names = rooms.options ?? [...new Set(users.map((u) => u.room.trim()).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, 'ro', { numeric: true }));
+    const names =
+      rooms.options ??
+      [...new Set(users.map((u) => u.room.trim()).filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b, 'ro', { numeric: true }),
+      );
     const known = new Set(names.map(roomKey));
     const all = names.map((room) => ({ room, people: byRoom.get(roomKey(room)) ?? [] }));
 
@@ -115,7 +130,9 @@ export default function RoomsMapCard({ admin }) {
         onClick={() => setOpenUserId(user.id)}
         title={`${user.name || user.email}${user.approved === false ? ` · ${t('neaprobat')}` : ''}`}
       >
-        <span className="rooms-map__avatar" aria-hidden="true">{initials(user)}</span>
+        <span className="rooms-map__avatar" aria-hidden="true">
+          {initials(user)}
+        </span>
         <span className="rooms-map__person-name">{shortName(user)}</span>
         {user.role === 'admin' && <FiShield size={12} aria-label={t('Administrator')} />}
       </button>
@@ -145,9 +162,15 @@ export default function RoomsMapCard({ admin }) {
       <div className="rooms-map__toolbar">
         {/* Legenda culorilor: aceleași culori ca în coloanele din „Utilizatori”. */}
         <ul className="rooms-map__legend" aria-label={t('Legenda culorilor')}>
-          <li><span className="rooms-map__dot rooms-map__dot--active" /> {t('Activ')}</li>
-          <li><span className="rooms-map__dot rooms-map__dot--pending" /> {t('Neaprobat')}</li>
-          <li><span className="rooms-map__dot rooms-map__dot--admin" /> {t('Administrator')}</li>
+          <li>
+            <span className="rooms-map__dot rooms-map__dot--active" /> {t('Activ')}
+          </li>
+          <li>
+            <span className="rooms-map__dot rooms-map__dot--pending" /> {t('Neaprobat')}
+          </li>
+          <li>
+            <span className="rooms-map__dot rooms-map__dot--admin" /> {t('Administrator')}
+          </li>
         </ul>
         <label className="rooms-map__filter">
           <input type="checkbox" checked={onlyOccupied} onChange={(e) => setOnlyOccupied(e.target.checked)} />

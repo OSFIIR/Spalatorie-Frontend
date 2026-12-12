@@ -95,7 +95,9 @@
     font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
 
     @include hover() {
       background-color: $card-inner-bg;
@@ -337,7 +339,10 @@
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      opacity 0.15s ease,
+      transform 0.15s ease;
 
     &:active:not(:disabled) {
       transform: scale(0.98);
@@ -388,7 +393,9 @@
     color: $on-bg;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.15s ease;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
 
     @include hover() {
       background-color: $toggle-bg;

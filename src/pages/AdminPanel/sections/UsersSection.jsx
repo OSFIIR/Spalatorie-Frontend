@@ -6,6 +6,7 @@ import { features } from '@/config/features';
 import { FiSearch } from 'react-icons/fi';
 import { KanbanPlaceholder } from '../cards/KanbanCardSkeleton';
 import { Val } from '@/components/ui/Skeleton/Skeleton';
+import ShowMoreList from '@/components/ui/ShowMoreList/ShowMoreList';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -108,9 +109,7 @@ export default function UsersSection({ admin }) {
                   role="tab"
                   aria-selected={usersMobileCol === 'pending'}
                   onClick={() => setUsersMobileCol('pending')}
-                  className={`adm__mobile-seg-btn ${
-                    usersMobileCol === 'pending' ? 'adm__mobile-seg-btn--active' : ''
-                  }`}
+                  className={`adm__mobile-seg-btn ${usersMobileCol === 'pending' ? 'adm__mobile-seg-btn--active' : ''}`}
                 >
                   Așteptare ({pendingUsersList.length})
                 </button>
@@ -119,9 +118,7 @@ export default function UsersSection({ admin }) {
                   role="tab"
                   aria-selected={usersMobileCol === 'active'}
                   onClick={() => setUsersMobileCol('active')}
-                  className={`adm__mobile-seg-btn ${
-                    usersMobileCol === 'active' ? 'adm__mobile-seg-btn--active' : ''
-                  }`}
+                  className={`adm__mobile-seg-btn ${usersMobileCol === 'active' ? 'adm__mobile-seg-btn--active' : ''}`}
                 >
                   Locatari ({standardUsersList.length})
                 </button>
@@ -130,9 +127,7 @@ export default function UsersSection({ admin }) {
                   role="tab"
                   aria-selected={usersMobileCol === 'admins'}
                   onClick={() => setUsersMobileCol('admins')}
-                  className={`adm__mobile-seg-btn ${
-                    usersMobileCol === 'admins' ? 'adm__mobile-seg-btn--active' : ''
-                  }`}
+                  className={`adm__mobile-seg-btn ${usersMobileCol === 'admins' ? 'adm__mobile-seg-btn--active' : ''}`}
                 >
                   Admini ({adminUsersList.length})
                 </button>
@@ -142,69 +137,89 @@ export default function UsersSection({ admin }) {
             <div className="adm__kanban">
               {/* Coloana 1: În așteptare / Dezactivați */}
               <div
-                className={`adm__kanban-col ${
-                  usersMobileCol !== 'pending' ? 'adm__kanban-col--mobile-hidden' : ''
-                }`}
+                className={`adm__kanban-col ${usersMobileCol !== 'pending' ? 'adm__kanban-col--mobile-hidden' : ''}`}
               >
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--triangle-purple" />
                   <h3 className="adm__kanban-title">{t('În așteptare')}</h3>
-                  <span className="adm__kanban-count"><Val loading={usersLoading} width="1rem">{pendingUsersList.length}</Val></span>
+                  <span className="adm__kanban-count">
+                    <Val loading={usersLoading} width="1rem">
+                      {pendingUsersList.length}
+                    </Val>
+                  </span>
                 </div>
 
                 <div className="adm__kanban-list">
                   {pendingUsersList.length === 0 ? (
-                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--purple">{t('Niciun cont dezactivat.')}</KanbanPlaceholder>
+                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--purple">
+                      {t('Niciun cont dezactivat.')}
+                    </KanbanPlaceholder>
                   ) : (
-                    pendingUsersList.map((u) =>
-                      renderUserCard(u, 'adm__kcard--purple', 'adm__kcard-tag--red', t('Așteaptă activarea'))
-                    )
+                    <ShowMoreList
+                      key={userSearch}
+                      items={pendingUsersList}
+                      renderItem={(u) =>
+                        renderUserCard(u, 'adm__kcard--purple', 'adm__kcard-tag--red', t('Așteaptă activarea'))
+                      }
+                    />
                   )}
                 </div>
               </div>
 
               {/* Coloana 2: Utilizatori Activi */}
-              <div
-                className={`adm__kanban-col ${
-                  usersMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''
-                }`}
-              >
+              <div className={`adm__kanban-col ${usersMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--circle-cyan" />
                   <h3 className="adm__kanban-title">{t('Locatari Activi')}</h3>
-                  <span className="adm__kanban-count"><Val loading={usersLoading} width="1rem">{standardUsersList.length}</Val></span>
+                  <span className="adm__kanban-count">
+                    <Val loading={usersLoading} width="1rem">
+                      {standardUsersList.length}
+                    </Val>
+                  </span>
                 </div>
 
                 <div className="adm__kanban-list">
                   {standardUsersList.length === 0 ? (
-                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--cyan">{t('Niciun utilizator activ găsit.')}</KanbanPlaceholder>
+                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--cyan">
+                      {t('Niciun utilizator activ găsit.')}
+                    </KanbanPlaceholder>
                   ) : (
-                    standardUsersList.map((u) =>
-                      renderUserCard(u, 'adm__kcard--cyan', 'adm__kcard-tag--cyan', t('Locatar aprobat'))
-                    )
+                    <ShowMoreList
+                      key={userSearch}
+                      items={standardUsersList}
+                      renderItem={(u) =>
+                        renderUserCard(u, 'adm__kcard--cyan', 'adm__kcard-tag--cyan', t('Locatar aprobat'))
+                      }
+                    />
                   )}
                 </div>
               </div>
 
               {/* Coloana 3: Administratori */}
-              <div
-                className={`adm__kanban-col ${
-                  usersMobileCol !== 'admins' ? 'adm__kanban-col--mobile-hidden' : ''
-                }`}
-              >
+              <div className={`adm__kanban-col ${usersMobileCol !== 'admins' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--star-mint" />
                   <h3 className="adm__kanban-title">{t('Administratori')}</h3>
-                  <span className="adm__kanban-count"><Val loading={usersLoading} width="1rem">{adminUsersList.length}</Val></span>
+                  <span className="adm__kanban-count">
+                    <Val loading={usersLoading} width="1rem">
+                      {adminUsersList.length}
+                    </Val>
+                  </span>
                 </div>
 
                 <div className="adm__kanban-list">
                   {adminUsersList.length === 0 ? (
-                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--mint">{t('Niciun administrator găsit.')}</KanbanPlaceholder>
+                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--mint">
+                      {t('Niciun administrator găsit.')}
+                    </KanbanPlaceholder>
                   ) : (
-                    adminUsersList.map((u) =>
-                      renderUserCard(u, 'adm__kcard--mint', 'adm__kcard-tag--mint', t('Administrator'))
-                    )
+                    <ShowMoreList
+                      key={userSearch}
+                      items={adminUsersList}
+                      renderItem={(u) =>
+                        renderUserCard(u, 'adm__kcard--mint', 'adm__kcard-tag--mint', t('Administrator'))
+                      }
+                    />
                   )}
                 </div>
               </div>

@@ -1,21 +1,21 @@
-import { toast } from "react-toastify";
-import { t } from "@/i18n/i18n";
+import { toast } from 'react-toastify';
+import { t } from '@/i18n/i18n';
 
 const options = {
-  position: "top-center",
+  position: 'top-center',
   closeOnClick: true,
-  theme: "colored",
+  theme: 'colored',
 };
 
 const toast_promise = async (fct, succ, fail) => {
   return await toast.promise(
     fct,
     {
-      pending: t("Se încarcă!"),
-      error: fail || t("A apărut o eroare"),
-      success: succ || t("Mesaj transmis cu succes!"),
+      pending: t('Se încarcă!'),
+      error: fail || t('A apărut o eroare'),
+      success: succ || t('Mesaj transmis cu succes!'),
     },
-    options
+    options,
   );
 };
 

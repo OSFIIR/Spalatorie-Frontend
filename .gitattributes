@@ -1,0 +1,15 @@
+# Toate fișierele text se păstrează cu sfârșit de rând LF („\n”), pe orice sistem (Windows, Mac, Linux).
+# Fără asta, Git pe Windows le transformă în CRLF („\r\n”) și afișează avertismentul
+# „LF will be replaced by CRLF” la fiecare commit. Prettier scrie și el LF (`endOfLine` din .prettierrc.json).
+* text=auto eol=lf
+
+# Fișiere binare: Git nu le modifică niciodată.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

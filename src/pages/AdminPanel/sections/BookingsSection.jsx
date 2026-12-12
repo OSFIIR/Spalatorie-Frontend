@@ -3,6 +3,7 @@
  */
 import { FiArrowDown, FiArrowUp, FiSearch } from 'react-icons/fi';
 import { KanbanPlaceholder } from '../cards/KanbanCardSkeleton';
+import ShowMoreList from '@/components/ui/ShowMoreList/ShowMoreList';
 import { Val } from '@/components/ui/Skeleton/Skeleton';
 import { t } from '@/i18n/i18n';
 
@@ -65,7 +66,8 @@ export default function BookingsSection({ admin }) {
               className="adm__pill"
               title={t('Schimbă ordinea cronologică')}
             >
-              Data {sortDesc ? <FiArrowDown size={14} aria-hidden="true" /> : <FiArrowUp size={14} aria-hidden="true" />}
+              Data{' '}
+              {sortDesc ? <FiArrowDown size={14} aria-hidden="true" /> : <FiArrowUp size={14} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -77,15 +79,22 @@ export default function BookingsSection({ admin }) {
               <div className="adm__kanban-head">
                 <span className="adm__shape adm__shape--triangle-purple" />
                 <h3 className="adm__kanban-title">{t('Viitoare')}</h3>
-                <span className="adm__kanban-count"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.upcoming.length}</Val></span>
+                <span className="adm__kanban-count">
+                  <Val loading={bookingsLoading} width="1rem">
+                    {categorizedBookings.upcoming.length}
+                  </Val>
+                </span>
               </div>
               <div className="adm__kanban-list">
                 {categorizedBookings.upcoming.length === 0 ? (
-                  <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--purple">{t('Nicio programare viitoare.')}</KanbanPlaceholder>
+                  <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--purple">
+                    {t('Nicio programare viitoare.')}
+                  </KanbanPlaceholder>
                 ) : (
-                  categorizedBookings.upcoming.map((b) =>
-                    renderBookingCard(b, 'adm__kcard--purple')
-                  )
+                  <ShowMoreList
+                    items={categorizedBookings.upcoming}
+                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--purple')}
+                  />
                 )}
               </div>
             </div>
@@ -94,15 +103,22 @@ export default function BookingsSection({ admin }) {
               <div className="adm__kanban-head">
                 <span className="adm__shape adm__shape--circle-cyan" />
                 <h3 className="adm__kanban-title">{t('În desfășurare')}</h3>
-                <span className="adm__kanban-count"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.inProgress.length}</Val></span>
+                <span className="adm__kanban-count">
+                  <Val loading={bookingsLoading} width="1rem">
+                    {categorizedBookings.inProgress.length}
+                  </Val>
+                </span>
               </div>
               <div className="adm__kanban-list">
                 {categorizedBookings.inProgress.length === 0 ? (
-                  <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--cyan">{t('Nicio programare în desfășurare.')}</KanbanPlaceholder>
+                  <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--cyan">
+                    {t('Nicio programare în desfășurare.')}
+                  </KanbanPlaceholder>
                 ) : (
-                  categorizedBookings.inProgress.map((b) =>
-                    renderBookingCard(b, 'adm__kcard--cyan')
-                  )
+                  <ShowMoreList
+                    items={categorizedBookings.inProgress}
+                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--cyan')}
+                  />
                 )}
               </div>
             </div>
@@ -118,13 +134,15 @@ export default function BookingsSection({ admin }) {
                 </span>
               </div>
               <div className="adm__kanban-list">
-                {categorizedBookings.completed.length === 0 &&
-                categorizedBookings.cancelled.length === 0 ? (
-                  <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--mint">{t('Nicio programare în istoric.')}</KanbanPlaceholder>
+                {categorizedBookings.completed.length === 0 && categorizedBookings.cancelled.length === 0 ? (
+                  <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--mint">
+                    {t('Nicio programare în istoric.')}
+                  </KanbanPlaceholder>
                 ) : (
-                  [...categorizedBookings.completed, ...categorizedBookings.cancelled].map(
-                    (b) => renderBookingCard(b, 'adm__kcard--mint')
-                  )
+                  <ShowMoreList
+                    items={[...categorizedBookings.completed, ...categorizedBookings.cancelled]}
+                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--mint')}
+                  />
                 )}
               </div>
             </div>
@@ -136,7 +154,11 @@ export default function BookingsSection({ admin }) {
                 {t('Nu există programări care să corespundă criteriilor selectate.')}
               </KanbanPlaceholder>
             ) : (
-              filteredBookings.map((b) => renderBookingCard(b, 'adm__kcard--cyan'))
+              <ShowMoreList
+                key={`${bookingsSubFilter}|${bookingSearch}`}
+                items={filteredBookings}
+                renderItem={(b) => renderBookingCard(b, 'adm__kcard--cyan')}
+              />
             )}
           </div>
         )}

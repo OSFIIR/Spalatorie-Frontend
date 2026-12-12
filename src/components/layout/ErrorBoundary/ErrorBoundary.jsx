@@ -103,7 +103,9 @@ export default class ErrorBoundary extends Component {
         <p>
           {newVersion
             ? t('Aplicația a fost actualizată. Reîncarcă pagina ca să primești versiunea nouă.')
-            : t('Pagina a întâmpinat o eroare neașteptată. Rezervările tale nu sunt afectate. Reîncarcă pagina, iar dacă problema se repetă, anunță administratorul căminului.')}
+            : t(
+                'Pagina a întâmpinat o eroare neașteptată. Rezervările tale nu sunt afectate. Reîncarcă pagina, iar dacă problema se repetă, anunță administratorul căminului.',
+              )}
         </p>
       </StatusMessage>
     );

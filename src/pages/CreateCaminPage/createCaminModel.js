@@ -24,7 +24,6 @@ export const DOC_ACCEPT = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
 /** Mărimea maximă a unui document: 10 MB. */
 export const DOC_MAX_BYTES = 10 * 1024 * 1024;
 
-
 /** Adresa la care se cere un cont Google Workspace pentru cămin. */
 export const OFFICE_EMAIL = 'office@osfiir.ro';
 
@@ -34,8 +33,25 @@ export const OFFICE_EMAIL = 'office@osfiir.ro';
  * dacă la final există o eroare.
  */
 export const STEPS = [
-  { id: 'admin', title: 'Contul tău', fields: ['lastName', 'firstName', 'email', 'phone', 'room', 'password', 'passwordConfirm'] },
-  { id: 'camin', title: 'Căminul', fields: ['caminName', 'startTime', 'endTime', 'intervaleMax', 'dryerMaxInt', 'nrMaxZile', 'nrMasini', 'nrUscatoare'] },
+  {
+    id: 'admin',
+    title: 'Contul tău',
+    fields: ['lastName', 'firstName', 'email', 'phone', 'room', 'password', 'passwordConfirm'],
+  },
+  {
+    id: 'camin',
+    title: 'Căminul',
+    fields: [
+      'caminName',
+      'startTime',
+      'endTime',
+      'intervaleMax',
+      'dryerMaxInt',
+      'nrMaxZile',
+      'nrMasini',
+      'nrUscatoare',
+    ],
+  },
   { id: 'email', title: 'Email', fields: ['caminEmail', 'caminPassword'] },
   { id: 'rooms', title: 'Camere', fields: ['nrLocCamera', 'camere', 'camereSpeciale', 'adminRoomOutside'] },
   { id: 'documents', title: 'Documente', fields: ['documents'] },
@@ -78,16 +94,16 @@ export const INITIAL = {
  * @returns {string} Ex. „1.2 MB” sau „350 KB”.
  */
 export const formatSize = (bytes) =>
-  bytes >= 1024 * 1024
-    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 /**
  * @param {string} value Ora dintr-un `<input type="time">`, ex. `08:30`.
  * @returns {number} Minute de la miezul nopții sau `NaN` dacă e invalidă.
  */
 export const toMinutes = (value) => {
-  const [h, m] = String(value ?? '').split(':').map(Number);
+  const [h, m] = String(value ?? '')
+    .split(':')
+    .map(Number);
   return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
 };
 
@@ -120,7 +136,9 @@ export const isGmail = (email) => /@(gmail|googlemail)\.com$/i.test(String(email
  */
 const intError = (value, min, label) => {
   const n = toInt(value);
-  return Number.isInteger(n) && n >= min ? null : t('{label} trebuie să fie cel puțin {min}.', { label: t(label), min });
+  return Number.isInteger(n) && n >= min
+    ? null
+    : t('{label} trebuie să fie cel puțin {min}.', { label: t(label), min });
 };
 
 /**
@@ -147,7 +165,8 @@ export const validate = (v) => {
   const end = toMinutes(v.endTime);
   if (!Number.isFinite(start)) errors.startTime = t('Alege ora de deschidere.');
   if (!Number.isFinite(end)) errors.endTime = t('Alege ora de închidere.');
-  else if (Number.isFinite(start) && start >= end) errors.endTime = t('Ora de închidere trebuie să fie după cea de deschidere.');
+  else if (Number.isFinite(start) && start >= end)
+    errors.endTime = t('Ora de închidere trebuie să fie după cea de deschidere.');
 
   const checks = {
     intervaleMax: intError(v.intervaleMax, 1, 'Numărul de intervale'),
@@ -189,14 +208,20 @@ export const validate = (v) => {
   // Fiecare cameră specială e verificată față de cele de deasupra ei și față de intervale.
   const rangeRooms = roomsFromRanges(v.camere);
   const specialErrors = v.camereSpeciale.map((name, index) =>
-    specialRoomError(cleanSpecialRoom(name), { specials: v.camereSpeciale.slice(0, index).map(cleanSpecialRoom), rangeRooms })
+    specialRoomError(cleanSpecialRoom(name), {
+      specials: v.camereSpeciale.slice(0, index).map(cleanSpecialRoom),
+      rangeRooms,
+    }),
   );
   if (specialErrors.some(Boolean)) errors.camereSpeciale = specialErrors;
 
   // Camera adminului trebuie să fie printre camerele căminului: într-un interval sau printre cele speciale.
   const adminRoom = cleanSpecialRoom(v.room);
   if (!errors.camere && adminRoom && !matchRoom(adminRoom, roomOptions(v.camere, v.camereSpeciale))) {
-    errors.adminRoomOutside = t('Camera ta ({room}) nu e în niciun interval și nici printre camerele speciale. Adaug-o, ca să-ți poți crea contul.', { room: adminRoom });
+    errors.adminRoomOutside = t(
+      'Camera ta ({room}) nu e în niciun interval și nici printre camerele speciale. Adaug-o, ca să-ți poți crea contul.',
+      { room: adminRoom },
+    );
   }
 
   if (v.documents.length === 0) errors.documents = t('Adaugă cel puțin un document (ex. regulamentul spălătoriei).');
@@ -235,7 +260,10 @@ export const toCreatePayload = (values, profile, joinName) => ({
   nrMaxZile: toInt(values.nrMaxZile),
   nrLocCamera: toInt(values.nrLocCamera),
   camere: values.camere.map((c) => ({ cameraStart: c.cameraStart.trim(), cameraEnd: c.cameraEnd.trim() })),
-  camereSpeciale: values.camereSpeciale.map(cleanSpecialRoom).filter(Boolean).map((cameraName) => ({ cameraName })),
+  camereSpeciale: values.camereSpeciale
+    .map(cleanSpecialRoom)
+    .filter(Boolean)
+    .map((cameraName) => ({ cameraName })),
   admin: {
     email: profile.email,
     numeComplet: joinName(profile.lastName, profile.firstName),

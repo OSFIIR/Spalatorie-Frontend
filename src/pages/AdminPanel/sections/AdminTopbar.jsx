@@ -12,15 +12,7 @@ import LanguageToggle from '@/components/layout/LanguageToggle/LanguageToggle';
  * @returns {import('react').JSX.Element}
  */
 export default function AdminTopbar({ admin }) {
-  const {
-    activeSection,
-    error,
-    sectionTitles,
-    settingsTab,
-    settingsTabTitles,
-    theme,
-    toggleTheme,
-  } = admin;
+  const { activeSection, error, sectionTitles, settingsTab, settingsTabTitles, theme, toggleTheme } = admin;
 
   return (
     <>
@@ -43,9 +35,7 @@ export default function AdminTopbar({ admin }) {
               <button
                 type="button"
                 onClick={() => theme === 'dark' && toggleTheme()}
-                className={`adm__theme-pill-btn ${
-                  theme !== 'dark' ? 'adm__theme-pill-btn--active' : ''
-                }`}
+                className={`adm__theme-pill-btn ${theme !== 'dark' ? 'adm__theme-pill-btn--active' : ''}`}
                 aria-label={t('Tema luminoasă')}
                 title={t('Tema luminoasă')}
               >
@@ -54,9 +44,7 @@ export default function AdminTopbar({ admin }) {
               <button
                 type="button"
                 onClick={() => theme !== 'dark' && toggleTheme()}
-                className={`adm__theme-pill-btn ${
-                  theme === 'dark' ? 'adm__theme-pill-btn--active' : ''
-                }`}
+                className={`adm__theme-pill-btn ${theme === 'dark' ? 'adm__theme-pill-btn--active' : ''}`}
                 aria-label={t('Tema întunecată')}
                 title={t('Tema întunecată')}
               >

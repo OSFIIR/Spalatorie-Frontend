@@ -137,7 +137,7 @@ const actions = {
     sessionStore.endWithNotice(
       t('Căminul {camin} a fost șters. Contul tău a rămas: loghează-te din nou și alege-ți noul cămin din profil.', {
         camin: camin || sessionStore.getSnapshot().user?.camin || '',
-      })
+      }),
     );
   },
 
@@ -181,7 +181,7 @@ export function SessionProvider({ children }) {
       onUnauthorized(() => {
         if (sessionStore.getSnapshot().user) loadSession();
       }),
-    []
+    [],
   );
 
   /**
