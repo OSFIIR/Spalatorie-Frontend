@@ -159,31 +159,151 @@ input {
 
 .sa-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: 1rem;
 }
 
+/* ---------- Cardul unui cămin (CaminCard.jsx) ----------
+   Coloană cu cinci zone, despărțite de același spațiu. Cardurile de pe un rând au aceeași înălțime
+   (așa face grid-ul), iar zona de acțiuni e împinsă jos cu `margin-top: auto`, deci butoanele sunt aliniate. */
 .sa-camin {
-  color: inherit;
-  text-decoration: none;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 1rem;
   padding: 1.25rem;
+  color: inherit;
   text-align: left;
-  cursor: pointer;
+}
+
+.sa-camin--off {
+  border-color: color-mix(in srgb, var(--cal-danger) 35%, var(--card-border));
 }
 
 .sa-camin__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .sa-camin__name {
-  font-size: 1.125rem;
-  font-weight: 500;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: var(--card-title);
+}
+
+.sa-camin__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.75rem 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--card-inner-bg);
+  border: 1px solid var(--card-inner-border);
+}
+
+.sa-camin__note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Detaliile: rânduri cu eticheta în stânga și valoarea în dreapta, despărțite de linii fine. */
+.sa-camin__info {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.sa-camin__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+}
+
+.sa-camin__row + .sa-camin__row {
+  border-top: 1px solid var(--card-inner-border);
+}
+
+.sa-camin__row dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--card-muted);
+}
+
+.sa-camin__row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--card-title);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sa-camin__active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--card-inner-bg);
+  font-size: 0.85rem;
+  color: var(--card-title);
+}
+
+.sa-camin__active > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+/* Acțiunile: „Administrează” ocupă tot rândul, iar coșul de gunoi e un pătrat mic în dreapta. */
+.sa-camin__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.sa-camin__go {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 40px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  color: var(--card-title);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.sa-camin__go:hover {
+  background: var(--card-inner-bg);
+}
+
+.sa-camin__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--cal-danger) 12%, transparent);
+  color: var(--cal-danger);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.sa-camin__delete:hover {
+  background: color-mix(in srgb, var(--cal-danger) 22%, transparent);
 }
 
 /* Starea căminului: un punct colorat și text stins, nu o pastilă */
@@ -211,16 +331,6 @@ input {
   background: var(--cal-danger);
 }
 
-.sa-camin__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  background: var(--card-inner-bg);
-  border: 1px solid var(--card-inner-border);
-}
-
 .sa-stat {
   display: flex;
   flex-direction: column;
@@ -237,37 +347,6 @@ input {
 .sa-stat__label {
   font-size: 0.75rem;
   color: var(--card-muted);
-}
-
-.sa-camin__note {
-  font-size: 0.85rem;
-}
-
-.sa-camin__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-  color: var(--card-muted);
-}
-
-.sa-camin__meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.sa-camin__go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  height: 40px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--hairline-strong);
-  background: transparent;
-  color: var(--card-title);
-  font-weight: 500;
 }
 
 .sa-login {
@@ -705,45 +784,6 @@ input {
 
 .sa-toggle--on .sa-toggle__thumb {
   transform: translateX(1.375rem);
-}
-
-.sa-camin {
-  cursor: default;
-}
-
-.sa-camin:hover {
-  transform: none;
-}
-
-.sa-camin--off {
-  border-color: color-mix(in srgb, var(--cal-danger) 35%, var(--card-border));
-}
-
-.sa-camin__active {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 0.75rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-inner-border);
-  font-size: 0.85rem;
-  color: var(--card-title);
-}
-
-.sa-camin__active > span {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.sa-camin__go {
-  text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease);
-}
-
-.sa-camin__go:hover {
-  background: var(--card-inner-bg);
 }
 
 .sa-cleanup {
@@ -1192,8 +1232,7 @@ input {
   max-width: min(24rem, calc(100vw - 2.5rem));
   padding: 0.75rem 0.75rem 0.75rem 0.875rem;
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-left: 3px solid var(--accent);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-float);
   color: var(--card-title);
@@ -1203,7 +1242,7 @@ input {
 }
 
 .sa-toast--error {
-  border-left-color: var(--cal-danger);
+  border-color: var(--cal-danger);
 }
 
 .sa-toast__icon {
@@ -1248,11 +1287,6 @@ input {
   .sa-toast {
     animation: none;
   }
-}
-
-/* Butonul „Șterge căminul” de pe card: mic, sub „Administrează”, aliniat la dreapta */
-.sa-camin__delete {
-  align-self: flex-end;
 }
 
 /* Fereastra de confirmare a ștergerii unui cămin (DeleteCaminDialog.jsx) */
