@@ -22,7 +22,7 @@ import { onLive } from '@/live/socket';
 import { logError } from '@/utils/logger';
 import { SLOT_MINUTES } from '@/models/settingsModel';
 import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
-import { differenceInMinutes, format, isSameDay } from 'date-fns';
+import { differenceInMinutes, format } from 'date-fns';
 import { t } from '@/i18n/i18n';
 
 /** Câte zile în urmă aducem rezervările terminate și anulate. */
@@ -63,7 +63,6 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
     [raw, activeCamin]
   );
   const [bookingSearch, setBookingSearch] = useState('');
-  const [onlyConsecutive, setOnlyConsecutive] = useState(false);
   const [sortDesc, setSortDesc] = useState(true);
   const [cancelReasons, setCancelReasons] = useState({});
   const [reasonErrorId, setReasonErrorId] = useState(null);
@@ -75,26 +74,6 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
     const interval = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(interval);
   }, []);
-
-  const consecutiveIds = useMemo(() => {
-    const ids = new Set();
-    const activeList = allBookings.filter((b) => b.status !== 'cancelled');
-    for (let i = 0; i < activeList.length; i += 1) {
-      for (let j = i + 1; j < activeList.length; j += 1) {
-        const a = activeList[i];
-        const b = activeList[j];
-        if (
-          a.machineId === b.machineId &&
-          isSameDay(a.start, b.start) &&
-          (a.end.getTime() === b.start.getTime() || b.end.getTime() === a.start.getTime())
-        ) {
-          ids.add(a.id);
-          ids.add(b.id);
-        }
-      }
-    }
-    return ids;
-  }, [allBookings]);
 
   // Categorisire programări după timp și status
   const categorizedBookings = useMemo(() => {
@@ -142,9 +121,6 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
       if (bookingsSubFilter === 'cancelled' && b.status !== 'cancelled') {
         return false;
       }
-      if (onlyConsecutive && !consecutiveIds.has(b.id)) {
-        return false;
-      }
 
       if (!q) return true;
       const machineName = (machinesMap[b.machineId]?.name ?? b.machineId).toLowerCase();
@@ -165,7 +141,7 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
     return filtered.sort((a, b) =>
       sortDesc ? b.start.getTime() - a.start.getTime() : a.start.getTime() - b.start.getTime()
     );
-  }, [allBookings, bookingSearch, bookingsSubFilter, onlyConsecutive, consecutiveIds, machinesMap, sortDesc, now]);
+  }, [allBookings, bookingSearch, bookingsSubFilter, machinesMap, sortDesc, now]);
 
   /**
    * Schimbă direct o programare în lista locală, fără să mai așteptăm serverul („optimistic update”).
@@ -267,20 +243,17 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
     busyBookingId,
     cancelReasons,
     categorizedBookings,
-    consecutiveIds,
     filteredBookings,
     getBookingProgress,
     handleCancelBooking,
     handleDeleteBooking,
     now,
-    onlyConsecutive,
     reasonErrorId,
     reloadBookings,
     setBookingSearch,
     setBusyBookingId,
     setCancelReasons,
     setNow,
-    setOnlyConsecutive,
     setReasonErrorId,
     setSortDesc,
     sortDesc,

@@ -16,13 +16,10 @@ export default function BookingsSection({ admin }) {
     bookingSearch,
     bookingsSubFilter,
     categorizedBookings,
-    consecutiveIds,
     filteredBookings,
-    onlyConsecutive,
     renderBookingCard,
     setBookingSearch,
     setBookingsSubFilter,
-    setOnlyConsecutive,
     setSortDesc,
     sortDesc,
     bookingsLoading,
@@ -64,15 +61,6 @@ export default function BookingsSection({ admin }) {
 
             <button
               type="button"
-              onClick={() => setOnlyConsecutive((v) => !v)}
-              className={`adm__pill ${onlyConsecutive ? 'adm__pill--active' : ''}`}
-            >
-              <span>{t('Consecutive')}</span>
-              <span className="adm__pill-count">{consecutiveIds.size}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setSortDesc((d) => !d)}
               className="adm__pill"
               title={t('Schimbă ordinea cronologică')}
@@ -82,8 +70,9 @@ export default function BookingsSection({ admin }) {
           </div>
         </div>
 
-        {bookingsSubFilter === 'all' && !bookingSearch.trim() && !onlyConsecutive ? (
-          <div className="adm__kanban">
+        {bookingsSubFilter === 'all' && !bookingSearch.trim() ? (
+          <div className="adm__kanban adm__kanban--labeled">
+            {/* `--labeled`: pe telefon toate cele trei grupuri apar unul sub altul, deci au nevoie de titlu. */}
             <div className="adm__kanban-col">
               <div className="adm__kanban-head">
                 <span className="adm__shape adm__shape--triangle-purple" />

@@ -32,6 +32,12 @@ import { matchRoom, roomChoiceError } from "@/models/roomsModel";
 import { t } from "@/i18n/i18n";
 
 /** Câmpurile pe care userul le poate modifica (emailul nu). */
+/**
+ * Ordinea câmpurilor: numele, apoi emailul și telefonul (datele de contact, împreună), apoi camera.
+ * Pe ecran lat câmpurile stau câte două pe rând: Nume | Prenume, Email | Telefon, Cameră.
+ */
+const FIELD_ORDER = ["lastName", "firstName", "email", "phone", "room"];
+
 const EDITABLE_KEYS = ["lastName", "firstName", "phone", "room"];
 
 /**
@@ -122,7 +128,7 @@ const PersonalDataCard = () => {
         {t("Date personale")}
       </h3>
 
-      {PROFILE_FIELDS.map((field) => {
+      {FIELD_ORDER.map((key) => PROFILE_FIELDS.find((f) => f.key === key)).map((field) => {
         if (field.key === "room") {
           return (
             <RoomPicker
