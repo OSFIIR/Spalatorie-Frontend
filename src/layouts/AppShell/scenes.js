@@ -58,8 +58,9 @@ export const viewKey = (pathname) => (pathname.startsWith('/profil') ? '/profil'
 
 /**
  * Cât de lată e pagina (clasa `app-shell__container--…` din `App.scss`).
- * - `narrow`: ecranul principal, cu cardurile mașinilor și uscătoarelor (`/`). Rămâne o coloană îngustă
- *   (28rem) pe orice ecran, ca acele carduri să nu se întindă pe tot calculatorul.
+ * - `narrow`: ecranul principal, cu cardurile mașinilor și uscătoarelor (`/`). Pe telefon și tabletă o
+ *   coloană îngustă (28rem, un card odată); pe laptop 56rem, cât să încapă 3 carduri pe rând fără să se
+ *   întindă pe tot ecranul.
  * - `wide`: orarul unei mașini (`/masini/...`) și profilul (meniu în stânga + secțiunea): late, până la
  *   64rem, de la tabletă în sus. Tabelul orarului ocupă toată această lățime.
  * - `normal`: restul (îngust pe telefon, lat de la 1024px).

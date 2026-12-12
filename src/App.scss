@@ -56,10 +56,10 @@
       padding: 1.5rem 2rem 1rem;
     }
 
-    // Ecranul cu cardurile mașinilor: coloană îngustă pe orice ecran (vezi `containerWidth` în scenes.js).
+    // Ecranul cu cardurile mașinilor: pe laptop 56rem, cât pentru 3 carduri pe rând (vezi `containerWidth`).
     &--narrow {
       @media (min-width: 1024px) {
-        max-width: 28rem;
+        max-width: 56rem;
       }
     }
 
