@@ -18,7 +18,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FiTrash2 } from 'react-icons/fi';
+import { FiTrash2, FiX } from 'react-icons/fi';
 
 /**
  * @param {object} props
@@ -26,7 +26,7 @@ import { FiTrash2 } from 'react-icons/fi';
  * @param {boolean} props.busy Ștergerea e în curs.
  * @param {string | null} props.error Mesajul de eroare de la server, dacă ștergerea a eșuat.
  * @param {() => void} props.onConfirm Chemată când super adminul confirmă.
- * @param {() => void} props.onClose Chemată la „Renunță”, `Esc` sau click în afara ferestrei.
+ * @param {() => void} props.onClose Chemată la X, `Esc` sau click în afara ferestrei.
  * @returns {import('react').ReactPortal}
  */
 export default function DeleteCaminDialog({ name, busy, error, onConfirm, onClose }) {
@@ -63,6 +63,9 @@ export default function DeleteCaminDialog({ name, busy, error, onConfirm, onClos
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
       >
+        <button type="button" className="popup-close" onClick={onClose} disabled={busy} aria-label="Închide">
+          <FiX size={18} aria-hidden="true" />
+        </button>
         <h3 id="delete-camin-title" className="sa-delete-camin__title">
           Ștergi căminul {name}?
         </h3>
@@ -96,9 +99,6 @@ export default function DeleteCaminDialog({ name, busy, error, onConfirm, onClos
         )}
 
         <div className="sa-delete-camin__actions">
-          <button type="button" className="sa-btn sa-btn--ghost" onClick={onClose} disabled={busy}>
-            Renunță
-          </button>
           <button type="submit" className="sa-btn sa-btn--danger-solid" disabled={!matches || busy}>
             <FiTrash2 size={16} aria-hidden="true" /> {busy ? 'Se șterge...' : `Șterge ${name}`}
           </button>
