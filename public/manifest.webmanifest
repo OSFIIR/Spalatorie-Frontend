@@ -5,7 +5,10 @@
   "lang": "ro",
   "start_url": "/",
   "scope": "/",
+  "id": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
+  "categories": ["productivity", "utilities"],
   "background_color": "#3a60a6",
   "theme_color": "#3a60a6",
   "icons": [
