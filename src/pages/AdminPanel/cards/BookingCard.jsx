@@ -5,16 +5,19 @@
 import { features } from '@/config/features';
 import { differenceInMinutes, format } from 'date-fns';
 import { FiClock, FiHome, FiTrash2 } from 'react-icons/fi';
+import { useState } from 'react';
 import { t } from '@/i18n/i18n';
+import UserDetailsDialog from '../dialogs/UserDetailsDialog';
 
 /**
  * @param {object} props
  * @param {object} props.booking Programarea.
  * @param {string} [props.accentClass] Culoarea benzii din stânga.
+ * @param {boolean} [props.showUserDetails] Face numele rezervantului apăsabil.
  * @param {object} props.admin Starea panoului (vezi `AdminPanel.jsx`).
  * @returns {import('react').JSX.Element}
  */
-export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cyan', admin }) {
+export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cyan', showUserDetails = false, admin }) {
   const {
     now,
     machinesMap,
@@ -36,6 +39,10 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
   const { percent, doneSlots, totalSlots: cardSlots } = getBookingProgress(b);
   const reasonValue = isCancelled ? b.cancelReason || '' : (cancelReasons[b.id] ?? '');
   const isBusy = busyBookingId === b.id;
+  const [detailsUserId, setDetailsUserId] = useState(null);
+  const owner = showUserDetails ? admin.users.find((u) => String(u.id) === String(b.userId)) : null;
+  const detailsUser = detailsUserId ? admin.users.find((u) => String(u.id) === String(detailsUserId)) : null;
+  const ownerName = owner?.name || b.userName || b.userId || t('Utilizator');
 
   return (
     <article key={b.id} className={`adm__kcard ${accentClass} ${isCancelled ? 'adm__kcard--cancelled' : ''}`}>
@@ -53,7 +60,19 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
       </div>
 
       <p className="adm__kcard-desc">
-        {t('Rezervat de')} <strong>{b.userName || b.userId || t('Utilizator')}</strong>
+        {t('Rezervat de')}{' '}
+        {owner ? (
+          <button
+            type="button"
+            className="adm__kcard-user"
+            aria-haspopup="dialog"
+            onClick={() => setDetailsUserId(owner.id)}
+          >
+            {ownerName}
+          </button>
+        ) : (
+          <strong>{ownerName}</strong>
+        )}
         {b.room ? t(' (Camera {room})', { room: b.room }) : ''} {t('în intervalul')}{' '}
         <strong>
           {format(b.start, 'HH:mm')} – {format(b.end, 'HH:mm')}
@@ -124,6 +143,8 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
           </div>
         </div>
       )}
+
+      {detailsUser && <UserDetailsDialog user={detailsUser} admin={admin} onClose={() => setDetailsUserId(null)} />}
     </article>
   );
 }

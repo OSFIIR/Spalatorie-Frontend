@@ -93,7 +93,7 @@ export default function BookingsSection({ admin }) {
                 ) : (
                   <ShowMoreList
                     items={categorizedBookings.upcoming}
-                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--purple')}
+                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--purple', true)}
                   />
                 )}
               </div>
@@ -117,7 +117,7 @@ export default function BookingsSection({ admin }) {
                 ) : (
                   <ShowMoreList
                     items={categorizedBookings.inProgress}
-                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--cyan')}
+                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--cyan', true)}
                   />
                 )}
               </div>
@@ -141,7 +141,7 @@ export default function BookingsSection({ admin }) {
                 ) : (
                   <ShowMoreList
                     items={[...categorizedBookings.completed, ...categorizedBookings.cancelled]}
-                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--mint')}
+                    renderItem={(b) => renderBookingCard(b, 'adm__kcard--mint', true)}
                   />
                 )}
               </div>
@@ -157,7 +157,7 @@ export default function BookingsSection({ admin }) {
               <ShowMoreList
                 key={`${bookingsSubFilter}|${bookingSearch}`}
                 items={filteredBookings}
-                renderItem={(b) => renderBookingCard(b, 'adm__kcard--cyan')}
+                renderItem={(b) => renderBookingCard(b, 'adm__kcard--cyan', true)}
               />
             )}
           </div>
