@@ -1,28 +1,77 @@
 @use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
 
 .pwa-install-modal {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 1rem;
+  padding: 0;
   background-color: $cal-overlay;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+
+  &--open {
+    opacity: 1;
+  }
 
   &__box {
+    position: relative;
     width: 100%;
-    max-width: 28rem;
-    max-height: calc(100dvh - 2rem);
+    max-width: 42rem;
+    max-height: 85dvh;
     overflow-y: auto;
-    padding: 1.25rem;
+    padding: 2rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
     border: 1px solid $card-border;
-    border-radius: 1rem;
+    border-bottom: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
     background: $card-bg;
     color: $card-title;
-    box-shadow: 0 25px 50px -12px rgba($negru, 0.25);
+    box-shadow: 0 -10px 30px -10px rgba($negru, 0.4);
+    outline: none;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    touch-action: pan-y;
+  }
+
+  &--open &__box {
+    transform: translateY(0);
+  }
+
+  &__box--dragging {
+    transition: none;
+  }
+
+  &__grip {
+    position: absolute;
+    top: 0.35rem;
+    left: 50%;
+    display: flex;
+    width: 3.75rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateX(-50%);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  &__grip span {
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: $card-icon-bg;
+  }
+
+  &__grip:active {
+    cursor: grabbing;
   }
 
   &__head {
@@ -102,16 +151,31 @@
     height: 2.25rem;
     border-radius: 0.65rem;
   }
+
+  &__confirm {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    @include btn-primary;
+  }
 }
 
 @media (max-width: 520px) {
-  .pwa-install-modal {
-    align-items: flex-end;
-    padding: 0.5rem;
-  }
-
   .pwa-install-modal__box {
-    max-height: calc(100dvh - 1rem);
-    border-radius: 1rem 1rem 0.5rem 0.5rem;
+    max-height: 90dvh;
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-install-modal,
+  .pwa-install-modal__box {
+    transition: none;
   }
 }
