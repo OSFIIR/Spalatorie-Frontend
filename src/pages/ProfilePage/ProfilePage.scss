@@ -135,12 +135,12 @@
   }
 
   // Pe telefon: secțiunile ca file pe un rând, care se derulează în lateral dacă nu încap.
+  // Filele trec pe rândul următor când nu încap (nu se derulează în lateral): pe telefon, o filă ieșită din
+  // ecran nu se vede deloc și userul nu știe că există.
   &__tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
-    overflow-x: auto;
-    padding-bottom: 0.15rem;
-    scrollbar-width: none;
 
     @media (min-width: 768px) {
       display: none;

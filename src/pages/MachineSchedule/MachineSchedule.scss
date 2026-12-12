@@ -320,6 +320,12 @@
   left: 0;
   right: 0;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+
+  // Pe telefon fereastra de rezervare stă deasupra barei fixe de jos, nu peste ea.
+  @media (max-width: $telefon-max) {
+    bottom: calc(#{$tabbar-inaltime} + 0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   z-index: 40;
   display: flex;
   justify-content: center;

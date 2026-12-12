@@ -76,6 +76,9 @@ $navbar-meniu-latime: 900px;
 
 /** Sub această lățime (telefon) bara de sus are doar logo-ul și tema; restul e în meniul de jos (`MobileDrawer`). */
 $telefon-max: 767px;
+// Înălțimea barei fixe de jos de pe telefon (Mașini, Rezervări, Profil, Meniu), fără zona de sub ea a
+// telefoanelor fără buton (`env(safe-area-inset-bottom)`). Conținutul lasă atâta loc jos, ca bara să nu-l acopere.
+$tabbar-inaltime: 4rem;
 
 /** Cercurile din indicatorul de pași (`Stepper`), pe ecran mare și pe telefon. Linia dintre pași trece prin mijlocul lor. */
 $stepper-dot: 2.25rem;
