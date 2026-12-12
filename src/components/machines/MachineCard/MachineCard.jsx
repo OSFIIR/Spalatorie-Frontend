@@ -72,8 +72,11 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
 
   let statusText = 'Disponibil';
   let statusMod = 'machine-card__status-value--available';
-  if (isDisabled) {
+  if (inMaintenance) {
     statusText = t('Indisponibil (În mentenanță)');
+    statusMod = 'machine-card__status-value--disabled';
+  } else if (machine.enabled === false) {
+    statusText = t('Indisponibil');
     statusMod = 'machine-card__status-value--disabled';
   } else if (isBusy) {
     statusText = t('În utilizare');
@@ -163,8 +166,12 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
 
       <h3 className="machine-card__title">{machine.name}</h3>
 
-      <p className="machine-card__status">
-        {t('Status:')} {/* Starea (liber / ocupat) se află din programări: până vin, un bloc gri în locul ei. */}
+      <p className={`machine-card__status ${isDisabled ? 'machine-card__status--disabled' : ''}`}>
+        {!isDisabled && (
+          <span className="machine-card__status-label">
+            {t('Status:')} {/* Starea (liber / ocupat) se află din programări: până vin, un bloc gri în locul ei. */}
+          </span>
+        )}
         <span className={`machine-card__status-value ${statusMod}`}>
           <Val loading={bookingsLoading} width="5rem">
             {statusText}
