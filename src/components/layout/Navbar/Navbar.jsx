@@ -205,7 +205,7 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
         </div>
       </div>
       <ActingBanner />
-      <MobileDrawer isAdmin={isAdmin} user={user} />
+      <MobileDrawer isAdmin={isAdmin} />
     </header>
   );
 };

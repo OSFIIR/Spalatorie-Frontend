@@ -2,9 +2,8 @@
  * @fileoverview Meniul de jos al aplicației, doar pe telefon (sub 768px).
  *
  * DE CE
- * Pe telefon, bara de sus păstrează doar logo-ul, „Spălătorie” și butonul de temă. Restul (profilul cu
- * secțiunile lui, panoul de admin, regulamentele, limba, deconectarea) stă aici, jos, unde ajunge ușor
- * degetul mare când ții telefonul într-o mână.
+ * Pe telefon, bara de sus păstrează doar logo-ul, „Spălătorie” și butonul de temă. Panoul de admin,
+ * regulamentele, schimbarea limbii și deconectarea stau aici, jos, unde ajunge ușor degetul mare.
  *
  * CUM FUNCȚIONEAZĂ
  * - Jos pe ecran e mereu o bară fixă (`mobile-tabbar`), ca în aplicațiile de telefon, cu 4 butoane:
@@ -40,17 +39,15 @@ import { useCaminStatus } from '@/hooks/useCaminStatus';
 import { useSession } from '@/context/SessionProvider';
 import { useCaminDocuments } from '@/hooks/useCaminDocuments';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
-import { PROFILE_SECTIONS, profileSectionForPath, profileSectionUrl } from '@/pages/ProfilePage/profileSections';
 import { t } from '@/i18n/i18n';
 import './MobileDrawer.scss';
 
 /**
  * @param {object} props
  * @param {boolean} props.isAdmin Arată „Panou administrator”.
- * @param {{ name?: string, email?: string } | null} props.user Userul logat (numele apare sus în meniu).
  * @returns {import('react').JSX.Element}
  */
-export default function MobileDrawer({ isAdmin, user }) {
+export default function MobileDrawer({ isAdmin }) {
   const { logout } = useSession();
   const documents = useCaminDocuments();
   const { pathname } = useLocation();
@@ -80,8 +77,6 @@ export default function MobileDrawer({ isAdmin, user }) {
   // două blocări care își rețin fiecare „starea de dinainte” se pot încurca la închidere și lasă pagina
   // fără derulare.
 
-  /** Secțiunea de profil deschisă acum (pentru evidențiere), `null` în afara profilului. */
-  const activeSection = pathname.startsWith('/profil') ? profileSectionForPath(pathname) : null;
   const itemClass = (active) => `app-navbar__menu-item ${active ? 'app-navbar__menu-item--active' : ''}`;
 
   /** Butoanele barei de jos care duc la o pagină. `match` spune când butonul e cel curent. */
@@ -153,41 +148,12 @@ export default function MobileDrawer({ isAdmin, user }) {
           >
             <div className="mobile-drawer__head">
               <span className="mobile-drawer__grip" aria-hidden="true" />
-              <div className="mobile-drawer__who">
-                <span className="mobile-drawer__avatar" aria-hidden="true">
-                  <FiUser size={18} />
-                </span>
-                <span className="mobile-drawer__who-text">
-                  {user?.name && <strong>{user.name}</strong>}
-                  {user?.email && <span>{user.email}</span>}
-                </span>
-                <button type="button" className="mobile-drawer__close" onClick={close} aria-label={t('Închide meniul')}>
-                  <FiX size={20} aria-hidden="true" />
-                </button>
-              </div>
+              <button type="button" className="mobile-drawer__close" onClick={close} aria-label={t('Închide meniul')}>
+                <FiX size={20} aria-hidden="true" />
+              </button>
             </div>
 
             <nav className="mobile-drawer__body" aria-label={t('Meniu')}>
-              {PROFILE_SECTIONS.map((section) => {
-                const Icon = section.icon;
-                const active = activeSection?.key === section.key;
-                return (
-                  <Link
-                    key={section.key}
-                    to={profileSectionUrl(section)}
-                    onClick={close}
-                    className={itemClass(active)}
-                    aria-current={active ? 'page' : undefined}
-                  >
-                    <span className="app-navbar__menu-icon">
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                    <span className="app-navbar__menu-text">{t(section.title)}</span>
-                  </Link>
-                );
-              })}
-
-              <p className="mobile-drawer__group">{t('Aplicația')}</p>
               {isAdmin && (
                 <Link to="/admin" onClick={close} className={itemClass(false)}>
                   <span className="app-navbar__menu-icon">
@@ -214,7 +180,7 @@ export default function MobileDrawer({ isAdmin, user }) {
                 )}
               </button>
               {regulationsOpen && (
-                <div className="app-navbar__menu-sublist">
+                <div className="app-navbar__menu-sublist mobile-drawer__sublist">
                   {documents.length === 0 && (
                     <p className="app-navbar__menu-subitem">{t('Căminul nu are încă documente.')}</p>
                   )}
@@ -225,7 +191,7 @@ export default function MobileDrawer({ isAdmin, user }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={close}
-                      className="app-navbar__menu-subitem"
+                      className="app-navbar__menu-subitem mobile-drawer__document"
                     >
                       <FiDownload size={14} aria-hidden="true" className="app-navbar__menu-subicon" />
                       {item.title}
