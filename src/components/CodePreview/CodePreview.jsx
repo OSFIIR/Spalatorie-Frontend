@@ -14,6 +14,7 @@
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { FiX } from 'react-icons/fi';
 import '@/components/PopupPreview/PopupPreview.scss';
 
 /**
@@ -54,7 +55,7 @@ const CodePreview = ({ title, code, onClose }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">
-          ×
+          <FiX size={18} aria-hidden="true" />
         </button>
         <h3 className="sa-code__title">{title}</h3>
         <pre className="sa-code">{code}</pre>

@@ -8,6 +8,7 @@
  */
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { FiX } from 'react-icons/fi';
 import './PopupPreview.scss';
 
 /**
@@ -38,7 +39,7 @@ const PopupPreview = ({ html, onClose }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">
-          ×
+          <FiX size={18} aria-hidden="true" />
         </button>
         <div onClick={onContentClick} dangerouslySetInnerHTML={{ __html: html }} />
       </div>
