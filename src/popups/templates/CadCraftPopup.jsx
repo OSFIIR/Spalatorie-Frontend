@@ -135,23 +135,6 @@ const CadCraftPopup = () => (
       <div
         style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '1.5rem' }}
       >
-        <button
-          type="button"
-          data-popup-close=""
-          style={{
-            padding: '0.75rem 1.25rem',
-            borderRadius: '9999px',
-            background: 'transparent',
-            color: NAVY,
-            border: `2px solid ${NAVY}`,
-            fontFamily: DISPLAY,
-            fontSize: '0.95rem',
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
-        >
-          Mai târziu
-        </button>
         <a
           href="https://cadathon.osfiir.ro"
           target="_blank"
