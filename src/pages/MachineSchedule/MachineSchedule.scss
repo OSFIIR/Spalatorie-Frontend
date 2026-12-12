@@ -30,13 +30,6 @@
   // Fără limită proprie de lățime: orarul ocupă toată pagina, care are maximum 64rem
   // (vezi `app-shell__container--wide`).
 
-  @media (max-width: 1023px) {
-    height: auto;
-    min-height: 85vh;
-    min-height: 85dvh;
-    overflow: visible;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
@@ -226,20 +219,11 @@
   overscroll-behavior: contain;
 }
 
-@media (max-width: 1023px) {
-  .mc-table,
-  .mc-body {
-    flex: none;
-    min-height: auto;
-    overflow: visible;
-  }
+.mc-root--with-panel .mc-body {
+  padding-bottom: 12rem;
 
-  .mc-root--with-panel {
-    margin-bottom: calc(12rem + #{$tabbar-inaltime} + env(safe-area-inset-bottom, 0px));
-  }
-
-  .mc-root--with-panel .mc-row {
-    scroll-margin-top: 4rem;
+  @media (max-width: $telefon-max) {
+    padding-bottom: calc(12rem + #{$tabbar-inaltime} + env(safe-area-inset-bottom, 0px));
   }
 }
 
