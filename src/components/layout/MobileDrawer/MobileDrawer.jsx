@@ -158,7 +158,7 @@ export default function MobileDrawer({ isAdmin, user }) {
                   <FiUser size={18} />
                 </span>
                 <span className="mobile-drawer__who-text">
-                  <strong>{user?.name || t('Profilul meu')}</strong>
+                  {user?.name && <strong>{user.name}</strong>}
                   {user?.email && <span>{user.email}</span>}
                 </span>
                 <button type="button" className="mobile-drawer__close" onClick={close} aria-label={t('Închide meniul')}>
@@ -168,7 +168,6 @@ export default function MobileDrawer({ isAdmin, user }) {
             </div>
 
             <nav className="mobile-drawer__body" aria-label={t('Meniu')}>
-              <p className="mobile-drawer__group">{t('Profilul meu')}</p>
               {PROFILE_SECTIONS.map((section) => {
                 const Icon = section.icon;
                 const active = activeSection?.key === section.key;

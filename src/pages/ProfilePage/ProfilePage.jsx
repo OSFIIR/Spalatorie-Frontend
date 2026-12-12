@@ -10,12 +10,13 @@
  * - Tabletă și calculator (de la 768px): meniul stă în stânga, ca un card lipit sus la derulare (`sticky`),
  *   la fel ca meniul din panoul de admin. Sub secțiuni e butonul „Deconectare”.
  * - Telefon: meniul din stânga nu încape. Secțiunile apar ca file deasupra conținutului și, în plus, în
- *   meniul de jos al aplicației (`MobileDrawer`), sub „Profilul meu”. Tot acolo e și „Deconectare”.
+ *   meniul de jos al aplicației (`MobileDrawer`). Tot acolo e și „Deconectare”.
  *
  * CĂMIN ȘTERS
  * Dacă căminul userului a fost șters (`useCaminStatus` dă `"deleted"`), singurul lucru util e să-și aleagă
  * alt cămin, așa că `/profil` deschide direct secțiunea „Căminul”. Celelalte secțiuni rămân disponibile.
  */
+import { memo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { FiLogOut, FiUser } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
@@ -50,6 +51,12 @@ const SECTION_CONTENT = {
   data: AccountDataCard,
 };
 
+/** @param {{ sectionKey: keyof typeof SECTION_CONTENT }} props */
+const ProfileSectionContent = memo(({ sectionKey }) => {
+  const Content = SECTION_CONTENT[sectionKey];
+  return <Content />;
+});
+
 /** Secțiunea „Căminul”, deschisă direct când căminul userului a fost șters. */
 const CAMIN_SECTION = PROFILE_SECTIONS.find((section) => section.key === 'camin');
 
@@ -59,10 +66,25 @@ const ProfilePage = () => {
   const caminDeleted = useCaminStatus() === 'deleted';
 
   const fromUrl = profileSectionForPath(pathname);
+  const section = fromUrl
+    ? caminDeleted && fromUrl.key === 'personal'
+      ? CAMIN_SECTION
+      : fromUrl
+    : PROFILE_SECTIONS[0];
   // O adresă necunoscută (ex. `/profil/ceva`) duce la prima secțiune.
+  const [sectionHistory, setSectionHistory] = useState(() => ({
+    current: section.key,
+    visited: new Set([section.key]),
+  }));
+  if (sectionHistory.current !== section.key) {
+    setSectionHistory((history) => ({
+      current: section.key,
+      visited: history.visited.has(section.key) ? history.visited : new Set([...history.visited, section.key]),
+    }));
+  }
+  const { visited: visitedSections } = sectionHistory;
+
   if (!fromUrl) return <Navigate to="/profil" replace />;
-  const section = caminDeleted && fromUrl.key === 'personal' ? CAMIN_SECTION : fromUrl;
-  const Content = SECTION_CONTENT[section.key];
 
   // Folosim `Link` (nu `NavLink`) și marcăm noi secțiunea activă (`section`): la căminul șters, `/profil`
   // arată „Căminul”, deci acela trebuie evidențiat în meniu, nu „Date personale”.
@@ -121,7 +143,16 @@ const ProfilePage = () => {
           ))}
         </nav>
 
-        <Content />
+        {PROFILE_SECTIONS.map((item) => {
+          const active = section.key === item.key;
+          if (!active && (!visitedSections.has(item.key) || item.key === 'password')) return null;
+
+          return (
+            <div key={item.key} className="profile-page__section" hidden={!active}>
+              <ProfileSectionContent sectionKey={item.key} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );
