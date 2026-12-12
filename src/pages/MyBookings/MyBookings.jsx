@@ -235,6 +235,7 @@ const MyBookings = () => {
             type="button"
             onClick={() => setToCancel(b)}
             className="my-bookings__card-btn my-bookings__card-btn--cancel"
+            data-tutorial="my-booking-cancel"
           >
             {inProgress ? t('Oprește și eliberează mașina') : t('Anulează rezervarea')}
           </button>
@@ -253,11 +254,12 @@ const MyBookings = () => {
   );
 
   return (
-    <div className="my-bookings">
+    <div className="my-bookings" data-tutorial="my-bookings-content">
       <h2 className="my-bookings__title">{t('Rezervările mele')}</h2>
 
       <SegmentedTabs
         label={t('Rezervări și statistici')}
+        dataTutorial="my-bookings-tabs"
         value={tab}
         onChange={setTab}
         options={[

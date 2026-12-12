@@ -189,7 +189,7 @@ const MachineList = () => {
 
   return (
     <div className="machine-list">
-      <section>
+      <section data-tutorial="washer-machine-list">
         <h2 className="machine-list__heading">{t('Mașini de spălat')}</h2>
         {washers.length > 0 ? (
           <MachineSlider items={washers} onSelectMachine={handleSelectMachine} />
@@ -198,7 +198,7 @@ const MachineList = () => {
         )}
       </section>
 
-      <section>
+      <section data-tutorial="dryer-machine-list">
         <h2 className="machine-list__heading">{t('Uscătoare')}</h2>
         {dryers.length > 0 ? (
           <MachineSlider

@@ -51,7 +51,7 @@ const Footer = ({ isAdmin }) => {
                     </Link>
                   </li>
                   <li>
-                    <Link to="/termeni" className="app-footer__link">
+                    <Link to="/termeni" className="app-footer__link" data-tutorial="terms-link">
                       {t('Termeni și condiții')}
                     </Link>
                   </li>
@@ -59,6 +59,7 @@ const Footer = ({ isAdmin }) => {
                     <button
                       type="button"
                       className="app-footer__link app-footer__link-btn"
+                      data-tutorial="cookie-settings"
                       onClick={openCookieSettings}
                     >
                       {t('Setări cookie')}
@@ -76,7 +77,7 @@ const Footer = ({ isAdmin }) => {
 
               <div className="app-footer__col">
                 <h3 className="app-footer__col-title">{t('Ghiduri & Regulamente')}</h3>
-                <ul className="app-footer__list">
+                <ul className="app-footer__list" data-tutorial="regulations-links">
                   {documents.length === 0 ? (
                     <li className="app-footer__empty">{t('Fără documente încărcate.')}</li>
                   ) : (

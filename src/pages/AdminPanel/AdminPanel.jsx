@@ -280,7 +280,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       <AdminSidebar admin={admin} />
 
       {/* CONȚINUT PRINCIPAL DREAPTA */}
-      <main className="adm__main">
+      <main className="adm__main" data-tutorial="admin-main-content">
         <AdminTopbar admin={admin} />
         {/* Doar pentru super admin: căminul e închis pentru studenți și admini (vezi ClosedCaminNotice). */}
         <ClosedCaminNotice />

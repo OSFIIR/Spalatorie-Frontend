@@ -14,7 +14,7 @@ export default function AdminBottomNav({ admin }) {
 
   return (
     <>
-      <nav className="adm__bottom-nav" aria-label={t('Navigare mobilă administrare')}>
+      <nav className="adm__bottom-nav" aria-label={t('Navigare mobilă administrare')} data-tutorial="admin-navigation">
         <button
           type="button"
           onClick={() => selectSection('dashboard')}

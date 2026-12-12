@@ -64,6 +64,7 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
           disabled={isBusy}
           onClick={() => handleToggleUserApproved(u)}
           className={`adm__uaction adm__uaction--primary ${isApproved ? 'adm__uaction--warn' : 'adm__uaction--mint'}`}
+          data-tutorial={!isApproved ? 'admin-user-activate-action' : undefined}
         >
           {isApproved ? <FiSlash size={14} aria-hidden="true" /> : <FiCheck size={14} aria-hidden="true" />}
           {isApproved ? t('Dezactivează') : t('Activează')}
@@ -71,12 +72,24 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
 
         <div className="adm__uaction-group" role="group" aria-label={t('Alte acțiuni')}>
           {isApproved && (
-            <button type="button" disabled={isBusy} onClick={() => handleToggleUserRole(u)} className="adm__uaction">
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => handleToggleUserRole(u)}
+              className="adm__uaction"
+              data-tutorial={!isAdminRole ? 'admin-user-role-action' : undefined}
+            >
               <FiShield size={13} aria-hidden="true" />
               {isAdminRole ? t('Scoate din admini') : t('Fă admin')}
             </button>
           )}
-          <button type="button" disabled={isBusy} onClick={() => setMovingUser(u)} className="adm__uaction right">
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={() => setMovingUser(u)}
+            className="adm__uaction right"
+            data-tutorial="admin-user-move-action"
+          >
             <FiRepeat size={13} aria-hidden="true" />
             {t('Mută')}
           </button>

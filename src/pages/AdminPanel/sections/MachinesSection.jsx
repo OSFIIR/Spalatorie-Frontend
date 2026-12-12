@@ -53,7 +53,7 @@ export default function MachinesSection({ admin }) {
 
   return (
     <>
-      <div className="adm__content">
+      <div className="adm__content" data-tutorial="admin-machine-tabs">
         {/* Formular pliabil pentru adăugare mentenanță */}
         {features.maintenance && maintModalOpen && (
           <section className="adm__panel-card">
@@ -217,6 +217,7 @@ export default function MachinesSection({ admin }) {
                 aria-selected={machinesMobileCol === 'maint'}
                 onClick={() => setMachinesMobileCol('maint')}
                 className={`adm__mobile-seg-btn ${machinesMobileCol === 'maint' ? 'adm__mobile-seg-btn--active' : ''}`}
+                data-tutorial="admin-maintenance-tab"
               >
                 Mentenanță ({maintenances.length})
               </button>
@@ -304,7 +305,12 @@ export default function MachinesSection({ admin }) {
                 {features.maintenanceList && <span className="adm__kanban-count">{maintenances.length}</span>}
               </div>
 
-              <button type="button" onClick={() => setMaintModalOpen((o) => !o)} className="adm__kanban-add">
+              <button
+                type="button"
+                onClick={() => setMaintModalOpen((o) => !o)}
+                className="adm__kanban-add"
+                data-tutorial="admin-maintenance-action"
+              >
                 <FiPlus size={16} />
                 <span>{t('Adaugă interval mentenanță')}</span>
               </button>

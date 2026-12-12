@@ -49,7 +49,7 @@ export default function SettingsSection({ admin }) {
     <>
       <div className="adm__content">
         {/* Pe telefon meniul din stânga nu se vede: paginile din „Setări” apar ca file deasupra conținutului. */}
-        <nav className="adm__settings-tabs" aria-label={t('Paginile din setări')}>
+        <nav className="adm__settings-tabs" aria-label={t('Paginile din setări')} data-tutorial="admin-settings-tabs">
           {Object.keys(settingsTabTitles).map((tab) => (
             <button
               key={tab}
@@ -73,7 +73,9 @@ export default function SettingsSection({ admin }) {
             <div className="adm__settings-grid">
               {/* Card 1: Reguli generale de disponibilitate */}
               <section className="adm__panel-card">
-                <h3 className="adm__card-heading">{t('Reguli de programare')}</h3>
+                <h3 className="adm__card-heading" data-tutorial="admin-settings-content">
+                  {t('Reguli de programare')}
+                </h3>
                 <p className="adm__card-sub">
                   {features.blockPastSlotsToggle
                     ? t('Controlează fereastra de rezervare în avans și restricțiile orare.')

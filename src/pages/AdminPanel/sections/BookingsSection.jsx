@@ -28,8 +28,8 @@ export default function BookingsSection({ admin }) {
 
   return (
     <>
-      <div className="adm__content">
-        <div className="adm__toolbar">
+      <div className="adm__content" data-tutorial="admin-booking-list">
+        <div className="adm__toolbar" data-tutorial="admin-booking-filters">
           <div className="adm__search-box">
             <FiSearch size={16} className="adm__search-icon" />
             <input

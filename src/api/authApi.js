@@ -64,6 +64,11 @@ export const authApi = {
     return toUser(body);
   },
 
+  async markTutorialSeen(currentEmail) {
+    const body = await send(AXIOS.put('/auth/update', { email: currentEmail, seenTutorial: true }));
+    return toUser(body);
+  },
+
   async changeCamin(currentEmail, { camin, room }) {
     const body = await send(AXIOS.put('/auth/update', { email: currentEmail, camin, camera: room }));
     return toUser(body);

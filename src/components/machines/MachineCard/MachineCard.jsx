@@ -153,7 +153,10 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   };
 
   return (
-    <div className={`machine-card ${machine.enabled === false ? 'machine-card--disabled' : ''}`}>
+    <div
+      className={`machine-card ${machine.enabled === false ? 'machine-card--disabled' : ''}`}
+      data-tutorial-machine={machine.id}
+    >
       <div className="machine-card__icon">
         <MachineIcon type={machine.type} size={34} />
       </div>
@@ -189,6 +192,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
           type="button"
           onClick={handleClick}
           disabled={firstCome ? !canStart && !canStop : machine.enabled === false}
+          data-tutorial-dryer-action={firstCome ? 'true' : undefined}
           className={`machine-card__btn ${canStop ? 'machine-card__btn--stop' : ''}`}
         >
           {buttonText}

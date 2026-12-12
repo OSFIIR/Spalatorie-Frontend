@@ -108,7 +108,7 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
       )}
 
       {features.adminCancelBooking && (
-        <div className="adm__kcard-actions">
+        <div className="adm__kcard-actions" data-tutorial="admin-booking-actions">
           <input
             type="text"
             placeholder={t('Motiv anulare...')}

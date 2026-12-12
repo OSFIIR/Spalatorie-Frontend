@@ -102,7 +102,11 @@ const ProfilePage = () => {
           </span>
         </div>
 
-        <nav className="profile-page__nav" aria-label={t('Secțiunile profilului')}>
+        <nav
+          className="profile-page__nav"
+          aria-label={t('Secțiunile profilului')}
+          data-tutorial="profile-section-navigation"
+        >
           {PROFILE_SECTIONS.map((item) => {
             const Icon = item.icon;
             return (
@@ -130,7 +134,11 @@ const ProfilePage = () => {
 
         {/* Pe telefon: secțiunile ca file, deasupra conținutului (meniul din stânga e ascuns). Dacă nu încap pe
             un rând, trec pe următorul (`flex-wrap`), ca toate să fie mereu la vedere. */}
-        <nav className="profile-page__tabs" aria-label={t('Secțiunile profilului')}>
+        <nav
+          className="profile-page__tabs"
+          aria-label={t('Secțiunile profilului')}
+          data-tutorial="profile-section-navigation"
+        >
           {PROFILE_SECTIONS.map((item) => (
             <Link
               key={item.key}
@@ -148,7 +156,12 @@ const ProfilePage = () => {
           if (!active && (!visitedSections.has(item.key) || item.key === 'password')) return null;
 
           return (
-            <div key={item.key} className="profile-page__section" hidden={!active}>
+            <div
+              key={item.key}
+              className="profile-page__section"
+              data-tutorial={`profile-section-${item.key}`}
+              hidden={!active}
+            >
               <ProfileSectionContent sectionKey={item.key} />
             </div>
           );

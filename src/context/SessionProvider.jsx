@@ -99,6 +99,10 @@ const actions = {
     return commitUser(await authApi.updateEmailing(currentEmail(), emailing));
   },
 
+  async markTutorialSeen() {
+    return commitUser(await authApi.markTutorialSeen(currentEmail()));
+  },
+
   /** Mută userul logat în alt cămin (contul redevine neaprobat). */
   async changeCamin(data) {
     return commitUser(await authApi.changeCamin(currentEmail(), data));
@@ -231,6 +235,7 @@ export function SessionProvider({ children }) {
  *   logout: () => Promise<void>,
  *   updateProfile: (changes: object) => Promise<object>,
  *   updateEmailing: (emailing: boolean) => Promise<object>,
+ *   markTutorialSeen: () => Promise<object>,
  *   changeCamin: (data: { camin: string, room: string }) => Promise<object>,
  *   applyServerUser: (raw: object) => void,
  *   handleAccountDeleted: () => void,

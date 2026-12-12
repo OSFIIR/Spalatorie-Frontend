@@ -103,7 +103,7 @@ export default function AdminSidebar({ admin }) {
         </button>
 
         {/* Navigare principală */}
-        <nav className="adm__nav" aria-label={t('Meniu administrare')}>
+        <nav className="adm__nav" aria-label={t('Meniu administrare')} data-tutorial="admin-navigation">
           <button
             type="button"
             onClick={() => selectSection('machines')}

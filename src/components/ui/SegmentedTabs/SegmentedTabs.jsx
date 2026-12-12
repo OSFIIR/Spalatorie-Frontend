@@ -14,9 +14,10 @@ import { t } from '@/i18n/i18n';
  * @param {string} props.value Valoarea tab-ului activ.
  * @param {(value: string) => void} props.onChange
  * @param {string} props.label Descrierea grupului, pentru cititoarele de ecran.
+ * @param {string} [props.dataTutorial] Identificator stabil pentru tutoriale.
  */
-const SegmentedTabs = ({ options, value, onChange, label }) => (
-  <div role="tablist" aria-label={label} className="segmented-tabs">
+const SegmentedTabs = ({ options, value, onChange, label, dataTutorial }) => (
+  <div role="tablist" aria-label={label} className="segmented-tabs" data-tutorial={dataTutorial}>
     {options.map((opt) => {
       const active = opt.value === value;
       return (
