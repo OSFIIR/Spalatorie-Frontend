@@ -207,7 +207,7 @@ const MachineSchedule = () => {
     };
   }, [machine?.id, dayKey, isApproved]);
 
-  // Pe desktop, poziționăm doar tabelul pe primul interval liber; pagina rămâne sus.
+  // Poziționăm tabelul pe primul interval liber; pagina rămâne sus.
   useEffect(() => {
     const body = bodyRef.current;
     const context = `${machine?.id}|${dayKey}`;
@@ -222,7 +222,12 @@ const MachineSchedule = () => {
     }
 
     const row = body.children[firstAvailableIndex];
-    if (row) body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    if (row) {
+      body.scrollTo({
+        top: body.scrollTop + row.getBoundingClientRect().top - body.getBoundingClientRect().top,
+        behavior: 'smooth',
+      });
+    }
   }, [dayKey, machine?.id, settingsLoading, machinesLoading, bookingsLoading, firstAvailableIndex]);
 
   useEffect(() => {
@@ -233,9 +238,12 @@ const MachineSchedule = () => {
     const row = body?.querySelector(`[data-slot-key="${key}"]`);
     if (!body || !row) return;
     if (getComputedStyle(body).overflowY === 'auto') {
-      body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      body.scrollTo({
+        top: body.scrollTop + row.getBoundingClientRect().top - body.getBoundingClientRect().top,
+        behavior: 'smooth',
+      });
     } else {
-      row.scrollIntoView({ block: 'start', behavior: 'instant' });
+      row.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
   }, [selectedKeys]);
 
@@ -246,9 +254,14 @@ const MachineSchedule = () => {
       const body = bodyRef.current;
       if (body && getComputedStyle(body).overflowY === 'auto' && firstAvailableIndex >= 0) {
         const row = body.children[firstAvailableIndex];
-        if (row) body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+        if (row) {
+          body.scrollTo({
+            top: body.scrollTop + row.getBoundingClientRect().top - body.getBoundingClientRect().top,
+            behavior: 'smooth',
+          });
+        }
       } else if (body) {
-        body.scrollTop = 0;
+        body.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
     hadSelectedSlotsRef.current = hasSelectedSlots;
