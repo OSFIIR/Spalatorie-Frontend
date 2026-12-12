@@ -41,7 +41,7 @@ import PopupHtmlPreview from '@/components/PopupHtmlPreview/PopupHtmlPreview';
 import CodePreview from '@/components/CodePreview/CodePreview';
 import { fromServerDate, popupConfigApi, toServerDate } from '@/api/popupConfigApi';
 import { isFullSuperAdmin } from '@/api/authApi';
-import { connectPopupLive } from '@/api/live';
+import { LIVE_EVENTS } from '@/api/live';
 import { useSession } from '@/context/SessionProvider';
 
 /** Lungimea maximă a codului acceptată de server (`@Size(max = 20000)`). */
@@ -193,7 +193,12 @@ const PopupsPage = () => {
 
   useEffect(() => {
     queueMicrotask(loadPopups);
-    return connectPopupLive({ onPopupChange: loadPopups, onReconnect: loadPopups });
+    window.addEventListener(LIVE_EVENTS.POPUPS, loadPopups);
+    window.addEventListener(LIVE_EVENTS.RECONNECTED, loadPopups);
+    return () => {
+      window.removeEventListener(LIVE_EVENTS.POPUPS, loadPopups);
+      window.removeEventListener(LIVE_EVENTS.RECONNECTED, loadPopups);
+    };
   }, [loadPopups]);
 
   /** Închid ferestrele (aceleași funcții între randări, pentru efectele din ferestre). */

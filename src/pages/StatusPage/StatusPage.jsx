@@ -3,7 +3,7 @@
  *
  * Două lucruri vin în timp real, nu la 30 de secunde:
  * - numărul de utilizatori conectați acum (cardul „Live”), primit prin WebSocket pe topicul
- *   `/topic/superadmin/online` (vezi `connectOnlineLive` din `api/live.js`);
+ *   `/topic/superadmin/online` (vezi conexiunea globală din `api/live.js`);
  * - coloana „Online acum” din lista „Pe cămin”, din același mesaj.
  *
  * Până vine primul mesaj live, folosim valorile din cererea HTTP (`utilizatoriLive` și `online`
@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import { FiActivity, FiCalendar, FiDatabase, FiMail, FiServer, FiTrash2, FiUsers } from 'react-icons/fi';
 import { monitorApi } from '@/api/monitorApi';
-import { connectOnlineLive } from '@/api/live';
+import { LIVE_EVENTS } from '@/api/live';
 
 const REFRESH_INTERVAL_MS = 30_000;
 const CLOCK_INTERVAL_MS = 1_000;
@@ -185,9 +185,17 @@ export default function StatusPage() {
     };
   }, []);
 
-  // Conexiunea live pentru utilizatorii conectați acum. E separată de cererea de la 30 de secunde,
-  // ca numărul să se schimbe imediat ce cineva deschide sau închide aplicația.
-  useEffect(() => connectOnlineLive({ onOnline: setOnline, onReconnect: () => setOnline(null) }), []);
+  // Conexiunea globală este deja activă; pagina doar ascultă evenimentele cât e montată.
+  useEffect(() => {
+    const onOnline = (event) => setOnline(event.detail);
+    const onReconnect = () => setOnline(null);
+    window.addEventListener(LIVE_EVENTS.ONLINE, onOnline);
+    window.addEventListener(LIVE_EVENTS.RECONNECTED, onReconnect);
+    return () => {
+      window.removeEventListener(LIVE_EVENTS.ONLINE, onOnline);
+      window.removeEventListener(LIVE_EVENTS.RECONNECTED, onReconnect);
+    };
+  }, []);
 
   if (loading) {
     return (

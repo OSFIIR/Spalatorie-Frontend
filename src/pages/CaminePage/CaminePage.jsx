@@ -4,7 +4,7 @@
  * FLUX
  * 1. La deschidere cerem lista numelor, apoi detaliile fiecărui cămin, în paralel. Fiecare card apare imediat
  *    cu „Se încarcă...” și se completează când îi vin datele.
- * 2. În paralel deschidem conexiunea live (`api/live.js`). Când cineva își înregistrează un cămin nou, sau când
+ * 2. Ascultăm conexiunea live globală (`api/live.js`). Când cineva își înregistrează un cămin nou, sau când
  *    un cămin e modificat (de exemplu activat/dezactivat de alt super admin), serverul trimite căminul complet:
  *    dacă e nou, apare un card nou; dacă există, cardul lui se actualizează. Fără refresh și fără cereri în plus.
  * 3. Comutatorul activ/inactiv trimite noua stare la server; cardul se actualizează cu răspunsul serverului.
@@ -18,7 +18,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { caminApi } from '@/api/caminApi';
-import { connectCamineLive } from '@/api/live';
+import { LIVE_EVENTS } from '@/api/live';
 import { emailUsageApi } from '@/api/emailUsageApi';
 import CaminCard from '@/components/CaminCard/CaminCard';
 import DeleteCaminDialog from '@/components/DeleteCaminDialog/DeleteCaminDialog';
@@ -120,15 +120,17 @@ export default function CaminePage() {
     queueMicrotask(loadEmailUsage);
     /* emailurile nu vin live: le cerem din nou o dată pe minut, cât timp pagina e deschisă */
     const emailTimer = setInterval(loadEmailUsage, 60_000);
-    const disconnect = connectCamineLive({
-      onCamin: applyLiveCamin,
-      onCaminDeleted: removeLiveCamin,
-      onReconnect: loadAll,
-    });
+    const onCamin = (event) => {
+      if (event.detail.action === 'UPSERT') applyLiveCamin(event.detail.camin);
+      if (event.detail.action === 'DELETE') removeLiveCamin(event.detail.caminName);
+    };
+    window.addEventListener(LIVE_EVENTS.CAMINE, onCamin);
+    window.addEventListener(LIVE_EVENTS.RECONNECTED, loadAll);
     return () => {
       mounted.current = false;
       clearInterval(emailTimer);
-      disconnect();
+      window.removeEventListener(LIVE_EVENTS.CAMINE, onCamin);
+      window.removeEventListener(LIVE_EVENTS.RECONNECTED, loadAll);
     };
   }, [loadAll, applyLiveCamin, removeLiveCamin, loadEmailUsage]);
 
