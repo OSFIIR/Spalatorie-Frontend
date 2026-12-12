@@ -876,6 +876,17 @@ const en = {
   'Primești emailuri cu noutăți de la OSFIIR. Emailurile despre programările tale vin oricum.':
     'Receive news emails from OSFIIR. Emails about your bookings are always sent.',
   'Primește emailuri cu noutăți de la OSFIIR': 'Receive news emails from OSFIIR',
+  'Aplicația pe telefon': 'App on your phone',
+  'Aplicația este instalată': 'App installed',
+  'Folosești deja versiunea instalată pe acest dispozitiv.': 'You are already using the installed version on this device.',
+  'Descarcă aplicația': 'Download the app',
+  'Instalează Spălătoria pe ecranul principal pentru acces rapid.': 'Install Laundry on your home screen for quick access.',
+  Instalată: 'Installed',
+  'Aplicația a fost instalată.': 'The app has been installed.',
+  'Pe iPhone: apasă Distribuie, apoi „Adaugă pe Ecranul principal”.':
+    'On iPhone: tap Share, then “Add to Home Screen”.',
+  'Folosește meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.':
+    'Use the browser menu and choose “Install app” or “Add to home screen”.',
   'Date personale': 'Personal details',
   Contact: 'Contact',
   'Pe acest email primești notificările și te loghezi.': 'You receive notifications and log in with this email.',
