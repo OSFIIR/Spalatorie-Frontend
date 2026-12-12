@@ -12,19 +12,23 @@ import '../ThemeToggle/ThemeToggle.scss';
 import './LanguageToggle.scss';
 
 /**
- * @param {{ variant?: 'round' | 'menu' }} props `round` = buton rotund (bara de sus),
- *   `menu` = rând în meniul de pe telefon (ca „Tema întunecată”).
+ * @param {{ variant?: 'round' | 'menu', onToggled?: () => void }} props `round` = buton rotund (bara de sus),
+ *   `menu` = rând în meniul de pe telefon (ca „Tema întunecată”); `onToggled` se cheamă după schimbarea limbii.
  * @returns {import('react').JSX.Element}
  */
-const LanguageToggle = ({ variant = 'round' }) => {
+const LanguageToggle = ({ variant = 'round', onToggled }) => {
   const language = useLanguage();
   const next = language === 'ro' ? 'en' : 'ro';
+  const toggleLanguage = () => {
+    setLanguage(next);
+    onToggled?.();
+  };
   // Textul e scris direct în limba în care trecem, ca să-l înțeleagă cine nu știe limba curentă.
   const label = next === 'en' ? 'Switch to English' : 'Schimbă în română';
 
   if (variant === 'menu') {
     return (
-      <button type="button" onClick={() => setLanguage(next)} className="app-navbar__menu-item" lang={next}>
+      <button type="button" onClick={toggleLanguage} className="app-navbar__menu-item" lang={next}>
         <span className="app-navbar__menu-icon language-toggle__code">{next.toUpperCase()}</span>
         <span className="app-navbar__menu-text">{label}</span>
       </button>
@@ -34,7 +38,7 @@ const LanguageToggle = ({ variant = 'round' }) => {
   return (
     <button
       type="button"
-      onClick={() => setLanguage(next)}
+      onClick={toggleLanguage}
       aria-label={label}
       title={`${t('Limba')}: ${label}`}
       className="theme-toggle language-toggle"

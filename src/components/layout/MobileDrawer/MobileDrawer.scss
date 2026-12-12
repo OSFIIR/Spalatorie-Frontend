@@ -199,6 +199,48 @@
     cursor: pointer;
   }
 
+  &__account {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid $cal-row-border;
+  }
+
+  &__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: $card-icon-bg;
+    color: $card-title;
+  }
+
+  &__account-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong,
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    strong {
+      color: $card-title;
+    }
+
+    span {
+      font-size: 0.8rem;
+      color: $card-muted;
+    }
+  }
+
   &__sublist {
     gap: 0.25rem;
     margin-left: 0.25rem;

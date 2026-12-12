@@ -65,7 +65,7 @@ const Avatar = ({ size }) => <FiUser size={size} aria-hidden="true" />;
  * @param {'light' | 'dark'} props.theme
  * @param {() => void} props.toggleTheme
  * @param {boolean} props.isAdmin Afișează butonul spre panoul de admin.
- * @param {{ name?: string } | null} props.user Numele apare în meniul de pe telefon.
+ * @param {{ name?: string, email?: string } | null} props.user Datele contului logat.
  */
 const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
   const documents = useCaminDocuments();
@@ -205,7 +205,7 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
         </div>
       </div>
       <ActingBanner />
-      <MobileDrawer isAdmin={isAdmin} />
+      <MobileDrawer isAdmin={isAdmin} user={user} />
     </header>
   );
 };
