@@ -27,7 +27,8 @@
     box-sizing: border-box;
   }
 
-  // Fără limită de lățime: orarul ocupă toată pagina (vezi `app-shell__container--full`).
+  // Fără limită proprie de lățime: orarul ocupă toată pagina, care are maximum 64rem
+  // (vezi `app-shell__container--wide`).
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

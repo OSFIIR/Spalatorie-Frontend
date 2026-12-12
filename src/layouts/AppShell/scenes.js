@@ -60,17 +60,15 @@ export const viewKey = (pathname) => (pathname.startsWith('/profil') ? '/profil'
  * Cât de lată e pagina (clasa `app-shell__container--…` din `App.scss`).
  * - `narrow`: ecranul principal, cu cardurile mașinilor și uscătoarelor (`/`). Rămâne o coloană îngustă
  *   (28rem) pe orice ecran, ca acele carduri să nu se întindă pe tot calculatorul.
- * - `full`: orarul unei mașini (`/masini/...`). Tabelul cu intervale ocupă toată lățimea ecranului, fără
- *   limită, ca să fie cât mai ușor de citit și de apăsat.
- * - `wide`: profilul (meniu în stânga + secțiunea), lat (64rem) de la tabletă în sus.
+ * - `wide`: orarul unei mașini (`/masini/...`) și profilul (meniu în stânga + secțiunea): late, până la
+ *   64rem, de la tabletă în sus. Tabelul orarului ocupă toată această lățime.
  * - `normal`: restul (îngust pe telefon, lat de la 1024px).
  *
  * @param {string} pathname
- * @returns {'narrow' | 'wide' | 'full' | 'normal'}
+ * @returns {'narrow' | 'wide' | 'normal'}
  */
 export const containerWidth = (pathname) => {
   if (pathname === '/') return 'narrow';
-  if (pathname.startsWith('/masini/')) return 'full';
-  if (pathname.startsWith('/profil')) return 'wide';
+  if (pathname.startsWith('/profil') || pathname.startsWith('/masini/')) return 'wide';
   return 'normal';
 };
