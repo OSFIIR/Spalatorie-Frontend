@@ -15,10 +15,9 @@ import { t } from '@/i18n/i18n';
  * @returns {import('react').JSX.Element}
  */
 export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cyan', admin }) {
-  const { now, consecutiveIds, machinesMap, getBookingProgress, cancelReasons, setCancelReasons, busyBookingId, reasonErrorId, setReasonErrorId, handleCancelBooking, handleDeleteBooking } = admin;
+  const { now, machinesMap, getBookingProgress, cancelReasons, setCancelReasons, busyBookingId, reasonErrorId, setReasonErrorId, handleCancelBooking, handleDeleteBooking } = admin;
   const isCancelled = b.status === 'cancelled';
   const isInProgress = !isCancelled && b.start <= now && b.end > now;
-  const isConsecutive = consecutiveIds.has(b.id);
   const machine = machinesMap[b.machineId];
   const machineName = machine?.name ?? b.machineId;
   const isDryer = machine?.type === 'dryer';
@@ -39,11 +38,6 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
             <span className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}>
               {isDryer ? t('Uscător') : t('Mașină de spălat')}
             </span>
-            {isConsecutive && (
-              <span className="adm__kcard-tag adm__kcard-tag--amber">
-                {t('Consecutiv')}
-              </span>
-            )}
             {isCancelled && (
               <span className="adm__kcard-tag adm__kcard-tag--red">
                 {t('Anulat')}

@@ -1001,6 +1001,9 @@
     }
   }
 
+  // Titlul coloanei. Pe telefon e ascuns acolo unde o singură coloană e vizibilă, aleasă din butoanele de
+  // deasupra (Dashboard, Mașini, Utilizatori). La Programări, coloanele stau una sub alta, deci titlul
+  // rămâne (`adm__kanban--labeled`), ca să știi din ce grup e fiecare programare.
   &__kanban-head {
     display: none;
     align-items: center;
@@ -1008,6 +1011,10 @@
     padding: 0 0.25rem;
 
     @media (min-width: 900px) {
+      display: flex;
+    }
+
+    .adm__kanban--labeled & {
       display: flex;
     }
   }

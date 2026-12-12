@@ -9,7 +9,7 @@
  * 2. Mașini & Mentenanță: mașini active/oprite, lista mentenanțelor (cu ștergere) și creare intervale de
  *    mentenanță (cu motiv și email).
  * 3. Programări: rezervările viitoare plus cele terminate sau anulate din ultimele 7 zile, filtre (toate, în curs,
- *    viitoare, finalizate, anulate, consecutive),
+ *    viitoare, finalizate, anulate),
  *    anulare cu motiv (6–500 caractere) și ștergere.
  * 4. Utilizatori: aprobare/dezactivare, rol admin/user, mutare în altă cameră/cămin, ștergere cont.
  * 5. Setări: program, zile în avans, număr mașini/uscătoare, limită zilnică și datele căminului (`CaminDetailsCard`).

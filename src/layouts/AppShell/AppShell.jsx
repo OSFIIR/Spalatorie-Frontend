@@ -24,8 +24,9 @@
  * arată între timp scheletul gri al paginii (`RouteSkeleton`). `ErrorBoundary` prinde o pagină care crapă și arată un mesaj în locul ei,
  * fără să strice meniul. O adresă necunoscută arată pagina „404”. `/admin` e păzit de `RequireAdmin`.
  *
- * `key={location.pathname}` pe containerul paginii face ca React să recreeze containerul la fiecare
- * schimbare de adresă, deci animația de intrare (`view-enter`) rulează din nou.
+ * `key={viewKey(location.pathname)}` pe containerul paginii face ca React să recreeze containerul la fiecare
+ * pagină nouă, deci animația de intrare (`view-enter`) rulează din nou. Secțiunile profilului au toate cheia
+ * `/profil`: trecerea între ele schimbă doar conținutul, fără animație și fără senzația de reîncărcare.
  */
 import { Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
@@ -47,7 +48,7 @@ import SegmentedTabs from '@/components/ui/SegmentedTabs/SegmentedTabs';
 import Navbar from '@/components/layout/Navbar/Navbar';
 import Footer from '@/components/layout/Footer/Footer';
 import FinishNotifier from '@/components/machines/FinishNotifier/FinishNotifier';
-import { SCENES, sceneForPath, viewForPath } from './scenes';
+import { SCENES, sceneForPath, viewForPath, viewKey } from './scenes';
 import { t } from '@/i18n/i18n';
 
 // Paginile care nu sunt prima vedere se descarcă doar când userul intră pe ele (vezi `routes/lazyPage.js`).
@@ -133,7 +134,9 @@ export default function AppShell({ theme, toggleTheme }) {
         )}
 
         <main id="continut" className="app-shell__main" tabIndex={-1}>
-          <div key={location.pathname} className="view-enter app-shell__view">
+          {/* Secțiunile profilului (`/profil/parola`...) sunt aceeași pagină: aceeași cheie (`/profil`), deci
+              schimbarea secțiunii nu recreează pagina și nu repornește animația de intrare. */}
+          <div key={viewKey(location.pathname)} className="view-enter app-shell__view">
             <ErrorBoundary resetKey={location.pathname}>
             {/* Cât se descarcă codul paginii arătăm deja scheletul ei (vezi `RouteSkeleton`). */}
             <Suspense fallback={<RouteSkeleton />}>

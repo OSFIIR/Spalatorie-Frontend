@@ -37,3 +37,13 @@ export const viewForPath = (pathname) => {
   if (pathname.startsWith('/rezervari')) return 'bookings';
   return 'machines';
 };
+
+/**
+ * Cheia paginii, pentru animația de intrare și pentru derularea sus la schimbarea paginii.
+ * Toate secțiunile profilului au aceeași cheie: trecerea de la „Date personale” la „Parola” e o schimbare
+ * în interiorul aceleiași pagini, nu o pagină nouă, deci fără animație și fără salt sus.
+ *
+ * @param {string} pathname Ex. `/profil/parola`.
+ * @returns {string} Ex. `/profil`.
+ */
+export const viewKey = (pathname) => (pathname.startsWith('/profil') ? '/profil' : pathname);
