@@ -55,11 +55,25 @@
     line-height: 1.25rem;
     color: $card-muted;
     margin: 0 0 1.25rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: nowrap;
+    min-height: 1.25rem;
+
+    &--disabled {
+      max-width: 100%;
+    }
+  }
+
+  &__status-label {
+    flex: 0 0 auto;
+    margin-right: 0.25rem;
   }
 
   &__status-value {
     font-weight: 700;
-    margin-left: 0.25rem;
+    white-space: nowrap;
 
     &--available {
       color: $ok;

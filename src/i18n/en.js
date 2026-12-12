@@ -90,6 +90,7 @@ const en = {
   'Status:': 'Status:',
   'Timp rămas': 'Time left',
   'Oprești uscătorul?': 'Stop the dryer?',
+  Indisponibil: 'Unavailable',
   'Indisponibil (În mentenanță)': 'Unavailable (Under maintenance)',
   'În utilizare': 'In use',
   'Poți porni uscătorul după ce contul tău e aprobat.': 'You can start the dryer once your account is approved.',
