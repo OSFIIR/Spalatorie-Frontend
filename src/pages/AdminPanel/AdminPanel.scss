@@ -1219,6 +1219,27 @@
     }
   }
 
+  &__kcard-user {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $card-title;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+
+    &:hover {
+      color: $btn-bg;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus-ring;
+      outline-offset: 2px;
+    }
+  }
+
   &__kcard-meta {
     display: flex;
     align-items: center;

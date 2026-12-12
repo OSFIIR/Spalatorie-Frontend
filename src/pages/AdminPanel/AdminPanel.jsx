@@ -265,8 +265,8 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     sectionTitles: SECTION_TITLES,
     caminLoading,
   };
-  admin.renderBookingCard = (b, accentClass) => (
-    <BookingCard key={b.id} booking={b} accentClass={accentClass} admin={admin} />
+  admin.renderBookingCard = (b, accentClass, showUserDetails = false) => (
+    <BookingCard key={b.id} booking={b} accentClass={accentClass} showUserDetails={showUserDetails} admin={admin} />
   );
   admin.renderUserCard = (u, accentClass, tagClass, tagLabel) => (
     <UserCard key={u.id} user={u} accentClass={accentClass} tagClass={tagClass} tagLabel={tagLabel} admin={admin} />
