@@ -104,7 +104,8 @@ const ProfilePage = () => {
       <div className="profile-page__main">
         <h2 className="profile-page__title">{t("Profilul meu")}</h2>
 
-        {/* Pe telefon: secțiunile ca file, deasupra conținutului (meniul din stânga e ascuns). */}
+        {/* Pe telefon: secțiunile ca file, deasupra conținutului (meniul din stânga e ascuns). Dacă nu încap pe
+            un rând, trec pe următorul (`flex-wrap`), ca toate să fie mereu la vedere. */}
         <nav
           className="profile-page__tabs"
           aria-label={t("Secțiunile profilului")}
@@ -115,16 +116,6 @@ const ProfilePage = () => {
               to={profileSectionUrl(item)}
               className={`profile-page__tab ${section.key === item.key ? "profile-page__tab--active" : ""}`}
               aria-current={section.key === item.key ? "page" : undefined}
-              // Fila deschisă e adusă în ecran dacă filele nu încap pe un rând.
-              ref={
-                section.key === item.key
-                  ? (el) =>
-                      el?.scrollIntoView?.({
-                        inline: "nearest",
-                        block: "nearest",
-                      })
-                  : undefined
-              }
             >
               {t(item.title)}
             </Link>

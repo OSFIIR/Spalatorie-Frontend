@@ -13,9 +13,9 @@
     padding: 3rem 2rem 0;
   }
 
-  // Pe telefon, jos e bara „Meniu” (MobileDrawer): lăsăm loc sub subsol, ca ea să nu acopere textul.
+  // Pe telefon, jos e bara fixă (MobileDrawer): lăsăm loc sub subsol, ca ea să nu acopere textul.
   @media (max-width: $telefon-max) {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(#{$tabbar-inaltime} + 1rem + env(safe-area-inset-bottom));
   }
 
   &__container {

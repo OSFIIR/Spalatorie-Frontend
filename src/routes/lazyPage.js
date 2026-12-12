@@ -48,19 +48,36 @@ export const reloadOnceForNewVersion = () => {
 };
 
 /**
- * `React.lazy` cu reîncercarea de mai sus.
+ * `React.lazy` cu reîncercarea de mai sus și cu descărcare în avans (`preload`).
+ *
+ * DE CE `preload`?
+ * La o navigare, React Router ține pagina veche pe ecran până e gata cea nouă. Dacă fișierul paginii noi
+ * abia acum se descarcă (pe o conexiune de telefon poate dura câteva secunde), aplicația pare blocată: ai
+ * apăsat, dar nu se întâmplă nimic. Cu `Pagina.preload()` fișierul se descarcă din timp, în fundal, iar
+ * la apăsare pagina apare imediat.
+ *
+ * Descărcarea se face o singură dată: `preload` și afișarea paginii folosesc aceeași promisiune (`pending`).
  *
  * @template {import('react').ComponentType<any>} T
  * @param {() => Promise<{ default: T }>} load Funcția `() => import('...')`.
- * @returns {import('react').LazyExoticComponent<T>}
+ * @returns {import('react').LazyExoticComponent<T> & { preload: () => Promise<{ default: T }> }}
  */
-export const lazyPage = (load) =>
-  lazy(() =>
-    load().catch((error) => {
-      if (isChunkLoadError(error) && reloadOnceForNewVersion()) {
-        // Pagina se reîncarcă; promisiunea nu se mai termină, ca să nu clipească ecranul de eroare.
-        return new Promise(() => {});
-      }
-      throw error;
-    })
-  );
+export const lazyPage = (load) => {
+  let pending = null;
+  const get = () => {
+    if (!pending) {
+      pending = load().catch((error) => {
+        pending = null;
+        if (isChunkLoadError(error) && reloadOnceForNewVersion()) {
+          // Pagina se reîncarcă; promisiunea nu se mai termină, ca să nu clipească ecranul de eroare.
+          return new Promise(() => {});
+        }
+        throw error;
+      });
+    }
+    return pending;
+  };
+  const Page = lazy(get);
+  Page.preload = () => get().catch(() => undefined);
+  return Page;
+};

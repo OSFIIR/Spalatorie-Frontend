@@ -28,7 +28,7 @@
  * pagină nouă, deci animația de intrare (`view-enter`) rulează din nou. Secțiunile profilului au toate cheia
  * `/profil`: trecerea între ele schimbă doar conținutul, fără animație și fără senzația de reîncărcare.
  */
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
 import PendingBanner from '@/components/banners/PendingBanner/PendingBanner';
@@ -79,6 +79,20 @@ export default function AppShell({ theme, toggleTheme }) {
 
   /** Panoul de admin apare doar pentru adminii aprobați. Serverul verifică și el rolul. */
   const canAdminister = isAdmin && isApproved && !caminInactive;
+
+  // Descărcăm în fundal paginile în care userul intră des, imediat ce browserul e liber
+  // (`requestIdleCallback`). Așa, la apăsarea unei mașini orarul apare pe loc, fără pauza în care
+  // aplicația pare blocată (vezi `preload` în `routes/lazyPage.js`). Panoul de admin doar pentru admini.
+  useEffect(() => {
+    const pages = [MachineSchedule, MyBookings, ProfilePage, ...(canAdminister ? [AdminPanel] : [])];
+    const run = () => pages.forEach((page) => page.preload());
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(run, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(run, 1500);
+    return () => window.clearTimeout(id);
+  }, [canAdminister]);
 
   /** Pozițiile celor 3 cercuri decorative din fundal pentru pagina curentă. */
   const activeView = viewForPath(location.pathname);

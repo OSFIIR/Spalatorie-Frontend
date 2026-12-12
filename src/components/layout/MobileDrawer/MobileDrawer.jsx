@@ -7,8 +7,12 @@
  * degetul mare când ții telefonul într-o mână.
  *
  * CUM FUNCȚIONEAZĂ
- * - Jos pe ecran e mereu o bară subțire, „Meniu” (`mobile-drawer__handle`). Un click o deschide.
- * - Meniul urcă de jos peste pagină (un „bottom sheet”), cu fundal întunecat în spate.
+ * - Jos pe ecran e mereu o bară fixă (`mobile-tabbar`), ca în aplicațiile de telefon, cu 4 butoane:
+ *   Mașini, Rezervări, Profil și Meniu. Primele trei duc direct la pagină; cel curent e colorat.
+ *   (Cât căminul e oprit sau șters, Mașini și Rezervări lipsesc: se poate intra doar în profil.)
+ * - „Meniu” deschide restul: meniul urcă de jos peste pagină (un „bottom sheet”), cu fundal întunecat.
+ * - Bara e mereu acolo, deci nimic nu o acoperă: fereastra de rezervare din orar stă deasupra ei
+ *   (vezi `$tabbar-inaltime` în `_variabile.scss`).
  * - Se închide din X, cu click pe fundal, cu Escape sau când alegi o pagină.
  * - Cât e deschis, focusul tastaturii rămâne în el (`useDialogFocus`), ca la orice fereastră.
  *
@@ -20,6 +24,7 @@ import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import {
   FiBookOpen,
+  FiCalendar,
   FiChevronDown,
   FiChevronUp,
   FiDownload,
@@ -30,6 +35,8 @@ import {
   FiX,
 } from "react-icons/fi";
 import LanguageToggle from "@/components/layout/LanguageToggle/LanguageToggle";
+import MachineIcon from "@/components/machines/MachineIcon/MachineIcon";
+import { useCaminStatus } from "@/hooks/useCaminStatus";
 import { useSession } from "@/context/SessionProvider";
 import { useCaminDocuments } from "@/hooks/useCaminDocuments";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
@@ -51,6 +58,8 @@ export default function MobileDrawer({ isAdmin, user }) {
   const { logout } = useSession();
   const documents = useCaminDocuments();
   const { pathname } = useLocation();
+  const caminStatus = useCaminStatus();
+  const caminInactive = caminStatus === "inactive" || caminStatus === "deleted";
   const [open, setOpen] = useState(false);
   const [regulationsOpen, setRegulationsOpen] = useState(false);
   const panelRef = useRef(null);
@@ -82,24 +91,60 @@ export default function MobileDrawer({ isAdmin, user }) {
   const itemClass = (active) =>
     `app-navbar__menu-item ${active ? "app-navbar__menu-item--active" : ""}`;
 
+  /** Butoanele barei de jos care duc la o pagină. `match` spune când butonul e cel curent. */
+  const tabs = [
+    ...(caminInactive
+      ? []
+      : [
+          {
+            to: "/",
+            label: t("Mașini"),
+            icon: <MachineIcon type="washer" size={20} />,
+            match: pathname === "/" || pathname.startsWith("/masini"),
+          },
+          {
+            to: "/rezervari",
+            label: t("Rezervări"),
+            icon: <FiCalendar size={20} aria-hidden="true" />,
+            match: pathname.startsWith("/rezervari"),
+          },
+        ]),
+    {
+      to: "/profil",
+      label: t("Profil"),
+      icon: <FiUser size={20} aria-hidden="true" />,
+      match: pathname.startsWith("/profil"),
+    },
+  ];
+
   // Totul se pune direct în `<body>` (`createPortal`). Motivul: bara de sus are `backdrop-filter`, iar un
   // element `position: fixed` aflat în ea s-ar poziționa față de bară, nu față de ecran (bara „Meniu” ar
   // apărea sus, nu jos).
   return createPortal(
     <>
-      <button
-        type="button"
-        className="mobile-drawer__handle"
-        aria-expanded={open}
-        aria-controls="mobile-drawer"
-        onClick={() => setOpen(true)}
-      >
-        <span className="mobile-drawer__grip" aria-hidden="true" />
-        <span className="mobile-drawer__handle-label">
-          <FiMenu size={16} aria-hidden="true" />
-          {t("Meniu")}
-        </span>
-      </button>
+      <nav className="mobile-tabbar" aria-label={t("Navigare telefon")}>
+        {tabs.map((tab) => (
+          <Link
+            key={tab.to}
+            to={tab.to}
+            className={`mobile-tabbar__item ${tab.match && !open ? "mobile-tabbar__item--active" : ""}`}
+            aria-current={tab.match ? "page" : undefined}
+          >
+            {tab.icon}
+            <span>{tab.label}</span>
+          </Link>
+        ))}
+        <button
+          type="button"
+          className={`mobile-tabbar__item ${open ? "mobile-tabbar__item--active" : ""}`}
+          aria-expanded={open}
+          aria-controls="mobile-drawer"
+          onClick={() => setOpen(true)}
+        >
+          <FiMenu size={20} aria-hidden="true" />
+          <span>{t("Meniu")}</span>
+        </button>
+      </nav>
 
       {open && (
         <div className="mobile-drawer" onClick={close}>

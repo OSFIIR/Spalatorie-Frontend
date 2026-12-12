@@ -3,43 +3,54 @@
 // Meniul de jos de pe telefon (vezi MobileDrawer.jsx). Pe ecrane de la 768px nu se vede deloc.
 // Itemii din el folosesc stilul rândurilor din meniul barei de sus (`app-navbar__menu-item`, în Navbar.scss).
 
-// Bara mereu vizibilă jos, care deschide meniul: o „pastilă” centrată, cu o liniuță deasupra (ca la
-// meniurile care se trag în sus pe telefon).
-.mobile-drawer__handle {
+// Bara fixă de jos, mereu vizibilă pe telefon: 3–4 butoane egale, fiecare cu iconiță și text sub ea.
+.mobile-tabbar {
   position: fixed;
-  left: 50%;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
-  z-index: 40;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
   display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.4rem 1.25rem 0.55rem;
-  border: 1px solid $card-border;
-  border-radius: 9999px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: calc(#{$tabbar-inaltime} + env(safe-area-inset-bottom));
+  padding: 0.35rem 0.5rem env(safe-area-inset-bottom);
+  border-top: 1px solid $card-border;
   background-color: $card-bg;
-  color: $card-title;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 700;
-  box-shadow: 0 10px 25px -8px rgba($negru, 0.45);
-  transform: translateX(-50%);
-  cursor: pointer;
+  box-shadow: 0 -8px 25px -5px rgba($negru, 0.22);
 
   @media (max-width: $telefon-max) {
-    display: inline-flex;
+    display: grid;
   }
 
-  &:focus-visible {
-    outline: 2px solid $focus-ring;
-    outline-offset: 2px;
-  }
-}
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    margin: 0 0.15rem;
+    border: 0;
+    border-radius: 0.85rem;
+    background: transparent;
+    color: $card-muted;
+    font: inherit;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
-.mobile-drawer__handle-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+    &--active {
+      background-color: $card-icon-bg;
+      color: $card-title;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus-ring;
+      outline-offset: -2px;
+    }
+  }
 }
 
 .mobile-drawer__grip {

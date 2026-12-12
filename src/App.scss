@@ -68,6 +68,11 @@
     margin-bottom: 1.5rem;
     width: 100%;
 
+    // Pe telefon, Mașini și Rezervări sunt în bara fixă de jos; nu le mai repetăm sus.
+    @media (max-width: $telefon-max) {
+      display: none;
+    }
+
     @media (min-width: 1024px) {
       max-width: 28rem;
       margin-left: auto;

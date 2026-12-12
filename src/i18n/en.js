@@ -811,6 +811,9 @@ const en = {
   "Studenți în camere care nu mai sunt în lista căminului ({count})": "Students in rooms no longer on the dorm list ({count})",
   "Aplicația": "App",
   "Secțiunile profilului": "Profile sections",
+  "Rezervări": "Bookings",
+  "Profil": "Profile",
+  "Navigare telefon": "Phone navigation",
 };
 
 export default en;

@@ -1554,12 +1554,17 @@
   // File cu paginile din „Setări”, doar pe ecrane mici: acolo meniul din stânga e ascuns (se vede de la
   // 1024px), deci altfel adminul n-ar avea cum să ajungă la „Camere” sau „Regulamente”.
   // Se derulează orizontal dacă nu încap toate pe un rând.
+  // Filele setărilor, pe telefon și tabletă: o grilă de 2 coloane, ca toate 4 să fie la vedere. Pe un singur
+  // rând derulabil, ultima filă ieșea din ecran fără niciun semn că există.
   &__settings-tabs {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
     margin-bottom: 1rem;
-    overflow-x: auto;
-    scrollbar-width: none;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 
     @media (min-width: 1024px) {
       display: none;
@@ -1567,7 +1572,7 @@
   }
 
   &__settings-tab {
-    flex: 0 0 auto;
+    min-width: 0;
     padding: 0.5rem 0.9rem;
     border: 1px solid $cal-row-border;
     border-radius: 999px;
