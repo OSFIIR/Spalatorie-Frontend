@@ -365,7 +365,7 @@ const MachineSchedule = () => {
         </h2>
       </div>
 
-      <div className="mc-daynav">
+      <div className="mc-daynav" data-tutorial="schedule-day-navigation">
         <button
           className="mc-daynav-btn"
           onClick={() => changeDay(subDays(currentDate, 1))}
@@ -398,7 +398,7 @@ const MachineSchedule = () => {
         )}
       </div>
 
-      <div className="mc-table">
+      <div className="mc-table" data-tutorial="schedule-slot-table">
         <div className="mc-head">
           <div>{t('Interval orar')}</div>
           <div className="mc-head-machine">{machine.name}</div>

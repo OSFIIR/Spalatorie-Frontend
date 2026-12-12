@@ -23,7 +23,10 @@ export default function AdminTopbar({ admin }) {
             <Logo className="adm__mobile-logo" />
           </Link>
           {/* În „Setări” titlul e pagina deschisă (ex. „Camere”), ca adminul să știe unde e. */}
-          <h1 className="adm__page-title">
+          <h1
+            className="adm__page-title"
+            data-tutorial={activeSection === 'settings' ? 'admin-settings-tabs' : undefined}
+          >
             {t(activeSection === 'settings' ? settingsTabTitles[settingsTab] : sectionTitles[activeSection])}
           </h1>
         </div>

@@ -96,7 +96,7 @@ const EmailUsageCard = () => {
 
   if (!usage) {
     return (
-      <section className="email-usage" aria-busy={!error}>
+      <section className="email-usage" aria-busy={!error} data-tutorial="admin-email-usage">
         <h2 className="email-usage__title">
           <FiMail aria-hidden="true" /> {t('Emailuri azi')}
         </h2>
@@ -122,7 +122,7 @@ const EmailUsageCard = () => {
   const weekMax = Math.max(1, ...week.map((day) => day.sent + day.failed));
 
   return (
-    <section className="email-usage">
+    <section className="email-usage" data-tutorial="admin-email-usage">
       <div className="email-usage__head">
         <h2 className="email-usage__title">
           <FiMail aria-hidden="true" /> {t('Emailuri azi')}

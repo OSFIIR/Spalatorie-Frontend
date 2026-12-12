@@ -36,7 +36,7 @@ export default function DashboardSection({ admin }) {
     <>
       <div className="adm__content">
         <div className="adm__hero-grid">
-          <section className="adm__stats-card">
+          <section className="adm__stats-card" data-tutorial="admin-dashboard-summary">
             <h2 className="adm__card-heading">{t('Statistici spălătorie')}</h2>
 
             <div className="adm__stats-grid">
@@ -185,7 +185,7 @@ export default function DashboardSection({ admin }) {
         </div>
 
         {/* Board Kanban pe 3 coloane */}
-        <div className="adm__kanban">
+        <div className="adm__kanban" data-tutorial="admin-dashboard-bookings">
           <div className={`adm__kanban-col ${dashMobileCol !== 'upcoming' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--triangle-purple" />

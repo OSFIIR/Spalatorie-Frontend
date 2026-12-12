@@ -247,7 +247,7 @@ export default function MobileDrawer({ isAdmin, user }) {
   // apărea sus, nu jos).
   return createPortal(
     <>
-      <nav className="mobile-tabbar" aria-label={t('Navigare telefon')}>
+      <nav className="mobile-tabbar" aria-label={t('Navigare telefon')} data-tutorial="mobile-navigation">
         {indicatorStyle && <span className="mobile-tabbar__indicator" style={indicatorStyle} aria-hidden="true" />}
         {tabs.map((tab) => (
           <Link

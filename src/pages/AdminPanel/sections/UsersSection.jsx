@@ -33,7 +33,7 @@ export default function UsersSection({ admin }) {
 
   return (
     <>
-      <div className="adm__content">
+      <div className="adm__content" data-tutorial="admin-users-workspace">
         {!features.userList ? (
           <section className="adm__panel-card">
             <h3 className="adm__card-heading">{t('Gestionare rapidă după email')}</h3>
@@ -110,6 +110,7 @@ export default function UsersSection({ admin }) {
                   aria-selected={usersMobileCol === 'pending'}
                   onClick={() => setUsersMobileCol('pending')}
                   className={`adm__mobile-seg-btn ${usersMobileCol === 'pending' ? 'adm__mobile-seg-btn--active' : ''}`}
+                  data-tutorial="admin-user-activation"
                 >
                   Așteptare ({pendingUsersList.length})
                 </button>
@@ -119,6 +120,7 @@ export default function UsersSection({ admin }) {
                   aria-selected={usersMobileCol === 'active'}
                   onClick={() => setUsersMobileCol('active')}
                   className={`adm__mobile-seg-btn ${usersMobileCol === 'active' ? 'adm__mobile-seg-btn--active' : ''}`}
+                  data-tutorial="admin-user-role admin-user-move"
                 >
                   Locatari ({standardUsersList.length})
                 </button>
@@ -141,7 +143,9 @@ export default function UsersSection({ admin }) {
               >
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--triangle-purple" />
-                  <h3 className="adm__kanban-title">{t('În așteptare')}</h3>
+                  <h3 className="adm__kanban-title" data-tutorial="admin-user-activation">
+                    {t('În așteptare')}
+                  </h3>
                   <span className="adm__kanban-count">
                     <Val loading={usersLoading} width="1rem">
                       {pendingUsersList.length}
@@ -170,7 +174,9 @@ export default function UsersSection({ admin }) {
               <div className={`adm__kanban-col ${usersMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--circle-cyan" />
-                  <h3 className="adm__kanban-title">{t('Locatari Activi')}</h3>
+                  <h3 className="adm__kanban-title" data-tutorial="admin-user-role admin-user-move">
+                    {t('Locatari Activi')}
+                  </h3>
                   <span className="adm__kanban-count">
                     <Val loading={usersLoading} width="1rem">
                       {standardUsersList.length}

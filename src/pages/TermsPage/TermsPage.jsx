@@ -30,7 +30,9 @@ export default function TermsPage({ standalone = false }) {
 
   const article = (
     <article className="terms-page__card">
-      <h1 className="terms-page__title">{t('Termeni și condiții')}</h1>
+      <h1 className="terms-page__title" data-tutorial="terms-heading">
+        {t('Termeni și condiții')}
+      </h1>
       <TermsContent />
     </article>
   );
