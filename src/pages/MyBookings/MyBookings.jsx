@@ -12,10 +12,10 @@ import { useMachines } from "@/hooks/useMachines";
 import { formatDuration } from "@/models/settingsModel";
 import { formatCountdown } from "@/models/startNowModel";
 import { useCountdown } from "@/hooks/useCountdown";
-import MachineIcon from "@/components/MachineIcon/MachineIcon";
-import SegmentedTabs from "@/components/SegmentedTabs/SegmentedTabs";
+import MachineIcon from "@/components/machines/MachineIcon/MachineIcon";
+import SegmentedTabs from "@/components/ui/SegmentedTabs/SegmentedTabs";
 import MyBookingsSkeleton from "./MyBookingsSkeleton";
-import ConfirmDialog from "@/components/ConfirmDialog/ConfirmDialog";
+import ConfirmDialog from "@/components/ui/ConfirmDialog/ConfirmDialog";
 import "./MyBookings.scss";
 import { dateLocale, t } from '@/i18n/i18n';
 

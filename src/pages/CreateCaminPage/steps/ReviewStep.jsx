@@ -17,7 +17,7 @@ import { useState } from 'react';
 import { FiEdit2 } from 'react-icons/fi';
 import { STEPS, roomsFromRanges } from '../createCaminModel';
 import { DRYER_STYLES } from '@/models/settingsModel';
-import TermsDialog from '@/components/TermsDialog/TermsDialog';
+import TermsDialog from '@/components/legal/TermsDialog/TermsDialog';
 import { t } from '@/i18n/i18n';
 
 /** Câte secunde trebuie să stea deschiși termenii înainte ca „Accept termenii” să se activeze. */

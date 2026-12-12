@@ -8,8 +8,8 @@
  * Stă într-un fișier separat (nu în `MachineList.jsx`) ca să poată fi arătat și cât se
  * descarcă din rețea codul paginii (vezi `RouteSkeleton` din `AppShell`).
  */
-import MachineCardSkeleton from '@/components/MachineCard/MachineCardSkeleton';
-import { SkeletonStatus } from '@/components/Skeleton/Skeleton';
+import MachineCardSkeleton from '@/components/machines/MachineCard/MachineCardSkeleton';
+import { SkeletonStatus } from '@/components/ui/Skeleton/Skeleton';
 import { t } from '@/i18n/i18n';
 import './MachineList.scss';
 

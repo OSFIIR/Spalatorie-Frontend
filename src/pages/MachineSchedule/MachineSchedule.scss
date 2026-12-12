@@ -1,6 +1,7 @@
+@use '@/styles/variabile' as *;
 @use '@/styles/mixins' as *;
 
-// Toate culorile vin din theme.css (variabilele --cal-*)
+// Toate culorile vin din styles/_variabile.scss (variabilele $cal-*)
 .mc-root {
   position: relative;
   display: flex;
@@ -11,9 +12,9 @@
   padding: 16px;
   overflow: hidden;
   border-radius: 16px;
-  background: var(--cal-root-bg);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
-  color: var(--cal-text);
+  background: $cal-root-bg;
+  box-shadow: 0 20px 25px -5px rgba($negru, 0.2);
+  color: $cal-text;
   font-family: inherit;
   transition: background-color 0.3s ease, color 0.3s ease;
 
@@ -54,15 +55,15 @@
   padding: 8px 12px;
   border: 0;
   border-radius: 12px;
-  background: var(--cal-btn-bg);
-  color: var(--cal-text);
+  background: $cal-btn-bg;
+  color: $cal-text;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 
   @media (hover: hover) {
     @include hover() {
-      background: var(--cal-btn-hover);
+      background: $cal-btn-hover;
     }
   }
 
@@ -100,9 +101,9 @@
   justify-content: space-between;
   padding: 8px;
   margin-bottom: 8px;
-  border: 1px solid var(--cal-nav-border);
+  border: 1px solid $cal-nav-border;
   border-radius: 12px;
-  background: var(--cal-nav-bg);
+  background: $cal-nav-bg;
 
   &-btn {
     display: flex;
@@ -114,7 +115,7 @@
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: var(--cal-nav-icon);
+    color: $cal-nav-icon;
     cursor: pointer;
 
     svg {
@@ -129,8 +130,8 @@
 
     @media (hover: hover) {
       @include hover(':not(:disabled)') {
-        background: var(--cal-btn-hover);
-        color: var(--cal-nav-icon-hover);
+        background: $cal-btn-hover;
+        color: $cal-nav-icon-hover;
       }
     }
   }
@@ -149,7 +150,7 @@
 
   &-date {
     font-size: 0.75rem;
-    color: var(--cal-muted);
+    color: $cal-muted;
   }
 }
 
@@ -163,7 +164,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--cal-link);
+  color: $cal-link;
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
@@ -181,9 +182,9 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--cal-table-border);
+  border: 1px solid $cal-table-border;
   border-radius: 12px;
-  background: var(--cal-table-bg);
+  background: $cal-table-bg;
 }
 
 .mc-head,
@@ -194,8 +195,8 @@
 
 .mc-head {
   flex: none;
-  background: var(--cal-head-bg);
-  color: var(--cal-head-text);
+  background: $cal-head-bg;
+  color: $cal-head-text;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -220,7 +221,7 @@
 
 .mc-row {
   height: 48px;
-  border-bottom: 1px solid var(--cal-row-border);
+  border-bottom: 1px solid $cal-row-border;
 }
 
 .mc-time {
@@ -241,7 +242,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-left: 4px solid transparent;
   border-radius: 0;
   font: inherit;
   font-size: 0.875rem;
@@ -259,61 +259,54 @@
   }
 
   &--free {
-    background: var(--cal-free-bg);
-    color: var(--cal-free-text);
-    border-left-color: var(--cal-free-edge);
+    background: $cal-free-bg;
+    color: $cal-free-text;
 
     @media (hover: hover) {
       @include hover() {
-        background: var(--cal-free-hover);
+        background: $cal-free-hover;
       }
     }
   }
 
   &--busy {
-    background: var(--cal-busy-bg);
-    color: var(--cal-busy-text);
-    border-left-color: var(--cal-busy-edge);
+    background: $cal-busy-bg;
+    color: $cal-busy-text;
   }
 
   &--mine {
-    background: var(--cal-mine-bg);
-    color: var(--cal-mine-text);
-    border-left-color: var(--cal-mine-edge);
+    background: $cal-mine-bg;
+    color: $cal-mine-text;
 
     @media (hover: hover) {
       @include hover() {
-        background: var(--cal-mine-hover);
+        background: $cal-mine-hover;
       }
     }
   }
 
   &--selected {
-    background: var(--cal-sel-bg);
-    color: var(--cal-sel-text);
-    border-left-color: var(--cal-sel-edge);
-    box-shadow: inset 0 0 0 2px var(--cal-sel-edge);
+    background: $cal-sel-bg;
+    color: $cal-sel-text;
+    box-shadow: inset 0 0 0 2px $cal-sel-edge;
   }
 
   &--past {
-    background: var(--cal-past-bg);
-    color: var(--cal-past-text);
-    border-left-color: var(--cal-past-edge);
+    background: $cal-past-bg;
+    color: $cal-past-text;
   }
 
   &--maintenance {
-    background: var(--cal-maint-bg);
-    color: var(--cal-maint-text);
-    border-left-color: var(--cal-maint-edge);
+    background: $cal-maint-bg;
+    color: $cal-maint-text;
   }
 
   // Rezervat temporar de altcineva (încă alege): dungi gri, ca „ocupat pentru moment”, nu definitiv.
   &--held {
     background:
-      repeating-linear-gradient(-45deg, var(--cal-held-stripe) 0 6px, transparent 6px 12px),
-      var(--cal-held-bg);
-    color: var(--cal-held-text);
-    border-left-color: var(--cal-held-edge);
+      repeating-linear-gradient(-45deg, $cal-held-stripe 0 6px, transparent 6px 12px),
+      $cal-held-bg;
+    color: $cal-held-text;
     font-style: italic;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -338,13 +331,13 @@
   width: 100%;
   max-width: 28rem;
   padding: 16px;
-  border: 1px solid var(--cal-panel-border);
+  border: 1px solid $cal-panel-border;
   border-radius: 16px;
-  background: var(--cal-panel-bg);
+  background: $cal-panel-bg;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
-  box-shadow: var(--cal-panel-shadow);
-  color: var(--cal-text);
+  box-shadow: $cal-panel-shadow;
+  color: $cal-text;
   font-family: inherit;
   pointer-events: auto;
   animation: mc-slide-up 0.22s ease-out;
@@ -360,7 +353,7 @@
   &-sub {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--cal-muted);
+    color: $cal-muted;
     text-transform: capitalize;
   }
 
@@ -380,8 +373,8 @@
   flex: none;
   padding: 4px 8px;
   border-radius: 8px;
-  background: var(--cal-badge-bg);
-  color: var(--cal-badge-text);
+  background: $cal-badge-bg;
+  color: $cal-badge-text;
   font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
@@ -391,7 +384,7 @@
   margin: 0 0 12px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--cal-warn);
+  color: $cal-warn;
 }
 
 .mc-actions {
@@ -419,23 +412,23 @@
   &--ghost {
     flex: 1;
     border: 0;
-    background: var(--cal-btn-bg);
-    color: var(--cal-ghost-text);
+    background: $cal-btn-bg;
+    color: $cal-ghost-text;
 
     @include hover(':not(:disabled)') {
-      background: var(--cal-btn-hover);
+      background: $cal-btn-hover;
     }
   }
 
   &--primary {
     flex: 2;
     border: 0;
-    background: var(--btn-bg);
-    color: #fff;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    background: $btn-bg;
+    color: $alb;
+    box-shadow: 0 4px 6px -1px rgba($negru, 0.3);
 
     @include hover(':not(:disabled)') {
-      background: var(--btn-hover);
+      background: $btn-hover;
     }
   }
 

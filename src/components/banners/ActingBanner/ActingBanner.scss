@@ -1,0 +1,42 @@
+@use '@/styles/variabile' as *;
+.acting-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  background-color: $card-bg;
+  color: $card-title;
+  font-size: 0.875rem;
+  border-bottom: 1px solid $cal-row-border;
+
+  &__text strong {
+    font-weight: 700;
+  }
+
+  &__actions {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    border: 0;
+    background: $card-inner-bg;
+    color: $card-title;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: $card-icon-bg;
+    }
+  }
+}

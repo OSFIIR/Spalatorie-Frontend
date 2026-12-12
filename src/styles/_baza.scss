@@ -1,0 +1,25 @@
+@use 'variabile' as *;
+// Regulile de bază pentru toată pagina: dimensiunile includ marginea (`border-box`), fără margini
+// implicite pe `body`, fontul aplicației, iar câmpurile de formular moștenesc fontul.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: $font-baza;
+  line-height: $font-inaltime-rand;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

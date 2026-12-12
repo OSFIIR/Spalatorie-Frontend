@@ -1,0 +1,35 @@
+@use '@/styles/variabile' as *;
+// Banda „spălătoria e închisă” pentru super admin (vezi ClosedCaminNotice.jsx).
+// Chenar subțire roșu de jur împrejur, ca să se vadă că e un avertisment; culorile vin din temă (light și dark).
+.closed-camin {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid $cal-busy-edge;
+  background-color: $card-bg;
+  color: $card-title;
+  box-shadow: 0 4px 10px -4px rgba($negru, 0.15);
+
+  &__icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: $cal-busy-edge;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: $card-muted;
+
+    strong {
+      color: $card-title;
+      font-weight: 700;
+    }
+  }
+}

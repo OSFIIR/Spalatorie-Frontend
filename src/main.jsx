@@ -8,10 +8,10 @@
  * 3. `createRoot(...).render(<App />)` îi spune lui React: „desenează componenta App în div-ul root”.
  *    De aici încolo, React se ocupă de tot ce se vede în pagină.
  *
- * Stilurile globale (`index.css`) se importă o singură dată, aici.
+ * Stilurile globale (`styles/global.scss`: teme, reguli de bază, fundal) se importă o singură dată, aici.
  */
 import { createRoot } from 'react-dom/client';
-import '@/styles/index.css';
+import '@/styles/global.scss';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(<App />);

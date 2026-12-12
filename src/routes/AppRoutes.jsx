@@ -31,7 +31,7 @@ import { useSession } from '@/context/SessionProvider';
 import LoginPage from '@/pages/LoginPage/LoginPage';
 import AppShell from '@/layouts/AppShell/AppShell';
 import NotFoundPage from '@/pages/NotFoundPage/NotFoundPage';
-import ErrorBoundary from '@/components/ErrorBoundary/ErrorBoundary';
+import ErrorBoundary from '@/components/layout/ErrorBoundary/ErrorBoundary';
 import { GuestOnly, RedirectToLogin } from './guards';
 import { isPrivatePath } from './paths';
 import { lazyPage } from './lazyPage';

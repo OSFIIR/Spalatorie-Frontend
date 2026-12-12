@@ -1,0 +1,341 @@
+@use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
+
+// Pagina e împărțită în două: vitrina (stânga) și formularul (dreapta). Pe telefon vitrina e o bandă sus.
+.auth-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  background-color: $card-bg;
+  font-family: inherit;
+  transition: background-color 0.3s ease, color 0.3s ease;
+
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(22rem, 42%) 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  &--wide {
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(20rem, 32%) 1fr;
+    }
+  }
+
+  /* ---------- Vitrina ---------- */
+  &__showcase {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+    overflow: hidden;
+    color: $on-bg;
+    background:
+      radial-gradient(60% 50% at 15% 10%, $blob-3 0%, transparent 70%),
+      radial-gradient(55% 45% at 90% 85%, $blob-2 0%, transparent 70%),
+      $app-bg;
+    border-radius: 0 0 1.5rem 1.5rem;
+
+    @media (min-width: 960px) {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding: 2.5rem 3rem;
+      border-radius: 0;
+    }
+  }
+
+  // Butoanele de limbă și temă stau unul lângă altul, în dreapta logoului.
+  &__toggles {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  &__showcase-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__logo {
+    height: 2.75rem;
+
+    @media (min-width: 960px) {
+      height: 3.5rem;
+    }
+  }
+
+  &__pitch {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    @media (min-width: 960px) {
+      margin: auto 0;
+    }
+  }
+
+  &__headline {
+    margin: 0;
+    max-width: 26rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+
+    @media (min-width: 960px) {
+      font-size: clamp(1.75rem, 2.6vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  &__features {
+    display: none;
+    flex-direction: column;
+    gap: 1.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      display: flex;
+    }
+  }
+
+  &__feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    font-size: 0.9375rem;
+
+    strong {
+      display: block;
+      font-weight: 700;
+    }
+  }
+
+  &__feature-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.7rem;
+    background: $toggle-bg;
+  }
+
+  &__feature-text {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.85rem;
+    color: $on-bg-muted;
+  }
+
+  &__legal {
+    position: relative;
+    z-index: 1;
+    display: none;
+    margin: 0;
+    font-size: 0.8rem;
+    color: $on-bg-muted;
+
+    a {
+      color: $on-bg;
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  &__watermark {
+    position: absolute;
+    left: 50%;
+    bottom: -0.32em;
+    display: none;
+    transform: translateX(-50%);
+    font-size: clamp(7rem, 13vw, 12rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: rgba($alb, 0.06);
+    pointer-events: none;
+    user-select: none;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  /* ---------- Formularul ---------- */
+  &__main {
+    display: flex;
+    justify-content: center;
+    padding: 1.75rem 1.25rem 2.5rem;
+
+    @media (min-width: 960px) {
+      align-items: center;
+      padding: 3rem 2rem;
+    }
+  }
+
+  &__inner {
+    width: 100%;
+    max-width: 24rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  &--wide &__inner {
+    max-width: 46rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: $card-title;
+  }
+
+  // Formularul stă direct pe fundalul panoului din dreapta, fără un card în plus.
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  &__error {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 700;
+    color: $cal-danger;
+  }
+
+  &__submit {
+    margin-top: 0.25rem;
+    padding: 0.8rem 1rem;
+    @include btn-primary;
+  }
+
+  // un link (<a> / <Link>) care arată ca butonul principal, ex. „Intră în cont” după resetarea parolei
+  &__link-button {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  // linkul mic „Ai uitat parola?” de sub câmpul de parolă
+  &__forgot {
+    align-self: flex-end;
+    margin-top: -0.375rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $card-muted;
+    text-underline-offset: 3px;
+
+    @include hover {
+      color: $card-title;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4rem;
+    color: $card-title;
+  }
+
+  &__ok {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $card-muted;
+  }
+
+  &__secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1rem;
+    border-radius: 0.75rem;
+    border: 0;
+    background: $card-inner-bg;
+    color: $card-title;
+    font-weight: 700;
+    cursor: pointer;
+
+    @include hover(':not(:disabled)') {
+      background: $card-icon-bg;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  &__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: $card-title;
+    text-align: left;
+
+    input {
+      margin-top: 0.15rem;
+    }
+
+    a {
+      color: inherit;
+      font-weight: 700;
+    }
+  }
+
+  // „Nu ai cont? Creează unul” sub card
+  &__switch {
+    margin: 0;
+    padding-top: 1rem;
+    border-top: 1px solid $cal-row-border;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: $card-muted;
+
+    a {
+      color: $card-title;
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+  }
+
+  // Un link în textul unei bife (ex. „termenii și condițiile”), care deschide o fereastră.
+  &__inline-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+}

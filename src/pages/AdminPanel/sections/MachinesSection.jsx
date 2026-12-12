@@ -2,14 +2,14 @@
  * @fileoverview Secțiunea „Mașini & Mentenanță”: formularul de mentenanță și cele trei coloane (active,
  * în mentenanță, oprite).
  */
-import MachineIcon from '@/components/MachineIcon/MachineIcon';
+import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
 import { features } from '@/config/features';
 import { formatClock } from '@/models/settingsModel';
 import { FiClock, FiPlus, FiTool, FiTrash2, FiX } from 'react-icons/fi';
 import { formatMaintDateRange } from '../adminHelpers';
 import { t } from '@/i18n/i18n';
 import { KanbanPlaceholder } from '../cards/KanbanCardSkeleton';
-import { Val } from '@/components/Skeleton/Skeleton';
+import { Val } from '@/components/ui/Skeleton/Skeleton';
 
 /**
  * @param {{ admin: object }} props Starea și acțiunile panoului, adunate în `AdminPanel.jsx`.

@@ -1,208 +1,138 @@
 /**
- * @fileoverview Pagina de profil (`/profil`): datele personale, schimbarea parolei (`ChangePasswordCard`),
- * schimbarea căminului (`ChangeCaminCard`), deconectare.
+ * @fileoverview Pagina „Profilul meu” (`/profil/...`): un meniu cu secțiuni și secțiunea deschisă.
  *
- * CAMERA
- * Camera se alege din camerele căminului tău (`useRoomOptions` + `RoomPicker`): scrii primele caractere
- * sau deschizi toată lista. Așa nu poți salva o cameră care nu există în cămin.
+ * SECȚIUNILE
+ * Fiecare parte a profilului are adresa ei (vezi `profileSections.js`): `/profil` (date personale),
+ * `/profil/parola`, `/profil/emailuri`, `/profil/camin`, `/profil/date`. Se vede o singură secțiune odată,
+ * ca pagina să fie scurtă și să știi mereu unde ești.
+ *
+ * MENIUL, DUPĂ ECRAN
+ * - Tabletă și calculator (de la 768px): meniul stă în stânga, ca un card lipit sus la derulare (`sticky`),
+ *   la fel ca meniul din panoul de admin. Sub secțiuni e butonul „Deconectare”.
+ * - Telefon: meniul din stânga nu încape. Secțiunile apar ca file deasupra conținutului și, în plus, în
+ *   meniul de jos al aplicației (`MobileDrawer`), sub „Profilul meu”. Tot acolo e și „Deconectare”.
  *
  * CĂMIN ȘTERS
- * Dacă căminul userului a fost șters (`useCaminStatus` dă `"deleted"`), singurul lucru util pe care îl
- * poate face e să-și aleagă alt cămin. De aceea mutăm cardul „Schimbă căminul” primul, imediat sub titlu.
- *
- * DRAFT vs. SALVAT
- * `saved` sunt datele userului din sesiune. `draft` e varianta modificată în formular, `null` cât
- * timp nu s-a atins nimic. Ce se afișează e `draft ?? saved`. Așa:
- * - butoanele „Salvează/Renunță” sunt active doar dacă ceva diferă (`dirty`);
- * - „Renunță” înseamnă doar `setDraft(null)`;
- * - după salvare, sesiunea are datele noi, iar `draft` revine la `null`.
- *
- * Emailul nu poate fi schimbat (e identificatorul contului). Un student care își schimbă datele trebuie
- * aprobat din nou de admin, așa că îl avertizăm înainte.
+ * Dacă căminul userului a fost șters (`useCaminStatus` dă `"deleted"`), singurul lucru util e să-și aleagă
+ * alt cămin, așa că `/profil` deschide direct secțiunea „Căminul”. Celelalte secțiuni rămân disponibile.
  */
-import { useState } from 'react';
-import { FiUser, FiLogOut } from 'react-icons/fi';
-import { useSession } from '@/context/SessionProvider';
-import { useCaminStatus } from '@/hooks/useCaminStatus';
-import { userMessage } from '@/api/errors';
-import { toast_error, toast_success } from '@/utils/Toasts';
-import ChangeCaminCard from './ChangeCaminCard';
-import ChangePasswordCard from './ChangePasswordCard';
-import AccountDataCard from './AccountDataCard';
-import EmailingCard from './EmailingCard';
-import { PROFILE_FIELDS, cleanProfile, validateProfile } from '@/models/profileModel';
-import FormField from '@/components/FormField/FormField';
-import RoomPicker from '@/components/RoomPicker/RoomPicker';
-import { useRoomOptions } from '@/hooks/useRoomOptions';
-import { matchRoom, roomChoiceError } from '@/models/roomsModel';
-import './ProfilePage.scss';
-import { t } from '@/i18n/i18n';
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { FiLogOut, FiUser } from "react-icons/fi";
+import { useSession } from "@/context/SessionProvider";
+import { useCaminStatus } from "@/hooks/useCaminStatus";
+import PersonalDataCard from "./PersonalDataCard";
+import ChangeCaminCard from "./ChangeCaminCard";
+import ChangePasswordCard from "./ChangePasswordCard";
+import AccountDataCard from "./AccountDataCard";
+import EmailingCard from "./EmailingCard";
+import {
+  PROFILE_SECTIONS,
+  profileSectionForPath,
+  profileSectionUrl,
+} from "./profileSections";
+import "./ProfilePage.scss";
+import { t } from "@/i18n/i18n";
 
-/** Câmpurile pe care userul le poate modifica (emailul nu). */
-const EDITABLE_KEYS = ['lastName', 'firstName', 'phone', 'room'];
+/** Ce card arată fiecare secțiune. */
+const SECTION_CONTENT = {
+  personal: PersonalDataCard,
+  password: ChangePasswordCard,
+  emailing: EmailingCard,
+  camin: ChangeCaminCard,
+  data: AccountDataCard,
+};
 
-/**
- * Extrage din user câmpurile formularului.
- *
- * @param {object | null} user
- * @returns {{ lastName: string, firstName: string, email: string, phone: string, room: string }}
- */
-const pickProfile = (user) => ({
-  lastName: user?.lastName ?? '',
-  firstName: user?.firstName ?? '',
-  email: user?.email ?? '',
-  phone: user?.phone ?? '',
-  room: user?.room ?? '',
-});
+/** Secțiunea „Căminul”, deschisă direct când căminul userului a fost șters. */
+const CAMIN_SECTION = PROFILE_SECTIONS.find(
+  (section) => section.key === "camin",
+);
 
-/**
- * @returns {import('react').JSX.Element}
- */
 const ProfilePage = () => {
-  const { user, updateProfile, logout } = useSession();
-  const caminDeleted = useCaminStatus() === 'deleted';
-  const saved = pickProfile(user);
+  const { user, logout } = useSession();
+  const { pathname } = useLocation();
+  const caminDeleted = useCaminStatus() === "deleted";
 
-  const [draft, setDraft] = useState(null);
-  const [showErrors, setShowErrors] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const fromUrl = profileSectionForPath(pathname);
+  // O adresă necunoscută (ex. `/profil/ceva`) duce la prima secțiune.
+  if (!fromUrl) return <Navigate to="/profil" replace />;
+  const section =
+    caminDeleted && fromUrl.key === "personal" ? CAMIN_SECTION : fromUrl;
+  const Content = SECTION_CONTENT[section.key];
 
-  const values = draft ?? saved;
-  const cleaned = cleanProfile(values);
-  const rooms = useRoomOptions(user?.camin);
-  // Camera e verificată față de lista căminului doar dacă a fost schimbată: una veche, salvată înainte
-  // de liste, nu trebuie să blocheze salvarea altor date.
-  const roomError = cleaned.room !== saved.room ? roomChoiceError(values.room, rooms.options) : null;
-  const errors = { ...validateProfile(values), ...(roomError ? { room: roomError } : {}) };
-  const hasErrors = Object.keys(errors).length > 0;
-  const dirty = EDITABLE_KEYS.some((key) => cleaned[key] !== saved[key]);
-  const needsReapproval = user?.role === 'USER';
-
-  /**
-   * @param {string} key Câmpul modificat; prima modificare creează draft-ul.
-   */
-  const handleChange = (key) => (e) => {
-    setDraft({ ...values, [key]: e.target.value });
-  };
-
-  /**
-   * Salvează doar dacă s-a schimbat ceva și datele sunt valide.
-   *
-   * @param {import('react').FormEvent} e
-   */
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!dirty || saving) return;
-    if (hasErrors) {
-      setShowErrors(true);
-      return;
-    }
-
-    setSaving(true);
-    try {
-      await updateProfile({
-        lastName: cleaned.lastName,
-        firstName: cleaned.firstName,
-        phone: cleaned.phone,
-        // Forma exactă din listă („mansardă” → „Mansardă”), ca serverul să recunoască camera.
-        room: matchRoom(cleaned.room, rooms.options ?? []) ?? cleaned.room,
-      });
-      setDraft(null);
-      setShowErrors(false);
-      toast_success(t('Profilul a fost actualizat.'));
-    } catch (err) {
-      toast_error(userMessage(err));
-    } finally {
-      setSaving(false);
-    }
-  };
+  // Folosim `Link` (nu `NavLink`) și marcăm noi secțiunea activă (`section`): la căminul șters, `/profil`
+  // arată „Căminul”, deci acela trebuie evidențiat în meniu, nu „Date personale”.
 
   return (
     <div className="profile-page">
-      <h2 className="profile-page__title">
-        <FiUser size={24} aria-hidden="true" />
-        {t('Profilul meu')}
-      </h2>
-
-      {caminDeleted && <ChangeCaminCard />}
-
-      <form className="profile-page__card" onSubmit={handleSubmit} noValidate>
-        {PROFILE_FIELDS.map((field) => {
-          if (field.key === 'room') {
-            return (
-              <RoomPicker
-                key="room"
-                label={t(field.label)}
-                value={values.room}
-                onChange={(room) => setDraft({ ...values, room })}
-                options={rooms.options}
-                loading={rooms.loading}
-                disabled={saving}
-                error={showErrors ? errors.room : undefined}
-              />
-            );
-          }
-          const locked = field.key === 'email';
-          return (
-            <FormField
-              key={field.key}
-              label={field.label}
-              type={field.type}
-              autoComplete={field.autoComplete}
-              inputMode={field.inputMode}
-              value={values[field.key]}
-              onChange={handleChange(field.key)}
-              disabled={locked || saving}
-              hint={locked ? t('Emailul folosit la înregistrare nu poate fi modificat.') : undefined}
-              error={!locked && showErrors ? errors[field.key] : undefined}
-            />
-          );
-        })}
-
-        {needsReapproval && dirty && (
-          <p className="profile-page__status">
-            {t('După salvare, contul trebuie aprobat din nou de un administrator.')}
-          </p>
-        )}
-
-        <div className="profile-page__actions">
-          <button
-            type="button"
-            className="profile-page__btn profile-page__btn--secondary"
-            disabled={!dirty || saving}
-            onClick={() => {
-              setDraft(null);
-              setShowErrors(false);
-            }}
-          >
-            {t('Renunță')}
-          </button>
-          <button
-            type="submit"
-            className="profile-page__btn profile-page__btn--primary"
-            disabled={!dirty || saving}
-          >
-            {saving ? t('Se salvează...') : t('Salvează')}
-          </button>
+      <aside className="profile-page__side">
+        <div className="profile-page__who">
+          <span className="profile-page__who-avatar" aria-hidden="true">
+            <FiUser size={20} />
+          </span>
+          <span className="profile-page__who-text">
+            <strong>{user?.name || t("Profilul meu")}</strong>
+            <span>{user?.email}</span>
+          </span>
         </div>
-      </form>
 
-      <ChangePasswordCard />
+        <nav
+          className="profile-page__nav"
+          aria-label={t("Secțiunile profilului")}
+        >
+          {PROFILE_SECTIONS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.key}
+                to={profileSectionUrl(item)}
+                className={`profile-page__nav-item ${section.key === item.key ? "profile-page__nav-item--active" : ""}`}
+                aria-current={section.key === item.key ? "page" : undefined}
+              >
+                <Icon size={18} aria-hidden="true" />
+                <span>{t(item.title)}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
-      <EmailingCard />
+        <button type="button" className="profile-page__logout" onClick={logout}>
+          <FiLogOut size={18} aria-hidden="true" />
+          {t("Deconectare")}
+        </button>
+      </aside>
 
-      {!caminDeleted && <ChangeCaminCard />}
+      <div className="profile-page__main">
+        <h2 className="profile-page__title">{t("Profilul meu")}</h2>
 
-      <AccountDataCard />
+        {/* Pe telefon: secțiunile ca file, deasupra conținutului (meniul din stânga e ascuns). */}
+        <nav
+          className="profile-page__tabs"
+          aria-label={t("Secțiunile profilului")}
+        >
+          {PROFILE_SECTIONS.map((item) => (
+            <Link
+              key={item.key}
+              to={profileSectionUrl(item)}
+              className={`profile-page__tab ${section.key === item.key ? "profile-page__tab--active" : ""}`}
+              aria-current={section.key === item.key ? "page" : undefined}
+              // Fila deschisă e adusă în ecran dacă filele nu încap pe un rând.
+              ref={
+                section.key === item.key
+                  ? (el) =>
+                      el?.scrollIntoView?.({
+                        inline: "nearest",
+                        block: "nearest",
+                      })
+                  : undefined
+              }
+            >
+              {t(item.title)}
+            </Link>
+          ))}
+        </nav>
 
-      <button
-        type="button"
-        className="profile-page__logout"
-        onClick={logout}
-      >
-        <FiLogOut size={18} aria-hidden="true" />
-        {t('Deconectare')}
-      </button>
+        <Content />
+      </div>
     </div>
   );
 };

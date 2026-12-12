@@ -31,13 +31,12 @@ import { MaintenancesProvider } from '@/context/MaintenancesProvider';
 import { useMemo } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 import { ThemeContext } from '@/hooks/useThemeContext';
-import CookieBanner from '@/components/CookieBanner/CookieBanner';
-import ErrorBoundary from '@/components/ErrorBoundary/ErrorBoundary';
-import ScrollToTop from '@/components/ScrollToTop/ScrollToTop';
+import CookieBanner from '@/components/banners/CookieBanner/CookieBanner';
+import ErrorBoundary from '@/components/layout/ErrorBoundary/ErrorBoundary';
+import ScrollToTop from '@/components/layout/ScrollToTop/ScrollToTop';
 import AppRoutes from '@/routes/AppRoutes';
 import LiveSync from '@/live/LiveSync';
 import { useLanguage } from '@/i18n/i18n';
-import '@/styles/theme.css';
 import './App.scss';
 
 /**

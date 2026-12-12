@@ -1,7 +1,8 @@
 /**
  * @fileoverview Bara de navigare de jos a panoului, pe telefon și tabletă (sub 1024px).
  */
-import { FiCalendar, FiGrid, FiSliders, FiTool, FiUsers } from 'react-icons/fi';
+import { FiCalendar, FiGrid, FiSliders, FiUsers } from 'react-icons/fi';
+import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -35,19 +36,8 @@ export default function AdminBottomNav({ admin }) {
             activeSection === 'machines' ? 'adm__bottom-nav-item--active' : ''
           }`}
         >
-          <FiTool size={20} aria-hidden="true" />
+          <MachineIcon type="washer" size={20} />
           <span>{t('Mașini')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => selectSection('bookings')}
-          className={`adm__bottom-nav-item ${
-            activeSection === 'bookings' ? 'adm__bottom-nav-item--active' : ''
-          }`}
-        >
-          <FiCalendar size={20} aria-hidden="true" />
-          <span>{t('Programări')}</span>
         </button>
 
         <button
@@ -70,6 +60,17 @@ export default function AdminBottomNav({ admin }) {
         >
           <FiSliders size={20} aria-hidden="true" />
           <span>{t('Setări')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => selectSection('bookings')}
+          className={`adm__bottom-nav-item ${
+            activeSection === 'bookings' ? 'adm__bottom-nav-item--active' : ''
+          }`}
+        >
+          <FiCalendar size={20} aria-hidden="true" />
+          <span>{t('Programări')}</span>
         </button>
       </nav>
     </>

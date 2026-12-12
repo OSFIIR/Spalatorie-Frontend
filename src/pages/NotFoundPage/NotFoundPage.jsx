@@ -8,7 +8,7 @@
  */
 import { Link, useLocation } from 'react-router-dom';
 import { FiArrowLeft, FiCompass, FiHome } from 'react-icons/fi';
-import StatusMessage from '@/components/StatusMessage/StatusMessage';
+import StatusMessage from '@/components/ui/StatusMessage/StatusMessage';
 import { t } from '@/i18n/i18n';
 
 /**

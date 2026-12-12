@@ -12,7 +12,7 @@
  */
 import { useMemo } from 'react';
 import { FiPlus, FiX } from 'react-icons/fi';
-import FormField from '@/components/FormField/FormField';
+import FormField from '@/components/forms/FormField/FormField';
 import { roomsFromRanges, toInt } from '../createCaminModel';
 import { SPECIAL_ROOM_MAX, cleanSpecialRoom } from '@/models/roomsModel';
 import { t } from '@/i18n/i18n';

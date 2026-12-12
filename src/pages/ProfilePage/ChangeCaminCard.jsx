@@ -6,7 +6,8 @@
  * 2. „Da, mută-mă” trimite cererea. Mutarea are consecințe (contul redevine neaprobat, un admin își
  *    pierde rolul), de aceea cerem confirmare explicită.
  * După succes, sesiunea primește userul cu noul cămin: cache-ul se golește și toată aplicația
- * afișează automat datele noului cămin.
+ * afișează automat datele noului cămin. Fereastra de confirmare se închide, formularul se golește și
+ * apare un mesaj verde care spune că mutarea a reușit și contul așteaptă aprobarea.
  *
  * Camera se alege din camerele noului cămin (`useRoomOptions` + `RoomPicker`). Până alegi căminul,
  * câmpul e blocat; când schimbi căminul, camera aleasă se golește.
@@ -19,12 +20,12 @@ import { FiHome } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { caminApi } from '@/api/caminApi';
 import { userMessage } from '@/api/errors';
-import { toast_error } from '@/utils/Toasts';
+import { toast_error, toast_success } from '@/utils/Toasts';
 import { CAMINE } from '@/config/env';
-import RoomPicker from '@/components/RoomPicker/RoomPicker';
+import RoomPicker from '@/components/forms/RoomPicker/RoomPicker';
 import { useRoomOptions } from '@/hooks/useRoomOptions';
 import { matchRoom, roomChoiceError } from '@/models/roomsModel';
-import ConfirmDialog from '@/components/ConfirmDialog/ConfirmDialog';
+import ConfirmDialog from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import { t } from '@/i18n/i18n';
 
 
@@ -98,9 +99,18 @@ const ChangeCaminCard = () => {
     setBusy(true);
     try {
       // Forma exactă din listă („mansardă” → „Mansardă”), ca serverul să recunoască camera.
-      await changeCamin({ camin, room: matchRoom(room, rooms.options ?? []) ?? room.trim() });
+      const moved = await changeCamin({ camin, room: matchRoom(room, rooms.options ?? []) ?? room.trim() });
+      // Reușită: `changeCamin` a pus deja userul nou în sesiune, deci restul aplicației (căminul din antet,
+      // banda „așteaptă aprobarea”) se actualizează singur. Aici doar închidem fereastra, golim formularul
+      // (căminul ales e acum căminul tău, nu mai apare în listă) și spunem userului ce s-a întâmplat.
+      setCamin('');
+      setRoom('');
+      setShowErrors(false);
+      toast_success(t('Te-ai mutat în {camin}. Contul tău așteaptă aprobarea unui administrator din {camin}.', { camin: moved?.camin || camin }));
     } catch (err) {
       toast_error(userMessage(err));
+    } finally {
+      // Și la reușită, și la eroare: fereastra se închide și butoanele se deblochează.
       setConfirming(false);
       setBusy(false);
     }

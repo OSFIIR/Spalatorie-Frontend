@@ -11,7 +11,7 @@
  * Explicațiile (ce cameră să scrii, cât de lungă e parola) stau sub titlul grupului, nu sub un singur câmp.
  * Așa cele două câmpuri de pe un rând au aceeași înălțime și rămân aliniate, chiar dacă doar unul are explicație.
  */
-import FormField from '@/components/FormField/FormField';
+import FormField from '@/components/forms/FormField/FormField';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROFILE_FIELDS } from '@/models/profileModel';
 import { t } from '@/i18n/i18n';
 

@@ -5,7 +5,7 @@
 import { features } from '@/config/features';
 import { FiSearch } from 'react-icons/fi';
 import { KanbanPlaceholder } from '../cards/KanbanCardSkeleton';
-import { Val } from '@/components/Skeleton/Skeleton';
+import { Val } from '@/components/ui/Skeleton/Skeleton';
 import { t } from '@/i18n/i18n';
 
 /**

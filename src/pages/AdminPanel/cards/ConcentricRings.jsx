@@ -4,7 +4,8 @@
 /**
  * Inele concentrice SVG pentru disponibilitatea sistemului.
  *
- * @param {{ items: Array<{ label: string, percent: number, color: string }> }} props
+ * @param {{ items: Array<{ label: string, percent: number, tone: "washer" | "dryer" | "users" }> }} props
+ *   `tone` alege culoarea inelului din SCSS (`adm__ring--washer` etc.).
  */
 export default function ConcentricRings({ items }) {
   const size = 136;
@@ -33,7 +34,7 @@ export default function ConcentricRings({ items }) {
               cy={center}
               r={r}
               fill="none"
-              stroke="var(--dashboard-ring-track)"
+              className="adm__ring-track"
               strokeWidth="7"
             />
             <circle
@@ -41,13 +42,12 @@ export default function ConcentricRings({ items }) {
               cy={center}
               r={r}
               fill="none"
-              stroke={item.color}
               strokeWidth="7"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
               transform={`rotate(-90 ${center} ${center})`}
-              className="adm__ring-progress"
+              className={`adm__ring-progress adm__ring--${item.tone}`}
             />
           </g>
         );

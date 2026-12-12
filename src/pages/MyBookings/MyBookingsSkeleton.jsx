@@ -13,8 +13,8 @@
  * Stă într-un fișier separat ca să poată fi arătat și cât se descarcă din rețea codul
  * paginii (vezi `RouteSkeleton` din `AppShell`).
  */
-import SegmentedTabs from '@/components/SegmentedTabs/SegmentedTabs';
-import { Skeleton, SkeletonStatus } from '@/components/Skeleton/Skeleton';
+import SegmentedTabs from '@/components/ui/SegmentedTabs/SegmentedTabs';
+import { Skeleton, SkeletonStatus } from '@/components/ui/Skeleton/Skeleton';
 import { t } from '@/i18n/i18n';
 import './MyBookings.scss';
 

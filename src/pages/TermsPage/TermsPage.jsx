@@ -10,8 +10,8 @@
  */
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import Logo from '@/components/Logo/Logo';
-import TermsContent from '@/components/TermsContent/TermsContent';
+import Logo from '@/components/ui/Logo/Logo';
+import TermsContent from '@/components/legal/TermsContent/TermsContent';
 import './TermsPage.scss';
 import { t } from '@/i18n/i18n';
 

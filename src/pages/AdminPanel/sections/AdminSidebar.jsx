@@ -2,18 +2,42 @@
  * @fileoverview Meniul din stânga al panoului (pe telefon se deschide peste pagină): secțiunile, programul
  * spălătoriei și profilul adminului.
  */
-import Logo from '@/components/Logo/Logo';
+import Logo from '@/components/ui/Logo/Logo';
 import { features } from '@/config/features';
 import { formatClock } from '@/models/settingsModel';
-import { FiArrowLeft, FiCalendar, FiChevronDown, FiChevronUp, FiClock, FiGrid, FiSliders, FiTool, FiUser, FiUsers, FiX } from 'react-icons/fi';
+import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
+import {
+  FiArrowLeft,
+  FiCalendar,
+  FiChevronDown,
+  FiChevronUp,
+  FiClock,
+  FiFileText,
+  FiGrid,
+  FiHome,
+  FiMail,
+  FiSettings,
+  FiSliders,
+  FiUser,
+  FiUsers,
+  FiX,
+} from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import { t } from '@/i18n/i18n';
-import { Val } from '@/components/Skeleton/Skeleton';
+import { Val } from '@/components/ui/Skeleton/Skeleton';
 
 /**
  * @param {{ admin: object }} props Starea și acțiunile panoului, adunate în `AdminPanel.jsx`.
  * @returns {import('react').JSX.Element}
  */
+/** Paginile din grupul „Setări”, în ordinea din meniu, cu iconița fiecăreia. */
+const SETTINGS_ITEMS = [
+  { tab: 'config', Icon: FiSettings },
+  { tab: 'camin', Icon: FiMail },
+  { tab: 'rooms', Icon: FiHome },
+  { tab: 'documents', Icon: FiFileText },
+];
+
 export default function AdminSidebar({ admin }) {
   const {
     activeDraft,
@@ -31,6 +55,10 @@ export default function AdminSidebar({ admin }) {
     setActiveSection,
     setBookingsNavOpen,
     setMobileSidebarOpen,
+    setSettingsNavOpen,
+    settingsNavOpen,
+    settingsTab,
+    settingsTabTitles,
     totalSlots,
     user,
     users,
@@ -64,38 +92,88 @@ export default function AdminSidebar({ admin }) {
           </button>
         </div>
 
-        <div className="adm__workspace-box">
-          <div className="adm__workspace-label">
-            <span>{t('Panou Administrator')}</span>
-            <FiSliders size={14} aria-hidden="true" />
-          </div>
-        </div>
+        {/* Dashboard-ul ține locul fostului titlu „Panou Administrator” și are stilul lui: o casetă
+            evidențiată, în capul meniului. Rămâne buton: duce la Dashboard. */}
+        <button
+          type="button"
+          onClick={() => selectSection('dashboard')}
+          className={`adm__workspace-box adm__workspace-box--btn ${activeSection === 'dashboard' ? 'adm__workspace-box--active' : ''}`}
+          aria-current={activeSection === 'dashboard' ? 'page' : undefined}
+        >
+          <span className="adm__workspace-label">
+            <span>{t('Dashboard')}</span>
+            <FiGrid size={14} aria-hidden="true" />
+          </span>
+        </button>
 
         {/* Navigare principală */}
         <nav className="adm__nav" aria-label={t('Meniu administrare')}>
-          <button
-            type="button"
-            onClick={() => selectSection('dashboard')}
-            className={`adm__nav-item ${activeSection === 'dashboard' ? 'adm__nav-item--active' : ''}`}
-          >
-            <span className="adm__nav-item-left">
-              <FiGrid size={18} aria-hidden="true" />
-              <span>{t('Dashboard')}</span>
-            </span>
-          </button>
-
           <button
             type="button"
             onClick={() => selectSection('machines')}
             className={`adm__nav-item ${activeSection === 'machines' ? 'adm__nav-item--active' : ''}`}
           >
             <span className="adm__nav-item-left">
-              <FiTool size={18} aria-hidden="true" />
+              <MachineIcon type="washer" size={18} />
               <span>{t('Mașini & Mentenanță')}</span>
             </span>
             <span className="adm__nav-badge"><Val loading={caminLoading} width="1rem">{machines.length}</Val></span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => selectSection('users')}
+            className={`adm__nav-item ${activeSection === 'users' ? 'adm__nav-item--active' : ''}`}
+          >
+            <span className="adm__nav-item-left">
+              <FiUsers size={18} aria-hidden="true" />
+              <span>{t('Utilizatori')}</span>
+            </span>
+            {features.userList && <span className="adm__nav-badge"><Val loading={usersLoading} width="1rem">{users.length}</Val></span>}
+          </button>
+
+          {/* Grup pliabil Setări: fiecare parte a setărilor are pagina ei (vezi `SETTINGS_TAB_PATHS`). */}
+          <div className="adm__nav-group">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeSection !== 'settings') selectSection('settings');
+                setSettingsNavOpen((o) => (activeSection === 'settings' ? !o : true));
+              }}
+              className={`adm__nav-group-head ${activeSection === 'settings' ? 'adm__nav-group-head--active' : ''}`}
+              aria-expanded={settingsNavOpen}
+            >
+              <span className="adm__nav-item-left">
+                <FiSliders size={18} aria-hidden="true" />
+                <span>{t('Setări')}</span>
+              </span>
+              <span className="adm__nav-item-left">
+                {dirty && <span className="adm__nav-dot" title={t('Modificări nesalvate')} />}
+                {settingsNavOpen ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+              </span>
+            </button>
+
+            {settingsNavOpen && (
+              <div className="adm__nav-sublist">
+                {SETTINGS_ITEMS.map(({ tab, Icon }) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => selectSection('settings', tab)}
+                    className={`adm__nav-subitem ${
+                      activeSection === 'settings' && settingsTab === tab ? 'adm__nav-subitem--active' : ''
+                    }`}
+                    aria-current={activeSection === 'settings' && settingsTab === tab ? 'page' : undefined}
+                  >
+                    <Icon size={14} aria-hidden="true" />
+                    <span>{t(settingsTabTitles[tab])}</span>
+                    {/* Modificările nesalvate sunt doar în „Configurare”: punctul arată unde trebuie salvat. */}
+                    {tab === 'config' && dirty && <span className="adm__nav-dot" title={t('Modificări nesalvate')} />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {/* Grup pliabil Programări */}
           <div className="adm__nav-group">
             <button
@@ -190,29 +268,9 @@ export default function AdminSidebar({ admin }) {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => selectSection('users')}
-            className={`adm__nav-item ${activeSection === 'users' ? 'adm__nav-item--active' : ''}`}
-          >
-            <span className="adm__nav-item-left">
-              <FiUsers size={18} aria-hidden="true" />
-              <span>{t('Utilizatori')}</span>
-            </span>
-            {features.userList && <span className="adm__nav-badge"><Val loading={usersLoading} width="1rem">{users.length}</Val></span>}
-          </button>
 
-          <button
-            type="button"
-            onClick={() => selectSection('settings')}
-            className={`adm__nav-item ${activeSection === 'settings' ? 'adm__nav-item--active' : ''}`}
-          >
-            <span className="adm__nav-item-left">
-              <FiSliders size={18} aria-hidden="true" />
-              <span>{t('Setări')}</span>
-            </span>
-            {dirty && <span className="adm__nav-dot" title={t('Modificări nesalvate')} />}
-          </button>
+
+
         </nav>
 
         {/* Card Program Spălătorie în stânga-jos */}

@@ -10,7 +10,7 @@
  * server (numele mașinii, ora, emailul) și butoanele devin blocuri `Skeleton`.
  */
 import { features } from '@/config/features';
-import { Skeleton, SkeletonStatus } from '@/components/Skeleton/Skeleton';
+import { Skeleton, SkeletonStatus } from '@/components/ui/Skeleton/Skeleton';
 
 /**
  * Forma unui `BookingCard`: titlu, etichetă, dată, descrierea cu ora, durata și butoanele.
