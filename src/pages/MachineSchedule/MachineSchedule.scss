@@ -27,10 +27,7 @@
     box-sizing: border-box;
   }
 
-  @media (min-width: 1024px) {
-    max-width: 48rem;
-    margin: 0 auto;
-  }
+  // Fără limită de lățime: orarul ocupă toată pagina (vezi `app-shell__container--full`).
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
