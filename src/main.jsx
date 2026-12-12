@@ -19,6 +19,18 @@ import '@fontsource/ibm-plex-mono/500.css';
 import '@/styles/global.scss';
 import '@/styles/app.scss';
 
+const CHUNK_RELOAD_KEY = 'superadmin:chunk-reload-at';
+const CHUNK_RELOAD_COOLDOWN_MS = 30_000;
+
+window.addEventListener('vite:preloadError', (event) => {
+  const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY));
+  if (Number.isFinite(lastReload) && Date.now() - lastReload < CHUNK_RELOAD_COOLDOWN_MS) return;
+
+  sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
