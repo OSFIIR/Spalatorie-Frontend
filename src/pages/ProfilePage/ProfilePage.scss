@@ -290,6 +290,14 @@
     }
   }
 
+  &__install-card {
+    display: none;
+
+    @media (max-width: 767px) {
+      display: flex;
+    }
+  }
+
   &__danger-zone {
     display: flex;
     flex-direction: column;

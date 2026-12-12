@@ -54,7 +54,7 @@ const InstallAppCard = () => {
   };
 
   return (
-    <section className="profile-page__card">
+    <section className="profile-page__card profile-page__install-card">
       <h3 className="profile-page__card-title">
         <FiSmartphone size={18} aria-hidden="true" />
         {t('Aplicația pe telefon')}
