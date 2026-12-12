@@ -265,6 +265,31 @@
     }
   }
 
+  &__install-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    h4 {
+      margin: 0 0 0.25rem;
+      color: $card-title;
+      font-size: 0.95rem;
+    }
+
+    p {
+      margin: 0;
+      color: $card-muted;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .profile-page__btn {
+      flex: 0 0 auto;
+      gap: 0.45rem;
+    }
+  }
+
   &__danger-zone {
     display: flex;
     flex-direction: column;
@@ -414,6 +439,15 @@
 
   @media (max-width: 520px) {
     .profile-page__privacy-action {
+      align-items: stretch;
+      flex-direction: column;
+
+      .profile-page__btn {
+        width: 100%;
+      }
+    }
+
+    .profile-page__install-action {
       align-items: stretch;
       flex-direction: column;
 

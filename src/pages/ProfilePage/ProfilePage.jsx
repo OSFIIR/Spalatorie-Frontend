@@ -26,6 +26,7 @@ import ChangeCaminCard from './ChangeCaminCard';
 import ChangePasswordCard from './ChangePasswordCard';
 import AccountDataCard from './AccountDataCard';
 import EmailingCard from './EmailingCard';
+import InstallAppCard from './InstallAppCard';
 import { PROFILE_SECTIONS, profileSectionForPath, profileSectionUrl } from './profileSections';
 import './ProfilePage.scss';
 import { t } from '@/i18n/i18n';
@@ -40,6 +41,7 @@ const PersonalSection = () => (
   <>
     <PersonalDataCard />
     <EmailingCard />
+    <InstallAppCard />
   </>
 );
 
