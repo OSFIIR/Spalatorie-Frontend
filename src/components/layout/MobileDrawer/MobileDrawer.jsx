@@ -12,7 +12,7 @@
  * - „Meniu” deschide restul: meniul urcă de jos peste pagină (un „bottom sheet”), cu fundal întunecat.
  * - Bara e mereu acolo, deci nimic nu o acoperă: fereastra de rezervare din orar stă deasupra ei
  *   (vezi `$tabbar-inaltime` în `_variabile.scss`).
- * - Se închide din X, cu click pe fundal, cu Escape sau când alegi o pagină.
+ * - Se închide din X, prin glisarea mânerului în jos, cu click pe fundal, cu Escape sau când alegi o pagină.
  * - Cât e deschis, focusul tastaturii rămâne în el (`useDialogFocus`), ca la orice fereastră.
  *
  * Pe tabletă și calculator componenta nu se vede deloc (`display: none` în `MobileDrawer.scss`): acolo
@@ -42,6 +42,9 @@ import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { t } from '@/i18n/i18n';
 import './MobileDrawer.scss';
 
+const DRAWER_TRANSITION_MS = 280;
+const DRAWER_DISMISS_DISTANCE = 80;
+
 /**
  * @param {object} props
  * @param {boolean} props.isAdmin Arată „Panou administrator”.
@@ -54,24 +57,68 @@ export default function MobileDrawer({ isAdmin }) {
   const caminStatus = useCaminStatus();
   const caminInactive = caminStatus === 'inactive' || caminStatus === 'deleted';
   const [open, setOpen] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
   const [regulationsOpen, setRegulationsOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
   const panelRef = useRef(null);
-  useDialogFocus(panelRef, open);
+  const closeTimeoutRef = useRef(null);
+  const openFrameRef = useRef(null);
+  const dragStartYRef = useRef(null);
+  const dragOffsetRef = useRef(0);
+  useDialogFocus(panelRef, drawerMounted);
+
+  const openDrawer = useCallback(() => {
+    if (closeTimeoutRef.current !== null) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setDrawerMounted(true);
+    openFrameRef.current = window.requestAnimationFrame(() => {
+      setOpen(true);
+      openFrameRef.current = null;
+    });
+  }, []);
 
   const close = useCallback(() => {
     setOpen(false);
     setRegulationsOpen(false);
+    setDragging(false);
+    if (openFrameRef.current !== null) {
+      window.cancelAnimationFrame(openFrameRef.current);
+      openFrameRef.current = null;
+    }
+    if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current);
+
+    const finishClosing = () => {
+      setDrawerMounted(false);
+      setDragOffset(0);
+      closeTimeoutRef.current = null;
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishClosing();
+      return;
+    }
+    closeTimeoutRef.current = window.setTimeout(finishClosing, DRAWER_TRANSITION_MS);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (closeTimeoutRef.current !== null) window.clearTimeout(closeTimeoutRef.current);
+      if (openFrameRef.current !== null) window.cancelAnimationFrame(openFrameRef.current);
+    },
+    [],
+  );
 
   // Escape închide meniul.
   useEffect(() => {
-    if (!open) return undefined;
+    if (!drawerMounted) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') close();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, close]);
+  }, [drawerMounted, close]);
 
   // Derularea paginii din spate o blochează tot `useDialogFocus`, cât e meniul deschis. Nu o blocăm și aici:
   // două blocări care își rețin fiecare „starea de dinainte” se pot încurca la închidere și lasă pagina
@@ -104,6 +151,42 @@ export default function MobileDrawer({ isAdmin }) {
       match: pathname.startsWith('/profil'),
     },
   ];
+  const activeTabIndex = open ? tabs.length : tabs.findIndex((tab) => tab.match);
+  const tabCount = tabs.length + 1;
+  const indicatorStyle =
+    activeTabIndex < 0
+      ? undefined
+      : {
+          left: `calc(0.65rem + ${((activeTabIndex * 100) / tabCount).toFixed(4)}% - ${(activeTabIndex / tabCount).toFixed(4)}rem)`,
+          width: `calc(${(100 / tabCount).toFixed(4)}% - ${(1 / tabCount).toFixed(4)}rem - 0.3rem)`,
+        };
+
+  const startDrag = (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    dragStartYRef.current = event.clientY;
+    dragOffsetRef.current = 0;
+    setDragOffset(0);
+    setDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveDrag = (event) => {
+    if (dragStartYRef.current === null) return;
+    const nextOffset = Math.max(0, event.clientY - dragStartYRef.current);
+    dragOffsetRef.current = nextOffset;
+    setDragOffset(nextOffset);
+  };
+
+  const finishDrag = (allowDismiss) => {
+    if (dragStartYRef.current === null) return;
+    dragStartYRef.current = null;
+    const shouldDismiss = allowDismiss && dragOffsetRef.current >= DRAWER_DISMISS_DISTANCE;
+    dragOffsetRef.current = 0;
+    setDragging(false);
+    setDragOffset(0);
+    if (shouldDismiss) close();
+  };
 
   // Totul se pune direct în `<body>` (`createPortal`). Motivul: bara de sus are `backdrop-filter`, iar un
   // element `position: fixed` aflat în ea s-ar poziționa față de bară, nu față de ecran (bara „Meniu” ar
@@ -111,6 +194,7 @@ export default function MobileDrawer({ isAdmin }) {
   return createPortal(
     <>
       <nav className="mobile-tabbar" aria-label={t('Navigare telefon')}>
+        {indicatorStyle && <span className="mobile-tabbar__indicator" style={indicatorStyle} aria-hidden="true" />}
         {tabs.map((tab) => (
           <Link
             key={tab.to}
@@ -127,15 +211,15 @@ export default function MobileDrawer({ isAdmin }) {
           className={`mobile-tabbar__item ${open ? 'mobile-tabbar__item--active' : ''}`}
           aria-expanded={open}
           aria-controls="mobile-drawer"
-          onClick={() => setOpen(true)}
+          onClick={openDrawer}
         >
           <FiMenu size={20} aria-hidden="true" />
           <span>{t('Meniu')}</span>
         </button>
       </nav>
 
-      {open && (
-        <div className="mobile-drawer" onClick={close}>
+      {drawerMounted && (
+        <div className={`mobile-drawer ${open ? 'mobile-drawer--open' : ''}`} onClick={close}>
           <div
             ref={panelRef}
             id="mobile-drawer"
@@ -143,11 +227,19 @@ export default function MobileDrawer({ isAdmin }) {
             aria-modal="true"
             aria-label={t('Meniu')}
             tabIndex={-1}
-            className="mobile-drawer__sheet"
+            className={`mobile-drawer__sheet ${dragging ? 'mobile-drawer__sheet--dragging' : ''}`}
+            style={dragging ? { transform: `translateY(${dragOffset}px)` } : undefined}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mobile-drawer__head">
-              <span className="mobile-drawer__grip" aria-hidden="true" />
+              <span
+                className="mobile-drawer__grip"
+                aria-hidden="true"
+                onPointerDown={startDrag}
+                onPointerMove={moveDrag}
+                onPointerUp={() => finishDrag(true)}
+                onPointerCancel={() => finishDrag(false)}
+              />
               <button type="button" className="mobile-drawer__close" onClick={close} aria-label={t('Închide meniul')}>
                 <FiX size={20} aria-hidden="true" />
               </button>
