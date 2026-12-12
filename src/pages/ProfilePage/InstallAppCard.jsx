@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { FiDownload, FiSmartphone } from 'react-icons/fi';
 import { t } from '@/i18n/i18n';
-import { toast_success, toast_warn } from '@/utils/Toasts';
+import { toast_success } from '@/utils/Toasts';
+import PwaInstallModal from './PwaInstallModal';
 
 const isStandalone = () =>
   window.matchMedia('(display-mode: standalone)').matches ||
@@ -9,12 +10,19 @@ const isStandalone = () =>
 
 const isIos = () => {
   const ua = window.navigator.userAgent || '';
-  return /iPad|iPhone|iPod/i.test(ua);
+  return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 };
+
+const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 
 const InstallAppCard = () => {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [installed, setInstalled] = useState(isStandalone);
+  const [showIosTutorial, setShowIosTutorial] = useState(false);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const ios = isIos();
+  const mobile = isMobile();
 
   useEffect(() => {
     const handlePrompt = (event) => {
@@ -26,12 +34,18 @@ const InstallAppCard = () => {
       setInstalled(true);
       toast_success(t('Aplicația a fost instalată.'));
     };
+    const handleUpdate = () => setUpdateAvailable(true);
 
     window.addEventListener('beforeinstallprompt', handlePrompt);
     window.addEventListener('appinstalled', handleInstalled);
+    window.addEventListener('pwa-update-ready', handleUpdate);
+    navigator.serviceWorker?.getRegistration().then((registration) => {
+      if (registration?.waiting) setUpdateAvailable(true);
+    });
     return () => {
       window.removeEventListener('beforeinstallprompt', handlePrompt);
       window.removeEventListener('appinstalled', handleInstalled);
+      window.removeEventListener('pwa-update-ready', handleUpdate);
     };
   }, []);
 
@@ -39,19 +53,34 @@ const InstallAppCard = () => {
     if (installed) return;
 
     if (installPrompt) {
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      setInstallPrompt(null);
+      try {
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        setInstallPrompt(null);
+        if (choice.outcome === 'accepted') toast_success(t('Instalarea aplicației a început.'));
+      } catch {
+        setInstallPrompt(null);
+      }
       return;
     }
 
-    if (isIos()) {
-      toast_warn(t('Pe iPhone: apasă Distribuie, apoi „Adaugă pe Ecranul principal”.'));
-      return;
-    }
-
-    toast_warn(t('Folosește meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.'));
+    if (ios) setShowIosTutorial(true);
   };
+
+  const updateApp = async () => {
+    if (updateBusy) return;
+    setUpdateBusy(true);
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration?.waiting) {
+      sessionStorage.setItem('pwa-update-reloading', '1');
+      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      setUpdateAvailable(false);
+      setUpdateBusy(false);
+    }
+  };
+
+  if (!mobile) return null;
 
   return (
     <section className="profile-page__card profile-page__install-card">
@@ -61,23 +90,57 @@ const InstallAppCard = () => {
       </h3>
       <div className="profile-page__install-action">
         <div>
-          <h4>{installed ? t('Aplicația este instalată') : t('Descarcă aplicația')}</h4>
+          <h4>
+            {installed
+              ? t('Aplicația este instalată')
+              : ios
+                ? t('Instalează pe iPhone')
+                : installPrompt
+                  ? t('Descarcă aplicația')
+                  : t('Instalarea nu este disponibilă în acest browser')}
+          </h4>
           <p>
             {installed
               ? t('Folosești deja versiunea instalată pe acest dispozitiv.')
-              : t('Instalează Spălătoria pe ecranul principal pentru acces rapid.')}
+              : ios
+                ? t('Instalează Spălătoria pe ecranul principal pentru acces rapid.')
+                : installPrompt
+                  ? t('Confirmă instalarea în fereastra browserului.')
+                  : t('Deschide aplicația în Chrome sau în alt browser compatibil PWA.')}
           </p>
         </div>
-        <button
-          type="button"
-          className="profile-page__btn profile-page__btn--primary"
-          onClick={install}
-          disabled={installed}
-        >
-          <FiDownload size={17} aria-hidden="true" />
-          {installed ? t('Instalată') : t('Descarcă aplicația')}
-        </button>
+        {!installed && (ios || installPrompt) && (
+          <button type="button" className="profile-page__btn profile-page__btn--primary" onClick={install}>
+            <FiDownload size={17} aria-hidden="true" />
+            {ios ? t('Vezi pașii') : t('Instalează aplicația')}
+          </button>
+        )}
+        {installed && (
+          <button type="button" className="profile-page__btn profile-page__btn--secondary" disabled>
+            <FiDownload size={17} aria-hidden="true" />
+            {t('Instalată')}
+          </button>
+        )}
       </div>
+
+      {updateAvailable && (
+        <div className="profile-page__install-action profile-page__update-action">
+          <div>
+            <h4>{t('Este disponibilă o versiune nouă')}</h4>
+            <p>{t('Actualizarea se va aplica fără a te deloga.')}</p>
+          </div>
+          <button
+            type="button"
+            className="profile-page__btn profile-page__btn--primary"
+            onClick={updateApp}
+            disabled={updateBusy}
+          >
+            {updateBusy ? t('Se actualizează...') : t('Actualizează')}
+          </button>
+        </div>
+      )}
+
+      {showIosTutorial && <PwaInstallModal onClose={() => setShowIosTutorial(false)} />}
     </section>
   );
 };

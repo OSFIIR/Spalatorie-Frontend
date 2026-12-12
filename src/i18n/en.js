@@ -33,7 +33,6 @@ const en = {
   'Rezervat de': 'Booked by',
   Camera: 'Room',
   Telefon: 'Phone',
-  'Am înțeles': 'Got it',
   'Se salvează...': 'Saving...',
   'Conectat din nou. Orarul e la zi.': 'Reconnected. The schedule is up to date.',
   'Nu ai conexiune la internet.': 'You have no internet connection.',
@@ -881,6 +880,33 @@ const en = {
   'Folosești deja versiunea instalată pe acest dispozitiv.': 'You are already using the installed version on this device.',
   'Descarcă aplicația': 'Download the app',
   'Instalează Spălătoria pe ecranul principal pentru acces rapid.': 'Install Laundry on your home screen for quick access.',
+  'Instalează pe iPhone': 'Install on iPhone',
+  'Vezi pașii': 'View steps',
+  'Instalează aplicația': 'Install app',
+  'Confirmă instalarea în fereastra browserului.': 'Confirm the installation in the browser dialog.',
+  'Instalarea nu este disponibilă în acest browser': 'Installation is unavailable in this browser',
+  'Deschide aplicația în Chrome sau în alt browser compatibil PWA.':
+    'Open the app in Chrome or another PWA-compatible browser.',
+  'Instalarea aplicației a început.': 'App installation started.',
+  'Este disponibilă o versiune nouă': 'A new version is available',
+  'Actualizarea se va aplica fără a te deloga.': 'The update will be applied without signing you out.',
+  'Se actualizează...': 'Updating...',
+  Actualizează: 'Update',
+  'Instalează Spălătoria pe iPhone': 'Install Laundry on iPhone',
+  'iPhone-ul cere confirmare manuală. Urmează pașii de mai jos în Safari.':
+    'iPhone requires manual confirmation. Follow the steps below in Safari.',
+  '1. Deschide meniul Distribuie': '1. Open the Share menu',
+  'Apasă pictograma Distribuie din bara browserului.': 'Tap the Share icon in the browser bar.',
+  '2. Alege „Adaugă pe Ecranul principal”': '2. Choose “Add to Home Screen”',
+  'Poate fi necesar să derulezi lista de acțiuni pentru a-l găsi.':
+    'You may need to scroll through the action list to find it.',
+  '3. Activează „Deschide ca aplicație”': '3. Enable “Open as Web App”',
+  'Dacă iPhone-ul afișează această opțiune, activeaz-o.':
+    'If iPhone displays this option, enable it.',
+  '4. Apasă Adaugă': '4. Tap Add',
+  'Confirmarea finală se face numai din meniul iPhone-ului.':
+    'The final confirmation is made only from the iPhone menu.',
+  'Am înțeles': 'Got it',
   Instalată: 'Installed',
   'Aplicația a fost instalată.': 'The app has been installed.',
   'Pe iPhone: apasă Distribuie, apoi „Adaugă pe Ecranul principal”.':

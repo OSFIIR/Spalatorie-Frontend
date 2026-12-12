@@ -18,8 +18,29 @@ createRoot(document.getElementById('root')).render(<App />);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Instalarea PWA rămâne opțională; aplicația web continuă să funcționeze normal.
-    });
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then((registration) => {
+        const announceUpdate = () => window.dispatchEvent(new CustomEvent('pwa-update-ready'));
+
+        if (registration.waiting) announceUpdate();
+        registration.addEventListener('updatefound', () => {
+          const worker = registration.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) announceUpdate();
+          });
+        });
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (sessionStorage.getItem('pwa-update-reloading') === '1') {
+            sessionStorage.removeItem('pwa-update-reloading');
+            window.location.reload();
+          }
+        });
+      })
+      .catch(() => {
+        // Instalarea PWA rămâne opțională; aplicația web continuă să funcționeze normal.
+      });
   });
 }
