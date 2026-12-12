@@ -18,7 +18,15 @@ const MultumimPopup = () => (
       <button
         type="button"
         data-popup-close=""
-        style={{ padding: '0.6rem 1.1rem', border: 0, borderRadius: '0.75rem', background: 'var(--btn-bg)', color: '#ffffff', fontWeight: 700, cursor: 'pointer' }}
+        style={{
+          padding: '0.6rem 1.1rem',
+          border: 0,
+          borderRadius: '0.75rem',
+          background: 'var(--btn-bg)',
+          color: '#ffffff',
+          fontWeight: 700,
+          cursor: 'pointer',
+        }}
       >
         Am înțeles
       </button>

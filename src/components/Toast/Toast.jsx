@@ -14,7 +14,11 @@ export default function Toast() {
   const Icon = toast.type === 'error' ? FiAlertCircle : FiInfo;
 
   return (
-    <div key={toast.id} className={`sa-toast sa-toast--${toast.type}`} role={toast.type === 'error' ? 'alert' : 'status'}>
+    <div
+      key={toast.id}
+      className={`sa-toast sa-toast--${toast.type}`}
+      role={toast.type === 'error' ? 'alert' : 'status'}
+    >
       <Icon size={18} className="sa-toast__icon" aria-hidden="true" />
       <span className="sa-toast__text">{toast.message}</span>
       <button type="button" className="sa-toast__close" onClick={dismissToast} aria-label="Închide mesajul">

@@ -66,19 +66,31 @@ export default function CaminCard({ name, details, failed, toggling, onToggleAct
               ca ochiul să găsească repede informația pe toate cardurile. `<dl>` e lista HTML pentru perechi. */}
           <dl className="sa-camin__info">
             <div className="sa-camin__row">
-              <dt><FiClock size={14} aria-hidden="true" /> Program</dt>
-              <dd>{hhmm(details.program?.startTime)} – {hhmm(details.program?.endTime)}</dd>
+              <dt>
+                <FiClock size={14} aria-hidden="true" /> Program
+              </dt>
+              <dd>
+                {hhmm(details.program?.startTime)} – {hhmm(details.program?.endTime)}
+              </dd>
             </div>
             <div className="sa-camin__row">
-              <dt><FiCalendar size={14} aria-hidden="true" /> Rezervări în avans</dt>
+              <dt>
+                <FiCalendar size={14} aria-hidden="true" /> Rezervări în avans
+              </dt>
               <dd>{details.nrMaxZile} zile</dd>
             </div>
             {emailUsage && (
               <div
                 className="sa-camin__row"
-                title={emailUsage.lastError ? `${emailUsage.lastError}${emailUsage.lastErrorAt ? ` (${emailUsage.lastErrorAt})` : ''}` : undefined}
+                title={
+                  emailUsage.lastError
+                    ? `${emailUsage.lastError}${emailUsage.lastErrorAt ? ` (${emailUsage.lastErrorAt})` : ''}`
+                    : undefined
+                }
               >
-                <dt><FiMail size={14} aria-hidden="true" /> Emailuri azi</dt>
+                <dt>
+                  <FiMail size={14} aria-hidden="true" /> Emailuri azi
+                </dt>
                 <dd>
                   {emailUsage.sent}
                   {emailUsage.failed > 0 && <span className="sa-email-fail">· {emailUsage.failed} eșuate</span>}
@@ -88,7 +100,9 @@ export default function CaminCard({ name, details, failed, toggling, onToggleAct
           </dl>
 
           {emailUsage?.lastError && (
-            <p className="sa-email-error" role="alert">{emailUsage.lastError}</p>
+            <p className="sa-email-error" role="alert">
+              {emailUsage.lastError}
+            </p>
           )}
 
           {/* 4. Comutatorul activ/inactiv. */}
@@ -106,9 +120,7 @@ export default function CaminCard({ name, details, failed, toggling, onToggleAct
           </div>
         </>
       ) : (
-        <p className="sa-muted sa-camin__note">
-          {failed ? 'Nu s-au putut încărca detaliile.' : 'Se încarcă...'}
-        </p>
+        <p className="sa-muted sa-camin__note">{failed ? 'Nu s-au putut încărca detaliile.' : 'Se încarcă...'}</p>
       )}
 
       {/* 5. Acțiunile, mereu jos (`margin-top: auto`), ca butoanele să fie la aceeași înălțime pe toate

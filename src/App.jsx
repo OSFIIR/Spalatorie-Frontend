@@ -41,13 +41,20 @@ function Screen() {
   const [theme, toggleTheme] = useTheme();
   const { status, user, error, logout, retry } = useSession();
 
-  if (status === 'loading') return <div className="sa-login"><p className="sa-muted">Se încarcă...</p></div>;
+  if (status === 'loading')
+    return (
+      <div className="sa-login">
+        <p className="sa-muted">Se încarcă...</p>
+      </div>
+    );
 
   if (status === 'error') {
     return (
       <div className="sa-login">
         <div className="sa-card sa-login__card">
-          <p className="sa-error" role="alert">{error}</p>
+          <p className="sa-error" role="alert">
+            {error}
+          </p>
           <button type="button" className="sa-btn sa-btn--primary sa-btn--block" onClick={retry}>
             Încearcă din nou
           </button>

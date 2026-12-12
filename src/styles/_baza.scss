@@ -1,0 +1,54 @@
+// Stiluri de bază pentru toată pagina: font, tranziția temei, apariția paginilor, focusul tastaturii.
+@use '@/styles/variabile' as *;
+
+/* Fontul și cifrele de lățime egală (orele și numerele nu „tremură” când se schimbă) */
+html,
+body {
+  font-family: $font-sans;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Tranziție scurtă la schimbarea temei */
+body,
+.theme-fade {
+  transition:
+    background-color $dur-fast $ease,
+    color $dur-fast $ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .theme-fade {
+    transition: none;
+  }
+}
+
+/* Apariția conținutului la schimbarea paginii: scurtă, de la jos câțiva pixeli, fără să pornească de la invizibil */
+.view-enter {
+  animation: view-in $dur-enter $ease backwards;
+}
+@keyframes view-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-enter {
+    animation: none;
+  }
+}
+
+/* Cercurile decorative de fundal au fost scoase; clasa rămâne ascunsă dacă mai e folosită undeva */
+.bg-blob {
+  display: none;
+}
+
+/* Focus vizibil pentru tastatură, pe orice element interactiv */
+:focus-visible {
+  outline: 2px solid $accent;
+  outline-offset: 2px;
+}

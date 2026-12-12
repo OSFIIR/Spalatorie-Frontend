@@ -17,7 +17,15 @@ const FeedbackPopup = () => (
       <button
         type="button"
         data-popup-close=""
-        style={{ padding: '0.6rem 1.1rem', borderRadius: '0.75rem', background: 'transparent', color: 'var(--card-title)', border: '1px solid var(--field-border)', fontWeight: 700, cursor: 'pointer' }}
+        style={{
+          padding: '0.6rem 1.1rem',
+          borderRadius: '0.75rem',
+          background: 'transparent',
+          color: 'var(--card-title)',
+          border: '1px solid var(--field-border)',
+          fontWeight: 700,
+          cursor: 'pointer',
+        }}
       >
         Mai târziu
       </button>
@@ -26,7 +34,14 @@ const FeedbackPopup = () => (
         target="_blank"
         rel="noopener noreferrer"
         data-popup-close=""
-        style={{ padding: '0.6rem 1.1rem', borderRadius: '0.75rem', background: 'var(--btn-bg)', color: '#ffffff', fontWeight: 700, textDecoration: 'none' }}
+        style={{
+          padding: '0.6rem 1.1rem',
+          borderRadius: '0.75rem',
+          background: 'var(--btn-bg)',
+          color: '#ffffff',
+          fontWeight: 700,
+          textDecoration: 'none',
+        }}
       >
         Sigur
       </a>

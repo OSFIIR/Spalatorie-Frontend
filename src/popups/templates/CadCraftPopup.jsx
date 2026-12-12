@@ -65,8 +65,8 @@ const CadCraftPopup = () => (
         De la idee la realitate în 24 de ore
       </p>
       <p style={{ margin: '0.9rem 0 0', fontSize: '0.95rem', lineHeight: 1.6, color: 'rgba(235, 242, 250, 0.85)' }}>
-        Hackathonul de inginerie organizat de OSFIIR la Facultatea de Inginerie Industrială și Robotică.
-        Îți aduci echipa și laptopul, iar de mâncare, cafea și materiale ne ocupăm noi.
+        Hackathonul de inginerie organizat de OSFIIR la Facultatea de Inginerie Industrială și Robotică. Îți aduci
+        echipa și laptopul, iar de mâncare, cafea și materiale ne ocupăm noi.
       </p>
     </div>
 
@@ -84,7 +84,9 @@ const CadCraftPopup = () => (
               boxShadow: '0 6px 18px -10px rgba(0, 53, 102, 0.35)',
             }}
           >
-            <div style={{ fontFamily: DISPLAY, fontSize: '1.6rem', fontWeight: 800, color: NAVY, lineHeight: 1.1 }}>{s.value}</div>
+            <div style={{ fontFamily: DISPLAY, fontSize: '1.6rem', fontWeight: 800, color: NAVY, lineHeight: 1.1 }}>
+              {s.value}
+            </div>
             <div style={{ marginTop: '0.2rem', fontSize: '0.78rem', fontWeight: 600, color: '#4b5563' }}>{s.label}</div>
           </div>
         ))}
@@ -94,7 +96,14 @@ const CadCraftPopup = () => (
         {STEPS.map((step) => (
           <div
             key={step.tag}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', padding: '0.8rem 1rem', borderRadius: '1rem', background: '#ffffff' }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.85rem',
+              padding: '0.8rem 1rem',
+              borderRadius: '1rem',
+              background: '#ffffff',
+            }}
           >
             <span
               style={{
@@ -119,11 +128,13 @@ const CadCraftPopup = () => (
       </div>
 
       <p style={{ margin: '1.1rem 0 0', fontSize: '0.9rem', lineHeight: 1.55, color: '#374151' }}>
-        Participare <strong style={{ color: GREEN }}>100% gratuită</strong>, echipe de 3, pentru studenți și elevi de liceu cu
-        profil tehnic. Poți folosi orice soft CAD: SolidWorks, Fusion 360, CATIA, Onshape.
+        Participare <strong style={{ color: GREEN }}>100% gratuită</strong>, echipe de 3, pentru studenți și elevi de
+        liceu cu profil tehnic. Poți folosi orice soft CAD: SolidWorks, Fusion 360, CATIA, Onshape.
       </p>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '1.5rem' }}>
+      <div
+        style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '1.5rem' }}
+      >
         <button
           type="button"
           data-popup-close=""

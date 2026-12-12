@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import '../PopupPreview/PopupPreview.css';
+import '../PopupPreview/PopupPreview.scss';
 
 const buildPreviewDocument = (html) => `<!doctype html>
 <html>
@@ -40,16 +40,13 @@ const PopupHtmlPreview = ({ html, title, onClose }) => {
         aria-label={`Previzualizare: ${title}`}
         onClick={(event) => event.stopPropagation()}
       >
-        <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">×</button>
-        <iframe
-          className="popup-preview-frame"
-          title={`Previzualizare: ${title}`}
-          sandbox=""
-          srcDoc={documentHtml}
-        />
+        <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">
+          ×
+        </button>
+        <iframe className="popup-preview-frame" title={`Previzualizare: ${title}`} sandbox="" srcDoc={documentHtml} />
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

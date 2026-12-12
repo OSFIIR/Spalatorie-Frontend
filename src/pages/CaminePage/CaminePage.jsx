@@ -73,7 +73,8 @@ export default function CaminePage() {
       setNames(list);
       setError(null);
       list.forEach((name) => {
-        caminApi.details(name)
+        caminApi
+          .details(name)
           .then((d) => {
             if (mounted.current) setDetails((prev) => ({ ...prev, [name]: d }));
           })
@@ -134,7 +135,7 @@ export default function CaminePage() {
   /* totalul pe toate căminele; contează mai ales dacă toate trimit prin același cont (relay Workspace) */
   const emailTotals = Object.values(emailUsage ?? {}).reduce(
     (acc, u) => ({ sent: acc.sent + u.sent, failed: acc.failed + u.failed }),
-    { sent: 0, failed: 0 }
+    { sent: 0, failed: 0 },
   );
 
   /**
@@ -180,20 +181,22 @@ export default function CaminePage() {
       <div className="sa-page-head">
         <h2 className="sa-page-title">Cămine</h2>
         <p className="sa-page-sub">
-          Alege un cămin ca să-i administrezi spălătoria, sau activează / dezactivează spălătoria lui. Căminele noi
-          apar aici imediat ce sunt înregistrate.
+          Alege un cămin ca să-i administrezi spălătoria, sau activează / dezactivează spălătoria lui. Căminele noi apar
+          aici imediat ce sunt înregistrate.
         </p>
         {emailUsage && (
           <p className="sa-page-sub">
             Emailuri trimise azi, în total: <strong>{emailTotals.sent}</strong>
-            {emailTotals.failed > 0 && (
-              <span className="sa-email-fail"> · {emailTotals.failed} eșuate</span>
-            )}
+            {emailTotals.failed > 0 && <span className="sa-email-fail"> · {emailTotals.failed} eșuate</span>}
           </p>
         )}
       </div>
 
-      {error && <p className="sa-error" role="alert">{error}</p>}
+      {error && (
+        <p className="sa-error" role="alert">
+          {error}
+        </p>
+      )}
       {!names && !error && <p className="sa-page-sub">Se încarcă...</p>}
       {names && names.length === 0 && <p className="sa-page-sub">Nu există încă niciun cămin.</p>}
 
@@ -207,7 +210,7 @@ export default function CaminePage() {
             toggling={toggling[name]}
             onToggleActive={() => handleToggleActive(name)}
             onDelete={() => setDeleting({ name, busy: false, error: null })}
-            emailUsage={emailUsage ? emailUsage[name] ?? { sent: 0, failed: 0, lastError: null } : null}
+            emailUsage={emailUsage ? (emailUsage[name] ?? { sent: 0, failed: 0, lastError: null }) : null}
           />
         ))}
       </div>

@@ -13,7 +13,10 @@ const env = import.meta.env ?? {};
  * @param {unknown} value
  * @returns {string} Fără spații și fără `/` la final.
  */
-const trimSlash = (value) => String(value ?? '').trim().replace(/\/+$/, '');
+const trimSlash = (value) =>
+  String(value ?? '')
+    .trim()
+    .replace(/\/+$/, '');
 
 /** Adresa backendului; gol = același domeniu ca panoul (în dezvoltare, prin proxy-ul Vite). */
 const API_ORIGIN = trimSlash(env.VITE_API_URL);

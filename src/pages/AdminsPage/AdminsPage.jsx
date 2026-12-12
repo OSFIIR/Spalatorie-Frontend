@@ -94,7 +94,11 @@ export default function AdminsPage() {
         />
       </label>
 
-      {error && <p className="sa-error" role="alert">{error}</p>}
+      {error && (
+        <p className="sa-error" role="alert">
+          {error}
+        </p>
+      )}
       {admins === null && <p className="sa-muted">Se încarcă...</p>}
       {admins && visible.length === 0 && <p className="sa-muted">Niciun admin găsit.</p>}
 

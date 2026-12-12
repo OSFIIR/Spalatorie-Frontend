@@ -8,7 +8,7 @@
  */
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import './PopupPreview.css';
+import './PopupPreview.scss';
 
 /**
  * @param {{ html: string, onClose: () => void }} props
@@ -31,12 +31,19 @@ const PopupPreview = ({ html, onClose }) => {
 
   return createPortal(
     <div className="popup-overlay" role="presentation" onClick={onClose}>
-      <div className={`popup-card ${html.includes('data-popup-wide') ? 'popup-card--wide' : ''}`} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">×</button>
+      <div
+        className={`popup-card ${html.includes('data-popup-wide') ? 'popup-card--wide' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">
+          ×
+        </button>
         <div onClick={onContentClick} dangerouslySetInnerHTML={{ __html: html }} />
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

@@ -10,15 +10,7 @@
  * din `/monitor/camine`), ca pagina să nu arate goluri.
  */
 import { useEffect, useState } from 'react';
-import {
-  FiActivity,
-  FiCalendar,
-  FiDatabase,
-  FiMail,
-  FiServer,
-  FiTrash2,
-  FiUsers,
-} from 'react-icons/fi';
+import { FiActivity, FiCalendar, FiDatabase, FiMail, FiServer, FiTrash2, FiUsers } from 'react-icons/fi';
 import { monitorApi } from '@/api/monitorApi';
 import { connectOnlineLive } from '@/api/live';
 
@@ -34,8 +26,12 @@ const formatUptime = (seconds) => {
   const hours = Math.floor((safeSeconds % DAY_SECONDS) / 3600);
   const minutes = Math.floor((safeSeconds % 3600) / 60);
 
-  if (days > 0) return [plural(days, 'zi', 'zile'), hours > 0 ? plural(hours, 'oră', 'ore') : null].filter(Boolean).join(' ');
-  if (hours > 0) return [plural(hours, 'oră', 'ore'), minutes > 0 ? plural(minutes, 'minut', 'minute') : null].filter(Boolean).join(' ');
+  if (days > 0)
+    return [plural(days, 'zi', 'zile'), hours > 0 ? plural(hours, 'oră', 'ore') : null].filter(Boolean).join(' ');
+  if (hours > 0)
+    return [plural(hours, 'oră', 'ore'), minutes > 0 ? plural(minutes, 'minut', 'minute') : null]
+      .filter(Boolean)
+      .join(' ');
   if (minutes > 0) return plural(minutes, 'minut', 'minute');
   return plural(safeSeconds, 'secundă', 'secunde');
 };
@@ -46,11 +42,12 @@ const parseCleanupTime = (value) => {
   if (!match) return null;
   const [, day, month, year, hour, minute] = match;
   const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
-  const isValid = date.getFullYear() === Number(year)
-    && date.getMonth() === Number(month) - 1
-    && date.getDate() === Number(day)
-    && date.getHours() === Number(hour)
-    && date.getMinutes() === Number(minute);
+  const isValid =
+    date.getFullYear() === Number(year) &&
+    date.getMonth() === Number(month) - 1 &&
+    date.getDate() === Number(day) &&
+    date.getHours() === Number(hour) &&
+    date.getMinutes() === Number(minute);
   return isValid ? date.getTime() : null;
 };
 
@@ -70,7 +67,10 @@ const statusNames = {
 const StatusCard = ({ title, icon: Icon, status, children }) => (
   <article className={`sa-monitor-card sa-monitor-card--${status}`}>
     <header className="sa-monitor-card__head">
-      <h3><Icon size={18} aria-hidden="true" />{title}</h3>
+      <h3>
+        <Icon size={18} aria-hidden="true" />
+        {title}
+      </h3>
       {/* cardurile „info” sunt doar cifre, fără stare de sănătate: nu le punem punct */}
       {status !== 'info' && <span className="sa-monitor-card__badge">{statusNames[status]}</span>}
     </header>
@@ -100,7 +100,7 @@ const CaminUsersList = ({ camine, error, onlineLive }) => {
     <ul className="sa-rows">
       {sorted.map((camin) => {
         // Valoarea live are prioritate; dacă încă n-a venit, folosim cea din cererea HTTP.
-        const online = onlineLive ? onlineLive[camin.caminName] ?? 0 : camin.online;
+        const online = onlineLive ? (onlineLive[camin.caminName] ?? 0) : camin.online;
         return (
           <li key={camin.caminName} className="sa-card sa-row sa-camin-users">
             <span className="sa-pill sa-pill--next">{camin.caminName}</span>
@@ -110,7 +110,9 @@ const CaminUsersList = ({ camine, error, onlineLive }) => {
             <span className="sa-camin-users__stat sa-muted">
               {camin.neaprobati} {camin.neaprobati === 1 ? 'neaprobat' : 'neaprobați'}
             </span>
-            <span className={`sa-camin-users__stat sa-camin-users__online ${online > 0 ? 'sa-camin-users__online--on' : ''}`}>
+            <span
+              className={`sa-camin-users__stat sa-camin-users__online ${online > 0 ? 'sa-camin-users__online--on' : ''}`}
+            >
               <span className="sa-camin-users__dot" aria-hidden="true" />
               {online} online acum
             </span>
@@ -205,21 +207,17 @@ export default function StatusPage() {
           <h2 className="sa-page-title">Stare backend</h2>
           <p className="sa-page-sub">Monitorizare automată la fiecare 30 de secunde.</p>
         </div>
-        <p className="sa-error" role="alert">{error || 'Nu s-au putut încărca datele de monitorizare.'}</p>
+        <p className="sa-error" role="alert">
+          {error || 'Nu s-au putut încărca datele de monitorizare.'}
+        </p>
       </section>
     );
   }
 
-  const memoryUsage = data.memorieMaximaMb > 0
-    ? (data.memorieFolositaMb / data.memorieMaximaMb) * 100
-    : 0;
+  const memoryUsage = data.memorieMaximaMb > 0 ? (data.memorieFolositaMb / data.memorieMaximaMb) * 100 : 0;
   const memoryPercent = Math.round(memoryUsage);
   const serverStatus = memoryUsage > 85 ? 'error' : memoryUsage > 70 ? 'warning' : 'ok';
-  const databaseStatus = !data.dbOk || data.dbMs > 500
-    ? 'error'
-    : data.dbMs > 250
-      ? 'warning'
-      : 'ok';
+  const databaseStatus = !data.dbOk || data.dbMs > 500 ? 'error' : data.dbMs > 250 ? 'warning' : 'ok';
   const emailStatus = data.emailuriEsuateAzi > 0 ? 'error' : 'ok';
   const cleanupRunAt = parseCleanupTime(data.curatareUltimaRulare);
   const cleanupAgeDays = cleanupRunAt == null ? Infinity : (now - cleanupRunAt) / (DAY_SECONDS * 1000);
@@ -256,7 +254,9 @@ export default function StatusPage() {
         <StatusCard title="Server" icon={FiServer} status={serverStatus}>
           <strong className="sa-monitor-value">{formatUptime(data.uptimeSecunde)}</strong>
           <p>Uptime</p>
-          <p>Memorie: {data.memorieFolositaMb} / {data.memorieMaximaMb} MB ({memoryPercent}%)</p>
+          <p>
+            Memorie: {data.memorieFolositaMb} / {data.memorieMaximaMb} MB ({memoryPercent}%)
+          </p>
         </StatusCard>
         <StatusCard title="Bază de date" icon={FiDatabase} status={databaseStatus}>
           <strong className="sa-monitor-value">{data.dbOk ? `${data.dbMs} ms` : 'Nu răspunde'}</strong>

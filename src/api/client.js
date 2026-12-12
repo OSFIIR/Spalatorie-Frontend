@@ -121,7 +121,7 @@ api.interceptors.response.use(
   // Aici ajungem când serverul nu a răspuns deloc (oprit, fără internet, CORS).
   (error) => {
     throw fail(error?.config, 0, 'NETWORK');
-  }
+  },
 );
 
 /** Metodele HTTP folosite de serviciile din `src/api`. Întorc direct `body`-ul răspunsului. */

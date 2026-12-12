@@ -56,7 +56,12 @@ function connectLive(subscriptions, onReconnect) {
             onMessage(JSON.parse(message.body));
           } catch (error) {
             console.error('[live:message]', error);
-            reportFailure({ method: 'LIVE', path: destination, status: 0, message: 'Mesaj live care nu a putut fi citit.' });
+            reportFailure({
+              method: 'LIVE',
+              path: destination,
+              status: 0,
+              message: 'Mesaj live care nu a putut fi citit.',
+            });
           }
         });
       });
@@ -101,13 +106,18 @@ function connectLive(subscriptions, onReconnect) {
  * @returns {() => void}
  */
 export function connectCamineLive({ onCamin, onCaminDeleted, onReconnect }) {
-  return connectLive([{
-    destination: CAMINE_TOPIC,
-    onMessage: (payload) => {
-      if (payload?.action === 'UPSERT' && payload.camin?.caminName) onCamin(payload.camin);
-      if (payload?.action === 'DELETE' && payload.caminName) onCaminDeleted?.(payload.caminName);
-    },
-  }], onReconnect);
+  return connectLive(
+    [
+      {
+        destination: CAMINE_TOPIC,
+        onMessage: (payload) => {
+          if (payload?.action === 'UPSERT' && payload.camin?.caminName) onCamin(payload.camin);
+          if (payload?.action === 'DELETE' && payload.caminName) onCaminDeleted?.(payload.caminName);
+        },
+      },
+    ],
+    onReconnect,
+  );
 }
 
 /**
@@ -119,12 +129,17 @@ export function connectCamineLive({ onCamin, onCaminDeleted, onReconnect }) {
  * @returns {() => void}
  */
 export function connectPopupLive({ onPopupChange, onReconnect }) {
-  return connectLive([{
-    destination: POPUPS_TOPIC,
-    onMessage: (payload) => {
-      if (payload?.action === 'UPSERT' || payload?.action === 'DELETE') onPopupChange();
-    },
-  }], onReconnect);
+  return connectLive(
+    [
+      {
+        destination: POPUPS_TOPIC,
+        onMessage: (payload) => {
+          if (payload?.action === 'UPSERT' || payload?.action === 'DELETE') onPopupChange();
+        },
+      },
+    ],
+    onReconnect,
+  );
 }
 
 /**
@@ -140,10 +155,15 @@ export function connectPopupLive({ onPopupChange, onReconnect }) {
  * @returns {() => void}
  */
 export function connectOnlineLive({ onOnline, onReconnect }) {
-  return connectLive([{
-    destination: ONLINE_TOPIC,
-    onMessage: (payload) => {
-      if (typeof payload?.total === 'number') onOnline({ total: payload.total, camine: payload.camine ?? {} });
-    },
-  }], onReconnect);
+  return connectLive(
+    [
+      {
+        destination: ONLINE_TOPIC,
+        onMessage: (payload) => {
+          if (typeof payload?.total === 'number') onOnline({ total: payload.total, camine: payload.camine ?? {} });
+        },
+      },
+    ],
+    onReconnect,
+  );
 }
