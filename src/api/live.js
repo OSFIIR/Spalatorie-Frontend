@@ -9,8 +9,8 @@
  * sesiune ca cererile HTTP, trimis automat de browser.
  *
  * RECONECTARE
- * - Dacă o conexiune care mergea cade (net picat, server repornit), ne reconectăm după 3 secunde și chemăm
- *   `onReconnect`, ca pagina să-și reîncarce lista o dată (am putut rata mesaje între timp).
+ * - Dacă o conexiune care mergea cade (net picat, server repornit), ne reconectăm automat după 3 secunde și
+ *   emitem un eveniment global, ca paginile deschise să-și reîncarce datele pe care le-ar fi putut rata.
  * - Dacă serverul închide conexiunea imediat (ex. abonarea e refuzată), mărim pauza dintre încercări
  *   (3 s, 6 s, 12 s ... până la 60 s), ca să nu-l bombardăm cu cereri, și nu reîncărcăm lista degeaba.
  */
@@ -30,13 +30,12 @@ const BASE_DELAY = 3000;
 const MAX_DELAY = 60000;
 
 /**
- * Deschide conexiunea și ascultă topicurile necesare paginii.
+ * Deschide conexiunea globală și ascultă topicurile necesare panoului.
  *
  * @param {Array<{ destination: string, onMessage: (payload: object) => void }>} subscriptions
- * @param {() => void} [onReconnect] Chemată la reconectarea după o conexiune care a mers.
- * @returns {() => void} Funcția care închide conexiunea (de pus în cleanup-ul unui `useEffect`).
+ * @returns {() => void} Funcția care închide conexiunea.
  */
-function connectLive(subscriptions, onReconnect) {
+function connectLive(subscriptions) {
   let connectionWasEstablished = false;
   let lostConnection = false;
   let disconnectingAfterError = false;
@@ -66,7 +65,7 @@ function connectLive(subscriptions, onReconnect) {
           }
         });
       });
-      if (lostConnection) onReconnect?.();
+      if (lostConnection) window.dispatchEvent(new Event(LIVE_EVENTS.RECONNECTED));
       lostConnection = false;
     },
     onWebSocketClose: () => {
@@ -103,75 +102,55 @@ function connectLive(subscriptions, onReconnect) {
   return () => client.deactivate();
 }
 
+export const LIVE_EVENTS = {
+  CAMINE: 'superadmin:live-camine',
+  POPUPS: 'superadmin:live-popups',
+  ONLINE: 'superadmin:live-online',
+  RECONNECTED: 'superadmin:live-reconnected',
+};
+
+const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
+
 /**
- * Deschide conexiunea pentru schimbările căminelor.
+ * Conectează super adminul la toate topicurile live imediat după autentificare.
+ * Utilizatorii cu acces acordat ascultă doar schimbările pop-up-urilor, ca înainte.
  *
- * @param {object} handlers
- * @param {(camin: object) => void} handlers.onCamin Chemată cu căminul creat sau modificat.
- * @param {(caminName: string) => void} [handlers.onCaminDeleted] Chemată cu numele căminului șters.
- *   Serverul trimite atunci `{ action: "DELETE", caminName: "P4" }`.
- * @param {() => void} [handlers.onReconnect] Chemată la reconectarea după o conexiune care a mers.
+ * @param {boolean} full Are utilizatorul acces de super admin complet?
  * @returns {() => void}
  */
-export function connectCamineLive({ onCamin, onCaminDeleted, onReconnect }) {
-  return connectLive(
-    [
+export function connectSuperAdminLive(full) {
+  const subscriptions = [
+    {
+      destination: POPUPS_TOPIC,
+      onMessage: (payload) => {
+        if (payload?.action === 'UPSERT' || payload?.action === 'DELETE') emit(LIVE_EVENTS.POPUPS);
+      },
+    },
+  ];
+
+  if (full) {
+    subscriptions.push(
       {
         destination: CAMINE_TOPIC,
         onMessage: (payload) => {
-          if (payload?.action === 'UPSERT' && payload.camin?.caminName) onCamin(payload.camin);
-          if (payload?.action === 'DELETE' && payload.caminName) onCaminDeleted?.(payload.caminName);
+          if (payload?.action === 'UPSERT' && payload.camin?.caminName) {
+            emit(LIVE_EVENTS.CAMINE, { action: 'UPSERT', camin: payload.camin });
+          }
+          if (payload?.action === 'DELETE' && payload.caminName) {
+            emit(LIVE_EVENTS.CAMINE, { action: 'DELETE', caminName: payload.caminName });
+          }
         },
       },
-    ],
-    onReconnect,
-  );
-}
-
-/**
- * Deschide conexiunea pentru schimbările pop-up-urilor.
- *
- * @param {object} handlers
- * @param {() => void} handlers.onPopupChange Chemată când un pop-up este creat, modificat sau șters.
- * @param {() => void} [handlers.onReconnect] Chemată la reconectarea după o conexiune care a mers.
- * @returns {() => void}
- */
-export function connectPopupLive({ onPopupChange, onReconnect }) {
-  return connectLive(
-    [
-      {
-        destination: POPUPS_TOPIC,
-        onMessage: (payload) => {
-          if (payload?.action === 'UPSERT' || payload?.action === 'DELETE') onPopupChange();
-        },
-      },
-    ],
-    onReconnect,
-  );
-}
-
-/**
- * Deschide conexiunea pentru numărul de utilizatori conectați acum în aplicație.
- *
- * Backendul trimite pe topic, la câteva secunde și doar când se schimbă ceva, un mesaj de forma
- * `{ total: 12, camine: { "C1": 5, "C2": 7 } }`: câți utilizatori au aplicația deschisă în total
- * și câți în fiecare cămin.
- *
- * @param {object} handlers
- * @param {(online: { total: number, camine: Record<string, number> }) => void} handlers.onOnline
- * @param {() => void} [handlers.onReconnect] Chemată la reconectarea după o conexiune care a mers.
- * @returns {() => void}
- */
-export function connectOnlineLive({ onOnline, onReconnect }) {
-  return connectLive(
-    [
       {
         destination: ONLINE_TOPIC,
         onMessage: (payload) => {
-          if (typeof payload?.total === 'number') onOnline({ total: payload.total, camine: payload.camine ?? {} });
+          if (typeof payload?.total === 'number') {
+            emit(LIVE_EVENTS.ONLINE, { total: payload.total, camine: payload.camine ?? {} });
+          }
         },
       },
-    ],
-    onReconnect,
-  );
+    );
+  }
+
+  return connectLive(subscriptions);
 }

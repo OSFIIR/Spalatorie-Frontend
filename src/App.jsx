@@ -7,7 +7,7 @@
  * - super admin: antetul cu tab-uri + pagina aleasă (`/`, `/popups`, `/admini`, `/cleanup`, `/stare`);
  * - super admin acordat (`GIVEN_SUPER_ADMIN`): doar pagina `/popups`; orice altă adresă duce acolo.
  */
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useTheme } from '@/hooks/useTheme';
 import { useSession } from '@/context/SessionProvider';
@@ -17,6 +17,7 @@ import Toast from '@/components/Toast/Toast';
 import { isFullSuperAdmin } from '@/api/authApi';
 import TutorialAssistant from '@/components/tutorials/TutorialAssistant';
 import { SUPERADMIN_TUTORIALS } from '@/tutorials/superadminTutorials';
+import { connectSuperAdminLive } from '@/api/live';
 
 const LoginPage = lazy(() => import('@/pages/LoginPage/LoginPage'));
 const CaminePage = lazy(() => import('@/pages/CaminePage/CaminePage'));
@@ -50,6 +51,12 @@ export default function App() {
 function Screen() {
   const [theme, toggleTheme] = useTheme();
   const { status, user, error, logout, retry } = useSession();
+  const full = user ? isFullSuperAdmin(user) : false;
+
+  useEffect(() => {
+    if (!user) return undefined;
+    return connectSuperAdminLive(full);
+  }, [user, full]);
 
   if (status === 'loading')
     return (
@@ -86,8 +93,6 @@ function Screen() {
       </Suspense>
     );
   }
-
-  const full = isFullSuperAdmin(user);
 
   return (
     <div className="sa-app">
