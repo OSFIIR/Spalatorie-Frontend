@@ -70,3 +70,32 @@
   border: 0;
   background: $alb;
 }
+
+@media (max-width: 640px) {
+  .popup-overlay {
+    align-items: flex-end;
+    padding: 0.5rem;
+  }
+
+  .popup-card,
+  .popup-card--wide,
+  .popup-card--html-preview,
+  .popup-card--html-preview.popup-card--wide {
+    max-width: none;
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .popup-card {
+    padding: 1.25rem 1rem 1rem;
+  }
+
+  .popup-card--wide,
+  .popup-card--html-preview {
+    border-radius: 1rem 1rem 0.5rem 0.5rem;
+  }
+
+  .popup-preview-frame {
+    height: calc(100dvh - 8rem);
+    min-height: 18rem;
+  }
+}
