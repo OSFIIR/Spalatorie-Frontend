@@ -439,12 +439,13 @@ const PopupsPage = () => {
                 onChange={(e) => setField('code', e.target.value)}
                 disabled={busy}
                 placeholder={
-                  '<div style="text-align:center">\n  <h2>Titlu</h2>\n  <p>Text</p>\n  <button data-popup-close="">Închide</button>\n</div>'
+                  '<div style="text-align:center">\n  <h2>Titlu</h2>\n  <p>Text</p>\n</div>'
                 }
               />
               <span className="sa-muted sa-hint">
-                {form.code.length}/{MAX_CODE} caractere. Stiluri doar inline (`style="..."`); butoanele care închid
-                pop-up-ul primesc `data-popup-close=""`.
+                {form.code.length}/{MAX_CODE} caractere. Stiluri doar inline (`style="..."`); fereastra are deja X
+                de închidere, deci nu adăuga un buton „Închide”. Un buton care face ceva și apoi închide
+                pop-up-ul (ex. un link) primește `data-popup-close=""`.
               </span>
             </label>
           </>

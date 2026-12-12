@@ -7,20 +7,28 @@
  * - super admin: antetul cu tab-uri + pagina aleasă (`/`, `/popups`, `/admini`, `/cleanup`, `/stare`);
  * - super admin acordat (`GIVEN_SUPER_ADMIN`): doar pagina `/popups`; orice altă adresă duce acolo.
  */
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useTheme } from '@/hooks/useTheme';
 import { useSession } from '@/context/SessionProvider';
-import LoginPage from '@/pages/LoginPage/LoginPage';
-import CaminePage from '@/pages/CaminePage/CaminePage';
-import PopupsPage from '@/pages/PopupsPage/PopupsPage';
-import AdminsPage from '@/pages/AdminsPage/AdminsPage';
-import CleanupPage from '@/pages/CleanupPage/CleanupPage';
-import StatusPage from '@/pages/StatusPage/StatusPage';
-import EmailingPage from '@/pages/EmailingPage/EmailingPage';
 import AppHeader from '@/components/AppHeader/AppHeader';
 import ApiFailuresPanel from '@/components/ApiFailuresPanel/ApiFailuresPanel';
 import Toast from '@/components/Toast/Toast';
 import { isFullSuperAdmin } from '@/api/authApi';
+
+const LoginPage = lazy(() => import('@/pages/LoginPage/LoginPage'));
+const CaminePage = lazy(() => import('@/pages/CaminePage/CaminePage'));
+const PopupsPage = lazy(() => import('@/pages/PopupsPage/PopupsPage'));
+const AdminsPage = lazy(() => import('@/pages/AdminsPage/AdminsPage'));
+const CleanupPage = lazy(() => import('@/pages/CleanupPage/CleanupPage'));
+const StatusPage = lazy(() => import('@/pages/StatusPage/StatusPage'));
+const EmailingPage = lazy(() => import('@/pages/EmailingPage/EmailingPage'));
+
+const pageFallback = (
+  <p className="sa-page-sub" role="status">
+    Se încarcă pagina...
+  </p>
+);
 
 /**
  * @returns {import('react').JSX.Element}
@@ -63,7 +71,19 @@ function Screen() {
     );
   }
 
-  if (!user) return <LoginPage />;
+  if (!user) {
+    return (
+      <Suspense
+        fallback={
+          <div className="sa-login">
+            <p className="sa-muted">Se încarcă...</p>
+          </div>
+        }
+      >
+        <LoginPage />
+      </Suspense>
+    );
+  }
 
   const full = isFullSuperAdmin(user);
 
@@ -73,22 +93,24 @@ function Screen() {
       <main className="sa-main">
         {/* Doar SUPER_ADMIN vede ce API-uri au picat; GIVEN_SUPER_ADMIN nu primește detaliile tehnice. */}
         {full && <ApiFailuresPanel />}
-        {full ? (
-          <Routes>
-            <Route path="/" element={<CaminePage />} />
-            <Route path="/popups" element={<PopupsPage />} />
-            <Route path="/admini" element={<AdminsPage />} />
-            <Route path="/cleanup" element={<CleanupPage />} />
-            <Route path="/stare" element={<StatusPage />} />
-            <Route path="/emailing" element={<EmailingPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        ) : (
-          <Routes>
-            <Route path="/popups" element={<PopupsPage />} />
-            <Route path="*" element={<Navigate to="/popups" replace />} />
-          </Routes>
-        )}
+        <Suspense fallback={pageFallback}>
+          {full ? (
+            <Routes>
+              <Route path="/" element={<CaminePage />} />
+              <Route path="/popups" element={<PopupsPage />} />
+              <Route path="/admini" element={<AdminsPage />} />
+              <Route path="/cleanup" element={<CleanupPage />} />
+              <Route path="/stare" element={<StatusPage />} />
+              <Route path="/emailing" element={<EmailingPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          ) : (
+            <Routes>
+              <Route path="/popups" element={<PopupsPage />} />
+              <Route path="*" element={<Navigate to="/popups" replace />} />
+            </Routes>
+          )}
+        </Suspense>
       </main>
     </div>
   );
