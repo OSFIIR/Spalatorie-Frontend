@@ -200,7 +200,6 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
           title={t('Oprești uscătorul?')}
           text={t('Rezervarea ta se anulează și uscătorul devine liber imediat pentru ceilalți.')}
           confirmLabel={t('Da, oprește')}
-          cancelLabel={t('Lasă-l pornit')}
           danger
           busy={stopping}
           onConfirm={handleStop}

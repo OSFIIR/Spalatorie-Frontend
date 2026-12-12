@@ -197,7 +197,6 @@ const ChangeCaminCard = () => {
                 )
           }
           confirmLabel={t('Da, mută-mă')}
-          cancelLabel={t('Renunță')}
           danger
           busy={busy}
           onConfirm={handleConfirm}

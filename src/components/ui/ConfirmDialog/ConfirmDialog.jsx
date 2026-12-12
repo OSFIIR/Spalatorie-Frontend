@@ -12,12 +12,13 @@
  */
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { FiX } from 'react-icons/fi';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import './ConfirmDialog.scss';
 import { t } from '@/i18n/i18n';
 
 /**
- * Se închide la click în afara ei, la Escape sau din butonul de renunțare (dar nu cât timp `busy`).
+ * Se închide din X, la click în afara ei sau la Escape (dar nu cât timp `busy`).
  *
  * @param {object} props
  * @param {string} props.title
@@ -25,7 +26,6 @@ import { t } from '@/i18n/i18n';
  * @param {import('react').ReactNode} [props.children] Detaliile: un rând (mașina, data, ora) sau o listă.
  * @param {string} [props.error] Mesaj de eroare afișat deasupra butoanelor.
  * @param {string} props.confirmLabel
- * @param {string} props.cancelLabel
  * @param {boolean} [props.danger] Butonul de confirmare roșu (acțiuni distructive).
  * @param {boolean} [props.busy] Blochează butoanele cât timp se salvează.
  * @param {() => void} props.onConfirm
@@ -37,7 +37,6 @@ const ConfirmDialog = ({
   children,
   error,
   confirmLabel,
-  cancelLabel,
   danger = false,
   busy = false,
   onConfirm,
@@ -66,7 +65,18 @@ const ConfirmDialog = ({
         className="confirm-dialog__box"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="confirm-dialog__title">{title}</h3>
+        <div className="confirm-dialog__head">
+          <h3 className="confirm-dialog__title">{title}</h3>
+          <button
+            type="button"
+            className="confirm-dialog__close"
+            onClick={onClose}
+            disabled={busy}
+            aria-label={t('Închide')}
+          >
+            <FiX size={18} aria-hidden="true" />
+          </button>
+        </div>
         {text && <p className="confirm-dialog__text">{text}</p>}
         {/* `<div>`, nu `<p>`: detaliile pot fi și o listă (ex. programările anulate de o mentenanță),
             iar HTML nu permite o listă în interiorul unui paragraf */}
@@ -79,14 +89,6 @@ const ConfirmDialog = ({
         )}
 
         <div className="confirm-dialog__actions">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="confirm-dialog__btn confirm-dialog__btn--ghost"
-          >
-            {cancelLabel}
-          </button>
           <button
             type="button"
             disabled={busy}
