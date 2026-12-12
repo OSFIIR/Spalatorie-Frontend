@@ -18,8 +18,15 @@ body {
 }
 
 button,
+button *,
 input,
 select,
 textarea {
   font: inherit;
+}
+
+button,
+button * {
+  -webkit-user-select: none;
+  user-select: none;
 }
