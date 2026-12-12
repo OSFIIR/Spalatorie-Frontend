@@ -135,12 +135,15 @@
   }
 
   // Pe telefon: secțiunile ca file pe un rând, care se derulează în lateral dacă nu încap.
-  // Filele trec pe rândul următor când nu încap (nu se derulează în lateral): pe telefon, o filă ieșită din
-  // ecran nu se vede deloc și userul nu știe că există.
+  // Filele de pe telefon: toate patru pe un singur rând, cât lățimea ecranului. Fiecare primește spațiu
+  // după lungimea textului (`flex: 1 1 auto`), iar pe ecrane foarte înguste textul se scurtează cu „…”
+  // în loc să iasă din ecran. Nu se derulează în lateral: o filă ascunsă așa nu s-ar vedea deloc.
   &__tabs {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.3rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background-color: $toggle-bg;
 
     @media (min-width: 768px) {
       display: none;
@@ -148,15 +151,18 @@
   }
 
   &__tab {
-    flex-shrink: 0;
-    padding: 0.45rem 0.85rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.45rem 0.5rem;
     border-radius: 9999px;
-    background-color: $toggle-bg;
     color: $on-bg;
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 700;
+    text-align: center;
     text-decoration: none;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 
     // Fila deschisă: albă, cu text închis. Se vede la fel de bine pe fundalul albastru (tema luminoasă)
     // și pe cel închis (tema întunecată); culoarea butoanelor de temă ar fi aproape invizibilă pe dark.
