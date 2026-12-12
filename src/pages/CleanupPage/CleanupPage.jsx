@@ -155,7 +155,7 @@ export default function CleanupPage() {
         </p>
       </div>
 
-      <form className="sa-card sa-cleanup" onSubmit={handleSave}>
+      <form className="sa-card sa-cleanup" onSubmit={handleSave} data-tutorial="superadmin-cleanup-form">
         <div className="sa-cleanup__row">
           <span>
             <strong>Curățare automată</strong>

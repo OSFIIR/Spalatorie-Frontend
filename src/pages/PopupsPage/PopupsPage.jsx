@@ -359,7 +359,7 @@ const PopupsPage = () => {
         </p>
       </div>
 
-      <form className="sa-card sa-popup-form" onSubmit={save}>
+      <form className="sa-card sa-popup-form" onSubmit={save} data-tutorial="superadmin-popup-editor">
         {editing && (
           <p className="sa-editing" role="status">
             Editezi un pop-up existent. Codul lui e în caseta de mai jos.
@@ -438,14 +438,12 @@ const PopupsPage = () => {
                 value={form.code}
                 onChange={(e) => setField('code', e.target.value)}
                 disabled={busy}
-                placeholder={
-                  '<div style="text-align:center">\n  <h2>Titlu</h2>\n  <p>Text</p>\n</div>'
-                }
+                placeholder={'<div style="text-align:center">\n  <h2>Titlu</h2>\n  <p>Text</p>\n</div>'}
               />
               <span className="sa-muted sa-hint">
-                {form.code.length}/{MAX_CODE} caractere. Stiluri doar inline (`style="..."`); fereastra are deja X
-                de închidere, deci nu adăuga un buton „Închide”. Un buton care face ceva și apoi închide
-                pop-up-ul (ex. un link) primește `data-popup-close=""`.
+                {form.code.length}/{MAX_CODE} caractere. Stiluri doar inline (`style="..."`); fereastra are deja X de
+                închidere, deci nu adăuga un buton „Închide”. Un buton care face ceva și apoi închide pop-up-ul (ex. un
+                link) primește `data-popup-close=""`.
               </span>
             </label>
           </>
@@ -505,7 +503,9 @@ const PopupsPage = () => {
         </div>
       </form>
 
-      <h3 className="sa-section-title">Programate</h3>
+      <h3 className="sa-section-title" data-tutorial="superadmin-popup-list">
+        Programate
+      </h3>
       {listError && (
         <p className="sa-error" role="alert">
           {listError}

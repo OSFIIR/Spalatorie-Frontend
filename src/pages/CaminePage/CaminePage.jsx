@@ -200,7 +200,7 @@ export default function CaminePage() {
       {!names && !error && <p className="sa-page-sub">Se încarcă...</p>}
       {names && names.length === 0 && <p className="sa-page-sub">Nu există încă niciun cămin.</p>}
 
-      <div className="sa-grid">
+      <div className="sa-grid" data-tutorial="superadmin-dorm-list">
         {(names ?? []).map((name) => (
           <CaminCard
             key={name}
