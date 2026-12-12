@@ -1,9 +1,9 @@
-import AXIOS, { send } from "@/utils/Axios_config";
-import { requireActiveCamin } from "@/context/sessionStore";
-import { isoToApiDate, minutesToTime, timeToMinutes } from "@/utils/apiFormat";
+import AXIOS, { send } from '@/utils/Axios_config';
+import { requireActiveCamin } from '@/context/sessionStore';
+import { isoToApiDate, minutesToTime, timeToMinutes } from '@/utils/apiFormat';
 
 const toIsoDate = (value) => {
-  const [d, m, y] = value.split("/");
+  const [d, m, y] = value.split('/');
   return `${y}-${m}-${d}`;
 };
 
@@ -14,13 +14,13 @@ const toMaintenance = (m) => ({
   endDate: toIsoDate(m.interval.dateEnd),
   startMinutes: timeToMinutes(m.program.startTime),
   endMinutes: timeToMinutes(m.program.endTime),
-  reason: m.motiv || "",
+  reason: m.motiv || '',
 });
 
 const toConflict = (p) => ({
   id: String(p.id),
-  userName: p.numeComplet || "",
-  room: p.camera || "",
+  userName: p.numeComplet || '',
+  room: p.camera || '',
   machineId: p.machine,
   date: toIsoDate(p.data),
   startMinutes: timeToMinutes(p.program.startTime),
@@ -46,7 +46,7 @@ const toRequestBody = (input, caminName) => ({
  * @returns {string}
  */
 const localIsoDate = (date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 /**
  * Spune dacă o mentenanță ține aparatele oprite chiar în momentul `date`.
@@ -73,7 +73,7 @@ export const isMaintenanceActiveAt = (maintenance, date) => {
 
 export const applyMaintenanceChange = (list, { action, mentenanta }, machineId) => {
   const rest = list.filter((m) => m.id !== String(mentenanta.id));
-  if (action === "DELETE") return rest;
+  if (action === 'DELETE') return rest;
   if (machineId && !mentenanta.machines.includes(machineId)) return rest;
   return [...rest, toMaintenance(mentenanta)];
 };
@@ -90,14 +90,12 @@ export const maintenanceApi = {
   },
 
   async previewConflicts(input) {
-    const list = await send(AXIOS.post("/mentenante/conflicte", toRequestBody(input, requireActiveCamin())));
-    return (list || [])
-      .map(toConflict)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes);
+    const list = await send(AXIOS.post('/mentenante/conflicte', toRequestBody(input, requireActiveCamin())));
+    return (list || []).map(toConflict).sort((a, b) => a.date.localeCompare(b.date) || a.startMinutes - b.startMinutes);
   },
 
   create(input) {
-    return send(AXIOS.post("/mentenante/", toRequestBody(input, requireActiveCamin())));
+    return send(AXIOS.post('/mentenante/', toRequestBody(input, requireActiveCamin())));
   },
 
   remove(id) {

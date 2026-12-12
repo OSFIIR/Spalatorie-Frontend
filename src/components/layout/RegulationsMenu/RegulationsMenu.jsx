@@ -41,9 +41,7 @@ const RegulationsMenu = () => {
 
       {open && (
         <div role="menu" aria-label={t('Documentele căminului')} className="regulations-menu__dropdown">
-          {documents.length === 0 && (
-            <p className="regulations-menu__empty">{t('Căminul nu are încă documente.')}</p>
-          )}
+          {documents.length === 0 && <p className="regulations-menu__empty">{t('Căminul nu are încă documente.')}</p>}
           {documents.map((item) => (
             <a
               key={item.id}

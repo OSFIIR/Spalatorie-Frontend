@@ -1,10 +1,10 @@
-import axios from "axios";
-import { ApiError, STATUS_BY_CODE } from "@/api/errors";
+import axios from 'axios';
+import { ApiError, STATUS_BY_CODE } from '@/api/errors';
 
 const AXIOS = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL || ""}/api/v1`,
+  baseURL: `${import.meta.env.VITE_API_URL || ''}/api/v1`,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
   withCredentials: true,
 });
@@ -22,7 +22,7 @@ export async function send(request) {
     const response = await request;
     data = response.data;
   } catch (error) {
-    if (!error.response) throw new ApiError(0, "NETWORK");
+    if (!error.response) throw new ApiError(0, 'NETWORK');
 
     const status = error.response.status;
     data = error.response.data;
@@ -34,7 +34,7 @@ export async function send(request) {
 
   if (!data?.responseStatus) return null;
 
-  if (data.responseStatus !== "OK") {
+  if (data.responseStatus !== 'OK') {
     const code = data.responseStatus;
     throw new ApiError(STATUS_BY_CODE[code] ?? 400, code, data.body);
   }

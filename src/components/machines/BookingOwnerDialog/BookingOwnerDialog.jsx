@@ -19,7 +19,9 @@ import { dateLocale, t } from '@/i18n/i18n';
  */
 const Row = ({ icon: Icon, label, children }) => (
   <div className="owner-dialog__row">
-    <span className="owner-dialog__icon" aria-hidden="true"><Icon size={16} /></span>
+    <span className="owner-dialog__icon" aria-hidden="true">
+      <Icon size={16} />
+    </span>
     <span className="owner-dialog__label">{label}</span>
     <span className="owner-dialog__value">{children}</span>
   </div>
@@ -61,12 +63,21 @@ export default function BookingOwnerDialog({ booking, machineName, onClose }) {
           <FiX size={18} />
         </button>
 
-        <h3 id="owner-dialog-title" className="owner-dialog__title">{t('Interval ocupat')}</h3>
-        <p className="owner-dialog__when">{machineName ? `${machineName} · ` : ''}{when}</p>
+        <h3 id="owner-dialog-title" className="owner-dialog__title">
+          {t('Interval ocupat')}
+        </h3>
+        <p className="owner-dialog__when">
+          {machineName ? `${machineName} · ` : ''}
+          {when}
+        </p>
 
         <div className="owner-dialog__details">
-          <Row icon={FiUser} label={t('Rezervat de')}>{booking.userName || '—'}</Row>
-          <Row icon={FiHome} label={t('Camera')}>{booking.room || '—'}</Row>
+          <Row icon={FiUser} label={t('Rezervat de')}>
+            {booking.userName || '—'}
+          </Row>
+          <Row icon={FiHome} label={t('Camera')}>
+            {booking.room || '—'}
+          </Row>
           <Row icon={FiPhone} label={t('Telefon')}>
             {booking.phone ? <a href={`tel:${booking.phone}`}>{booking.phone}</a> : '—'}
           </Row>
@@ -77,6 +88,6 @@ export default function BookingOwnerDialog({ booking, machineName, onClose }) {
         </button>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

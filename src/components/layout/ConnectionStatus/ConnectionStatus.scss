@@ -7,6 +7,12 @@
   left: 50%;
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   z-index: 850;
+
+  // Pe telefon și tabletă, jos e o bară fixă (bara aplicației sau cea a adminului): bara de stare urcă
+  // deasupra ei, ca să nu o acopere.
+  @media (max-width: 1023px) {
+    bottom: calc(#{$tabbar-inaltime} + 1.25rem + env(safe-area-inset-bottom, 0px));
+  }
   display: flex;
   align-items: center;
   gap: 0.6rem;

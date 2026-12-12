@@ -23,7 +23,8 @@ const appPasswordSteps = () => [
   <>
     {t('Activează')} <strong>{t('Verificarea în doi pași')}</strong> {t('din')}{' '}
     <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">
-      {t('Contul Google')} <FiChevronRight size={12} aria-hidden="true" /> {t('Securitate')} <FiExternalLink size={12} aria-hidden="true" />
+      {t('Contul Google')} <FiChevronRight size={12} aria-hidden="true" /> {t('Securitate')}{' '}
+      <FiExternalLink size={12} aria-hidden="true" />
     </a>
     {t('. Fără ea, Google nu permite parole de aplicație.')}
   </>,
@@ -34,7 +35,10 @@ const appPasswordSteps = () => [
     </a>
     .
   </>,
-  <>{t('Scrie un nume, de exemplu')} <em>{t('Spălătorie OSFIIR')}</em>{t(', și apasă')} <strong>{t('Creează')}</strong>.</>,
+  <>
+    {t('Scrie un nume, de exemplu')} <em>{t('Spălătorie OSFIIR')}</em>
+    {t(', și apasă')} <strong>{t('Creează')}</strong>.
+  </>,
   <>{t('Copiază codul de 16 litere afișat și lipește-l mai jos. Spațiile nu contează.')}</>,
 ];
 
@@ -48,7 +52,9 @@ export default function EmailStep({ form }) {
   return (
     <>
       <p className="create-camin__lead">
-        {t('De pe acest email, aplicația trimite studenților confirmările de rezervare, anulările și anunțurile de mentenanță. Folosește o adresă a căminului, nu una personală.')}
+        {t(
+          'De pe acest email, aplicația trimite studenților confirmările de rezervare, anulările și anunțurile de mentenanță. Folosește o adresă a căminului, nu una personală.',
+        )}
       </p>
 
       <FormField
@@ -71,7 +77,9 @@ export default function EmailStep({ form }) {
         </ol>
         <p className="create-camin__note">
           {t('Parola obișnuită a contului')} <strong>{t('nu funcționează')}</strong>.{' '}
-          {t('Dacă schimbi parola contului Google, parola de aplicație se anulează și trebuie creată una nouă (o poți actualiza din panoul de admin).')}
+          {t(
+            'Dacă schimbi parola contului Google, parola de aplicație se anulează și trebuie creată una nouă (o poți actualiza din panoul de admin).',
+          )}
         </p>
       </div>
 
@@ -90,15 +98,27 @@ export default function EmailStep({ form }) {
       <div className="create-camin__info">
         <h3 className="create-camin__info-title">{t('Câte emailuri se pot trimite')}</h3>
         <p className="create-camin__note">
-          {t('Un cont Gmail gratuit poate trimite cam')} <strong>{t('500 de emailuri pe zi')}</strong> {t('(numărate pe destinatar).')}
+          {t('Un cont Gmail gratuit poate trimite cam')} <strong>{t('500 de emailuri pe zi')}</strong>{' '}
+          {t('(numărate pe destinatar).')}
         </p>
         <ul className="create-camin__limits">
-          <li><span>{t('Rezervare nouă')}</span><strong>{t('1 email')}</strong></li>
-          <li><span>{t('Rezervare anulată')}</span><strong>{t('1 email')}</strong></li>
-          <li><span>{t('Anunț de mentenanță')}</span><strong>{t('1 email / student')}</strong></li>
+          <li>
+            <span>{t('Rezervare nouă')}</span>
+            <strong>{t('1 email')}</strong>
+          </li>
+          <li>
+            <span>{t('Rezervare anulată')}</span>
+            <strong>{t('1 email')}</strong>
+          </li>
+          <li>
+            <span>{t('Anunț de mentenanță')}</span>
+            <strong>{t('1 email / student')}</strong>
+          </li>
         </ul>
         <p className="create-camin__note">
-          {t('Exemplu: un cămin cu 300 de studenți și 150 de rezervări pe zi folosește ~150 de emailuri. Un anunț de mentenanță către toți mai consumă 300, deci în ziua aceea se ajunge aproape de limită. Peste limită, rezervările merg în continuare, doar că emailurile nu mai pleacă până a doua zi.')}
+          {t(
+            'Exemplu: un cămin cu 300 de studenți și 150 de rezervări pe zi folosește ~150 de emailuri. Un anunț de mentenanță către toți mai consumă 300, deci în ziua aceea se ajunge aproape de limită. Peste limită, rezervările merg în continuare, doar că emailurile nu mai pleacă până a doua zi.',
+          )}
         </p>
       </div>
 

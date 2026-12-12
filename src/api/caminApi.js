@@ -1,18 +1,16 @@
-import AXIOS, { send } from "@/utils/Axios_config";
-import { requireActiveCamin } from "@/context/sessionStore";
-import { DEFAULT_SETTINGS, SLOT_MINUTES, toDryerStyle } from "@/models/settingsModel";
-import { minutesToTime, timeToMinutes } from "@/utils/apiFormat";
+import AXIOS, { send } from '@/utils/Axios_config';
+import { requireActiveCamin } from '@/context/sessionStore';
+import { DEFAULT_SETTINGS, SLOT_MINUTES, toDryerStyle } from '@/models/settingsModel';
+import { minutesToTime, timeToMinutes } from '@/utils/apiFormat';
 
 export const getCamin = (camin) => send(AXIOS.get(`/camin/${camin}`));
 
 const sendForm = (method, payload, files = []) => {
   const form = new FormData();
-  form.append("camin", new Blob([JSON.stringify(payload)], { type: "application/json" }));
-  files.forEach((file) => form.append("files", file, file.name));
+  form.append('camin', new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+  files.forEach((file) => form.append('files', file, file.name));
 
-  return send(
-    AXIOS[method]("/camin/", form, { headers: { "Content-Type": "multipart/form-data" } })
-  );
+  return send(AXIOS[method]('/camin/', form, { headers: { 'Content-Type': 'multipart/form-data' } }));
 };
 
 export const toSettings = (camin) => {
@@ -27,7 +25,7 @@ export const toSettings = (camin) => {
     maxWasherSlotsPerDay: totalSlots,
     maxDryerSlotsPerDay: Math.max(
       1,
-      Math.min(camin.dryerMaxInt > 0 ? camin.dryerMaxInt : DEFAULT_SETTINGS.maxDryerSlotsPerDay, totalSlots)
+      Math.min(camin.dryerMaxInt > 0 ? camin.dryerMaxInt : DEFAULT_SETTINGS.maxDryerSlotsPerDay, totalSlots),
     ),
     blockPastSlots: true,
     maxAdvanceDays: camin.nrMaxZile || DEFAULT_SETTINGS.maxAdvanceDays,
@@ -37,16 +35,16 @@ export const toSettings = (camin) => {
 
 export const caminApi = {
   async names() {
-    return (await send(AXIOS.get("/camin/all"))) || [];
+    return (await send(AXIOS.get('/camin/all'))) || [];
   },
 
   create(payload, files) {
-    return sendForm("post", payload, files);
+    return sendForm('post', payload, files);
   },
 
   async update(changes, files) {
     const current = await getCamin(requireActiveCamin());
-    return sendForm("put", { id: current.id, ...changes }, files);
+    return sendForm('put', { id: current.id, ...changes }, files);
   },
 
   documentUrl(camin, id) {

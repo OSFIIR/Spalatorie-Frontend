@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSession } from "@/context/SessionProvider";
-import { applyBookingChanges, getBookings, toBooking } from "@/api/bookingsApi";
-import { onLive } from "@/live/socket";
-import { BookingsContext } from "@/hooks/useBookings";
-import { logError } from "@/utils/logger";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSession } from '@/context/SessionProvider';
+import { applyBookingChanges, getBookings, toBooking } from '@/api/bookingsApi';
+import { onLive } from '@/live/socket';
+import { BookingsContext } from '@/hooks/useBookings';
+import { logError } from '@/utils/logger';
 
 export function BookingsProvider({ children }) {
   const { activeCamin, isApproved } = useSession();
@@ -14,7 +14,7 @@ export function BookingsProvider({ children }) {
     return getBookings(activeCamin, new Date())
       .then((list) => setState({ camin: activeCamin, list: list || [] }))
       .catch((err) => {
-        logError("bookings:load", err);
+        logError('bookings:load', err);
         // Dacă prima încărcare pică, nu lăsăm paginile cu blocuri gri la nesfârșit:
         // marcăm căminul ca „încărcat” cu o listă goală. O listă deja primită rămâne neatinsă.
         setState((s) => (s.camin === activeCamin ? s : { camin: activeCamin, list: [] }));
@@ -23,7 +23,7 @@ export function BookingsProvider({ children }) {
 
   useEffect(() => {
     reload();
-    return onLive("programari", (message) => {
+    return onLive('programari', (message) => {
       if (!message) reload();
       else setState((s) => ({ ...s, list: applyBookingChanges(s.list, message.changes || []) }));
     });

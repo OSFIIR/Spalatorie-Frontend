@@ -27,7 +27,14 @@ export default function DocumentsStep({ form }) {
     e.target.value = '';
     if (picked.length === 0) return;
     const bad = picked.filter((file) => file.size === 0 || file.size > DOC_MAX_BYTES);
-    setSkipped(bad.length > 0 ? t('Ignorate (goale sau peste {size}): {files}', { size: formatSize(DOC_MAX_BYTES), files: bad.map((f) => f.name).join(', ') }) : null);
+    setSkipped(
+      bad.length > 0
+        ? t('Ignorate (goale sau peste {size}): {files}', {
+            size: formatSize(DOC_MAX_BYTES),
+            files: bad.map((f) => f.name).join(', '),
+          })
+        : null,
+    );
     const accepted = picked.filter((file) => !bad.includes(file)).map((file) => ({ file, key: crypto.randomUUID() }));
     set({ documents: [...values.documents, ...accepted] });
   };
@@ -51,7 +58,9 @@ export default function DocumentsStep({ form }) {
           {values.documents.map(({ file, key }) => (
             <li key={key} className="create-camin__doc">
               <FiFileText size={16} aria-hidden="true" />
-              <span className="create-camin__doc-name" title={file.name}>{file.name}</span>
+              <span className="create-camin__doc-name" title={file.name}>
+                {file.name}
+              </span>
               <span className="create-camin__doc-size">{formatSize(file.size)}</span>
               <button
                 type="button"

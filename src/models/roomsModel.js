@@ -53,7 +53,10 @@ export const roomsFromRanges = (ranges) => {
  * @param {unknown} name
  * @returns {string} Ex. `"  Mansardă   2 "` → `"Mansardă 2"`.
  */
-export const cleanSpecialRoom = (name) => String(name ?? '').trim().replace(/\s+/g, ' ');
+export const cleanSpecialRoom = (name) =>
+  String(name ?? '')
+    .trim()
+    .replace(/\s+/g, ' ');
 
 /**
  * Verifică numele unei camere speciale înainte să fie adăugată.
@@ -66,7 +69,8 @@ export const cleanSpecialRoom = (name) => String(name ?? '').trim().replace(/\s+
  */
 export const specialRoomError = (name, { specials, rangeRooms }) => {
   if (!name) return t('Scrie numele camerei.');
-  if (name.length > SPECIAL_ROOM_MAX) return t('Numele camerei poate avea cel mult {max} caractere.', { max: SPECIAL_ROOM_MAX });
+  if (name.length > SPECIAL_ROOM_MAX)
+    return t('Numele camerei poate avea cel mult {max} caractere.', { max: SPECIAL_ROOM_MAX });
   if (!SPECIAL_ROOM_RE.test(name)) return t('Folosește doar litere, cifre, spații, puncte sau cratime.');
   const lower = name.toLocaleLowerCase('ro');
   if (specials.some((s) => s.toLocaleLowerCase('ro') === lower)) return t('Camera există deja în listă.');

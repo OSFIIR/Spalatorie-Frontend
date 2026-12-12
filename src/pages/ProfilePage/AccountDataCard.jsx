@@ -87,9 +87,13 @@ const AccountDataCard = () => {
       </div>
 
       <form className="profile-page__danger-zone" onSubmit={handleDelete} noValidate>
-        <h4><FiTrash2 size={17} aria-hidden="true" /> {t('Șterge contul')}</h4>
+        <h4>
+          <FiTrash2 size={17} aria-hidden="true" /> {t('Șterge contul')}
+        </h4>
         <p>
-          {t('Ștergerea este definitivă și elimină profilul, programările și sesiunile active. Confirmă introducând adresa de email asociată contului.')}
+          {t(
+            'Ștergerea este definitivă și elimină profilul, programările și sesiunile active. Confirmă introducând adresa de email asociată contului.',
+          )}
         </p>
 
         {canDelete ? (

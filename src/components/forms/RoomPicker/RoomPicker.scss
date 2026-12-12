@@ -58,7 +58,9 @@
     list-style: none;
     border-radius: 0.75rem;
     background-color: $card-bg;
-    box-shadow: 0 12px 28px -8px rgba($negru, 0.35), 0 0 0 1px $cal-row-border;
+    box-shadow:
+      0 12px 28px -8px rgba($negru, 0.35),
+      0 0 0 1px $cal-row-border;
   }
 
   &__option {

@@ -48,7 +48,10 @@ export function useHolds(enabled = true) {
     if (!enabled || !activeCamin) return undefined;
 
     const load = () => {
-      holdsApi.getAll(activeCamin).then(setHolds).catch(() => {});
+      holdsApi
+        .getAll(activeCamin)
+        .then(setHolds)
+        .catch(() => {});
     };
 
     const onVisible = () => {

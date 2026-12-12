@@ -43,8 +43,7 @@ import { t } from '@/i18n/i18n';
  * @param {{ isActive: boolean }} state
  * @returns {string}
  */
-const roundLinkClass = ({ isActive }) =>
-  `app-navbar__round-btn ${isActive ? 'app-navbar__round-btn--active' : ''}`;
+const roundLinkClass = ({ isActive }) => `app-navbar__round-btn ${isActive ? 'app-navbar__round-btn--active' : ''}`;
 
 /**
  * Clasele CSS pentru rândurile meniului de pe telefon.
@@ -52,8 +51,7 @@ const roundLinkClass = ({ isActive }) =>
  * @param {{ isActive: boolean }} state
  * @returns {string}
  */
-const menuLinkClass = ({ isActive }) =>
-  `app-navbar__menu-item ${isActive ? 'app-navbar__menu-item--active' : ''}`;
+const menuLinkClass = ({ isActive }) => `app-navbar__menu-item ${isActive ? 'app-navbar__menu-item--active' : ''}`;
 
 /**
  * Iconița de profil.
@@ -160,9 +158,7 @@ const Navbar = ({ theme, toggleTheme, isAdmin, user }) => {
                 <span className="app-navbar__menu-icon">
                   {isDark ? <FiSun size={18} aria-hidden="true" /> : <FiMoon size={18} aria-hidden="true" />}
                 </span>
-                <span className="app-navbar__menu-text">
-                  {isDark ? t('Tema luminoasă') : t('Tema întunecată')}
-                </span>
+                <span className="app-navbar__menu-text">{isDark ? t('Tema luminoasă') : t('Tema întunecată')}</span>
               </button>
 
               <LanguageToggle variant="menu" />

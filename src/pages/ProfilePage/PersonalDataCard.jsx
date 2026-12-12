@@ -15,30 +15,26 @@
  * Emailul nu poate fi schimbat (e identificatorul contului). Un student care își schimbă datele trebuie
  * aprobat din nou de admin, așa că îl avertizăm înainte.
  */
-import { useState } from "react";
-import { FiUser } from "react-icons/fi";
-import { useSession } from "@/context/SessionProvider";
-import { userMessage } from "@/api/errors";
-import { toast_error, toast_success } from "@/utils/Toasts";
-import {
-  PROFILE_FIELDS,
-  cleanProfile,
-  validateProfile,
-} from "@/models/profileModel";
-import FormField from "@/components/forms/FormField/FormField";
-import RoomPicker from "@/components/forms/RoomPicker/RoomPicker";
-import { useRoomOptions } from "@/hooks/useRoomOptions";
-import { matchRoom, roomChoiceError } from "@/models/roomsModel";
-import { t } from "@/i18n/i18n";
+import { useState } from 'react';
+import { FiUser } from 'react-icons/fi';
+import { useSession } from '@/context/SessionProvider';
+import { userMessage } from '@/api/errors';
+import { toast_error, toast_success } from '@/utils/Toasts';
+import { PROFILE_FIELDS, cleanProfile, validateProfile } from '@/models/profileModel';
+import FormField from '@/components/forms/FormField/FormField';
+import RoomPicker from '@/components/forms/RoomPicker/RoomPicker';
+import { useRoomOptions } from '@/hooks/useRoomOptions';
+import { matchRoom, roomChoiceError } from '@/models/roomsModel';
+import { t } from '@/i18n/i18n';
 
 /** Câmpurile pe care userul le poate modifica (emailul nu). */
 /**
  * Ordinea câmpurilor: numele, apoi emailul și telefonul (datele de contact, împreună), apoi camera.
  * Pe ecran lat câmpurile stau câte două pe rând: Nume | Prenume, Email | Telefon, Cameră.
  */
-const FIELD_ORDER = ["lastName", "firstName", "email", "phone", "room"];
+const FIELD_ORDER = ['lastName', 'firstName', 'email', 'phone', 'room'];
 
-const EDITABLE_KEYS = ["lastName", "firstName", "phone", "room"];
+const EDITABLE_KEYS = ['lastName', 'firstName', 'phone', 'room'];
 
 /**
  * Extrage din user câmpurile formularului.
@@ -47,11 +43,11 @@ const EDITABLE_KEYS = ["lastName", "firstName", "phone", "room"];
  * @returns {{ lastName: string, firstName: string, email: string, phone: string, room: string }}
  */
 const pickProfile = (user) => ({
-  lastName: user?.lastName ?? "",
-  firstName: user?.firstName ?? "",
-  email: user?.email ?? "",
-  phone: user?.phone ?? "",
-  room: user?.room ?? "",
+  lastName: user?.lastName ?? '',
+  firstName: user?.firstName ?? '',
+  email: user?.email ?? '',
+  phone: user?.phone ?? '',
+  room: user?.room ?? '',
 });
 
 /**
@@ -70,17 +66,14 @@ const PersonalDataCard = () => {
   const rooms = useRoomOptions(user?.camin);
   // Camera e verificată față de lista căminului doar dacă a fost schimbată: una veche, salvată înainte
   // de liste, nu trebuie să blocheze salvarea altor date.
-  const roomError =
-    cleaned.room !== saved.room
-      ? roomChoiceError(values.room, rooms.options)
-      : null;
+  const roomError = cleaned.room !== saved.room ? roomChoiceError(values.room, rooms.options) : null;
   const errors = {
     ...validateProfile(values),
     ...(roomError ? { room: roomError } : {}),
   };
   const hasErrors = Object.keys(errors).length > 0;
   const dirty = EDITABLE_KEYS.some((key) => cleaned[key] !== saved[key]);
-  const needsReapproval = user?.role === "USER";
+  const needsReapproval = user?.role === 'USER';
 
   /**
    * @param {string} key Câmpul modificat; prima modificare creează draft-ul.
@@ -113,7 +106,7 @@ const PersonalDataCard = () => {
       });
       setDraft(null);
       setShowErrors(false);
-      toast_success(t("Profilul a fost actualizat."));
+      toast_success(t('Profilul a fost actualizat.'));
     } catch (err) {
       toast_error(userMessage(err));
     } finally {
@@ -125,11 +118,11 @@ const PersonalDataCard = () => {
     <form className="profile-page__card" onSubmit={handleSubmit} noValidate>
       <h3 className="profile-page__card-title">
         <FiUser size={18} aria-hidden="true" />
-        {t("Date personale")}
+        {t('Date personale')}
       </h3>
 
       {FIELD_ORDER.map((key) => PROFILE_FIELDS.find((f) => f.key === key)).map((field) => {
-        if (field.key === "room") {
+        if (field.key === 'room') {
           return (
             <RoomPicker
               key="room"
@@ -143,7 +136,7 @@ const PersonalDataCard = () => {
             />
           );
         }
-        const locked = field.key === "email";
+        const locked = field.key === 'email';
         return (
           <FormField
             key={field.key}
@@ -154,22 +147,14 @@ const PersonalDataCard = () => {
             value={values[field.key]}
             onChange={handleChange(field.key)}
             disabled={locked || saving}
-            hint={
-              locked
-                ? t("Emailul folosit la înregistrare nu poate fi modificat.")
-                : undefined
-            }
+            hint={locked ? t('Emailul folosit la înregistrare nu poate fi modificat.') : undefined}
             error={!locked && showErrors ? errors[field.key] : undefined}
           />
         );
       })}
 
       {needsReapproval && dirty && (
-        <p className="profile-page__status">
-          {t(
-            "După salvare, contul trebuie aprobat din nou de un administrator.",
-          )}
-        </p>
+        <p className="profile-page__status">{t('După salvare, contul trebuie aprobat din nou de un administrator.')}</p>
       )}
 
       <div className="profile-page__actions">
@@ -182,14 +167,10 @@ const PersonalDataCard = () => {
             setShowErrors(false);
           }}
         >
-          {t("Renunță")}
+          {t('Renunță')}
         </button>
-        <button
-          type="submit"
-          className="profile-page__btn profile-page__btn--primary"
-          disabled={!dirty || saving}
-        >
-          {saving ? t("Se salvează...") : t("Salvează")}
+        <button type="submit" className="profile-page__btn profile-page__btn--primary" disabled={!dirty || saving}>
+          {saving ? t('Se salvează...') : t('Salvează')}
         </button>
       </div>
     </form>

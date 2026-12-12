@@ -117,7 +117,7 @@ export default function MachinesSection({ admin }) {
                     aria-pressed={selected}
                     onClick={() =>
                       setMaintMachineIds((prev) =>
-                        prev.includes(m.id) ? prev.filter((id) => id !== m.id) : [...prev, m.id]
+                        prev.includes(m.id) ? prev.filter((id) => id !== m.id) : [...prev, m.id],
                       )
                     }
                     className={`adm__maint-slot ${selected ? 'adm__maint-slot--selected' : ''}`}
@@ -129,14 +129,8 @@ export default function MachinesSection({ admin }) {
             </div>
 
             <div className="adm__maint-slots-bar">
-              <span className="adm__maint-slots-label">
-                {t('Alege intervalul orar:')}
-              </span>
-              <button
-                type="button"
-                onClick={handleSelectAllMaintSlots}
-                className="adm__pill"
-              >
+              <span className="adm__maint-slots-label">{t('Alege intervalul orar:')}</span>
+              <button type="button" onClick={handleSelectAllMaintSlots} className="adm__pill">
                 {allMaintSelected ? t('Deselectează tot') : t('Selectează toată ziua')}
               </button>
             </div>
@@ -183,30 +177,19 @@ export default function MachinesSection({ admin }) {
             </div>
 
             <label className="adm__checkbox-label">
-              <input
-                type="checkbox"
-                checked={maintSendEmail}
-                onChange={(e) => setMaintSendEmail(e.target.checked)}
-              />
+              <input type="checkbox" checked={maintSendEmail} onChange={(e) => setMaintSendEmail(e.target.checked)} />
               <span>{t('Anunță pe email toți studenții aprobați din cămin')}</span>
             </label>
 
             <div className="adm__panel-card-foot">
-              <button
-                type="button"
-                onClick={() => setMaintModalOpen(false)}
-                className="adm__btn adm__btn--ghost"
-              >
+              <button type="button" onClick={() => setMaintModalOpen(false)} className="adm__btn adm__btn--ghost">
                 {t('Anulează')}
               </button>
               <button
                 type="button"
                 onClick={handleAddMaintenance}
                 disabled={
-                  addingMaint ||
-                  maintMachineIds.length === 0 ||
-                  !maintStartDate ||
-                  maintSelectedTimes.length === 0
+                  addingMaint || maintMachineIds.length === 0 || !maintStartDate || maintSelectedTimes.length === 0
                 }
                 className="adm__btn adm__btn--primary"
               >
@@ -225,9 +208,7 @@ export default function MachinesSection({ admin }) {
               role="tab"
               aria-selected={machinesMobileCol === 'active'}
               onClick={() => setMachinesMobileCol('active')}
-              className={`adm__mobile-seg-btn ${
-                machinesMobileCol === 'active' ? 'adm__mobile-seg-btn--active' : ''
-              }`}
+              className={`adm__mobile-seg-btn ${machinesMobileCol === 'active' ? 'adm__mobile-seg-btn--active' : ''}`}
             >
               Active ({activeMachinesList.length})
             </button>
@@ -237,9 +218,7 @@ export default function MachinesSection({ admin }) {
                 role="tab"
                 aria-selected={machinesMobileCol === 'maint'}
                 onClick={() => setMachinesMobileCol('maint')}
-                className={`adm__mobile-seg-btn ${
-                  machinesMobileCol === 'maint' ? 'adm__mobile-seg-btn--active' : ''
-                }`}
+                className={`adm__mobile-seg-btn ${machinesMobileCol === 'maint' ? 'adm__mobile-seg-btn--active' : ''}`}
               >
                 Mentenanță ({maintenances.length})
               </button>
@@ -249,9 +228,7 @@ export default function MachinesSection({ admin }) {
               role="tab"
               aria-selected={machinesMobileCol === 'stopped'}
               onClick={() => setMachinesMobileCol('stopped')}
-              className={`adm__mobile-seg-btn ${
-                machinesMobileCol === 'stopped' ? 'adm__mobile-seg-btn--active' : ''
-              }`}
+              className={`adm__mobile-seg-btn ${machinesMobileCol === 'stopped' ? 'adm__mobile-seg-btn--active' : ''}`}
             >
               Oprite ({disabledMachinesList.length})
             </button>
@@ -260,15 +237,15 @@ export default function MachinesSection({ admin }) {
 
         <div className="adm__kanban">
           {/* Coloana 1: Echipamente Active */}
-          <div
-            className={`adm__kanban-col ${
-              machinesMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''
-            }`}
-          >
+          <div className={`adm__kanban-col ${machinesMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--circle-mint" />
               <h3 className="adm__kanban-title">{t('Mașini Active')}</h3>
-              <span className="adm__kanban-count"><Val loading={caminLoading} width="1rem">{activeMachinesList.length}</Val></span>
+              <span className="adm__kanban-count">
+                <Val loading={caminLoading} width="1rem">
+                  {activeMachinesList.length}
+                </Val>
+              </span>
             </div>
 
             <div className="adm__kanban-list">
@@ -289,9 +266,7 @@ export default function MachinesSection({ admin }) {
                           <div>
                             <h4 className="adm__kcard-title">{m.name}</h4>
                             <span
-                              className={`adm__kcard-tag ${
-                                isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'
-                              }`}
+                              className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}
                             >
                               {isDryer ? t('Uscător') : t('Mașină de spălat')}
                             </span>
@@ -324,24 +299,14 @@ export default function MachinesSection({ admin }) {
 
           {/* Coloana 2: Intervale Mentenanță */}
           {features.maintenance && (
-            <div
-              className={`adm__kanban-col ${
-                machinesMobileCol !== 'maint' ? 'adm__kanban-col--mobile-hidden' : ''
-              }`}
-            >
+            <div className={`adm__kanban-col ${machinesMobileCol !== 'maint' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
               <div className="adm__kanban-head">
                 <span className="adm__shape adm__shape--triangle-purple" />
                 <h3 className="adm__kanban-title">{t('Intervale Mentenanță')}</h3>
-                {features.maintenanceList && (
-                  <span className="adm__kanban-count">{maintenances.length}</span>
-                )}
+                {features.maintenanceList && <span className="adm__kanban-count">{maintenances.length}</span>}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setMaintModalOpen((o) => !o)}
-                className="adm__kanban-add"
-              >
+              <button type="button" onClick={() => setMaintModalOpen((o) => !o)} className="adm__kanban-add">
                 <FiPlus size={16} />
                 <span>{t('Adaugă interval mentenanță')}</span>
               </button>
@@ -349,7 +314,9 @@ export default function MachinesSection({ admin }) {
               <div className="adm__kanban-list">
                 {!features.maintenanceList ? (
                   <div className="adm__kanban-empty">
-                    {t('Poți adăuga intervale de mentenanță din butonul de mai sus. Programările noi peste interval vor fi blocate automat.')}
+                    {t(
+                      'Poți adăuga intervale de mentenanță din butonul de mai sus. Programările noi peste interval vor fi blocate automat.',
+                    )}
                   </div>
                 ) : maintenances.length === 0 ? (
                   <div className="adm__kanban-empty">
@@ -359,17 +326,13 @@ export default function MachinesSection({ admin }) {
                   maintenances.map((item) => {
                     /* O mentenanță poate cuprinde mai multe aparate (ex. M1 și U2), deci le afișăm pe toate,
                        cu numele lor din listă când îl avem, altfel cu id-ul. */
-                    const machineNames = item.machineIds
-                      .map((id) => machinesMap[id]?.name ?? id)
-                      .join(', ');
+                    const machineNames = item.machineIds.map((id) => machinesMap[id]?.name ?? id).join(', ');
                     return (
                       <article key={item.id} className="adm__kcard adm__kcard--purple">
                         <div className="adm__kcard-top">
                           <div>
                             <h4 className="adm__kcard-title">{machineNames}</h4>
-                            <span className="adm__kcard-tag adm__kcard-tag--purple">
-                              {t('Mentenanță programată')}
-                            </span>
+                            <span className="adm__kcard-tag adm__kcard-tag--purple">{t('Mentenanță programată')}</span>
                           </div>
                           <button
                             type="button"
@@ -407,15 +370,15 @@ export default function MachinesSection({ admin }) {
           )}
 
           {/* Coloana 3: Mașini Dezactivate / Oprite */}
-          <div
-            className={`adm__kanban-col ${
-              machinesMobileCol !== 'stopped' ? 'adm__kanban-col--mobile-hidden' : ''
-            }`}
-          >
+          <div className={`adm__kanban-col ${machinesMobileCol !== 'stopped' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--square-red" />
               <h3 className="adm__kanban-title">{t('Mașini Oprite')}</h3>
-              <span className="adm__kanban-count"><Val loading={caminLoading} width="1rem">{disabledMachinesList.length}</Val></span>
+              <span className="adm__kanban-count">
+                <Val loading={caminLoading} width="1rem">
+                  {disabledMachinesList.length}
+                </Val>
+              </span>
             </div>
 
             <div className="adm__kanban-list">
@@ -428,47 +391,47 @@ export default function MachinesSection({ admin }) {
                   // Mentenanța care oprește aparatul acum. Lipsește doar dacă aparatul e dezactivat de tot.
                   const activeMaint = maintenanceNowById[m.id];
                   return (
-                  <article key={m.id} className="adm__kcard adm__kcard--stopped">
-                    <div className="adm__kcard-top">
-                      <div className="adm__kcard-machine-head">
-                        <span className="adm__kcard-icon">
-                          <MachineIcon type={m.type} size={20} />
-                        </span>
-                        <div>
-                          <h4 className="adm__kcard-title">{m.name}</h4>
-                          <span className="adm__kcard-tag adm__kcard-tag--red">
-                            {activeMaint ? t('În mentenanță') : t('Dezactivată')}
+                    <article key={m.id} className="adm__kcard adm__kcard--stopped">
+                      <div className="adm__kcard-top">
+                        <div className="adm__kcard-machine-head">
+                          <span className="adm__kcard-icon">
+                            <MachineIcon type={m.type} size={20} />
                           </span>
+                          <div>
+                            <h4 className="adm__kcard-title">{m.name}</h4>
+                            <span className="adm__kcard-tag adm__kcard-tag--red">
+                              {activeMaint ? t('În mentenanță') : t('Dezactivată')}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <p className="adm__kcard-desc">
-                      {activeMaint
-                        ? t('Oprită până la {time} pentru mentenanță. Nu se pot face rezervări în acest interval.', {
-                            time: formatClock(activeMaint.endMinutes),
-                          })
-                        : t('Oprită temporar. Nu se pot efectua rezervări noi pe această mașină.')}
-                    </p>
-                    {activeMaint?.reason && (
                       <p className="adm__kcard-desc">
-                        <strong>{t('Motiv:')}</strong> {activeMaint.reason}
+                        {activeMaint
+                          ? t('Oprită până la {time} pentru mentenanță. Nu se pot face rezervări în acest interval.', {
+                              time: formatClock(activeMaint.endMinutes),
+                            })
+                          : t('Oprită temporar. Nu se pot efectua rezervări noi pe această mașină.')}
                       </p>
-                    )}
+                      {activeMaint?.reason && (
+                        <p className="adm__kcard-desc">
+                          <strong>{t('Motiv:')}</strong> {activeMaint.reason}
+                        </p>
+                      )}
 
-                    {features.maintenance && (
-                      <div className="adm__kcard-btns">
-                        <button
-                          type="button"
-                          onClick={() => openMaintModalForMachine(m.id)}
-                          className="adm__kcard-btn adm__kcard-btn--ghost"
-                        >
-                          <FiTool size={13} />
-                          {t('Mentenanță')}
-                        </button>
-                      </div>
-                    )}
-                  </article>
+                      {features.maintenance && (
+                        <div className="adm__kcard-btns">
+                          <button
+                            type="button"
+                            onClick={() => openMaintModalForMachine(m.id)}
+                            className="adm__kcard-btn adm__kcard-btn--ghost"
+                          >
+                            <FiTool size={13} />
+                            {t('Mentenanță')}
+                          </button>
+                        </div>
+                      )}
+                    </article>
                   );
                 })
               )}

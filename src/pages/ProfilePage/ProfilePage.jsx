@@ -16,22 +16,18 @@
  * Dacă căminul userului a fost șters (`useCaminStatus` dă `"deleted"`), singurul lucru util e să-și aleagă
  * alt cămin, așa că `/profil` deschide direct secțiunea „Căminul”. Celelalte secțiuni rămân disponibile.
  */
-import { Link, Navigate, useLocation } from "react-router-dom";
-import { FiLogOut, FiUser } from "react-icons/fi";
-import { useSession } from "@/context/SessionProvider";
-import { useCaminStatus } from "@/hooks/useCaminStatus";
-import PersonalDataCard from "./PersonalDataCard";
-import ChangeCaminCard from "./ChangeCaminCard";
-import ChangePasswordCard from "./ChangePasswordCard";
-import AccountDataCard from "./AccountDataCard";
-import EmailingCard from "./EmailingCard";
-import {
-  PROFILE_SECTIONS,
-  profileSectionForPath,
-  profileSectionUrl,
-} from "./profileSections";
-import "./ProfilePage.scss";
-import { t } from "@/i18n/i18n";
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { FiLogOut, FiUser } from 'react-icons/fi';
+import { useSession } from '@/context/SessionProvider';
+import { useCaminStatus } from '@/hooks/useCaminStatus';
+import PersonalDataCard from './PersonalDataCard';
+import ChangeCaminCard from './ChangeCaminCard';
+import ChangePasswordCard from './ChangePasswordCard';
+import AccountDataCard from './AccountDataCard';
+import EmailingCard from './EmailingCard';
+import { PROFILE_SECTIONS, profileSectionForPath, profileSectionUrl } from './profileSections';
+import './ProfilePage.scss';
+import { t } from '@/i18n/i18n';
 
 /**
  * Secțiunea „Date personale”: formularul cu datele tale și, sub el, acordul pentru emailuri. Stau împreună
@@ -55,20 +51,17 @@ const SECTION_CONTENT = {
 };
 
 /** Secțiunea „Căminul”, deschisă direct când căminul userului a fost șters. */
-const CAMIN_SECTION = PROFILE_SECTIONS.find(
-  (section) => section.key === "camin",
-);
+const CAMIN_SECTION = PROFILE_SECTIONS.find((section) => section.key === 'camin');
 
 const ProfilePage = () => {
   const { user, logout } = useSession();
   const { pathname } = useLocation();
-  const caminDeleted = useCaminStatus() === "deleted";
+  const caminDeleted = useCaminStatus() === 'deleted';
 
   const fromUrl = profileSectionForPath(pathname);
   // O adresă necunoscută (ex. `/profil/ceva`) duce la prima secțiune.
   if (!fromUrl) return <Navigate to="/profil" replace />;
-  const section =
-    caminDeleted && fromUrl.key === "personal" ? CAMIN_SECTION : fromUrl;
+  const section = caminDeleted && fromUrl.key === 'personal' ? CAMIN_SECTION : fromUrl;
   const Content = SECTION_CONTENT[section.key];
 
   // Folosim `Link` (nu `NavLink`) și marcăm noi secțiunea activă (`section`): la căminul șters, `/profil`
@@ -82,23 +75,20 @@ const ProfilePage = () => {
             <FiUser size={20} />
           </span>
           <span className="profile-page__who-text">
-            <strong>{user?.name || t("Profilul meu")}</strong>
+            <strong>{user?.name || t('Profilul meu')}</strong>
             <span>{user?.email}</span>
           </span>
         </div>
 
-        <nav
-          className="profile-page__nav"
-          aria-label={t("Secțiunile profilului")}
-        >
+        <nav className="profile-page__nav" aria-label={t('Secțiunile profilului')}>
           {PROFILE_SECTIONS.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.key}
                 to={profileSectionUrl(item)}
-                className={`profile-page__nav-item ${section.key === item.key ? "profile-page__nav-item--active" : ""}`}
-                aria-current={section.key === item.key ? "page" : undefined}
+                className={`profile-page__nav-item ${section.key === item.key ? 'profile-page__nav-item--active' : ''}`}
+                aria-current={section.key === item.key ? 'page' : undefined}
               >
                 <Icon size={18} aria-hidden="true" />
                 <span>{t(item.title)}</span>
@@ -109,25 +99,22 @@ const ProfilePage = () => {
 
         <button type="button" className="profile-page__logout" onClick={logout}>
           <FiLogOut size={18} aria-hidden="true" />
-          {t("Deconectare")}
+          {t('Deconectare')}
         </button>
       </aside>
 
       <div className="profile-page__main">
-        <h2 className="profile-page__title">{t("Profilul meu")}</h2>
+        <h2 className="profile-page__title">{t('Profilul meu')}</h2>
 
         {/* Pe telefon: secțiunile ca file, deasupra conținutului (meniul din stânga e ascuns). Dacă nu încap pe
             un rând, trec pe următorul (`flex-wrap`), ca toate să fie mereu la vedere. */}
-        <nav
-          className="profile-page__tabs"
-          aria-label={t("Secțiunile profilului")}
-        >
+        <nav className="profile-page__tabs" aria-label={t('Secțiunile profilului')}>
           {PROFILE_SECTIONS.map((item) => (
             <Link
               key={item.key}
               to={profileSectionUrl(item)}
-              className={`profile-page__tab ${section.key === item.key ? "profile-page__tab--active" : ""}`}
-              aria-current={section.key === item.key ? "page" : undefined}
+              className={`profile-page__tab ${section.key === item.key ? 'profile-page__tab--active' : ''}`}
+              aria-current={section.key === item.key ? 'page' : undefined}
             >
               {t(item.title)}
             </Link>

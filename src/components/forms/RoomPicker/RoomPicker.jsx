@@ -170,7 +170,9 @@ export default function RoomPicker({
 
   return (
     <div className="form-field room-picker">
-      <label htmlFor={id} className="form-field__label">{label}</label>
+      <label htmlFor={id} className="form-field__label">
+        {label}
+      </label>
       <div className="room-picker__control">
         <input
           ref={inputRef}

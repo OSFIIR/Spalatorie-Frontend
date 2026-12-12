@@ -69,11 +69,7 @@ export default function AdminSidebar({ admin }) {
     <>
       {/* Overlay mobil */}
       {mobileSidebarOpen && (
-        <div
-          className="adm__backdrop"
-          onClick={() => setMobileSidebarOpen(false)}
-          aria-hidden="true"
-        />
+        <div className="adm__backdrop" onClick={() => setMobileSidebarOpen(false)} aria-hidden="true" />
       )}
 
       {/* SIDEBAR STÂNGA */}
@@ -117,7 +113,11 @@ export default function AdminSidebar({ admin }) {
               <MachineIcon type="washer" size={18} />
               <span>{t('Mașini & Mentenanță')}</span>
             </span>
-            <span className="adm__nav-badge"><Val loading={caminLoading} width="1rem">{machines.length}</Val></span>
+            <span className="adm__nav-badge">
+              <Val loading={caminLoading} width="1rem">
+                {machines.length}
+              </Val>
+            </span>
           </button>
 
           <button
@@ -129,7 +129,13 @@ export default function AdminSidebar({ admin }) {
               <FiUsers size={18} aria-hidden="true" />
               <span>{t('Utilizatori')}</span>
             </span>
-            {features.userList && <span className="adm__nav-badge"><Val loading={usersLoading} width="1rem">{users.length}</Val></span>}
+            {features.userList && (
+              <span className="adm__nav-badge">
+                <Val loading={usersLoading} width="1rem">
+                  {users.length}
+                </Val>
+              </span>
+            )}
           </button>
 
           {/* Grup pliabil Setări: fiecare parte a setărilor are pagina ei (vezi `SETTINGS_TAB_PATHS`). */}
@@ -182,9 +188,7 @@ export default function AdminSidebar({ admin }) {
                 setActiveSection('bookings');
                 setBookingsNavOpen((o) => !o);
               }}
-              className={`adm__nav-group-head ${
-                activeSection === 'bookings' ? 'adm__nav-group-head--active' : ''
-              }`}
+              className={`adm__nav-group-head ${activeSection === 'bookings' ? 'adm__nav-group-head--active' : ''}`}
             >
               <span className="adm__nav-item-left">
                 <FiCalendar size={18} aria-hidden="true" />
@@ -199,14 +203,16 @@ export default function AdminSidebar({ admin }) {
                   type="button"
                   onClick={() => selectSection('bookings', 'all')}
                   className={`adm__nav-subitem ${
-                    activeSection === 'bookings' && bookingsSubFilter === 'all'
-                      ? 'adm__nav-subitem--active'
-                      : ''
+                    activeSection === 'bookings' && bookingsSubFilter === 'all' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
                   <span className="adm__shape adm__shape--circle-cyan" />
                   <span>{t('Toate')}</span>
-                  <span className="adm__nav-badge"><Val loading={bookingsLoading} width="1rem">{allBookings.length}</Val></span>
+                  <span className="adm__nav-badge">
+                    <Val loading={bookingsLoading} width="1rem">
+                      {allBookings.length}
+                    </Val>
+                  </span>
                 </button>
 
                 <button
@@ -220,57 +226,63 @@ export default function AdminSidebar({ admin }) {
                 >
                   <span className="adm__shape adm__shape--circle-mint" />
                   <span>{t('În desfășurare')}</span>
-                  <span className="adm__nav-badge"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.inProgress.length}</Val></span>
+                  <span className="adm__nav-badge">
+                    <Val loading={bookingsLoading} width="1rem">
+                      {categorizedBookings.inProgress.length}
+                    </Val>
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => selectSection('bookings', 'upcoming')}
                   className={`adm__nav-subitem ${
-                    activeSection === 'bookings' && bookingsSubFilter === 'upcoming'
-                      ? 'adm__nav-subitem--active'
-                      : ''
+                    activeSection === 'bookings' && bookingsSubFilter === 'upcoming' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
                   <span className="adm__shape adm__shape--triangle-purple" />
                   <span>{t('Viitoare')}</span>
-                  <span className="adm__nav-badge"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.upcoming.length}</Val></span>
+                  <span className="adm__nav-badge">
+                    <Val loading={bookingsLoading} width="1rem">
+                      {categorizedBookings.upcoming.length}
+                    </Val>
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => selectSection('bookings', 'completed')}
                   className={`adm__nav-subitem ${
-                    activeSection === 'bookings' && bookingsSubFilter === 'completed'
-                      ? 'adm__nav-subitem--active'
-                      : ''
+                    activeSection === 'bookings' && bookingsSubFilter === 'completed' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
                   <span className="adm__shape adm__shape--star-mint" />
                   <span>{t('Finalizate')}</span>
-                  <span className="adm__nav-badge"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.completed.length}</Val></span>
+                  <span className="adm__nav-badge">
+                    <Val loading={bookingsLoading} width="1rem">
+                      {categorizedBookings.completed.length}
+                    </Val>
+                  </span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => selectSection('bookings', 'cancelled')}
                   className={`adm__nav-subitem ${
-                    activeSection === 'bookings' && bookingsSubFilter === 'cancelled'
-                      ? 'adm__nav-subitem--active'
-                      : ''
+                    activeSection === 'bookings' && bookingsSubFilter === 'cancelled' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
                   <span className="adm__shape adm__shape--square-red" />
                   <span>{t('Anulate')}</span>
-                  <span className="adm__nav-badge"><Val loading={bookingsLoading} width="1rem">{categorizedBookings.cancelled.length}</Val></span>
+                  <span className="adm__nav-badge">
+                    <Val loading={bookingsLoading} width="1rem">
+                      {categorizedBookings.cancelled.length}
+                    </Val>
+                  </span>
                 </button>
               </div>
             )}
           </div>
-
-
-
-
         </nav>
 
         {/* Card Program Spălătorie în stânga-jos */}

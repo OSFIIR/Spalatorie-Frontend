@@ -51,17 +51,14 @@ const FormField = ({ label, error, hint, type = 'text', ...inputProps }) => {
             onClick={() => setPasswordVisible((visible) => !visible)}
             disabled={inputProps.disabled}
           >
-            {passwordVisible
-              ? <FiEyeOff aria-hidden="true" />
-              : <FiEye aria-hidden="true" />}
+            {passwordVisible ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
           </button>
         </div>
-      ) : input}
+      ) : (
+        input
+      )}
       {message && (
-        <p
-          id={messageId}
-          className={error ? 'form-field__error' : 'form-field__hint'}
-        >
+        <p id={messageId} className={error ? 'form-field__error' : 'form-field__hint'}>
           {message}
         </p>
       )}

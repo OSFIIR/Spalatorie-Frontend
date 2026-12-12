@@ -63,8 +63,8 @@ export default function CreateCaminPage() {
    */
   const visible = Object.fromEntries(
     Object.entries(errors).filter(([field]) =>
-      STEPS.some((s, index) => touchedSteps.has(index) && s.fields.includes(field))
-    )
+      STEPS.some((s, index) => touchedSteps.has(index) && s.fields.includes(field)),
+    ),
   );
 
   /** Marchează un pas ca „încercat”, ca erorile lui să devină vizibile. */
@@ -118,7 +118,10 @@ export default function CreateCaminPage() {
     const profile = cleanProfile(values);
     setSubmitting(true);
     try {
-      await caminApi.create(toCreatePayload(values, profile, joinName), values.documents.map((d) => d.file));
+      await caminApi.create(
+        toCreatePayload(values, profile, joinName),
+        values.documents.map((d) => d.file),
+      );
       await login(profile.email, values.password);
       navigate('/', { replace: true });
     } catch (err) {
@@ -133,7 +136,11 @@ export default function CreateCaminPage() {
     <AuthLayout
       wide
       subtitle={t('Înregistrează un cămin nou')}
-      footer={<>{t('Căminul are deja cont?')} <Link to="/login">{t('Intră în cont')}</Link></>}
+      footer={
+        <>
+          {t('Căminul are deja cont?')} <Link to="/login">{t('Intră în cont')}</Link>
+        </>
+      }
     >
       <form className="auth-page__card create-camin" onSubmit={handleSubmit} noValidate>
         <Stepper steps={STEPS} current={step} onSelect={goTo} />
@@ -141,16 +148,17 @@ export default function CreateCaminPage() {
         <h2 className="create-camin__title">{t(STEPS[step].title)}</h2>
 
         <div key={step} className="create-camin__body">
-          {isLast ? (
-            <ReviewStep form={form} onEditStep={goTo} />
-          ) : (
-            <StepComponent form={form} />
-          )}
+          {isLast ? <ReviewStep form={form} onEditStep={goTo} /> : <StepComponent form={form} />}
         </div>
 
         <div className="create-camin__nav">
           {step > 0 && (
-            <button type="button" className="auth-page__secondary create-camin__back" onClick={() => goTo(step - 1)} disabled={submitting}>
+            <button
+              type="button"
+              className="auth-page__secondary create-camin__back"
+              onClick={() => goTo(step - 1)}
+              disabled={submitting}
+            >
               <FiArrowLeft size={16} aria-hidden="true" /> {t('Înapoi')}
             </button>
           )}
@@ -159,9 +167,17 @@ export default function CreateCaminPage() {
             className="auth-page__submit create-camin__next"
             disabled={submitting || (isLast && !values.accepted)}
           >
-            {isLast
-              ? (submitting ? t('Se creează...') : t('Creează căminul'))
-              : <>{t('Continuă')} <FiArrowRight size={16} aria-hidden="true" /></>}
+            {isLast ? (
+              submitting ? (
+                t('Se creează...')
+              ) : (
+                t('Creează căminul')
+              )
+            ) : (
+              <>
+                {t('Continuă')} <FiArrowRight size={16} aria-hidden="true" />
+              </>
+            )}
           </button>
         </div>
       </form>

@@ -186,13 +186,14 @@ const EmailUsageCard = () => {
 
       <div className="email-usage__week" aria-label={t('Emailuri pe ultimele 7 zile')}>
         {week.map((day) => (
-          <div key={day.date} className="email-usage__day" title={t('{date}: {sent} trimise, {failed} eșuate', { date: day.date, sent: day.sent, failed: day.failed })}>
+          <div
+            key={day.date}
+            className="email-usage__day"
+            title={t('{date}: {sent} trimise, {failed} eșuate', { date: day.date, sent: day.sent, failed: day.failed })}
+          >
             <span className="email-usage__day-num">{day.sent}</span>
             <div className="email-usage__day-track">
-              <div
-                className="email-usage__day-fill"
-                style={{ height: `${Math.round((day.sent / weekMax) * 100)}%` }}
-              />
+              <div className="email-usage__day-fill" style={{ height: `${Math.round((day.sent / weekMax) * 100)}%` }} />
               {day.failed > 0 && (
                 <div
                   className="email-usage__day-fail"

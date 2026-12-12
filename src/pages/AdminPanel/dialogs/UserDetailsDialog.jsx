@@ -73,6 +73,6 @@ export default function UserDetailsDialog({ user, admin, onClose }) {
         {renderUserCard(user, accentClass, tagClass, tagLabel)}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

@@ -97,7 +97,7 @@ export default function SpecialRoomsCard() {
       toast_error(
         err?.code === 'NoPermission'
           ? t('Una dintre camerele scoase are studenți în ea. Mută-i întâi în altă cameră.')
-          : userMessage(err)
+          : userMessage(err),
       );
     } finally {
       setSaving(false);
@@ -108,13 +108,13 @@ export default function SpecialRoomsCard() {
     <section className="admin-panel__card camin-details">
       <h3 className="admin-panel__card-title">{t('Camere speciale')}</h3>
       <p className="admin-panel__card-desc">
-        {t('Camerele care nu intră în intervalele de numere, de exemplu 12A sau Mansardă. Studenții le găsesc în aceeași listă cu restul camerelor.')}
+        {t(
+          'Camerele care nu intră în intervalele de numere, de exemplu 12A sau Mansardă. Studenții le găsesc în aceeași listă cu restul camerelor.',
+        )}
       </p>
 
       <div className="camin-details__rooms">
-        {list.length === 0 && (
-          <p className="camin-details__rooms-empty">{t('Căminul nu are camere speciale.')}</p>
-        )}
+        {list.length === 0 && <p className="camin-details__rooms-empty">{t('Căminul nu are camere speciale.')}</p>}
         {list.map((name, index) => (
           <div key={index} className="camin-details__range">
             <div className="camin-details__row">
@@ -127,7 +127,7 @@ export default function SpecialRoomsCard() {
                 autoFocus={name === '' && index === list.length - 1}
                 onChange={(e) => update(list.map((n, i) => (i === index ? e.target.value : n)))}
                 disabled={saving}
-                error={showErrors ? errors[index] ?? undefined : undefined}
+                error={showErrors ? (errors[index] ?? undefined) : undefined}
               />
               <button
                 type="button"
@@ -158,12 +158,7 @@ export default function SpecialRoomsCard() {
         >
           {t('Renunță')}
         </button>
-        <button
-          type="button"
-          className="admin-panel__btn-save"
-          onClick={handleSave}
-          disabled={!dirty || saving}
-        >
+        <button type="button" className="admin-panel__btn-save" onClick={handleSave} disabled={!dirty || saving}>
           {saving ? t('Se salvează...') : t('Salvează camerele speciale')}
         </button>
       </div>

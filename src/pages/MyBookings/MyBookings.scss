@@ -55,8 +55,12 @@
     border: 1px solid $card-border;
     border-radius: 1rem;
     padding: 1rem;
-    box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow:
+      0 10px 15px -3px rgba($negru, 0.1),
+      0 4px 6px -4px rgba($negru, 0.1);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
 
     &--cancelled {
       border-color: $cal-danger;
@@ -199,8 +203,12 @@
     border-radius: 1rem;
     padding: 1.5rem;
     text-align: center;
-    box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow:
+      0 10px 15px -3px rgba($negru, 0.1),
+      0 4px 6px -4px rgba($negru, 0.1);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
   &__empty-text {
@@ -238,8 +246,12 @@
     border: 1px solid $card-border;
     border-radius: 1rem;
     padding: 1rem;
-    box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow:
+      0 10px 15px -3px rgba($negru, 0.1),
+      0 4px 6px -4px rgba($negru, 0.1);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
   &__stat-label {
@@ -262,8 +274,12 @@
     border: 1px solid $card-border;
     border-radius: 1rem;
     padding: 1rem;
-    box-shadow: 0 10px 15px -3px rgba($negru, 0.1), 0 4px 6px -4px rgba($negru, 0.1);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    box-shadow:
+      0 10px 15px -3px rgba($negru, 0.1),
+      0 4px 6px -4px rgba($negru, 0.1);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
   &__chart-header {

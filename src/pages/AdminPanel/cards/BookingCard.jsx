@@ -15,7 +15,18 @@ import { t } from '@/i18n/i18n';
  * @returns {import('react').JSX.Element}
  */
 export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cyan', admin }) {
-  const { now, machinesMap, getBookingProgress, cancelReasons, setCancelReasons, busyBookingId, reasonErrorId, setReasonErrorId, handleCancelBooking, handleDeleteBooking } = admin;
+  const {
+    now,
+    machinesMap,
+    getBookingProgress,
+    cancelReasons,
+    setCancelReasons,
+    busyBookingId,
+    reasonErrorId,
+    setReasonErrorId,
+    handleCancelBooking,
+    handleDeleteBooking,
+  } = admin;
   const isCancelled = b.status === 'cancelled';
   const isInProgress = !isCancelled && b.start <= now && b.end > now;
   const machine = machinesMap[b.machineId];
@@ -23,14 +34,11 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
   const isDryer = machine?.type === 'dryer';
   const durationMin = Math.max(0, differenceInMinutes(b.end, b.start));
   const { percent, doneSlots, totalSlots: cardSlots } = getBookingProgress(b);
-  const reasonValue = isCancelled ? b.cancelReason || '' : cancelReasons[b.id] ?? '';
+  const reasonValue = isCancelled ? b.cancelReason || '' : (cancelReasons[b.id] ?? '');
   const isBusy = busyBookingId === b.id;
 
   return (
-    <article
-      key={b.id}
-      className={`adm__kcard ${accentClass} ${isCancelled ? 'adm__kcard--cancelled' : ''}`}
-    >
+    <article key={b.id} className={`adm__kcard ${accentClass} ${isCancelled ? 'adm__kcard--cancelled' : ''}`}>
       <div className="adm__kcard-top">
         <div>
           <h4 className="adm__kcard-title">{machineName}</h4>
@@ -38,11 +46,7 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
             <span className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}>
               {isDryer ? t('Uscător') : t('Mașină de spălat')}
             </span>
-            {isCancelled && (
-              <span className="adm__kcard-tag adm__kcard-tag--red">
-                {t('Anulat')}
-              </span>
-            )}
+            {isCancelled && <span className="adm__kcard-tag adm__kcard-tag--red">{t('Anulat')}</span>}
           </div>
         </div>
         <span className="adm__kcard-date">{format(b.start, 'dd/MM/yyyy')}</span>
@@ -75,10 +79,7 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
           <div className="adm__kcard-progress-row">
             <span className="adm__kcard-progress-pct">{percent}%</span>
             <div className="adm__kcard-progress-track">
-              <div
-                className="adm__kcard-progress-fill"
-                style={{ width: `${percent}%` }}
-              />
+              <div className="adm__kcard-progress-fill" style={{ width: `${percent}%` }} />
             </div>
             <span className="adm__kcard-progress-count">
               {doneSlots}/{cardSlots}
@@ -99,9 +100,7 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
               setCancelReasons((prev) => ({ ...prev, [b.id]: val }));
               if (reasonErrorId === b.id) setReasonErrorId(null);
             }}
-            className={`adm__kcard-input ${
-              reasonErrorId === b.id ? 'adm__kcard-input--error' : ''
-            }`}
+            className={`adm__kcard-input ${reasonErrorId === b.id ? 'adm__kcard-input--error' : ''}`}
           />
           <div className="adm__kcard-btns">
             <button

@@ -119,11 +119,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
           </button>
         )}
 
-        <div
-          ref={containerRef}
-          onScroll={updateActiveIndex}
-          className="machine-list__slider"
-        >
+        <div ref={containerRef} onScroll={updateActiveIndex} className="machine-list__slider">
           {items.map((machine) => (
             <div key={machine.id} className="machine-list__slide">
               <MachineCard
@@ -151,11 +147,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
       </div>
 
       {items.length > 1 && (
-        <div
-          className="machine-list__dots"
-          role="tablist"
-          aria-label={t('Poziția în listă')}
-        >
+        <div className="machine-list__dots" role="tablist" aria-label={t('Poziția în listă')}>
           {items.map((machine, i) => (
             <button
               key={machine.id}
@@ -187,7 +179,6 @@ const MachineList = () => {
   const handleSelectMachine = (machine) => {
     navigate(`/masini/${machine.id}`, { state: { machine } });
   };
-
 
   // Cât vin datele căminului: aceeași pagină, cu carduri gri în locul mașinilor.
   if (loading) return <MachineListSkeleton />;

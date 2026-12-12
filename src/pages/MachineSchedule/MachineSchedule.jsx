@@ -1,38 +1,38 @@
-import { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
-import { useParams, useLocation, useNavigate, Navigate } from "react-router-dom";
-import { FiArrowLeft, FiCheck, FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { format, addDays, subDays, isSameDay, differenceInCalendarDays } from "date-fns";
-import { useSession } from "@/context/SessionProvider";
-import { createBooking, deleteBooking } from "@/api/bookingsApi";
-import { holdsApi, holdsForMachine } from "@/api/holdsApi";
-import { refreshHolds, useHolds } from "@/hooks/useHolds";
-import { useMaintenances } from "@/hooks/useMaintenances";
-import { useBookings } from "@/hooks/useBookings";
-import { checkPromoPopup } from "@/components/popups/PromoPopupHost/promoPopup";
-import { userMessage } from "@/api/errors";
-import { toast_error, toast_warn } from "@/utils/Toasts";
-import { useSettings } from "@/hooks/useSettings";
-import { useMachines } from "@/hooks/useMachines";
-import { DRYER_STYLES, SLOT_MINUTES, formatDuration } from "@/models/settingsModel";
-import BookingOwnerDialog from "@/components/machines/BookingOwnerDialog/BookingOwnerDialog";
-import MachineIcon from "@/components/machines/MachineIcon/MachineIcon";
-import ScheduleSkeleton, { CellSkeleton } from "./ScheduleSkeleton";
-import ConfirmDialog from "@/components/ui/ConfirmDialog/ConfirmDialog";
-import "./MachineSchedule.scss";
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { useParams, useLocation, useNavigate, Navigate } from 'react-router-dom';
+import { FiArrowLeft, FiCheck, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { format, addDays, subDays, isSameDay, differenceInCalendarDays } from 'date-fns';
+import { useSession } from '@/context/SessionProvider';
+import { createBooking, deleteBooking } from '@/api/bookingsApi';
+import { holdsApi, holdsForMachine } from '@/api/holdsApi';
+import { refreshHolds, useHolds } from '@/hooks/useHolds';
+import { useMaintenances } from '@/hooks/useMaintenances';
+import { useBookings } from '@/hooks/useBookings';
+import { checkPromoPopup } from '@/components/popups/PromoPopupHost/promoPopup';
+import { userMessage } from '@/api/errors';
+import { toast_error, toast_warn } from '@/utils/Toasts';
+import { useSettings } from '@/hooks/useSettings';
+import { useMachines } from '@/hooks/useMachines';
+import { DRYER_STYLES, SLOT_MINUTES, formatDuration } from '@/models/settingsModel';
+import BookingOwnerDialog from '@/components/machines/BookingOwnerDialog/BookingOwnerDialog';
+import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
+import ScheduleSkeleton, { CellSkeleton } from './ScheduleSkeleton';
+import ConfirmDialog from '@/components/ui/ConfirmDialog/ConfirmDialog';
+import './MachineSchedule.scss';
 import { dateLocale, t } from '@/i18n/i18n';
 
 const ROW_HEIGHT = 48;
 const HOLD_REFRESH_MS = 20000;
 
 const CELL_LABELS = {
-  free: "Disponibil",
-  busy: "Ocupat",
-  mine: "Rezervarea mea",
-  selected: "Selectat",
-  past: "Trecut",
-  maintenance: "Mentenanță",
-  held: "Rezervat de altcineva",
+  free: 'Disponibil',
+  busy: 'Ocupat',
+  mine: 'Rezervarea mea',
+  selected: 'Selectat',
+  past: 'Trecut',
+  maintenance: 'Mentenanță',
+  held: 'Rezervat de altcineva',
 };
 
 const MachineSchedule = () => {
@@ -64,8 +64,8 @@ const MachineSchedule = () => {
 
   const machine = machinesById[machineId] || location.state?.machine || null;
   const maintenances = useMaintenances(machine?.id);
-  const dayKey = format(currentDate, "yyyy-MM-dd");
-  const isDryer = machine?.type === "dryer";
+  const dayKey = format(currentDate, 'yyyy-MM-dd');
+  const isDryer = machine?.type === 'dryer';
 
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 60000);
@@ -75,7 +75,7 @@ const MachineSchedule = () => {
   const holds = machine ? holdsForMachine(allHolds, machine.id, new Date(`${dayKey}T00:00:00`)) : [];
 
   const events = bookings.filter(
-    (b) => b.machineId === machine?.id && b.status === "active" && isSameDay(b.start, currentDate)
+    (b) => b.machineId === machine?.id && b.status === 'active' && isSameDay(b.start, currentDate),
   );
 
   const slots = [];
@@ -88,31 +88,31 @@ const MachineSchedule = () => {
 
   const slotState = (slot) => {
     const event = events.find((e) => slot.start < e.end && slot.end > e.start);
-    if (event) return { status: event.mine ? "mine" : "busy", event };
+    if (event) return { status: event.mine ? 'mine' : 'busy', event };
 
     const inMaintenance = maintenances.some((m) => {
       const endDate = m.endDate || m.startDate;
       if (dayKey < m.startDate || dayKey > endDate) return false;
       return slot.startMin < m.endMinutes && slot.endMin > m.startMinutes;
     });
-    if (inMaintenance) return { status: "maintenance" };
+    if (inMaintenance) return { status: 'maintenance' };
 
-    if (blockPastSlots && slot.end <= now) return { status: "past" };
+    if (blockPastSlots && slot.end <= now) return { status: 'past' };
 
     const hold = holds.find((h) => slot.start < h.end && slot.end > h.start);
-    if (hold) return { status: "held", hold };
+    if (hold) return { status: 'held', hold };
 
-    return { status: "free" };
+    return { status: 'free' };
   };
   const states = slots.map(slotState);
 
   // Limita zilnică e separată: mașinile de spălat au `maxSlots`, uscătoarele `maxDryerSlotsPerDay`.
   // Numărăm intervalele userului din ziua aleasă, doar la tipul de aparat deschis acum (M = mașini, U = uscătoare).
   const maxSlots = isDryer ? maxDryerSlotsPerDay : maxWasherSlots;
-  const typePrefix = isDryer ? "U" : "M";
+  const typePrefix = isDryer ? 'U' : 'M';
   let usedToday = 0;
   bookings.forEach((b) => {
-    if (!b.mine || b.status !== "active" || !isSameDay(b.start, currentDate)) return;
+    if (!b.mine || b.status !== 'active' || !isSameDay(b.start, currentDate)) return;
     if (!b.machineId.startsWith(typePrefix)) return;
     usedToday += Math.round((b.end - b.start) / (SLOT_MINUTES * 60000));
   });
@@ -124,10 +124,12 @@ const MachineSchedule = () => {
   const typeText = isDryer ? t('la uscătoare') : t('la mașinile de spălat');
   const limitMessage =
     usedToday > 0
-      ? t(usedToday === 1
-          ? 'Poți rezerva cel mult {limit} pe zi {type}. Ai deja {used} interval rezervat în această zi.'
-          : 'Poți rezerva cel mult {limit} pe zi {type}. Ai deja {used} intervale rezervate în această zi.',
-        { limit: limitText, type: typeText, used: usedToday })
+      ? t(
+          usedToday === 1
+            ? 'Poți rezerva cel mult {limit} pe zi {type}. Ai deja {used} interval rezervat în această zi.'
+            : 'Poți rezerva cel mult {limit} pe zi {type}. Ai deja {used} intervale rezervate în această zi.',
+          { limit: limitText, type: typeText, used: usedToday },
+        )
       : t('Poți rezerva cel mult {limit} pe zi {type}.', { limit: limitText, type: typeText });
 
   /*
@@ -137,7 +139,7 @@ const MachineSchedule = () => {
    */
   const selectedSlots = [];
   for (let i = 0; i < slots.length && selectedSlots.length < remaining; i++) {
-    const picked = states[i].status === "free" && selectedKeys.includes(slots[i].key);
+    const picked = states[i].status === 'free' && selectedKeys.includes(slots[i].key);
     if (picked) selectedSlots.push(slots[i]);
     else if (selectedSlots.length > 0) break;
   }
@@ -151,14 +153,14 @@ const MachineSchedule = () => {
     else selectedRanges.push({ start: slot.start, end: slot.end });
   });
 
-  const holdKey = selectedRanges.map((r) => `${r.start.getTime()}-${r.end.getTime()}`).join("|");
+  const holdKey = selectedRanges.map((r) => `${r.start.getTime()}-${r.end.getTime()}`).join('|');
 
   useEffect(() => {
     if (!isApproved || !machine?.id) return;
     const day = new Date(`${dayKey}T00:00:00`);
     const ranges = holdKey
-      ? holdKey.split("|").map((part) => {
-          const [start, end] = part.split("-").map(Number);
+      ? holdKey.split('|').map((part) => {
+          const [start, end] = part.split('-').map(Number);
           return { start: new Date(start), end: new Date(end) };
         })
       : [];
@@ -175,7 +177,7 @@ const MachineSchedule = () => {
         .catch((err) => {
           // Altcineva a selectat aceleași intervale cu o clipă înainte: serverul îl păstrează pe primul.
           // Intervalele apar apoi în orar ca „Rezervat de X”, deci nu mai arătăm un mesaj separat.
-          if (ranges.length > 0 && err?.code === "ExistentProgramare") {
+          if (ranges.length > 0 && err?.code === 'ExistentProgramare') {
             setSelectedKeys([]);
             refreshHolds();
           }
@@ -195,9 +197,9 @@ const MachineSchedule = () => {
     const day = new Date(`${dayKey}T00:00:00`);
     const onPageHide = () => holdsApi.releaseOnUnload(id, day);
 
-    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener('pagehide', onPageHide);
     return () => {
-      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener('pagehide', onPageHide);
       holdsApi.set(id, day, []).catch(() => {});
     };
   }, [machine?.id, dayKey, isApproved]);
@@ -206,7 +208,7 @@ const MachineSchedule = () => {
     const body = bodyRef.current;
     if (!body) return;
     const today = new Date();
-    if (dayKey !== format(today, "yyyy-MM-dd")) {
+    if (dayKey !== format(today, 'yyyy-MM-dd')) {
       body.scrollTop = 0;
       return;
     }
@@ -216,15 +218,15 @@ const MachineSchedule = () => {
   }, [dayKey, openMinutes, machine?.id]);
 
   const handleSlotClick = (slot, state) => {
-    if (state.status === "busy") {
+    if (state.status === 'busy') {
       setOwner(state.event);
       return;
     }
-    if (state.status === "mine") {
+    if (state.status === 'mine') {
       setToCancel(state.event);
       return;
     }
-    if (state.status !== "free") return;
+    if (state.status !== 'free') return;
 
     if (!isApproved) {
       toast_warn(t('Contul tău nu este aprobat încă. Vei putea rezerva după ce un administrator îl aprobă.'));
@@ -300,7 +302,7 @@ const MachineSchedule = () => {
   return (
     <div className="mc-root">
       <div className="mc-top">
-        <button className="mc-back" onClick={() => navigate("/")} aria-label={t('Înapoi')}>
+        <button className="mc-back" onClick={() => navigate('/')} aria-label={t('Înapoi')}>
           <FiArrowLeft size={18} />
           <span className="mc-back-label">{t('Înapoi')}</span>
         </button>
@@ -311,13 +313,17 @@ const MachineSchedule = () => {
       </div>
 
       <div className="mc-daynav">
-        <button className="mc-daynav-btn" onClick={() => changeDay(subDays(currentDate, 1))} aria-label={t('Ziua anterioară')}>
+        <button
+          className="mc-daynav-btn"
+          onClick={() => changeDay(subDays(currentDate, 1))}
+          aria-label={t('Ziua anterioară')}
+        >
           <FiChevronLeft size={24} />
         </button>
 
         <div className="mc-daynav-label">
-          <span className="mc-daynav-day">{format(currentDate, "EEEE", { locale: dateLocale() })}</span>
-          <span className="mc-daynav-date">{format(currentDate, "dd MMMM", { locale: dateLocale() })}</span>
+          <span className="mc-daynav-day">{format(currentDate, 'EEEE', { locale: dateLocale() })}</span>
+          <span className="mc-daynav-date">{format(currentDate, 'dd MMMM', { locale: dateLocale() })}</span>
         </div>
 
         <button
@@ -349,15 +355,17 @@ const MachineSchedule = () => {
           {slots.map((slot, i) => {
             const state = states[i];
             const isSelected = i >= firstIndex && i <= lastIndex && firstIndex !== -1;
-            const styleKey = isSelected ? "selected" : state.status;
-            const disabled = ["past", "maintenance", "held"].includes(state.status);
+            const styleKey = isSelected ? 'selected' : state.status;
+            const disabled = ['past', 'maintenance', 'held'].includes(state.status);
             const label =
-              state.status === "held" && state.hold.name ? t('Rezervat de {name}', { name: state.hold.name }) : t(CELL_LABELS[styleKey]);
+              state.status === 'held' && state.hold.name
+                ? t('Rezervat de {name}', { name: state.hold.name })
+                : t(CELL_LABELS[styleKey]);
 
             return (
               <div key={slot.key} className="mc-row">
                 <div className="mc-time">
-                  {format(slot.start, "HH:mm")} - {format(slot.end, "HH:mm")}
+                  {format(slot.start, 'HH:mm')} - {format(slot.end, 'HH:mm')}
                 </div>
                 {/* Orele se știu, dar până vin programările nu știm dacă intervalul e liber: celulă gri. */}
                 {bookingsLoading ? (
@@ -369,7 +377,7 @@ const MachineSchedule = () => {
                     disabled={disabled}
                     onClick={() => handleSlotClick(slot, state)}
                   >
-                    {styleKey === "selected" && <FiCheck size={16} aria-hidden="true" className="mc-cell-icon" />}
+                    {styleKey === 'selected' && <FiCheck size={16} aria-hidden="true" className="mc-cell-icon" />}
                     {label}
                   </button>
                 )}
@@ -385,10 +393,14 @@ const MachineSchedule = () => {
             <div className="mc-panel">
               <div className="mc-panel-top">
                 <div>
-                  <p className="mc-panel-sub">{t('Rezervare nouă, {date}', { date: format(currentDate, "EEEE, dd MMM", { locale: dateLocale() }) })}</p>
+                  <p className="mc-panel-sub">
+                    {t('Rezervare nouă, {date}', {
+                      date: format(currentDate, 'EEEE, dd MMM', { locale: dateLocale() }),
+                    })}
+                  </p>
                   {selectedRanges.map((range) => (
                     <p key={range.start.getTime()} className="mc-panel-range">
-                      {format(range.start, "HH:mm")} - {format(range.end, "HH:mm")}
+                      {format(range.start, 'HH:mm')} - {format(range.end, 'HH:mm')}
                     </p>
                   ))}
                 </div>
@@ -402,33 +414,32 @@ const MachineSchedule = () => {
                   {t('Anulează')}
                 </button>
                 <button className="mc-btn mc-btn--primary" onClick={handleBook} disabled={saving}>
-                  {saving ? t("Se salvează...") : t("Confirmă rezervarea")}
+                  {saving ? t('Se salvează...') : t('Confirmă rezervarea')}
                 </button>
               </div>
             </div>
           </div>,
-          document.body
+          document.body,
         )}
 
       {owner && <BookingOwnerDialog booking={owner} machineName={machine.name} onClose={() => setOwner(null)} />}
 
-
       {toCancel && (
         <ConfirmDialog
-          title={toCancel.start <= new Date() ? t("Oprești rezervarea în desfășurare?") : t("Anulezi rezervarea?")}
+          title={toCancel.start <= new Date() ? t('Oprești rezervarea în desfășurare?') : t('Anulezi rezervarea?')}
           text={
             toCancel.start <= new Date()
-              ? t("Rezervarea a început deja. Dacă o anulezi, mașina devine liberă imediat pentru ceilalți.")
-              : t("Intervalul devine liber pentru ceilalți.")
+              ? t('Rezervarea a început deja. Dacă o anulezi, mașina devine liberă imediat pentru ceilalți.')
+              : t('Intervalul devine liber pentru ceilalți.')
           }
-          confirmLabel={t("Da, anulează")}
-          cancelLabel={t("Păstrează")}
+          confirmLabel={t('Da, anulează')}
+          cancelLabel={t('Păstrează')}
           danger
           onConfirm={handleCancel}
           onClose={() => setToCancel(null)}
         >
-          {format(toCancel.start, "EEEE, dd MMM", { locale: dateLocale() })}, {format(toCancel.start, "HH:mm")} -{" "}
-          {format(toCancel.end, "HH:mm")}
+          {format(toCancel.start, 'EEEE, dd MMM', { locale: dateLocale() })}, {format(toCancel.start, 'HH:mm')} -{' '}
+          {format(toCancel.end, 'HH:mm')}
         </ConfirmDialog>
       )}
     </div>

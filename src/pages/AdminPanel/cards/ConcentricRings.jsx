@@ -13,13 +13,7 @@ export default function ConcentricRings({ items }) {
   const radii = [54, 41, 28];
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      className="adm__rings-svg"
-      aria-hidden="true"
-    >
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="adm__rings-svg" aria-hidden="true">
       {items.slice(0, 3).map((item, idx) => {
         const r = radii[idx];
         const circumference = 2 * Math.PI * r;
@@ -29,14 +23,7 @@ export default function ConcentricRings({ items }) {
 
         return (
           <g key={item.label}>
-            <circle
-              cx={center}
-              cy={center}
-              r={r}
-              fill="none"
-              className="adm__ring-track"
-              strokeWidth="7"
-            />
+            <circle cx={center} cy={center} r={r} fill="none" className="adm__ring-track" strokeWidth="7" />
             <circle
               cx={center}
               cy={center}

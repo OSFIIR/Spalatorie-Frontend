@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext } from 'react';
 
 export const BookingsContext = createContext({ bookings: [], reload: () => Promise.resolve(), loading: false });
 

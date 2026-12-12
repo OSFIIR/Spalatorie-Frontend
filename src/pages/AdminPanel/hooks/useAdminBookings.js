@@ -58,10 +58,7 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
     });
   }, [reloadBookings]);
 
-  const allBookings = useMemo(
-    () => (raw.camin === activeCamin ? raw.list.map(toBooking) : []),
-    [raw, activeCamin]
-  );
+  const allBookings = useMemo(() => (raw.camin === activeCamin ? raw.list.map(toBooking) : []), [raw, activeCamin]);
   const [bookingSearch, setBookingSearch] = useState('');
   const [sortDesc, setSortDesc] = useState(true);
   const [cancelReasons, setCancelReasons] = useState({});
@@ -130,16 +127,12 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
       const reason = (b.cancelReason || '').toLowerCase();
 
       return (
-        userName.includes(q) ||
-        room.includes(q) ||
-        machineName.includes(q) ||
-        dateStr.includes(q) ||
-        reason.includes(q)
+        userName.includes(q) || room.includes(q) || machineName.includes(q) || dateStr.includes(q) || reason.includes(q)
       );
     });
 
     return filtered.sort((a, b) =>
-      sortDesc ? b.start.getTime() - a.start.getTime() : a.start.getTime() - b.start.getTime()
+      sortDesc ? b.start.getTime() - a.start.getTime() : a.start.getTime() - b.start.getTime(),
     );
   }, [allBookings, bookingSearch, bookingsSubFilter, machinesMap, sortDesc, now]);
 
@@ -182,7 +175,9 @@ export function useAdminBookings({ machinesMap, bookingsSubFilter }) {
 
     if (reason.length < 6) {
       setReasonErrorId(booking.id);
-      toast_warn(t('Introdu un motiv de cel puțin 6 caractere în câmpul „Motiv anulare...” înainte de a anula programarea.'));
+      toast_warn(
+        t('Introdu un motiv de cel puțin 6 caractere în câmpul „Motiv anulare...” înainte de a anula programarea.'),
+      );
       return;
     }
 

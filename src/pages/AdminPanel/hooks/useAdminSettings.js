@@ -52,7 +52,7 @@ export function useAdminSettings({ machines }) {
       blockPastSlots,
       maxAdvanceDays,
       dryerStyle,
-    ]
+    ],
   );
 
   const [draft, setDraft] = useState(null);
@@ -69,8 +69,7 @@ export function useAdminSettings({ machines }) {
   const activeDryerCount = dryerCountDraft ?? savedDryerCount;
 
   const totalSlots = (activeDraft.closeMinutes - activeDraft.openMinutes) / SLOT_MINUTES;
-  const countsDirty =
-    activeWasherCount !== savedWasherCount || activeDryerCount !== savedDryerCount;
+  const countsDirty = activeWasherCount !== savedWasherCount || activeDryerCount !== savedDryerCount;
   const dirty =
     countsDirty ||
     activeDraft.openMinutes !== saved.openMinutes ||
@@ -112,7 +111,9 @@ export function useAdminSettings({ machines }) {
     setDraft(nextDraft);
     try {
       await settingsApi.update(toSave(nextDraft));
-      toast_success(nextVal ? t('Blocarea orelor trecute a fost activată.') : t('Blocarea orelor trecute a fost dezactivată.'));
+      toast_success(
+        nextVal ? t('Blocarea orelor trecute a fost activată.') : t('Blocarea orelor trecute a fost dezactivată.'),
+      );
     } catch (err) {
       logError('settings:blockPast', err);
       toast_error(userMessage(err));
@@ -142,11 +143,9 @@ export function useAdminSettings({ machines }) {
   const maxDateLabel = format(
     addDays(
       new Date(),
-      Number.isInteger(activeDraft.maxAdvanceDays) && activeDraft.maxAdvanceDays >= 1
-        ? activeDraft.maxAdvanceDays
-        : 1
+      Number.isInteger(activeDraft.maxAdvanceDays) && activeDraft.maxAdvanceDays >= 1 ? activeDraft.maxAdvanceDays : 1,
     ),
-    'dd/MM/yyyy'
+    'dd/MM/yyyy',
   );
 
   return {

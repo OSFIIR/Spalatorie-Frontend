@@ -25,7 +25,6 @@ import '@/components/ui/ConfirmDialog/ConfirmDialog.scss';
 import './MoveUserDialog.scss';
 import { t } from '@/i18n/i18n';
 
-
 /**
  * Poziția căminului în lista oficială, pentru sortare.
  *
@@ -108,8 +107,12 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
       });
       onMoved(
         changesCamin
-          ? t('{name} a fost mutat în {camin}, camera {room}. Trebuie aprobat de un administrator din {camin}.', { name: user.name || user.email, camin, room: cleanRoom })
-          : t('{name} a fost mutat în camera {room}.', { name: user.name || user.email, room: cleanRoom })
+          ? t('{name} a fost mutat în {camin}, camera {room}. Trebuie aprobat de un administrator din {camin}.', {
+              name: user.name || user.email,
+              camin,
+              room: cleanRoom,
+            })
+          : t('{name} a fost mutat în camera {room}.', { name: user.name || user.email, room: cleanRoom }),
       );
     } catch (err) {
       logError('admin:move-user', err);
@@ -131,11 +134,17 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
       >
         <h3 className="confirm-dialog__title">{t('Mută utilizatorul')}</h3>
         <p className="confirm-dialog__text">
-          {t('{name} · acum în {camin}, camera {room}', { name: user.name || user.email, camin: user.camin, room: user.room })}
+          {t('{name} · acum în {camin}, camera {room}', {
+            name: user.name || user.email,
+            camin: user.camin,
+            room: user.room,
+          })}
         </p>
 
         <div className="form-field">
-          <label htmlFor="move-user-camin" className="form-field__label">{t('Cămin')}</label>
+          <label htmlFor="move-user-camin" className="form-field__label">
+            {t('Cămin')}
+          </label>
           <select
             id="move-user-camin"
             className="form-field__input"
@@ -193,7 +202,7 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

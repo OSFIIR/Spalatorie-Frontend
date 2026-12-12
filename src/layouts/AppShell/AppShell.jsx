@@ -48,7 +48,7 @@ import SegmentedTabs from '@/components/ui/SegmentedTabs/SegmentedTabs';
 import Navbar from '@/components/layout/Navbar/Navbar';
 import Footer from '@/components/layout/Footer/Footer';
 import FinishNotifier from '@/components/machines/FinishNotifier/FinishNotifier';
-import { SCENES, sceneForPath, viewForPath, viewKey } from './scenes';
+import { SCENES, containerWidth, sceneForPath, viewForPath, viewKey } from './scenes';
 import { t } from '@/i18n/i18n';
 
 // Paginile care nu sunt prima vedere se descarcă doar când userul intră pe ele (vezi `routes/lazyPage.js`).
@@ -130,21 +130,22 @@ export default function AppShell({ theme, toggleTheme }) {
 
       <Navbar theme={theme} toggleTheme={toggleTheme} isAdmin={canAdminister} user={user} />
 
-      {/* Profilul are meniu în stânga de la tabletă, deci are nevoie de pagina lată mai devreme (`--wide`). */}
-      <div className={`app-shell__container ${activeView === 'profile' ? 'app-shell__container--wide' : ''}`}>
+      {/* Lățimea paginii (vezi `containerWidth` din `scenes.js`): îngustă pe ecranul cu cardurile mașinilor,
+          lată de la tabletă pe profil și pe orarul unei mașini, normală în rest. */}
+      <div className={`app-shell__container app-shell__container--${containerWidth(location.pathname)}`}>
         {!isApproved && !caminInactive && <PendingBanner />}
         {/* Super adminul vede spălătoria și când e închisă, dar cu o bandă care spune asta. */}
         <ClosedCaminNotice />
 
         {!caminInactive && activeView !== 'profile' && (
-        <nav className="app-shell__nav" aria-label={t('Navigare principală')}>
-          <SegmentedTabs
-            label={t('Pagini')}
-            value={activeView}
-            onChange={(next) => navigate(next === 'bookings' ? '/rezervari' : '/')}
-            options={NAV_OPTIONS}
-          />
-        </nav>
+          <nav className="app-shell__nav" aria-label={t('Navigare principală')}>
+            <SegmentedTabs
+              label={t('Pagini')}
+              value={activeView}
+              onChange={(next) => navigate(next === 'bookings' ? '/rezervari' : '/')}
+              options={NAV_OPTIONS}
+            />
+          </nav>
         )}
 
         <main id="continut" className="app-shell__main" tabIndex={-1}>
@@ -152,36 +153,44 @@ export default function AppShell({ theme, toggleTheme }) {
               schimbarea secțiunii nu recreează pagina și nu repornește animația de intrare. */}
           <div key={viewKey(location.pathname)} className="view-enter app-shell__view">
             <ErrorBoundary resetKey={location.pathname}>
-            {/* Cât se descarcă codul paginii arătăm deja scheletul ei (vezi `RouteSkeleton`). */}
-            <Suspense fallback={<RouteSkeleton />}>
-            {caminDeleted && (
-              <Routes>
-                <Route path="/profil/*" element={<><DeletedCaminNotice /><ProfilePage /></>} />
-                <Route path="/termeni" element={<TermsPage />} />
-                <Route path="*" element={<Navigate to="/profil" replace />} />
-              </Routes>
-            )}
-            {caminInactive && !caminDeleted && (
-              <Routes>
-                <Route path="/profil/*" element={<ProfilePage />} />
-                <Route path="/termeni" element={<TermsPage />} />
-                <Route path="*" element={<InactiveCaminBanner />} />
-              </Routes>
-            )}
-            {/* Și cât se încarcă datele căminului (`loading`) arătăm paginile: fiecare își desenează
+              {/* Cât se descarcă codul paginii arătăm deja scheletul ei (vezi `RouteSkeleton`). */}
+              <Suspense fallback={<RouteSkeleton />}>
+                {caminDeleted && (
+                  <Routes>
+                    <Route
+                      path="/profil/*"
+                      element={
+                        <>
+                          <DeletedCaminNotice />
+                          <ProfilePage />
+                        </>
+                      }
+                    />
+                    <Route path="/termeni" element={<TermsPage />} />
+                    <Route path="*" element={<Navigate to="/profil" replace />} />
+                  </Routes>
+                )}
+                {caminInactive && !caminDeleted && (
+                  <Routes>
+                    <Route path="/profil/*" element={<ProfilePage />} />
+                    <Route path="/termeni" element={<TermsPage />} />
+                    <Route path="*" element={<InactiveCaminBanner />} />
+                  </Routes>
+                )}
+                {/* Și cât se încarcă datele căminului (`loading`) arătăm paginile: fiecare își desenează
                 singură scheletul până îi vin datele. */}
-            {!caminInactive && (
-            <Routes>
-              <Route path="/" element={<MachineList />} />
-              <Route path="/masini" element={<Navigate to="/" replace />} />
-              <Route path="/masini/:machineId" element={<MachineSchedule />} />
-              <Route path="/rezervari" element={<MyBookings />} />
-              <Route path="/profil/*" element={<ProfilePage />} />
-              <Route path="/termeni" element={<TermsPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-            )}
-            </Suspense>
+                {!caminInactive && (
+                  <Routes>
+                    <Route path="/" element={<MachineList />} />
+                    <Route path="/masini" element={<Navigate to="/" replace />} />
+                    <Route path="/masini/:machineId" element={<MachineSchedule />} />
+                    <Route path="/rezervari" element={<MyBookings />} />
+                    <Route path="/profil/*" element={<ProfilePage />} />
+                    <Route path="/termeni" element={<TermsPage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Routes>
+                )}
+              </Suspense>
             </ErrorBoundary>
           </div>
         </main>

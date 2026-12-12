@@ -15,7 +15,8 @@ import { t } from '@/i18n/i18n';
  * @returns {import('react').JSX.Element}
  */
 export default function UserCard({ user: u, accentClass, tagClass, tagLabel, admin }) {
-  const { busyUserId, handleToggleUserApproved, handleToggleUserRole, setMovingUser, setDeleteError, setDeletingUser } = admin;
+  const { busyUserId, handleToggleUserApproved, handleToggleUserRole, setMovingUser, setDeleteError, setDeletingUser } =
+    admin;
   const isBusy = busyUserId === u.id;
   const isApproved = u.approved !== false;
   const isAdminRole = u.role === 'admin';
@@ -62,9 +63,7 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
           type="button"
           disabled={isBusy}
           onClick={() => handleToggleUserApproved(u)}
-          className={`adm__uaction adm__uaction--primary ${
-            isApproved ? 'adm__uaction--warn' : 'adm__uaction--mint'
-          }`}
+          className={`adm__uaction adm__uaction--primary ${isApproved ? 'adm__uaction--warn' : 'adm__uaction--mint'}`}
         >
           {isApproved ? <FiSlash size={14} aria-hidden="true" /> : <FiCheck size={14} aria-hidden="true" />}
           {isApproved ? t('Dezactivează') : t('Activează')}
@@ -72,22 +71,12 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
 
         <div className="adm__uaction-group" role="group" aria-label={t('Alte acțiuni')}>
           {isApproved && (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => handleToggleUserRole(u)}
-              className="adm__uaction"
-            >
+            <button type="button" disabled={isBusy} onClick={() => handleToggleUserRole(u)} className="adm__uaction">
               <FiShield size={13} aria-hidden="true" />
               {isAdminRole ? t('Scoate din admini') : t('Fă admin')}
             </button>
           )}
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() => setMovingUser(u)}
-            className="adm__uaction"
-          >
+          <button type="button" disabled={isBusy} onClick={() => setMovingUser(u)} className="adm__uaction">
             <FiRepeat size={13} aria-hidden="true" />
             {t('Mută')}
           </button>

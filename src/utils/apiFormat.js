@@ -42,7 +42,9 @@ export const isoToApiDate = (value) => {
  * @returns {Date}
  */
 export const parseApiDate = (value) => {
-  const [d, m, y] = String(value ?? '').split('/').map(Number);
+  const [d, m, y] = String(value ?? '')
+    .split('/')
+    .map(Number);
   return new Date(y, (m || 1) - 1, d || 1);
 };
 
@@ -51,7 +53,9 @@ export const parseApiDate = (value) => {
  * @returns {number} Minute de la miezul nopții (`630`). `23:59:59` devine `1440` (sfârșitul zilei).
  */
 export const timeToMinutes = (value) => {
-  const [h = 0, m = 0, s = 0] = String(value ?? '').split(':').map(Number);
+  const [h = 0, m = 0, s = 0] = String(value ?? '')
+    .split(':')
+    .map(Number);
   if (h === 23 && m === 59 && s === 59) return 24 * 60;
   return h * 60 + m;
 };
@@ -80,8 +84,7 @@ export const dateToTime = (date) => minutesToTime(date.getHours() * 60 + date.ge
  * @param {number} minutes Minute de la miezul nopții.
  * @returns {Date}
  */
-export const atMinutes = (day, minutes) =>
-  new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
+export const atMinutes = (day, minutes) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
 
 /**
  * @param {{ start: Date, end: Date }} range
@@ -93,4 +96,7 @@ export const toApiRange = ({ start, end }) => ({ startTime: dateToTime(start), e
  * @param {unknown} email
  * @returns {string} Emailul fără spații și cu litere mici (așa îl salvează și serverul).
  */
-export const normalizeEmail = (email) => String(email ?? '').trim().toLowerCase();
+export const normalizeEmail = (email) =>
+  String(email ?? '')
+    .trim()
+    .toLowerCase();

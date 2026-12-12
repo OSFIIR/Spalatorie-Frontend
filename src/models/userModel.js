@@ -25,7 +25,10 @@ export const joinName = (lastName, firstName) =>
  * @returns {{ lastName: string, firstName: string }}
  */
 const splitName = (full) => {
-  const parts = String(full ?? '').trim().split(/\s+/).filter(Boolean);
+  const parts = String(full ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   return { lastName: parts[0] ?? '', firstName: parts.slice(1).join(' ') };
 };
 

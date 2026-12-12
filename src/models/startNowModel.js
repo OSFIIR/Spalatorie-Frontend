@@ -50,7 +50,7 @@ export const availableDurations = (
   now,
   { openMinutes, closeMinutes },
   nextBookingStart = null,
-  maxMinutes = START_NOW_MAX_MINUTES
+  maxMinutes = START_NOW_MAX_MINUTES,
 ) => {
   const start = currentSlotStart(now);
   if (start < openMinutes || start >= closeMinutes) return [];

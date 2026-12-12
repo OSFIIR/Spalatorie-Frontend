@@ -91,16 +91,14 @@ const ConfirmDialog = ({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className={`confirm-dialog__btn ${
-              danger ? 'confirm-dialog__btn--danger' : 'confirm-dialog__btn--primary'
-            }`}
+            className={`confirm-dialog__btn ${danger ? 'confirm-dialog__btn--danger' : 'confirm-dialog__btn--primary'}`}
           >
             {busy ? t('Se salvează...') : confirmLabel}
           </button>
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

@@ -1,6 +1,6 @@
-import { useMemo } from "react";
-import { useCamin } from "./useCamin";
-import { toMachines } from "@/api/machinesApi";
+import { useMemo } from 'react';
+import { useCamin } from './useCamin';
+import { toMachines } from '@/api/machinesApi';
 
 export function useMachines() {
   const { camin, loading } = useCamin();

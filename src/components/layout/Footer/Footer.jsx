@@ -25,7 +25,9 @@ const Footer = ({ isAdmin }) => {
                 <Logo className="app-footer__logo" />
               </Link>
               <p className="app-footer__desc">
-                {t('Platformă digitală pentru programarea și gestionarea mașinilor de spălat și a uscătoarelor din cămin, dezvoltată în cadrul Organizației Studenților din Facultatea de Inginerie Industrială și Robotică.')}
+                {t(
+                  'Platformă digitală pentru programarea și gestionarea mașinilor de spălat și a uscătoarelor din cămin, dezvoltată în cadrul Organizației Studenților din Facultatea de Inginerie Industrială și Robotică.',
+                )}
               </p>
             </div>
 
@@ -54,7 +56,11 @@ const Footer = ({ isAdmin }) => {
                     </Link>
                   </li>
                   <li>
-                    <button type="button" className="app-footer__link app-footer__link-btn" onClick={openCookieSettings}>
+                    <button
+                      type="button"
+                      className="app-footer__link app-footer__link-btn"
+                      onClick={openCookieSettings}
+                    >
                       {t('Setări cookie')}
                     </button>
                   </li>
@@ -76,12 +82,7 @@ const Footer = ({ isAdmin }) => {
                   ) : (
                     documents.slice(0, 4).map((item) => (
                       <li key={item.id}>
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="app-footer__link"
-                        >
+                        <a href={item.href} target="_blank" rel="noopener noreferrer" className="app-footer__link">
                           {item.title}
                         </a>
                       </li>
@@ -93,9 +94,7 @@ const Footer = ({ isAdmin }) => {
           </div>
 
           <div className="app-footer__bottom">
-            <p className="app-footer__copy">
-              © OSFIIR {year}. All rights reserved.
-            </p>
+            <p className="app-footer__copy">© OSFIIR {year}. All rights reserved.</p>
             <p className="app-footer__made-by">
               {t('Realizat de')} <strong>Drăguțu Matei</strong> &amp; <strong>Păvăloiu Robert</strong>
             </p>

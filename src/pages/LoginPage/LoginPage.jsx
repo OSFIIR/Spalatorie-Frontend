@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useSession } from "@/context/SessionProvider";
-import { safeRedirect } from "@/routes/paths";
-import { userMessage } from "@/api/errors";
-import { toast_error, toast_warn } from "@/utils/Toasts";
-import { EMAIL_RE } from "@/models/profileModel";
-import AuthLayout from "@/components/layout/AuthLayout/AuthLayout";
-import FormField from "@/components/forms/FormField/FormField";
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useSession } from '@/context/SessionProvider';
+import { safeRedirect } from '@/routes/paths';
+import { userMessage } from '@/api/errors';
+import { toast_error, toast_warn } from '@/utils/Toasts';
+import { EMAIL_RE } from '@/models/profileModel';
+import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
+import FormField from '@/components/forms/FormField/FormField';
 import { t } from '@/i18n/i18n';
 
 const LoginPage = () => {
@@ -14,8 +14,8 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -82,7 +82,7 @@ const LoginPage = () => {
         </Link>
 
         <button type="submit" className="auth-page__submit" disabled={loading}>
-          {loading ? t("Se încarcă...") : t("Intră în cont")}
+          {loading ? t('Se încarcă...') : t('Intră în cont')}
         </button>
       </form>
     </AuthLayout>

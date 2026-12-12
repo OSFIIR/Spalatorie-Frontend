@@ -1,10 +1,10 @@
-import AXIOS, { send } from "@/utils/Axios_config";
+import AXIOS, { send } from '@/utils/Axios_config';
 
 export const popupApi = {
   async next() {
     try {
-      const popup = await send(AXIOS.get("/popup/next"));
-      return popup?.html ? { html: popup.html, title: popup.titlu || "" } : null;
+      const popup = await send(AXIOS.get('/popup/next'));
+      return popup?.html ? { html: popup.html, title: popup.titlu || '' } : null;
     } catch {
       return null;
     }

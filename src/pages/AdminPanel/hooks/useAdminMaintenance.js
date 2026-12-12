@@ -25,10 +25,8 @@ export function useAdminMaintenance({ openMinutes, closeMinutes }) {
   const maintenanceList = useMaintenances();
   const maintenances = useMemo(
     () =>
-      [...maintenanceList].sort(
-        (a, b) => b.startDate.localeCompare(a.startDate) || b.startMinutes - a.startMinutes
-      ),
-    [maintenanceList]
+      [...maintenanceList].sort((a, b) => b.startDate.localeCompare(a.startDate) || b.startMinutes - a.startMinutes),
+    [maintenanceList],
   );
   const [maintStartDate, setMaintStartDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [maintEndDate, setMaintEndDate] = useState('');
@@ -71,9 +69,7 @@ export function useAdminMaintenance({ openMinutes, closeMinutes }) {
 
   const maintRange = buildMaintenanceRanges(maintSelectedTimes, closeMinutes)[0] ?? null;
 
-  const allMaintSelected =
-    maintTimeOptions.length > 0 &&
-    maintTimeOptions.every((m) => maintSelectedTimes.includes(m));
+  const allMaintSelected = maintTimeOptions.length > 0 && maintTimeOptions.every((m) => maintSelectedTimes.includes(m));
 
   const handleSelectAllMaintSlots = () => {
     if (allMaintSelected) {
@@ -159,12 +155,18 @@ export function useAdminMaintenance({ openMinutes, closeMinutes }) {
       setMaintMachineIds([]);
       setMaintMotiv('');
       setMaintModalOpen(false);
-      const cancelledText = cancelled > 0
-        ? ' ' + (cancelled === 1
-            ? t('O programare a fost anulată, iar studentul afectat a primit email.')
-            : t('{count} programări au fost anulate, iar studenții afectați au primit email.', { count: cancelled }))
-        : '';
-      toast_success(t('Mentenanța a fost adăugată.') + cancelledText + (input.sendEmail ? ' ' + t('Restul căminului primește anunțul pe email.') : ''));
+      const cancelledText =
+        cancelled > 0
+          ? ' ' +
+            (cancelled === 1
+              ? t('O programare a fost anulată, iar studentul afectat a primit email.')
+              : t('{count} programări au fost anulate, iar studenții afectați au primit email.', { count: cancelled }))
+          : '';
+      toast_success(
+        t('Mentenanța a fost adăugată.') +
+          cancelledText +
+          (input.sendEmail ? ' ' + t('Restul căminului primește anunțul pe email.') : ''),
+      );
     } catch (err) {
       logError('admin:maintenance-create', err);
       setMaintConflicts(null);

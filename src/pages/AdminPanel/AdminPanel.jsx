@@ -87,7 +87,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
         if (a.type !== b.type) return a.type === 'washer' ? -1 : 1;
         return a.name.localeCompare(b.name, 'ro', { numeric: true });
       }),
-    [machineList]
+    [machineList],
   );
 
   // Secțiunea și filtrul de programări se citesc din adresă: `/admin/programari/anulate` →
@@ -126,11 +126,9 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
   // Statistici pentru panoul superior
   const stats = useMemo(() => {
     const sevenDaysAgo = subDays(now, 7);
-    const recentActive = allBookings.filter(
-      (b) => b.status !== 'cancelled' && b.start >= sevenDaysAgo
-    );
+    const recentActive = allBookings.filter((b) => b.status !== 'cancelled' && b.start >= sevenDaysAgo);
     const recentCompleted = allBookings.filter(
-      (b) => b.status !== 'cancelled' && b.end <= now && b.start >= sevenDaysAgo
+      (b) => b.status !== 'cancelled' && b.end <= now && b.start >= sevenDaysAgo,
     );
     const pendingUsersCount = users.filter((u) => u.approved === false).length;
     const approvedUsersCount = users.filter((u) => u.approved !== false).length;
@@ -139,7 +137,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     // Doar mentenanțele în desfășurare acum scot un aparat din „active” (la fel ca în coloana „Mașini oprite”).
     const hasMaintenance = (machine) =>
       maintenances.some(
-        (maintenance) => maintenance.machineIds.includes(machine.id) && isMaintenanceActiveAt(maintenance, now)
+        (maintenance) => maintenance.machineIds.includes(machine.id) && isMaintenanceActiveAt(maintenance, now),
       );
     const functionalWashers = washers.filter((machine) => !hasMaintenance(machine)).length;
     const functionalDryers = dryers.filter((machine) => !hasMaintenance(machine)).length;

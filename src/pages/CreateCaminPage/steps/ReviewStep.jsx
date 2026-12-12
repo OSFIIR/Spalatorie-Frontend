@@ -41,16 +41,59 @@ export default function ReviewStep({ form, onEditStep }) {
 
   /** Secțiunile rezumatului: titlu, pasul la care se editează, rândurile de afișat. */
   const sections = [
-    { step: 0, rows: [['Nume', `${values.lastName} ${values.firstName}`.trim()], ['Email', values.email], ['Telefon', values.phone], ['Camera ta', values.room]] },
-    { step: 1, rows: [['Cămin', values.caminName], ['Program', `${values.startTime} – ${values.endTime}`], ['Mașini / uscătoare', `${values.nrMasini} / ${values.nrUscatoare}`], ['Uscătoare', values.dryerStyle === DRYER_STYLES.FIRST_COME ? t('Primul venit, primul servit') : t('Cu orar, ca mașinile')], ['Intervale pe zi', values.intervaleMax], ...(Number(values.nrUscatoare) > 0 ? [['Intervale pe zi la uscătoare', values.dryerMaxInt]] : []), ['Zile în avans', values.nrMaxZile]] },
-    { step: 2, rows: [['Email cămin', values.caminEmail], ['Parolă aplicație', values.caminPassword ? t('completată') : '—']] },
-    { step: 3, rows: [['Locuri / cameră', values.nrLocCamera], ['Camere', `${rooms.length}`], ['Camere speciale', values.camereSpeciale.map((n) => n.trim()).filter(Boolean).join(', ') || '—']] },
+    {
+      step: 0,
+      rows: [
+        ['Nume', `${values.lastName} ${values.firstName}`.trim()],
+        ['Email', values.email],
+        ['Telefon', values.phone],
+        ['Camera ta', values.room],
+      ],
+    },
+    {
+      step: 1,
+      rows: [
+        ['Cămin', values.caminName],
+        ['Program', `${values.startTime} – ${values.endTime}`],
+        ['Mașini / uscătoare', `${values.nrMasini} / ${values.nrUscatoare}`],
+        [
+          'Uscătoare',
+          values.dryerStyle === DRYER_STYLES.FIRST_COME ? t('Primul venit, primul servit') : t('Cu orar, ca mașinile'),
+        ],
+        ['Intervale pe zi', values.intervaleMax],
+        ...(Number(values.nrUscatoare) > 0 ? [['Intervale pe zi la uscătoare', values.dryerMaxInt]] : []),
+        ['Zile în avans', values.nrMaxZile],
+      ],
+    },
+    {
+      step: 2,
+      rows: [
+        ['Email cămin', values.caminEmail],
+        ['Parolă aplicație', values.caminPassword ? t('completată') : '—'],
+      ],
+    },
+    {
+      step: 3,
+      rows: [
+        ['Locuri / cameră', values.nrLocCamera],
+        ['Camere', `${rooms.length}`],
+        [
+          'Camere speciale',
+          values.camereSpeciale
+            .map((n) => n.trim())
+            .filter(Boolean)
+            .join(', ') || '—',
+        ],
+      ],
+    },
     { step: 4, rows: [['Documente', values.documents.map((d) => d.file.name).join(', ') || '—']] },
   ];
 
   return (
     <>
-      <p className="create-camin__lead">{t('Verifică datele. Le poți modifica și după creare, din panoul de admin.')}</p>
+      <p className="create-camin__lead">
+        {t('Verifică datele. Le poți modifica și după creare, din panoul de admin.')}
+      </p>
 
       <div className="create-camin__summary">
         {sections.map(({ step, rows }) => (

@@ -19,9 +19,9 @@
  * Pe tabletă și calculator componenta nu se vede deloc (`display: none` în `MobileDrawer.scss`): acolo
  * butoanele stau în bara de sus.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { Link, useLocation } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   FiBookOpen,
   FiCalendar,
@@ -33,20 +33,16 @@ import {
   FiSliders,
   FiUser,
   FiX,
-} from "react-icons/fi";
-import LanguageToggle from "@/components/layout/LanguageToggle/LanguageToggle";
-import MachineIcon from "@/components/machines/MachineIcon/MachineIcon";
-import { useCaminStatus } from "@/hooks/useCaminStatus";
-import { useSession } from "@/context/SessionProvider";
-import { useCaminDocuments } from "@/hooks/useCaminDocuments";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
-import {
-  PROFILE_SECTIONS,
-  profileSectionForPath,
-  profileSectionUrl,
-} from "@/pages/ProfilePage/profileSections";
-import { t } from "@/i18n/i18n";
-import "./MobileDrawer.scss";
+} from 'react-icons/fi';
+import LanguageToggle from '@/components/layout/LanguageToggle/LanguageToggle';
+import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
+import { useCaminStatus } from '@/hooks/useCaminStatus';
+import { useSession } from '@/context/SessionProvider';
+import { useCaminDocuments } from '@/hooks/useCaminDocuments';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { PROFILE_SECTIONS, profileSectionForPath, profileSectionUrl } from '@/pages/ProfilePage/profileSections';
+import { t } from '@/i18n/i18n';
+import './MobileDrawer.scss';
 
 /**
  * @param {object} props
@@ -59,7 +55,7 @@ export default function MobileDrawer({ isAdmin, user }) {
   const documents = useCaminDocuments();
   const { pathname } = useLocation();
   const caminStatus = useCaminStatus();
-  const caminInactive = caminStatus === "inactive" || caminStatus === "deleted";
+  const caminInactive = caminStatus === 'inactive' || caminStatus === 'deleted';
   const [open, setOpen] = useState(false);
   const [regulationsOpen, setRegulationsOpen] = useState(false);
   const panelRef = useRef(null);
@@ -74,10 +70,10 @@ export default function MobileDrawer({ isAdmin, user }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") close();
+      if (e.key === 'Escape') close();
     };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, close]);
 
   // Derularea paginii din spate o blochează tot `useDialogFocus`, cât e meniul deschis. Nu o blocăm și aici:
@@ -85,11 +81,8 @@ export default function MobileDrawer({ isAdmin, user }) {
   // fără derulare.
 
   /** Secțiunea de profil deschisă acum (pentru evidențiere), `null` în afara profilului. */
-  const activeSection = pathname.startsWith("/profil")
-    ? profileSectionForPath(pathname)
-    : null;
-  const itemClass = (active) =>
-    `app-navbar__menu-item ${active ? "app-navbar__menu-item--active" : ""}`;
+  const activeSection = pathname.startsWith('/profil') ? profileSectionForPath(pathname) : null;
+  const itemClass = (active) => `app-navbar__menu-item ${active ? 'app-navbar__menu-item--active' : ''}`;
 
   /** Butoanele barei de jos care duc la o pagină. `match` spune când butonul e cel curent. */
   const tabs = [
@@ -97,23 +90,23 @@ export default function MobileDrawer({ isAdmin, user }) {
       ? []
       : [
           {
-            to: "/",
-            label: t("Mașini"),
+            to: '/',
+            label: t('Mașini'),
             icon: <MachineIcon type="washer" size={20} />,
-            match: pathname === "/" || pathname.startsWith("/masini"),
+            match: pathname === '/' || pathname.startsWith('/masini'),
           },
           {
-            to: "/rezervari",
-            label: t("Rezervări"),
+            to: '/rezervari',
+            label: t('Rezervări'),
             icon: <FiCalendar size={20} aria-hidden="true" />,
-            match: pathname.startsWith("/rezervari"),
+            match: pathname.startsWith('/rezervari'),
           },
         ]),
     {
-      to: "/profil",
-      label: t("Profil"),
+      to: '/profil',
+      label: t('Profil'),
       icon: <FiUser size={20} aria-hidden="true" />,
-      match: pathname.startsWith("/profil"),
+      match: pathname.startsWith('/profil'),
     },
   ];
 
@@ -122,13 +115,13 @@ export default function MobileDrawer({ isAdmin, user }) {
   // apărea sus, nu jos).
   return createPortal(
     <>
-      <nav className="mobile-tabbar" aria-label={t("Navigare telefon")}>
+      <nav className="mobile-tabbar" aria-label={t('Navigare telefon')}>
         {tabs.map((tab) => (
           <Link
             key={tab.to}
             to={tab.to}
-            className={`mobile-tabbar__item ${tab.match && !open ? "mobile-tabbar__item--active" : ""}`}
-            aria-current={tab.match ? "page" : undefined}
+            className={`mobile-tabbar__item ${tab.match && !open ? 'mobile-tabbar__item--active' : ''}`}
+            aria-current={tab.match ? 'page' : undefined}
           >
             {tab.icon}
             <span>{tab.label}</span>
@@ -136,13 +129,13 @@ export default function MobileDrawer({ isAdmin, user }) {
         ))}
         <button
           type="button"
-          className={`mobile-tabbar__item ${open ? "mobile-tabbar__item--active" : ""}`}
+          className={`mobile-tabbar__item ${open ? 'mobile-tabbar__item--active' : ''}`}
           aria-expanded={open}
           aria-controls="mobile-drawer"
           onClick={() => setOpen(true)}
         >
           <FiMenu size={20} aria-hidden="true" />
-          <span>{t("Meniu")}</span>
+          <span>{t('Meniu')}</span>
         </button>
       </nav>
 
@@ -153,7 +146,7 @@ export default function MobileDrawer({ isAdmin, user }) {
             id="mobile-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label={t("Meniu")}
+            aria-label={t('Meniu')}
             tabIndex={-1}
             className="mobile-drawer__sheet"
             onClick={(e) => e.stopPropagation()}
@@ -165,22 +158,17 @@ export default function MobileDrawer({ isAdmin, user }) {
                   <FiUser size={18} />
                 </span>
                 <span className="mobile-drawer__who-text">
-                  <strong>{user?.name || t("Profilul meu")}</strong>
+                  <strong>{user?.name || t('Profilul meu')}</strong>
                   {user?.email && <span>{user.email}</span>}
                 </span>
-                <button
-                  type="button"
-                  className="mobile-drawer__close"
-                  onClick={close}
-                  aria-label={t("Închide meniul")}
-                >
+                <button type="button" className="mobile-drawer__close" onClick={close} aria-label={t('Închide meniul')}>
                   <FiX size={20} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <nav className="mobile-drawer__body" aria-label={t("Meniu")}>
-              <p className="mobile-drawer__group">{t("Profilul meu")}</p>
+            <nav className="mobile-drawer__body" aria-label={t('Meniu')}>
+              <p className="mobile-drawer__group">{t('Profilul meu')}</p>
               {PROFILE_SECTIONS.map((section) => {
                 const Icon = section.icon;
                 const active = activeSection?.key === section.key;
@@ -190,27 +178,23 @@ export default function MobileDrawer({ isAdmin, user }) {
                     to={profileSectionUrl(section)}
                     onClick={close}
                     className={itemClass(active)}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={active ? 'page' : undefined}
                   >
                     <span className="app-navbar__menu-icon">
                       <Icon size={18} aria-hidden="true" />
                     </span>
-                    <span className="app-navbar__menu-text">
-                      {t(section.title)}
-                    </span>
+                    <span className="app-navbar__menu-text">{t(section.title)}</span>
                   </Link>
                 );
               })}
 
-              <p className="mobile-drawer__group">{t("Aplicația")}</p>
+              <p className="mobile-drawer__group">{t('Aplicația')}</p>
               {isAdmin && (
                 <Link to="/admin" onClick={close} className={itemClass(false)}>
                   <span className="app-navbar__menu-icon">
                     <FiSliders size={18} aria-hidden="true" />
                   </span>
-                  <span className="app-navbar__menu-text">
-                    {t("Panou administrator")}
-                  </span>
+                  <span className="app-navbar__menu-text">{t('Panou administrator')}</span>
                 </Link>
               )}
 
@@ -223,29 +207,17 @@ export default function MobileDrawer({ isAdmin, user }) {
                 <span className="app-navbar__menu-icon">
                   <FiBookOpen size={18} aria-hidden="true" />
                 </span>
-                <span className="app-navbar__menu-text">
-                  {t("Regulamente")}
-                </span>
+                <span className="app-navbar__menu-text">{t('Regulamente')}</span>
                 {regulationsOpen ? (
-                  <FiChevronUp
-                    size={16}
-                    aria-hidden="true"
-                    className="app-navbar__menu-chevron"
-                  />
+                  <FiChevronUp size={16} aria-hidden="true" className="app-navbar__menu-chevron" />
                 ) : (
-                  <FiChevronDown
-                    size={16}
-                    aria-hidden="true"
-                    className="app-navbar__menu-chevron"
-                  />
+                  <FiChevronDown size={16} aria-hidden="true" className="app-navbar__menu-chevron" />
                 )}
               </button>
               {regulationsOpen && (
                 <div className="app-navbar__menu-sublist">
                   {documents.length === 0 && (
-                    <p className="app-navbar__menu-subitem">
-                      {t("Căminul nu are încă documente.")}
-                    </p>
+                    <p className="app-navbar__menu-subitem">{t('Căminul nu are încă documente.')}</p>
                   )}
                   {documents.map((item) => (
                     <a
@@ -256,11 +228,7 @@ export default function MobileDrawer({ isAdmin, user }) {
                       onClick={close}
                       className="app-navbar__menu-subitem"
                     >
-                      <FiDownload
-                        size={14}
-                        aria-hidden="true"
-                        className="app-navbar__menu-subicon"
-                      />
+                      <FiDownload size={14} aria-hidden="true" className="app-navbar__menu-subicon" />
                       {item.title}
                     </a>
                   ))}
@@ -280,9 +248,7 @@ export default function MobileDrawer({ isAdmin, user }) {
                 <span className="app-navbar__menu-icon">
                   <FiLogOut size={18} aria-hidden="true" />
                 </span>
-                <span className="app-navbar__menu-text">
-                  {t("Deconectare")}
-                </span>
+                <span className="app-navbar__menu-text">{t('Deconectare')}</span>
               </button>
             </nav>
           </div>

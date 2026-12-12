@@ -52,23 +52,23 @@ export default function App() {
 
   return (
     <ErrorBoundary fullPage>
-    <BrowserRouter>
-      <ThemeContext.Provider value={themeValue}>
-        <ToastContainer autoClose={3000} stacked theme="colored" />
-        <ScrollToTop />
-        <CookieBanner key={`cookies-${language}`} />
-        <SessionProvider>
-          <LiveSync />
-          <CaminProvider>
-            <BookingsProvider>
-              <MaintenancesProvider>
-                <AppRoutes key={language} theme={theme} toggleTheme={toggleTheme} />
-              </MaintenancesProvider>
-            </BookingsProvider>
-          </CaminProvider>
-        </SessionProvider>
-      </ThemeContext.Provider>
-    </BrowserRouter>
+      <BrowserRouter>
+        <ThemeContext.Provider value={themeValue}>
+          <ToastContainer autoClose={3000} stacked theme="colored" />
+          <ScrollToTop />
+          <CookieBanner key={`cookies-${language}`} />
+          <SessionProvider>
+            <LiveSync />
+            <CaminProvider>
+              <BookingsProvider>
+                <MaintenancesProvider>
+                  <AppRoutes key={language} theme={theme} toggleTheme={toggleTheme} />
+                </MaintenancesProvider>
+              </BookingsProvider>
+            </CaminProvider>
+          </SessionProvider>
+        </ThemeContext.Provider>
+      </BrowserRouter>
     </ErrorBoundary>
   );
 }

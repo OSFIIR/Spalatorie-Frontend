@@ -87,7 +87,9 @@ const RegisterPage = () => {
           const i = CAMINE.indexOf(name);
           return i === -1 ? CAMINE.length : i;
         };
-        const sorted = [...new Set(names)].sort((a, b) => order(a) - order(b) || a.localeCompare(b, 'ro', { numeric: true }));
+        const sorted = [...new Set(names)].sort(
+          (a, b) => order(a) - order(b) || a.localeCompare(b, 'ro', { numeric: true }),
+        );
         setCamine(sorted);
         setValues((v) => (sorted.includes(v.camin) ? v : { ...v, camin: sorted.length === 1 ? sorted[0] : '' }));
       })
@@ -157,7 +159,11 @@ const RegisterPage = () => {
   return (
     <AuthLayout
       subtitle={t('Creează un cont')}
-      footer={<>{t('Ai deja cont?')} <Link to="/login">{t('Intră în cont')}</Link></>}
+      footer={
+        <>
+          {t('Ai deja cont?')} <Link to="/login">{t('Intră în cont')}</Link>
+        </>
+      }
     >
       <form className="auth-page__card" onSubmit={handleSubmit} noValidate>
         {PROFILE_FIELDS.filter((field) => field.key !== 'room').map((field) => (
@@ -175,7 +181,9 @@ const RegisterPage = () => {
         ))}
 
         <div className="form-field">
-          <label htmlFor="register-camin" className="form-field__label">{t('Cămin')}</label>
+          <label htmlFor="register-camin" className="form-field__label">
+            {t('Cămin')}
+          </label>
           <select
             id="register-camin"
             className={`form-field__input ${visibleErrors.camin ? 'form-field__input--invalid' : ''}`}
@@ -183,19 +191,17 @@ const RegisterPage = () => {
             onChange={handleChange('camin')}
             disabled={submitting || camineLoading || camineList.length === 0}
           >
-            <option value="">
-              {camineLoading ? t('Se încarcă căminele...') : t('Alege căminul')}
-            </option>
+            <option value="">{camineLoading ? t('Se încarcă căminele...') : t('Alege căminul')}</option>
             {camineList.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
           </select>
           {!camineLoading && camineList.length === 0 && (
             <p className="form-field__hint">{t('Niciun cămin nu este încă înregistrat în aplicație.')}</p>
           )}
-          {visibleErrors.camin && camineList.length > 0 && (
-            <p className="form-field__error">{visibleErrors.camin}</p>
-          )}
+          {visibleErrors.camin && camineList.length > 0 && <p className="form-field__error">{visibleErrors.camin}</p>}
         </div>
 
         <RoomPicker
@@ -230,12 +236,7 @@ const RegisterPage = () => {
         />
 
         <label className="auth-page__check">
-          <input
-            type="checkbox"
-            checked={values.accepted}
-            onChange={handleAcceptChange}
-            disabled={submitting}
-          />
+          <input type="checkbox" checked={values.accepted} onChange={handleAcceptChange} disabled={submitting} />
           <span>
             {t('Am citit și accept')}{' '}
             <button type="button" className="auth-page__inline-link" onClick={() => setTermsOpen(true)}>
@@ -248,15 +249,8 @@ const RegisterPage = () => {
         {/* Bifă OPȚIONALĂ, separată de termeni, pornită implicit: contul se creează și dacă userul
             o debifează. Nu o legăm de termeni, ca renunțarea la noutăți să nu blocheze înregistrarea. */}
         <label className="auth-page__check">
-          <input
-            type="checkbox"
-            checked={values.emailing}
-            onChange={handleChange('emailing')}
-            disabled={submitting}
-          />
-          <span>
-            {t('Vreau să primesc emailuri cu noutăți de la OSFIIR. Poți renunța oricând din profil.')}
-          </span>
+          <input type="checkbox" checked={values.emailing} onChange={handleChange('emailing')} disabled={submitting} />
+          <span>{t('Vreau să primesc emailuri cu noutăți de la OSFIIR. Poți renunța oricând din profil.')}</span>
         </label>
 
         {termsOpen && (

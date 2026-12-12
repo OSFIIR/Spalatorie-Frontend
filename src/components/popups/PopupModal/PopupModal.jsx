@@ -29,10 +29,7 @@ import { t } from '@/i18n/i18n';
  * @param {() => void} props.onClose
  */
 const PopupModal = ({ html, title, onClose }) => {
-  const clean = useMemo(
-    () => DOMPurify.sanitize(html ?? '', { ADD_ATTR: ['target', 'data-popup-close'] }),
-    [html]
-  );
+  const clean = useMemo(() => DOMPurify.sanitize(html ?? '', { ADD_ATTR: ['target', 'data-popup-close'] }), [html]);
 
   // Focusul tastaturii intră în fereastră și revine la închidere (vezi `hooks/useDialogFocus.js`).
   const panelRef = useRef(null);
@@ -69,7 +66,7 @@ const PopupModal = ({ html, title, onClose }) => {
         <div onClick={onContentClick} dangerouslySetInnerHTML={{ __html: clean }} />
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

@@ -43,7 +43,9 @@ export default function TermsPage({ standalone = false }) {
         <Link to="/login" className="terms-page__brand" aria-label={t('Înapoi la login')}>
           <Logo className="terms-page__logo" />
         </Link>
-        <Link to="/login" className="terms-page__back">{t('Intră în cont')}</Link>
+        <Link to="/login" className="terms-page__back">
+          {t('Intră în cont')}
+        </Link>
       </header>
       {article}
     </div>
