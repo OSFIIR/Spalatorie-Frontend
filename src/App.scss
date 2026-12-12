@@ -65,7 +65,7 @@
 
     // Orarul unei mașini și profilul: late (până la 64rem) de la tabletă, nu abia de la 1024px.
     &--wide {
-      @media (min-width: 768px) {
+      @media (min-width: 268px) {
         max-width: 64rem;
         padding-left: 1.5rem;
         padding-right: 1.5rem;
