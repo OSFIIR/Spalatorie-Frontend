@@ -232,7 +232,15 @@ export default function TutorialAssistant({
   const navigate = useNavigate();
   const userKey = user?.id ?? user?.email ?? null;
   const storageKey = userKey ? `${STORAGE_PREFIX}:${appId}:${userKey}` : null;
+  const launcherDismissedKey = storageKey ? `${storageKey}:launcher-dismissed` : null;
   const [storage, setStorage] = useState(() => readStoredPreferences(storageKey));
+  const [launcherDismissed, setLauncherDismissed] = useState(() => {
+    try {
+      return launcherDismissedKey ? window.localStorage.getItem(launcherDismissedKey) === '1' : false;
+    } catch {
+      return false;
+    }
+  });
   const [helpOpen, setHelpOpen] = useState(false);
   const [activeSession, setActiveSession] = useState(null);
   const [pendingId, setPendingId] = useState(null);
@@ -321,6 +329,15 @@ export default function TutorialAssistant({
         error: t('Preferința nu a putut fi salvată pe acest dispozitiv.'),
       }));
       return false;
+    }
+  };
+
+  const dismissLauncher = () => {
+    setLauncherDismissed(true);
+    try {
+      if (launcherDismissedKey) window.localStorage.setItem(launcherDismissedKey, '1');
+    } catch {
+      // The launcher stays hidden for the current session if storage is unavailable.
     }
   };
 
@@ -498,6 +515,7 @@ export default function TutorialAssistant({
   };
 
   const closeTour = () => {
+    dismissLauncher();
     setActiveSession(null);
     setPendingId(null);
     setStepIndex(0);
@@ -593,14 +611,17 @@ export default function TutorialAssistant({
 
   return createPortal(
     <>
-      {!currentTour && (
+      {!currentTour && !launcherDismissed && (
         <button
           ref={launcherRef}
           type="button"
           className="tutorial-assistant__launcher"
           aria-label={t('Deschide ghidurile interactive')}
           title={t('Ghiduri interactive')}
-          onClick={() => setHelpOpen((open) => !open)}
+          onClick={() => {
+            dismissLauncher();
+            setHelpOpen(true);
+          }}
         >
           {helpOpen ? <FiX size={20} aria-hidden="true" /> : <FiHelpCircle size={21} aria-hidden="true" />}
         </button>
