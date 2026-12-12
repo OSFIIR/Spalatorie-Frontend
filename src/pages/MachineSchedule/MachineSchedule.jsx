@@ -294,7 +294,7 @@ const MachineSchedule = () => {
       toast_warn(t('Ai atins limita de {limit} pe zi.', { limit: limitText }));
       return;
     }
-    scrollToSlotKeyRef.current = slot.key;
+    if (selected.length === 0) scrollToSlotKeyRef.current = slot.key;
     setSelectedKeys(index < firstIndex ? [slot.key, ...selected] : [...selected, slot.key]);
   };
 
