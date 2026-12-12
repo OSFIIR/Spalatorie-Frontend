@@ -4,7 +4,7 @@
  * Lista e folosită în trei locuri, deci stă aici o singură dată:
  * - meniul din stânga al profilului (tabletă și calculator), în `ProfilePage.jsx`;
  * - filele de deasupra profilului, pe telefon, tot în `ProfilePage.jsx`;
- * - meniul de jos de pe telefon (`MobileDrawer`), sub „Profilul meu”.
+ * - meniul de jos de pe telefon (`MobileDrawer`).
  *
  * Emailurile nu au secțiune proprie: comutatorul lor stă în „Date personale”, sub formular. Vechea adresă
  * `/profil/emailuri` nu mai există și duce, ca orice adresă necunoscută, la `/profil`.
