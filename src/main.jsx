@@ -22,6 +22,7 @@ window.addEventListener('beforeinstallprompt', (event) => {
 
 window.addEventListener('appinstalled', () => {
   window.__pwaInstallPrompt = null;
+  window.__pwaInstalled = true;
   window.dispatchEvent(new CustomEvent('pwa-app-installed'));
 });
 

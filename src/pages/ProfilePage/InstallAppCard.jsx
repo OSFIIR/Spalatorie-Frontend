@@ -24,7 +24,7 @@ const isMobileOrTablet = () =>
 
 const InstallAppCard = () => {
   const [installPrompt, setInstallPrompt] = useState(() => window.__pwaInstallPrompt ?? null);
-  const [installed, setInstalled] = useState(isStandalone);
+  const [installed, setInstalled] = useState(() => isStandalone() || window.__pwaInstalled === true);
   const [showIosTutorial, setShowIosTutorial] = useState(false);
   const [showAndroidTutorial, setShowAndroidTutorial] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -51,7 +51,6 @@ const InstallAppCard = () => {
     const handleUpdate = () => setUpdateAvailable(true);
 
     window.addEventListener('beforeinstallprompt', handlePrompt);
-    window.addEventListener('appinstalled', handleInstalled);
     window.addEventListener('pwa-install-available', handleAvailable);
     window.addEventListener('pwa-app-installed', handleInstalled);
     window.addEventListener('pwa-update-ready', handleUpdate);
@@ -60,7 +59,6 @@ const InstallAppCard = () => {
     });
     return () => {
       window.removeEventListener('beforeinstallprompt', handlePrompt);
-      window.removeEventListener('appinstalled', handleInstalled);
       window.removeEventListener('pwa-install-available', handleAvailable);
       window.removeEventListener('pwa-app-installed', handleInstalled);
       window.removeEventListener('pwa-update-ready', handleUpdate);
@@ -73,9 +71,8 @@ const InstallAppCard = () => {
     if (installPrompt) {
       try {
         installPrompt.prompt();
-        const choice = await installPrompt.userChoice;
+        await installPrompt.userChoice;
         setInstallPrompt(null);
-        if (choice.outcome === 'accepted') toast_success(t('Instalarea aplicației a început.'));
       } catch {
         setInstallPrompt(null);
       }
