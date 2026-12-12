@@ -69,8 +69,7 @@ export default function DeleteCaminDialog({ name, busy, error, onConfirm, onClos
         <ul className="sa-delete-camin__list">
           <li>Se șterg definitiv camerele, documentele, programările și mentenanțele căminului.</li>
           <li>
-            Studenții și adminii rămân cu contul, dar sunt delogați. La următorul login își aleg alt cămin din
-            profil.
+            Studenții și adminii rămân cu contul, dar sunt delogați. La următorul login își aleg alt cămin din profil.
           </li>
           <li>Ștergerea nu se poate anula. Dacă vrei doar să oprești spălătoria, dezactiveaz-o.</li>
         </ul>
@@ -90,7 +89,11 @@ export default function DeleteCaminDialog({ name, busy, error, onConfirm, onClos
           />
         </label>
 
-        {error && <p className="sa-error" role="alert">{error}</p>}
+        {error && (
+          <p className="sa-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <div className="sa-delete-camin__actions">
           <button type="button" className="sa-btn sa-btn--ghost" onClick={onClose} disabled={busy}>
@@ -102,6 +105,6 @@ export default function DeleteCaminDialog({ name, busy, error, onConfirm, onClos
         </div>
       </form>
     </div>,
-    document.body
+    document.body,
   );
 }

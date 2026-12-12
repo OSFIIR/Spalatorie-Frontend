@@ -76,20 +76,23 @@ export function SessionProvider({ children }) {
           return { status: 'ready', user: null, error: null };
         });
       }),
-    [showToast]
+    [showToast],
   );
 
   /** Login; aruncă eroare dacă datele sunt greșite sau contul nu are acces la panou. */
-  const login = useCallback(async (email, password) => {
-    const current = ++version.current;
-    try {
-      const user = await authApi.login(email, password);
-      if (current === version.current) setState({ status: 'ready', user, error: null });
-    } catch (error) {
-      showToast(error.message);
-      throw error;
-    }
-  }, [showToast]);
+  const login = useCallback(
+    async (email, password) => {
+      const current = ++version.current;
+      try {
+        const user = await authApi.login(email, password);
+        if (current === version.current) setState({ status: 'ready', user, error: null });
+      } catch (error) {
+        showToast(error.message);
+        throw error;
+      }
+    },
+    [showToast],
+  );
 
   /** Logout. Atenție: cookie-ul e comun, deci te deloghează și din aplicația principală. */
   const logout = useCallback(async () => {
@@ -100,7 +103,7 @@ export function SessionProvider({ children }) {
 
   const value = useMemo(
     () => ({ ...state, login, logout, retry: refresh, toast, showToast, dismissToast }),
-    [state, login, logout, refresh, toast, showToast, dismissToast]
+    [state, login, logout, refresh, toast, showToast, dismissToast],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

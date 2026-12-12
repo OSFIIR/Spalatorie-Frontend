@@ -1,3 +1,5 @@
+@use '@/styles/variabile' as *;
+
 *,
 *::before,
 *::after {
@@ -11,10 +13,10 @@ body {
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: $font-sans;
   font-size: 15px;
-  background-color: var(--app-bg);
-  color: var(--on-bg);
+  background-color: $app-bg;
+  color: $on-bg;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -24,38 +26,38 @@ input {
 }
 
 .sa-muted {
-  color: var(--card-muted);
+  color: $card-muted;
   margin: 0;
 }
 
 .sa-error {
   margin: 0.75rem 0 0;
-  color: var(--cal-danger);
+  color: $cal-danger;
   font-size: 0.875rem;
   font-weight: 500;
 }
 
 .sa-ok {
   margin: 0.75rem 0 0;
-  color: var(--ok);
+  color: $ok;
   font-size: 0.875rem;
   font-weight: 500;
 }
 
 .sa-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  color: var(--cal-text);
+  background: $card-bg;
+  border: 1px solid $card-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+  color: $cal-text;
 }
 
 .sa-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: var(--app-bg);
-  border-bottom: 1px solid var(--hairline);
+  background-color: $app-bg;
+  border-bottom: 1px solid $hairline;
 }
 
 .sa-header__inner {
@@ -72,14 +74,14 @@ input {
 .sa-brand {
   font-size: 1rem;
   font-weight: 500;
-  color: var(--on-bg);
+  color: $on-bg;
 }
 
 /* „Super admin” e text stins lângă nume, nu o pastilă */
 .sa-brand__pill {
   margin-left: 8px;
   font-weight: 400;
-  color: var(--on-bg-muted);
+  color: $on-bg-muted;
 }
 
 /* Tab-uri liniștite: text stins, cel activ primește un pas de suprafață și textul plin */
@@ -94,22 +96,24 @@ input {
   gap: 8px;
   height: 36px;
   padding: 0 12px;
-  border-radius: var(--radius-md);
-  color: var(--on-bg-muted);
+  border-radius: $radius-md;
+  color: $on-bg-muted;
   font-weight: 500;
   font-size: 0.875rem;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition:
+    background-color $dur-fast $ease,
+    color $dur-fast $ease;
 }
 
 .sa-tab:hover {
-  color: var(--on-bg);
+  color: $on-bg;
 }
 
 .sa-tab--active {
-  background: var(--card-bg);
-  color: var(--on-bg);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+  background: $card-bg;
+  color: $on-bg;
+  box-shadow: inset 0 0 0 1px $hairline;
 }
 
 .sa-header__actions {
@@ -124,16 +128,18 @@ input {
   width: 2.5rem;
   height: 2.5rem;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: $radius-md;
   background: transparent;
-  color: var(--on-bg-muted);
+  color: $on-bg-muted;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition:
+    background-color $dur-fast $ease,
+    color $dur-fast $ease;
 }
 
 .sa-icon-btn:hover {
-  background: var(--card-bg);
-  color: var(--on-bg);
+  background: $card-bg;
+  color: $on-bg;
 }
 
 .sa-main {
@@ -154,7 +160,7 @@ input {
 
 .sa-page-sub {
   margin: 0.25rem 0 0;
-  color: var(--on-bg-muted);
+  color: $on-bg-muted;
 }
 
 .sa-grid {
@@ -176,7 +182,7 @@ input {
 }
 
 .sa-camin--off {
-  border-color: color-mix(in srgb, var(--cal-danger) 35%, var(--card-border));
+  border-color: color-mix(in srgb, $cal-danger 35%, $card-border);
 }
 
 .sa-camin__top {
@@ -190,16 +196,16 @@ input {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-camin__stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding: 0.75rem 0.25rem;
-  border-radius: var(--radius-md);
-  background: var(--card-inner-bg);
-  border: 1px solid var(--card-inner-border);
+  border-radius: $radius-md;
+  background: $card-inner-bg;
+  border: 1px solid $card-inner-border;
 }
 
 .sa-camin__note {
@@ -224,20 +230,20 @@ input {
 }
 
 .sa-camin__row + .sa-camin__row {
-  border-top: 1px solid var(--card-inner-border);
+  border-top: 1px solid $card-inner-border;
 }
 
 .sa-camin__row dt {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 .sa-camin__row dd {
   margin: 0;
   font-weight: 600;
-  color: var(--card-title);
+  color: $card-title;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -248,10 +254,10 @@ input {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.65rem 0.75rem;
-  border-radius: var(--radius-md);
-  background: var(--card-inner-bg);
+  border-radius: $radius-md;
+  background: $card-inner-bg;
   font-size: 0.85rem;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-camin__active > span {
@@ -274,17 +280,17 @@ input {
   justify-content: center;
   gap: 0.4rem;
   height: 40px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--hairline-strong);
+  border-radius: $radius-md;
+  border: 1px solid $hairline-strong;
   background: transparent;
-  color: var(--card-title);
+  color: $card-title;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease);
+  transition: background-color $dur-fast $ease;
 }
 
 .sa-camin__go:hover {
-  background: var(--card-inner-bg);
+  background: $card-inner-bg;
 }
 
 .sa-camin__delete {
@@ -295,15 +301,15 @@ input {
   height: 40px;
   flex-shrink: 0;
   border: 0;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--cal-danger) 12%, transparent);
-  color: var(--cal-danger);
+  border-radius: $radius-md;
+  background: color-mix(in srgb, $cal-danger 12%, transparent);
+  color: $cal-danger;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease);
+  transition: background-color $dur-fast $ease;
 }
 
 .sa-camin__delete:hover {
-  background: color-mix(in srgb, var(--cal-danger) 22%, transparent);
+  background: color-mix(in srgb, $cal-danger 22%, transparent);
 }
 
 /* Starea căminului: un punct colorat și text stins, nu o pastilă */
@@ -312,7 +318,7 @@ input {
   align-items: center;
   gap: 8px;
   font-size: 0.8125rem;
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 .sa-badge::before {
@@ -324,11 +330,11 @@ input {
 }
 
 .sa-badge--on::before {
-  background: var(--ok);
+  background: $ok;
 }
 
 .sa-badge--off::before {
-  background: var(--cal-danger);
+  background: $cal-danger;
 }
 
 .sa-stat {
@@ -338,15 +344,15 @@ input {
 }
 
 .sa-stat__value {
-  font-family: var(--font-mono);
+  font-family: $font-mono;
   font-size: 1.25rem;
   font-weight: 500;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-stat__label {
   font-size: 0.75rem;
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 .sa-login {
@@ -367,7 +373,7 @@ input {
   margin: 0;
   font-size: 1.375rem;
   font-weight: 500;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-field {
@@ -380,17 +386,17 @@ input {
 .sa-field__label {
   font-size: 0.8125rem;
   font-weight: 400;
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 .sa-input {
   width: 100%;
   height: 40px;
   padding: 0 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--field-border);
-  background: var(--card-inner-bg);
-  color: var(--card-title);
+  border-radius: $radius-md;
+  border: 1px solid $field-border;
+  background: $card-inner-bg;
+  color: $card-title;
 }
 
 .sa-password {
@@ -410,7 +416,7 @@ input {
   border: 0;
   border-radius: 0.35rem;
   background: transparent;
-  color: var(--card-muted);
+  color: $card-muted;
   font: inherit;
   font-size: 0.75rem;
   font-weight: 500;
@@ -418,13 +424,13 @@ input {
 }
 
 .sa-password__toggle:focus-visible {
-  outline: 2px solid var(--btn-bg);
+  outline: 2px solid $btn-bg;
   outline-offset: 1px;
 }
 
 .sa-input:focus {
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px $accent;
 }
 
 .sa-btn {
@@ -434,11 +440,13 @@ input {
   gap: 0.35rem;
   height: 40px;
   padding: 0 16px;
-  border-radius: var(--radius-md);
+  border-radius: $radius-md;
   border: 0;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  transition:
+    background-color $dur-fast $ease,
+    transform $dur-fast $ease;
 }
 
 .sa-btn:active:not(:disabled) {
@@ -451,22 +459,22 @@ input {
 }
 
 .sa-btn--primary {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: $accent;
+  color: $on-accent;
 }
 
 .sa-btn--primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: $accent-hover;
 }
 
 .sa-btn--ghost {
   background: transparent;
-  color: var(--card-title);
-  border: 1px solid var(--hairline-strong);
+  color: $card-title;
+  border: 1px solid $hairline-strong;
 }
 
 .sa-btn--ghost:hover:not(:disabled) {
-  background: var(--card-inner-bg);
+  background: $card-inner-bg;
 }
 
 .sa-btn--small {
@@ -497,20 +505,20 @@ input {
   display: grid;
   grid-template-columns: auto 1fr auto;
   grid-template-areas:
-    "radio title btn"
-    "radio id btn";
+    'radio title btn'
+    'radio id btn';
   align-items: center;
   column-gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-inner-border);
-  background: var(--card-inner-bg);
+  border-radius: $radius-md;
+  border: 1px solid $card-inner-border;
+  background: $card-inner-bg;
   cursor: pointer;
 }
 
 .sa-popup-item--active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: $accent;
+  box-shadow: 0 0 0 1px $accent;
 }
 
 .sa-popup-item input {
@@ -520,7 +528,7 @@ input {
 .sa-popup-item__title {
   grid-area: title;
   font-weight: 500;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-popup-item__id {
@@ -552,7 +560,7 @@ input {
   margin: 2rem 0 0.75rem;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-rows {
@@ -581,7 +589,7 @@ input {
 
 .sa-row__title {
   font-weight: 500;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-row__meta {
@@ -602,31 +610,31 @@ input {
 }
 
 .sa-pill--now {
-  background: var(--accent);
-  color: #fff;
+  background: $accent;
+  color: $alb;
 }
 
 .sa-pill--next {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: $accent-soft;
+  color: $accent-ink;
 }
 
 .sa-pill--past {
-  background: var(--card-border);
-  color: var(--card-muted);
+  background: $card-border;
+  color: $card-muted;
 }
 
 .sa-row--selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: $accent;
+  box-shadow: 0 0 0 1px $accent;
 }
 
 .sa-editing {
   margin: 0 0 1rem;
   padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  border-radius: $radius-sm;
+  background: $accent-soft;
+  color: $accent-ink;
   font-size: 0.875rem;
 }
 
@@ -635,16 +643,16 @@ input {
   display: inline-flex;
   margin-bottom: 1rem;
   padding: 3px;
-  border-radius: var(--radius-md);
-  background: var(--card-icon-bg);
+  border-radius: $radius-md;
+  background: $card-icon-bg;
 }
 
 .sa-segmented__option {
   position: relative;
   padding: 0.375rem 0.875rem;
-  border-radius: var(--radius-sm);
+  border-radius: $radius-sm;
   font-size: 0.875rem;
-  color: var(--card-muted);
+  color: $card-muted;
   cursor: pointer;
 }
 
@@ -655,14 +663,14 @@ input {
 }
 
 .sa-segmented__option--active {
-  background: var(--card-bg);
-  color: var(--card-title);
+  background: $card-bg;
+  color: $card-title;
   font-weight: 500;
-  box-shadow: var(--shadow-sm);
+  box-shadow: $shadow-sm;
 }
 
 .sa-segmented__option:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid $accent;
   outline-offset: 2px;
 }
 
@@ -673,7 +681,7 @@ input {
 .sa-textarea {
   min-height: 12rem;
   resize: vertical;
-  font-family: var(--font-mono);
+  font-family: $font-mono;
   font-size: 0.8125rem;
   line-height: 1.5;
 }
@@ -688,13 +696,13 @@ input {
 .sa-activate {
   flex: 1 0 100%;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--card-border);
+  border-top: 1px solid $card-border;
 }
 
 .sa-warn {
   margin: 0.5rem 0 0;
   font-size: 0.8125rem;
-  color: var(--cal-danger);
+  color: $cal-danger;
 }
 
 /* Fereastra „Vezi codul”. */
@@ -705,7 +713,7 @@ input {
 .sa-code__title {
   margin: 0 2.5rem 0.75rem 0;
   font-size: 1rem;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-code {
@@ -713,9 +721,9 @@ input {
   margin: 0;
   padding: 0.75rem;
   overflow: auto;
-  border-radius: var(--radius-sm);
-  background: var(--card-icon-bg);
-  font-family: var(--font-mono);
+  border-radius: $radius-sm;
+  background: $card-icon-bg;
+  font-family: $font-mono;
   font-size: 0.8125rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -732,7 +740,7 @@ input {
   gap: 0.5rem;
   padding-bottom: 0.6rem;
   font-weight: 500;
-  color: var(--card-title);
+  color: $card-title;
   cursor: pointer;
 }
 
@@ -756,13 +764,15 @@ input {
   padding: 0;
   border: 0;
   border-radius: 9999px;
-  background-color: var(--field-border);
+  background-color: $field-border;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+  transition:
+    background-color $dur-fast $ease,
+    opacity $dur-fast $ease;
 }
 
 .sa-toggle--on {
-  background-color: var(--accent);
+  background-color: $accent;
 }
 
 .sa-toggle:disabled {
@@ -777,9 +787,9 @@ input {
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 9999px;
-  background-color: #ffffff;
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--dur-fast) var(--ease);
+  background-color: $alb;
+  box-shadow: $shadow-sm;
+  transition: transform $dur-fast $ease;
 }
 
 .sa-toggle--on .sa-toggle__thumb {
@@ -799,9 +809,9 @@ input {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--card-inner-border);
-  color: var(--card-title);
+  border-radius: $radius-md;
+  border: 1px solid $card-inner-border;
+  color: $card-title;
 }
 
 .sa-cleanup__row > span {
@@ -821,10 +831,10 @@ input {
   flex-direction: column;
   gap: 0.2rem;
   padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--card-inner-bg);
-  border: 1px solid var(--card-inner-border);
-  color: var(--card-title);
+  border-radius: $radius-md;
+  background: $card-inner-bg;
+  border: 1px solid $card-inner-border;
+  color: $card-title;
 }
 
 .sa-cleanup__actions {
@@ -837,7 +847,7 @@ input {
 .sa-cleanup__confirm {
   margin-right: auto;
   font-weight: 500;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-btn--danger {
@@ -845,24 +855,24 @@ input {
   align-items: center;
   gap: 0.4rem;
   border: 0;
-  background: color-mix(in srgb, var(--cal-danger) 12%, transparent);
-  color: var(--cal-danger);
+  background: color-mix(in srgb, $cal-danger 12%, transparent);
+  color: $cal-danger;
 }
 
 /* Emailurile trimise azi: eșecurile în roșu pe cardul căminului și în totalul de sus */
 .sa-email-fail {
   margin-left: 4px;
   font-weight: 500;
-  color: var(--cal-danger);
+  color: $cal-danger;
 }
 
 .sa-email-error {
   margin: 0;
   padding: 0.5rem 0.65rem;
-  border-radius: var(--radius-sm);
-  background: var(--card-inner-bg);
+  border-radius: $radius-sm;
+  background: $card-inner-bg;
   font-size: 0.8rem;
-  color: var(--cal-danger);
+  color: $cal-danger;
 }
 
 .sa-monitor-head {
@@ -874,21 +884,21 @@ input {
 
 .sa-monitor-updated {
   margin: 0;
-  color: var(--on-bg-muted);
+  color: $on-bg-muted;
   font-size: 0.85rem;
   white-space: nowrap;
 }
 
 .sa-monitor-error {
   margin: 0 0 1rem;
-  color: var(--cal-danger);
+  color: $cal-danger;
 }
 
 .sa-monitor-section {
   margin: 24px 0 12px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--on-bg-muted);
+  color: $on-bg-muted;
 }
 
 .sa-monitor-section:first-of-type {
@@ -908,29 +918,29 @@ input {
   flex-direction: column;
   gap: 16px;
   padding: 20px;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  background: var(--card-bg);
-  color: var(--card-title);
-  box-shadow: var(--shadow-sm);
-  --status-color: var(--card-muted);
+  border: 1px solid $card-border;
+  border-radius: $radius-lg;
+  background: $card-bg;
+  color: $card-title;
+  box-shadow: $shadow-sm;
+  --status-color: #{$card-muted};
 }
 
 .sa-monitor-card--ok {
-  --status-color: var(--ok);
+  --status-color: #{$ok};
 }
 
 .sa-monitor-card--warning {
-  --status-color: var(--timer);
+  --status-color: #{$timer};
 }
 
 .sa-monitor-card--error {
-  --status-color: var(--cal-danger);
-  border-color: color-mix(in srgb, var(--cal-danger) 45%, var(--card-border));
+  --status-color: #{$cal-danger};
+  border-color: color-mix(in srgb, $cal-danger 45%, $card-border);
 }
 
 .sa-monitor-card--info {
-  --status-color: var(--card-muted);
+  --status-color: #{$card-muted};
 }
 
 .sa-monitor-card__head {
@@ -950,7 +960,7 @@ input {
 }
 
 .sa-monitor-card__head h3 svg {
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 .sa-monitor-card__badge {
@@ -958,7 +968,7 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--card-muted);
+  color: $card-muted;
   font-size: 0.8125rem;
 }
 
@@ -967,6 +977,7 @@ input {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  // Culoarea punctului vine din modificatorul cardului (`--status-color`, setat mai sus pe fiecare stare).
   background: var(--status-color);
 }
 
@@ -983,14 +994,14 @@ input {
 
 .sa-monitor-card__body p {
   margin: 0;
-  color: var(--card-muted);
+  color: $card-muted;
   font-size: 0.85rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .sa-monitor-value {
-  color: var(--card-title);
+  color: $card-title;
   font-size: 1.25rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1017,14 +1028,14 @@ input {
 
 .sa-camin-users__stat {
   font-size: 0.875rem;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-camin-users__online {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 /* Punctul verde: cel puțin un utilizator are aplicația deschisă acum. */
@@ -1032,17 +1043,17 @@ input {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 9999px;
-  background: var(--card-muted);
+  background: $card-muted;
   opacity: 0.5;
 }
 
 .sa-camin-users__online--on {
-  color: var(--ok);
+  color: $ok;
   font-weight: 600;
 }
 
 .sa-camin-users__online--on .sa-camin-users__dot {
-  background: var(--ok);
+  background: $ok;
   opacity: 1;
 }
 
@@ -1097,7 +1108,7 @@ input {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.85rem;
   line-height: 1.7;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 /* Caseta cu API-urile care au picat sau nu există (doar SUPER_ADMIN, vezi ApiFailuresPanel). */
@@ -1105,16 +1116,16 @@ input {
   margin: 0 0 24px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--cal-danger) 8%, var(--card-bg));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cal-danger) 35%, transparent);
-  color: var(--card-title);
+  background: color-mix(in srgb, $cal-danger 8%, $card-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, $cal-danger 35%, transparent);
+  color: $card-title;
 }
 
 .sa-api-failures__head {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--cal-danger);
+  color: $cal-danger;
 }
 
 .sa-api-failures__title {
@@ -1126,14 +1137,14 @@ input {
 .sa-api-failures__clear {
   border: 0;
   background: transparent;
-  color: var(--card-muted);
+  color: $card-muted;
   font: inherit;
   font-size: 0.8125rem;
   cursor: pointer;
 }
 
 .sa-api-failures__clear:hover {
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-api-failures__list {
@@ -1154,7 +1165,7 @@ input {
   gap: 0.75rem;
   padding: 8px 10px;
   border-radius: 10px;
-  background: var(--card-bg);
+  background: $card-bg;
   font-size: 0.8125rem;
 }
 
@@ -1162,8 +1173,8 @@ input {
   min-width: 2.75rem;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--cal-danger) 14%, transparent);
-  color: var(--cal-danger);
+  background: color-mix(in srgb, $cal-danger 14%, transparent);
+  color: $cal-danger;
   font-weight: 600;
   text-align: center;
   white-space: nowrap;
@@ -1176,7 +1187,7 @@ input {
 
 .sa-api-failures__message,
 .sa-api-failures__meta {
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 .sa-api-failures__meta {
@@ -1190,13 +1201,13 @@ input {
   padding: 4px;
   border-radius: 6px;
   background: transparent;
-  color: var(--card-muted);
+  color: $card-muted;
   cursor: pointer;
 }
 
 .sa-api-failures__dismiss:hover {
-  background: var(--card-inner-bg);
-  color: var(--card-title);
+  background: $card-inner-bg;
+  color: $card-title;
 }
 
 @media (max-width: 640px) {
@@ -1219,7 +1230,6 @@ input {
   }
 }
 
-
 /* Toast: mesaj scurt în colțul de jos (ex. „Contul nu are acces la panoul de super admin.”). */
 .sa-toast {
   position: fixed;
@@ -1231,28 +1241,28 @@ input {
   gap: 0.625rem;
   max-width: min(24rem, calc(100vw - 2.5rem));
   padding: 0.75rem 0.75rem 0.75rem 0.875rem;
-  background: var(--card-bg);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-float);
-  color: var(--card-title);
+  background: $card-bg;
+  border: 1px solid $accent;
+  border-radius: $radius-md;
+  box-shadow: $shadow-float;
+  color: $card-title;
   font-size: 0.875rem;
   line-height: 1.4;
-  animation: sa-toast-in var(--dur-enter) var(--ease);
+  animation: sa-toast-in $dur-enter $ease;
 }
 
 .sa-toast--error {
-  border-color: var(--cal-danger);
+  border-color: $cal-danger;
 }
 
 .sa-toast__icon {
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--accent);
+  color: $accent;
 }
 
 .sa-toast--error .sa-toast__icon {
-  color: var(--cal-danger);
+  color: $cal-danger;
 }
 
 .sa-toast__text {
@@ -1265,15 +1275,15 @@ input {
   display: inline-flex;
   padding: 2px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: $radius-sm;
   background: transparent;
-  color: var(--card-muted);
+  color: $card-muted;
   cursor: pointer;
 }
 
 .sa-toast__close:hover {
-  background: var(--toggle-hover);
-  color: var(--card-title);
+  background: $toggle-hover;
+  color: $card-title;
 }
 
 @keyframes sa-toast-in {
@@ -1293,7 +1303,7 @@ input {
 .sa-delete-camin__title {
   margin: 0 2.5rem 0.75rem 0;
   font-size: 1.1rem;
-  color: var(--card-title);
+  color: $card-title;
 }
 
 .sa-delete-camin__list {
@@ -1304,7 +1314,7 @@ input {
   gap: 0.4rem;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--card-muted);
+  color: $card-muted;
 }
 
 .sa-delete-camin__actions {
@@ -1316,8 +1326,8 @@ input {
 
 /* Roșu plin: folosit doar pentru acțiunea definitivă, după ce a fost confirmată */
 .sa-btn--danger-solid {
-  background: var(--cal-danger);
-  color: #fff;
+  background: $cal-danger;
+  color: $alb;
 }
 
 .sa-btn--danger-solid:disabled {

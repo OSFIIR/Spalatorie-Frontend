@@ -42,12 +42,26 @@ const LoginPage = () => {
 
         <label className="sa-field">
           <span className="sa-field__label">Email</span>
-          <input className="sa-input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            className="sa-input"
+            type="email"
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </label>
         <label className="sa-field">
           <span className="sa-field__label">Parolă</span>
           <span className="sa-password">
-            <input className="sa-input" type={passwordVisible ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input
+              className="sa-input"
+              type={passwordVisible ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
             <button
               type="button"
               className="sa-password__toggle"

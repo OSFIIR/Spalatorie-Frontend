@@ -1,0 +1,21 @@
+// Transformă hărțile de culori din `_variabile.scss` în variabile CSS, câte un set pentru fiecare temă.
+// `data-theme="dark"` pe `<html>` (pus de `useTheme`) alege tema închisă; fără el, tema deschisă.
+// `@each` trece prin fiecare pereche cheie–valoare și scrie `--cheie: valoare;`.
+@use 'variabile' as *;
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  @each $cheie, $valoare in $tema-luminoasa {
+    --#{$cheie}: #{$valoare};
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  @each $cheie, $valoare in $tema-intunecata {
+    --#{$cheie}: #{$valoare};
+  }
+}

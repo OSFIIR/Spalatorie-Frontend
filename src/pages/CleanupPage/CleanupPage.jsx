@@ -41,7 +41,14 @@ const formatRun = (value) => {
   if (!value) return 'niciodată';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleString('ro-RO', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
 /**
@@ -67,7 +74,8 @@ export default function CleanupPage() {
 
   useEffect(() => {
     let cancelled = false;
-    cleanupApi.get()
+    cleanupApi
+      .get()
       .then((cfg) => {
         if (!cancelled) setConfig(cfg);
       })
@@ -164,17 +172,31 @@ export default function CleanupPage() {
         <div className="sa-popup-row">
           <label className="sa-field">
             <span className="sa-field__label">Ziua</span>
-            <select className="sa-input" value={form.dayOfWeek} onChange={(e) => update({ dayOfWeek: e.target.value })} disabled={loading || saving}>
+            <select
+              className="sa-input"
+              value={form.dayOfWeek}
+              onChange={(e) => update({ dayOfWeek: e.target.value })}
+              disabled={loading || saving}
+            >
               {DAYS.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
           </label>
           <label className="sa-field">
             <span className="sa-field__label">Ora</span>
-            <select className="sa-input" value={form.hour} onChange={(e) => update({ hour: Number(e.target.value) })} disabled={loading || saving}>
+            <select
+              className="sa-input"
+              value={form.hour}
+              onChange={(e) => update({ hour: Number(e.target.value) })}
+              disabled={loading || saving}
+            >
               {HOURS.map((h) => (
-                <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>
+                <option key={h} value={h}>
+                  {String(h).padStart(2, '0')}:00
+                </option>
               ))}
             </select>
           </label>
@@ -195,13 +217,22 @@ export default function CleanupPage() {
           )}
         </div>
 
-        {status && <p className={status.type === 'error' ? 'sa-error' : 'sa-ok'} role="status">{status.text}</p>}
+        {status && (
+          <p className={status.type === 'error' ? 'sa-error' : 'sa-ok'} role="status">
+            {status.text}
+          </p>
+        )}
 
         <div className="sa-actions sa-cleanup__actions">
           {confirmRun ? (
             <>
               <span className="sa-cleanup__confirm">Ștergi acum tot ce e dinainte de azi?</span>
-              <button type="button" className="sa-btn sa-btn--ghost" onClick={() => setConfirmRun(false)} disabled={saving}>
+              <button
+                type="button"
+                className="sa-btn sa-btn--ghost"
+                onClick={() => setConfirmRun(false)}
+                disabled={saving}
+              >
                 Renunță
               </button>
               <button type="button" className="sa-btn sa-btn--danger" onClick={handleRunNow} disabled={saving}>
@@ -210,7 +241,12 @@ export default function CleanupPage() {
             </>
           ) : (
             <>
-              <button type="button" className="sa-btn sa-btn--ghost" onClick={() => setConfirmRun(true)} disabled={loading || saving}>
+              <button
+                type="button"
+                className="sa-btn sa-btn--ghost"
+                onClick={() => setConfirmRun(true)}
+                disabled={loading || saving}
+              >
                 <FiPlay size={15} aria-hidden="true" /> Rulează acum
               </button>
               <button type="submit" className="sa-btn sa-btn--primary" disabled={loading || saving || !dirty}>

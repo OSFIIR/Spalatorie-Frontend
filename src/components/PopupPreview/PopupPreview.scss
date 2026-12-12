@@ -1,3 +1,5 @@
+@use '@/styles/variabile' as *;
+
 .popup-overlay {
   position: fixed;
   inset: 0;
@@ -6,7 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba($bleumarin, 0.55);
 }
 
 .popup-card {
@@ -17,9 +19,9 @@
   overflow-y: auto;
   padding: 1.75rem 1.5rem 1.5rem;
   border-radius: 1rem;
-  background: var(--card-bg);
-  color: var(--cal-text);
-  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+  background: $card-bg;
+  color: $cal-text;
+  box-shadow: 0 25px 50px -12px rgba($bleumarin, 0.35);
 }
 
 .popup-card--wide {
@@ -31,8 +33,8 @@
 .popup-card--wide .popup-close {
   top: 1rem;
   right: 1rem;
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+  background: rgba($alb, 0.15);
+  color: $alb;
 }
 
 .popup-card--html-preview {
@@ -53,8 +55,8 @@
   height: 2rem;
   border: 0;
   border-radius: 9999px;
-  background: var(--card-icon-bg);
-  color: var(--card-title);
+  background: $card-icon-bg;
+  color: $card-title;
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
@@ -66,5 +68,5 @@
   height: min(70vh, 44rem);
   min-height: 18rem;
   border: 0;
-  background: #ffffff;
+  background: $alb;
 }

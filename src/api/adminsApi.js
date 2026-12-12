@@ -30,11 +30,16 @@ export const adminsApi = {
   async listAll() {
     const camine = await caminApi.names();
     const perCamin = await Promise.all(
-      camine.flatMap((camin) => ROLES_SHOWN.map((role) => http.get(`/auth/${encodeURIComponent(camin)}/users/${role}`)))
+      camine.flatMap((camin) =>
+        ROLES_SHOWN.map((role) => http.get(`/auth/${encodeURIComponent(camin)}/users/${role}`)),
+      ),
     );
     return perCamin
       .flatMap((list) => (Array.isArray(list) ? list : []))
-      .sort((a, b) => a.camin.localeCompare(b.camin, 'ro', { numeric: true }) || a.numeComplet.localeCompare(b.numeComplet, 'ro'));
+      .sort(
+        (a, b) =>
+          a.camin.localeCompare(b.camin, 'ro', { numeric: true }) || a.numeComplet.localeCompare(b.numeComplet, 'ro'),
+      );
   },
 
   /**

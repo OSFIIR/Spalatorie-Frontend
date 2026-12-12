@@ -173,7 +173,11 @@ export default function EmailingPage() {
         />
       </label>
 
-      {error && <p className="sa-error" role="alert">{error}</p>}
+      {error && (
+        <p className="sa-error" role="alert">
+          {error}
+        </p>
+      )}
       {users === null && <p className="sa-muted">Se încarcă...</p>}
       {users && !error && visible.length === 0 && <p className="sa-muted">Niciun utilizator găsit.</p>}
 

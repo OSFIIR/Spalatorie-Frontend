@@ -14,7 +14,7 @@
  */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import '@/components/PopupPreview/PopupPreview.css';
+import '@/components/PopupPreview/PopupPreview.scss';
 
 /**
  * @param {object} props
@@ -46,8 +46,16 @@ const CodePreview = ({ title, code, onClose }) => {
 
   return createPortal(
     <div className="popup-overlay" role="presentation" onClick={onClose}>
-      <div className="popup-card popup-card--code" role="dialog" aria-modal="true" aria-label={`Codul pop-up-ului ${title}`} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">×</button>
+      <div
+        className="popup-card popup-card--code"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Codul pop-up-ului ${title}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">
+          ×
+        </button>
         <h3 className="sa-code__title">{title}</h3>
         <pre className="sa-code">{code}</pre>
         <div className="sa-actions">
@@ -57,7 +65,7 @@ const CodePreview = ({ title, code, onClose }) => {
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

@@ -228,7 +228,7 @@ const PopupsPage = () => {
     const n = Number(form.everyN);
     const fromTemplate = form.source === 'template';
     const html = fromTemplate ? renderPopupHtml(form.templateId) : form.code.trim();
-    const titlu = fromTemplate ? getPopup(form.templateId)?.title ?? form.templateId : form.titlu.trim();
+    const titlu = fromTemplate ? (getPopup(form.templateId)?.title ?? form.templateId) : form.titlu.trim();
 
     if (!html) {
       setStatus({ type: 'error', text: fromTemplate ? 'Alege un șablon.' : 'Scrie codul pop-up-ului.' });
@@ -360,15 +360,33 @@ const PopupsPage = () => {
       </div>
 
       <form className="sa-card sa-popup-form" onSubmit={save}>
-        {editing && <p className="sa-editing" role="status">Editezi un pop-up existent. Codul lui e în caseta de mai jos.</p>}
+        {editing && (
+          <p className="sa-editing" role="status">
+            Editezi un pop-up existent. Codul lui e în caseta de mai jos.
+          </p>
+        )}
 
         <div className="sa-segmented" role="radiogroup" aria-label="De unde vine codul">
           <label className={`sa-segmented__option ${form.source === 'template' ? 'sa-segmented__option--active' : ''}`}>
-            <input type="radio" name="source" value="template" checked={form.source === 'template'} onChange={() => setField('source', 'template')} disabled={busy} />
+            <input
+              type="radio"
+              name="source"
+              value="template"
+              checked={form.source === 'template'}
+              onChange={() => setField('source', 'template')}
+              disabled={busy}
+            />
             Din șablon
           </label>
           <label className={`sa-segmented__option ${form.source === 'code' ? 'sa-segmented__option--active' : ''}`}>
-            <input type="radio" name="source" value="code" checked={form.source === 'code'} onChange={() => setField('source', 'code')} disabled={busy} />
+            <input
+              type="radio"
+              name="source"
+              value="code"
+              checked={form.source === 'code'}
+              onChange={() => setField('source', 'code')}
+              disabled={busy}
+            />
             Cod propriu
           </label>
         </div>
@@ -378,10 +396,20 @@ const PopupsPage = () => {
             <legend className="sa-field__label">Șablon</legend>
             {POPUPS.map((p) => (
               <label key={p.id} className={`sa-popup-item ${form.templateId === p.id ? 'sa-popup-item--active' : ''}`}>
-                <input type="radio" name="template" value={p.id} checked={form.templateId === p.id} onChange={() => setField('templateId', p.id)} />
+                <input
+                  type="radio"
+                  name="template"
+                  value={p.id}
+                  checked={form.templateId === p.id}
+                  onChange={() => setField('templateId', p.id)}
+                />
                 <span className="sa-popup-item__title">{p.title}</span>
                 <span className="sa-muted sa-popup-item__id">{p.id}</span>
-                <button type="button" className="sa-btn sa-btn--ghost sa-btn--small" onClick={() => setPreview(renderPopupHtml(p.id))}>
+                <button
+                  type="button"
+                  className="sa-btn sa-btn--ghost sa-btn--small"
+                  onClick={() => setPreview(renderPopupHtml(p.id))}
+                >
                   <FiEye size={14} aria-hidden="true" /> Previzualizare
                 </button>
               </label>
@@ -391,7 +419,15 @@ const PopupsPage = () => {
           <>
             <label className="sa-field">
               <span className="sa-field__label">Titlu</span>
-              <input className="sa-input" type="text" maxLength={200} value={form.titlu} onChange={(e) => setField('titlu', e.target.value)} disabled={busy} placeholder="ex. Concurs de Crăciun" />
+              <input
+                className="sa-input"
+                type="text"
+                maxLength={200}
+                value={form.titlu}
+                onChange={(e) => setField('titlu', e.target.value)}
+                disabled={busy}
+                placeholder="ex. Concurs de Crăciun"
+              />
             </label>
             <label className="sa-field">
               <span className="sa-field__label">Codul pop-up-ului</span>
@@ -402,10 +438,13 @@ const PopupsPage = () => {
                 value={form.code}
                 onChange={(e) => setField('code', e.target.value)}
                 disabled={busy}
-                placeholder={'<div style="text-align:center">\n  <h2>Titlu</h2>\n  <p>Text</p>\n  <button data-popup-close="">Închide</button>\n</div>'}
+                placeholder={
+                  '<div style="text-align:center">\n  <h2>Titlu</h2>\n  <p>Text</p>\n  <button data-popup-close="">Închide</button>\n</div>'
+                }
               />
               <span className="sa-muted sa-hint">
-                {form.code.length}/{MAX_CODE} caractere. Stiluri doar inline (`style="..."`); butoanele care închid pop-up-ul primesc `data-popup-close=""`.
+                {form.code.length}/{MAX_CODE} caractere. Stiluri doar inline (`style="..."`); butoanele care închid
+                pop-up-ul primesc `data-popup-close=""`.
               </span>
             </label>
           </>
@@ -414,19 +453,44 @@ const PopupsPage = () => {
         <div className="sa-popup-row">
           <label className="sa-field">
             <span className="sa-field__label">De la</span>
-            <input className="sa-input" type="date" value={form.dateStart} onChange={(e) => setField('dateStart', e.target.value)} disabled={busy} />
+            <input
+              className="sa-input"
+              type="date"
+              value={form.dateStart}
+              onChange={(e) => setField('dateStart', e.target.value)}
+              disabled={busy}
+            />
           </label>
           <label className="sa-field">
             <span className="sa-field__label">Până la (inclusiv)</span>
-            <input className="sa-input" type="date" value={form.dateEnd} min={form.dateStart} onChange={(e) => setField('dateEnd', e.target.value)} disabled={busy} />
+            <input
+              className="sa-input"
+              type="date"
+              value={form.dateEnd}
+              min={form.dateStart}
+              onChange={(e) => setField('dateEnd', e.target.value)}
+              disabled={busy}
+            />
           </label>
           <label className="sa-field">
             <span className="sa-field__label">La fiecare a N-a programare</span>
-            <input className="sa-input" type="number" min={1} max={1000} value={form.everyN} onChange={(e) => setField('everyN', e.target.value)} disabled={busy} />
+            <input
+              className="sa-input"
+              type="number"
+              min={1}
+              max={1000}
+              value={form.everyN}
+              onChange={(e) => setField('everyN', e.target.value)}
+              disabled={busy}
+            />
           </label>
         </div>
 
-        {status && <p className={status.type === 'error' ? 'sa-error' : 'sa-ok'} role="status">{status.text}</p>}
+        {status && (
+          <p className={status.type === 'error' ? 'sa-error' : 'sa-ok'} role="status">
+            {status.text}
+          </p>
+        )}
 
         <div className="sa-actions">
           {editing && (
@@ -441,7 +505,11 @@ const PopupsPage = () => {
       </form>
 
       <h3 className="sa-section-title">Programate</h3>
-      {listError && <p className="sa-error" role="alert">{listError}</p>}
+      {listError && (
+        <p className="sa-error" role="alert">
+          {listError}
+        </p>
+      )}
       {popups === null && <p className="sa-muted">Se încarcă...</p>}
       {popups?.length === 0 && !listError && <p className="sa-muted">Niciun pop-up programat.</p>}
       {popups?.length > 0 && (
@@ -454,12 +522,15 @@ const PopupsPage = () => {
                 <div className="sa-row__main">
                   <span className="sa-row__title">{p.titlu || `Pop-up #${p.id}`}</span>
                   <span className="sa-muted sa-row__meta">
-                    {p.interval ? `${p.interval.dateStart} – ${p.interval.dateEnd}` : 'fără perioadă'} · la fiecare a {p.everyN}-a programare
+                    {p.interval ? `${p.interval.dateStart} – ${p.interval.dateEnd}` : 'fără perioadă'} · la fiecare a{' '}
+                    {p.everyN}-a programare
                     {p.addedBy?.numeComplet && ` · adăugat de ${p.addedBy.numeComplet}`}
                   </span>
                 </div>
                 <span className={`sa-pill sa-pill--${PHASE_CLASS[phase]}`}>{phase}</span>
-                <span className={`sa-badge ${p.active ? 'sa-badge--on' : 'sa-badge--off'}`}>{p.active ? 'Activ' : 'Oprit'}</span>
+                <span className={`sa-badge ${p.active ? 'sa-badge--on' : 'sa-badge--off'}`}>
+                  {p.active ? 'Activ' : 'Oprit'}
+                </span>
                 <button
                   type="button"
                   className="sa-btn sa-btn--ghost sa-btn--small"
@@ -468,11 +539,21 @@ const PopupsPage = () => {
                 >
                   <FiEye size={14} aria-hidden="true" /> Previzualizare
                 </button>
-                <button type="button" className="sa-btn sa-btn--ghost sa-btn--small" onClick={() => setCodeOf(p)} disabled={!p.html}>
+                <button
+                  type="button"
+                  className="sa-btn sa-btn--ghost sa-btn--small"
+                  onClick={() => setCodeOf(p)}
+                  disabled={!p.html}
+                >
                   <FiCode size={14} aria-hidden="true" /> Vezi codul
                 </button>
                 {canEdit(p) && (
-                  <button type="button" className="sa-btn sa-btn--ghost sa-btn--small" onClick={() => startEdit(p)} disabled={saving || rowBusy}>
+                  <button
+                    type="button"
+                    className="sa-btn sa-btn--ghost sa-btn--small"
+                    onClick={() => startEdit(p)}
+                    disabled={saving || rowBusy}
+                  >
                     <FiEdit2 size={14} aria-hidden="true" /> Editează
                   </button>
                 )}
@@ -487,12 +568,22 @@ const PopupsPage = () => {
                   </button>
                 )}
                 {full && p.active && (
-                  <button type="button" className="sa-btn sa-btn--ghost sa-btn--small" onClick={() => deactivate(p)} disabled={rowBusy}>
+                  <button
+                    type="button"
+                    className="sa-btn sa-btn--ghost sa-btn--small"
+                    onClick={() => deactivate(p)}
+                    disabled={rowBusy}
+                  >
                     <FiPause size={14} aria-hidden="true" /> Oprește
                   </button>
                 )}
                 {full && (
-                  <button type="button" className="sa-btn sa-btn--danger sa-btn--small" onClick={() => remove(p)} disabled={rowBusy}>
+                  <button
+                    type="button"
+                    className="sa-btn sa-btn--danger sa-btn--small"
+                    onClick={() => remove(p)}
+                    disabled={rowBusy}
+                  >
                     <FiTrash2 size={14} aria-hidden="true" /> Șterge
                   </button>
                 )}
@@ -509,25 +600,42 @@ const PopupsPage = () => {
                       >
                         <option value="">Păstrează codul actual</option>
                         {POPUPS.map((t) => (
-                          <option key={t.id} value={t.id}>Șablon: {t.title}</option>
+                          <option key={t.id} value={t.id}>
+                            Șablon: {t.title}
+                          </option>
                         ))}
                       </select>
                     </label>
                     {!activating.templateId && (
                       <p className="sa-warn">
-                        Codul actual a fost scris în casetă, nu vine dintr-o componentă din proiect. Verifică-l cu „Vezi codul” înainte.
+                        Codul actual a fost scris în casetă, nu vine dintr-o componentă din proiect. Verifică-l cu „Vezi
+                        codul” înainte.
                       </p>
                     )}
                     <div className="sa-actions">
                       {activating.templateId && (
-                        <button type="button" className="sa-btn sa-btn--ghost sa-btn--small" onClick={() => setPreview(renderPopupHtml(activating.templateId))}>
+                        <button
+                          type="button"
+                          className="sa-btn sa-btn--ghost sa-btn--small"
+                          onClick={() => setPreview(renderPopupHtml(activating.templateId))}
+                        >
                           <FiEye size={14} aria-hidden="true" /> Previzualizare șablon
                         </button>
                       )}
-                      <button type="button" className="sa-btn sa-btn--ghost sa-btn--small" onClick={() => setActivating(null)} disabled={rowBusy}>
+                      <button
+                        type="button"
+                        className="sa-btn sa-btn--ghost sa-btn--small"
+                        onClick={() => setActivating(null)}
+                        disabled={rowBusy}
+                      >
                         Anulează
                       </button>
-                      <button type="button" className="sa-btn sa-btn--primary sa-btn--small" onClick={() => activate(p, activating.templateId)} disabled={rowBusy}>
+                      <button
+                        type="button"
+                        className="sa-btn sa-btn--primary sa-btn--small"
+                        onClick={() => activate(p, activating.templateId)}
+                        disabled={rowBusy}
+                      >
                         {rowBusy ? 'Se activează...' : 'Confirmă activarea'}
                       </button>
                     </div>

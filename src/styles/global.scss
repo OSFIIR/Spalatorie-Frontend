@@ -1,0 +1,3 @@
+// Stilurile globale, într-o ordine fixă: întâi variabilele CSS ale temelor, apoi stilurile de bază.
+@use 'teme';
+@use 'baza';
