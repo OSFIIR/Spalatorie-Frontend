@@ -13,7 +13,7 @@ const isIos = () => {
   return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 };
 
-const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+const isMobileOrTablet = () => window.matchMedia('(max-width: 1023px)').matches;
 
 const InstallAppCard = () => {
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -22,7 +22,7 @@ const InstallAppCard = () => {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateBusy, setUpdateBusy] = useState(false);
   const ios = isIos();
-  const mobile = isMobile();
+  const mobile = isMobileOrTablet();
 
   useEffect(() => {
     const handlePrompt = (event) => {
