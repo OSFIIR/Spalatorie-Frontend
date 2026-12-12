@@ -31,13 +31,13 @@
   }
 
   /* Cum arată cardurile, după ecran:
-     - telefon: carusel, un card odată, se trece între ele cu degetul;
-     - tabletă (640px – 1023px): tot carusel, cu săgeți de o parte și de alta;
+     - sub 1024px (telefon și tabletă): carusel, un card odată, cu săgeți stânga/dreapta (și cu degetul);
+       de la 640px săgețile stau lângă card, pe telefon puțin peste marginile lui, ca să încapă în ecran;
      - laptop și calculator (de la 1024px): 3 carduri pe rând, fără carusel. */
   &__arrow {
     display: none;
 
-    @media (min-width: 640px) and (max-width: 1023px) {
+    @media (max-width: 1023px) {
       position: absolute;
       top: calc(50% - 0.5rem);
       transform: translateY(-50%);
@@ -78,6 +78,20 @@
 
       &--next {
         right: -3.5rem;
+      }
+    }
+
+    // Telefon: lângă card nu e loc, deci săgețile (puțin mai mici) stau peste marginile cardului.
+    @media (max-width: 639px) {
+      width: 2.25rem;
+      height: 2.25rem;
+
+      &--prev {
+        left: -0.6rem;
+      }
+
+      &--next {
+        right: -0.6rem;
       }
     }
   }
