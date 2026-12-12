@@ -1334,3 +1334,215 @@ input {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+@media (max-width: 767px) {
+  .sa-header__inner {
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .sa-brand {
+    min-width: 0;
+  }
+
+  .sa-brand__pill {
+    display: block;
+    margin: 0.1rem 0 0;
+    font-size: 0.72rem;
+  }
+
+  .sa-tabs {
+    order: 3;
+    width: 100%;
+    max-width: calc(100vw - 1.5rem);
+    margin: 0;
+    padding-bottom: 0.15rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sa-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sa-tab {
+    flex: 0 0 auto;
+    height: 34px;
+  }
+
+  .sa-header__inner {
+    flex-wrap: wrap;
+  }
+
+  .sa-header__actions {
+    margin-left: auto;
+  }
+
+  .sa-main {
+    padding: 1.25rem 0.75rem 2.5rem;
+  }
+
+  .sa-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sa-camin {
+    padding: 1rem;
+  }
+
+  .sa-camin__row {
+    align-items: flex-start;
+  }
+
+  .sa-camin__row dt,
+  .sa-camin__row dd {
+    min-width: 0;
+  }
+
+  .sa-camin__row dd {
+    overflow-wrap: anywhere;
+  }
+
+  .sa-popup-row {
+    align-items: stretch;
+  }
+
+  .sa-popup-row .sa-field {
+    flex-basis: 100%;
+  }
+
+  .sa-popup-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .sa-row {
+    align-items: flex-start;
+  }
+
+  .sa-row__main {
+    flex-basis: calc(100% - 8rem);
+  }
+
+  .sa-row__role {
+    order: 3;
+  }
+
+  .sa-cleanup__row {
+    align-items: flex-start;
+  }
+
+  .sa-cleanup__actions {
+    align-items: stretch;
+  }
+
+  .sa-cleanup__confirm {
+    flex-basis: 100%;
+  }
+
+  .sa-cleanup__actions .sa-btn {
+    flex: 1 1 8rem;
+  }
+
+  .sa-actions {
+    justify-content: stretch;
+  }
+
+  .sa-delete-camin__actions {
+    flex-direction: column-reverse;
+  }
+
+  .sa-delete-camin__actions .sa-btn {
+    width: 100%;
+  }
+
+  .sa-toast {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    max-width: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .sa-page-title {
+    font-size: 1.25rem;
+  }
+
+  .sa-page-sub {
+    line-height: 1.45;
+  }
+
+  .sa-camin__top,
+  .sa-camin__active {
+    align-items: flex-start;
+  }
+
+  .sa-camin__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sa-stat__value {
+    font-size: 1.05rem;
+  }
+
+  .sa-stat__label {
+    font-size: 0.68rem;
+  }
+
+  .sa-popup-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'radio title'
+      'radio id'
+      'btn btn';
+  }
+
+  .sa-popup-item .sa-btn {
+    width: 100%;
+  }
+
+  .sa-segmented {
+    width: 100%;
+  }
+
+  .sa-segmented__option {
+    flex: 1;
+    text-align: center;
+  }
+
+  .sa-search,
+  .sa-emailing__toolbar,
+  .sa-emailing__copy {
+    max-width: none;
+    width: 100%;
+  }
+
+  .sa-emailing__toolbar {
+    align-items: stretch;
+  }
+
+  .sa-emailing__copy {
+    justify-content: center;
+  }
+
+  .sa-camin-users {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+
+  .sa-camin-users__stat,
+  .sa-camin-users .sa-pill {
+    justify-self: start;
+  }
+
+  .sa-monitor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sa-monitor-card {
+    padding: 1rem;
+  }
+}
