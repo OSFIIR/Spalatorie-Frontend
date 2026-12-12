@@ -140,7 +140,7 @@ export default function EmailingPage() {
         </p>
       </div>
 
-      <div className="sa-emailing__toolbar">
+      <div className="sa-emailing__toolbar" data-tutorial="superadmin-emailing-toolbar">
         <div className="sa-segmented" role="radiogroup" aria-label="Mod de afișare">
           {VIEWS.map((option) => (
             <label
@@ -162,7 +162,7 @@ export default function EmailingPage() {
         <CopyEmailsButton emails={allEmails} label={q ? 'Copiază rezultatele' : 'Copiază toate'} />
       </div>
 
-      <label className="sa-field sa-search">
+      <label className="sa-field sa-search" data-tutorial="superadmin-emailing-search">
         <span className="sa-field__label">Caută</span>
         <input
           className="sa-input"

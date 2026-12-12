@@ -74,7 +74,7 @@ export default function AdminsPage() {
   const givenCount = admins?.filter((a) => a.role === 'GIVEN_SUPER_ADMIN').length ?? 0;
 
   return (
-    <section>
+    <section data-tutorial="superadmin-admin-workspace">
       <div className="sa-page-head">
         <h2 className="sa-page-title">Admini</h2>
         <p className="sa-page-sub">
@@ -83,7 +83,7 @@ export default function AdminsPage() {
         </p>
       </div>
 
-      <label className="sa-field sa-search">
+      <label className="sa-field sa-search" data-tutorial="superadmin-admin-search">
         <span className="sa-field__label">Caută</span>
         <input
           className="sa-input"
@@ -103,7 +103,7 @@ export default function AdminsPage() {
       {admins && visible.length === 0 && <p className="sa-muted">Niciun admin găsit.</p>}
 
       {visible.length > 0 && (
-        <ul className="sa-rows">
+        <ul className="sa-rows" data-tutorial="superadmin-admin-list">
           {visible.map((admin) => {
             const given = admin.role === 'GIVEN_SUPER_ADMIN';
             return (

@@ -27,7 +27,7 @@ export default function AppHeader({ theme, onToggleTheme, onLogout, full }) {
         <span className="sa-brand">
           Spălătorie <span className="sa-brand__pill">{full ? 'Super admin' : 'Pop-up-uri'}</span>
         </span>
-        <nav className="sa-tabs" aria-label="Secțiuni">
+        <nav className="sa-tabs" aria-label="Secțiuni" data-tutorial="superadmin-navigation">
           {full && (
             <NavLink to="/" end className={tabClass}>
               <FiGrid size={16} aria-hidden="true" /> Cămine

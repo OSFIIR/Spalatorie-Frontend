@@ -187,7 +187,7 @@ export default function StatusPage() {
 
   // Conexiunea live pentru utilizatorii conectați acum. E separată de cererea de la 30 de secunde,
   // ca numărul să se schimbe imediat ce cineva deschide sau închide aplicația.
-  useEffect(() => connectOnlineLive({ onOnline: setOnline }), []);
+  useEffect(() => connectOnlineLive({ onOnline: setOnline, onReconnect: () => setOnline(null) }), []);
 
   if (loading) {
     return (
@@ -249,7 +249,9 @@ export default function StatusPage() {
       )}
 
       {/* Întâi sănătatea sistemului (are stare: normal / atenție / problemă), apoi cifrele de activitate */}
-      <h3 className="sa-monitor-section">Sănătate</h3>
+      <h3 className="sa-monitor-section" data-tutorial="superadmin-health-heading">
+        Sănătate
+      </h3>
       <div className="sa-monitor-grid">
         <StatusCard title="Server" icon={FiServer} status={serverStatus}>
           <strong className="sa-monitor-value">{formatUptime(data.uptimeSecunde)}</strong>
@@ -273,7 +275,9 @@ export default function StatusPage() {
         </StatusCard>
       </div>
 
-      <h3 className="sa-monitor-section">Activitate</h3>
+      <h3 className="sa-monitor-section" data-tutorial="superadmin-activity-heading">
+        Activitate
+      </h3>
       <div className="sa-monitor-grid">
         <StatusCard title="Live (WebSocket)" icon={FiActivity} status="info">
           <strong className="sa-monitor-value">{online ? online.total : data.utilizatoriLive}</strong>

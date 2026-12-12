@@ -14,7 +14,7 @@
  * - Dacă serverul închide conexiunea imediat (ex. abonarea e refuzată), mărim pauza dintre încercări
  *   (3 s, 6 s, 12 s ... până la 60 s), ca să nu-l bombardăm cu cereri, și nu reîncărcăm lista degeaba.
  */
-import { Client } from '@stomp/stompjs';
+import { Client, ReconnectionTimeMode } from '@stomp/stompjs';
 import { WS_URL } from '@/config/env';
 import { reportFailure } from '@/api/failures';
 
@@ -29,9 +29,6 @@ const ONLINE_TOPIC = '/topic/superadmin/online';
 const BASE_DELAY = 3000;
 const MAX_DELAY = 60000;
 
-/** O conexiune care a ținut mai mult de atât e considerată „bună”. */
-const HEALTHY_AFTER = 10000;
-
 /**
  * Deschide conexiunea și ascultă topicurile necesare paginii.
  *
@@ -40,16 +37,20 @@ const HEALTHY_AFTER = 10000;
  * @returns {() => void} Funcția care închide conexiunea (de pus în cleanup-ul unui `useEffect`).
  */
 function connectLive(subscriptions, onReconnect) {
-  let connectedAt = 0;
-  let lostHealthyConnection = false;
+  let connectionWasEstablished = false;
+  let lostConnection = false;
+  let disconnectingAfterError = false;
 
   const client = new Client({
     brokerURL: WS_URL,
     reconnectDelay: BASE_DELAY,
+    maxReconnectDelay: MAX_DELAY,
+    reconnectTimeMode: ReconnectionTimeMode.EXPONENTIAL,
     heartbeatIncoming: 10000,
     heartbeatOutgoing: 10000,
     onConnect: () => {
-      connectedAt = Date.now();
+      connectionWasEstablished = true;
+      disconnectingAfterError = false;
       subscriptions.forEach(({ destination, onMessage }) => {
         client.subscribe(destination, (message) => {
           try {
@@ -65,17 +66,24 @@ function connectLive(subscriptions, onReconnect) {
           }
         });
       });
-      if (lostHealthyConnection) onReconnect?.();
-      lostHealthyConnection = false;
+      if (lostConnection) onReconnect?.();
+      lostConnection = false;
     },
     onWebSocketClose: () => {
-      const lasted = connectedAt ? Date.now() - connectedAt : 0;
-      connectedAt = 0;
-      if (lasted >= HEALTHY_AFTER) {
-        lostHealthyConnection = true;
-        client.reconnectDelay = BASE_DELAY;
-      } else {
-        client.reconnectDelay = Math.min(client.reconnectDelay * 2, MAX_DELAY);
+      if (connectionWasEstablished) lostConnection = true;
+      connectionWasEstablished = false;
+      disconnectingAfterError = false;
+    },
+    onWebSocketError: () => {
+      reportFailure({
+        method: 'LIVE',
+        path: subscriptions.map(({ destination }) => destination).join(', '),
+        status: 0,
+        message: 'Conexiunea WebSocket a eșuat; se încearcă reconectarea.',
+      });
+      if (!disconnectingAfterError) {
+        disconnectingAfterError = true;
+        client.forceDisconnect();
       }
     },
     // Serverul a refuzat ceva pe conexiunea live, de obicei abonarea la un topic (lipsă sau interzis).

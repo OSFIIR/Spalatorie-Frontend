@@ -15,6 +15,8 @@ import AppHeader from '@/components/AppHeader/AppHeader';
 import ApiFailuresPanel from '@/components/ApiFailuresPanel/ApiFailuresPanel';
 import Toast from '@/components/Toast/Toast';
 import { isFullSuperAdmin } from '@/api/authApi';
+import TutorialAssistant from '@/components/tutorials/TutorialAssistant';
+import { SUPERADMIN_TUTORIALS } from '@/tutorials/superadminTutorials';
 
 const LoginPage = lazy(() => import('@/pages/LoginPage/LoginPage'));
 const CaminePage = lazy(() => import('@/pages/CaminePage/CaminePage'));
@@ -90,7 +92,7 @@ function Screen() {
   return (
     <div className="sa-app">
       <AppHeader theme={theme} onToggleTheme={toggleTheme} onLogout={logout} full={full} />
-      <main className="sa-main">
+      <main className="sa-main" data-tutorial="superadmin-main-content">
         {/* Doar SUPER_ADMIN vede ce API-uri au picat; GIVEN_SUPER_ADMIN nu primește detaliile tehnice. */}
         {full && <ApiFailuresPanel />}
         <Suspense fallback={pageFallback}>
@@ -112,6 +114,7 @@ function Screen() {
           )}
         </Suspense>
       </main>
+      <TutorialAssistant key={user.id ?? user.email} user={user} catalog={SUPERADMIN_TUTORIALS} />
     </div>
   );
 }
