@@ -309,7 +309,6 @@ const MyBookings = () => {
               : t('Intervalul devine liber pentru ceilalți.')
           }
           confirmLabel={t('Da, anulează')}
-          cancelLabel={t('Păstrează')}
           danger
           busy={busy}
           onConfirm={handleCancel}

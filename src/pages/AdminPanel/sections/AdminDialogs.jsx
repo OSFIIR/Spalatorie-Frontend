@@ -53,7 +53,6 @@ export default function AdminDialogs({ admin }) {
           title={t('Ștergi utilizatorul?')}
           text={t('Contul și toate programările lui se șterg definitiv. Acțiunea nu poate fi anulată.')}
           confirmLabel={t('Da, șterge')}
-          cancelLabel={t('Renunță')}
           danger
           busy={busyUserId === deletingUser.id}
           error={deleteError}
@@ -75,7 +74,6 @@ export default function AdminDialogs({ admin }) {
             'Programările de mai jos se suprapun cu mentenanța și vor fi anulate. Fiecare student primește un email cu motivul.',
           )}
           confirmLabel={t('Anulează-le și salvează')}
-          cancelLabel={t('Înapoi')}
           danger
           busy={addingMaint}
           onConfirm={() => saveMaintenance(maintConflicts.input)}
@@ -103,7 +101,6 @@ export default function AdminDialogs({ admin }) {
           title={t('Ștergi intervalul de mentenanță?')}
           text={t('Aparatele redevin rezervabile în acest interval. Programările anulate de mentenanță rămân anulate.')}
           confirmLabel={t('Da, șterge')}
-          cancelLabel={t('Renunță')}
           danger
           busy={deletingMaintId === maintToDelete.id}
           error={maintDeleteError}

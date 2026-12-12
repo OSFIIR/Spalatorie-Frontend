@@ -60,6 +60,7 @@ const MachineSchedule = () => {
   const [owner, setOwner] = useState(null);
   const [saving, setSaving] = useState(false);
   const bodyRef = useRef(null);
+  const scrollToSlotKeyRef = useRef(null);
 
   const machine = machinesById[machineId] || location.state?.machine || null;
   const maintenances = useMaintenances(machine?.id);
@@ -216,6 +217,13 @@ const MachineSchedule = () => {
     body.children[index]?.scrollIntoView({ block: 'center', behavior: 'instant' });
   }, [dayKey, openMinutes, machine?.id]);
 
+  useEffect(() => {
+    const key = scrollToSlotKeyRef.current;
+    if (key === null) return;
+    scrollToSlotKeyRef.current = null;
+    bodyRef.current?.querySelector(`[data-slot-key="${key}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [selectedKeys]);
+
   const handleSlotClick = (slot, state) => {
     if (state.status === 'busy') {
       setOwner(state.event);
@@ -256,6 +264,7 @@ const MachineSchedule = () => {
       toast_warn(t('Ai atins limita de {limit} pe zi.', { limit: limitText }));
       return;
     }
+    scrollToSlotKeyRef.current = slot.key;
     setSelectedKeys(index < firstIndex ? [slot.key, ...selected] : [...selected, slot.key]);
   };
 
@@ -364,7 +373,7 @@ const MachineSchedule = () => {
                 : t(CELL_LABELS[styleKey]);
 
             return (
-              <div key={slot.key} className="mc-row">
+              <div key={slot.key} className="mc-row" data-slot-key={slot.key}>
                 <div className="mc-time">
                   {format(slot.start, 'HH:mm')} - {format(slot.end, 'HH:mm')}
                 </div>
@@ -434,7 +443,6 @@ const MachineSchedule = () => {
               : t('Intervalul devine liber pentru ceilalți.')
           }
           confirmLabel={t('Da, anulează')}
-          cancelLabel={t('Păstrează')}
           danger
           onConfirm={handleCancel}
           onClose={() => setToCancel(null)}

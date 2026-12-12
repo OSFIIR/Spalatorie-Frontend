@@ -238,6 +238,10 @@
   overflow: visible;
 }
 
+.mc-root--with-panel .mc-row {
+  scroll-margin-top: 4rem;
+}
+
 .mc-row {
   height: 48px;
   border-bottom: 1px solid $cal-row-border;

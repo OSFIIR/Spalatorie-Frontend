@@ -11,6 +11,7 @@
  */
 import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { FiX } from 'react-icons/fi';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { caminApi } from '@/api/caminApi';
 import { usersApi } from '@/api/usersApi';
@@ -132,7 +133,18 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
         className="confirm-dialog__box move-user"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="confirm-dialog__title">{t('Mută utilizatorul')}</h3>
+        <div className="confirm-dialog__head">
+          <h3 className="confirm-dialog__title">{t('Mută utilizatorul')}</h3>
+          <button
+            type="button"
+            className="confirm-dialog__close"
+            onClick={onClose}
+            disabled={busy}
+            aria-label={t('Închide')}
+          >
+            <FiX size={18} aria-hidden="true" />
+          </button>
+        </div>
         <p className="confirm-dialog__text">
           {t('{name} · acum în {camin}, camera {room}', {
             name: user.name || user.email,
@@ -183,14 +195,6 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
         )}
 
         <div className="confirm-dialog__actions">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="confirm-dialog__btn confirm-dialog__btn--ghost"
-          >
-            {t('Renunță')}
-          </button>
           <button
             type="button"
             disabled={busy || nothingChanged}
