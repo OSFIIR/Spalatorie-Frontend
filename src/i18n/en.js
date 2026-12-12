@@ -645,6 +645,8 @@ const en = {
   'Ai uitat parola?': 'Forgot your password?',
   'Mașina anterioară': 'Previous machine',
   'Mașina următoare': 'Next machine',
+  'Uscătorul anterior': 'Previous dryer',
+  'Uscătorul următor': 'Next dryer',
   'Poziția în listă': 'Position in the list',
   'nu exista': 'There are no machines here.',
   'la uscătoare': 'on dryers',

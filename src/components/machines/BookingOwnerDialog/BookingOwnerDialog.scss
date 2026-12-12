@@ -100,17 +100,6 @@
       color: inherit;
     }
   }
-
-  &__ok {
-    width: 100%;
-    padding: 0.75rem 0;
-    border: 0;
-    border-radius: 0.75rem;
-    background: $btn-bg;
-    color: $alb;
-    font-weight: 700;
-    cursor: pointer;
-  }
 }
 
 @keyframes owner-dialog-in {

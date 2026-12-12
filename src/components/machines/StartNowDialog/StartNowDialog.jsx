@@ -14,7 +14,7 @@
  * - la deschidere și la fiecare schimbare de durată trimitem intervalul (după 300 ms, ca să nu trimitem
  *   la fiecare click pe +);
  * - la fiecare 20 de secunde îl reînnoim, pentru că serverul îl uită după un minut fără veste;
- * - la închidere (Renunță, X, Escape, pagină închisă) trimitem o listă goală, deci uscătorul se eliberează imediat;
+ * - la închidere (X, Escape, click pe fundal, pagină închisă) trimitem o listă goală, deci uscătorul se eliberează imediat;
  * - serverul ține un hold cel mult 5 minute. După aceea răspunde `false`, iar noi închidem fereastra, ca un
  *   student să nu blocheze uscătorul uitând fereastra deschisă.
  * Dacă userul pornește uscătorul, serverul șterge singur hold-ul și pune în loc rezervarea.
@@ -239,14 +239,7 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
         </p>
 
         <div className="start-now__actions">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="start-now__button start-now__button--ghost"
-          >
-            {t('Renunță')}
-          </button>
+          {/* Fără buton „Renunță”: fereastra se închide din X-ul din colț (sau Escape, sau click pe fundal). */}
           <button
             type="button"
             disabled={busy || !canStart}

@@ -182,9 +182,7 @@ export default function MachinesSection({ admin }) {
             </label>
 
             <div className="adm__panel-card-foot">
-              <button type="button" onClick={() => setMaintModalOpen(false)} className="adm__btn adm__btn--ghost">
-                {t('Anulează')}
-              </button>
+              {/* Fără buton „Anulează”: formularul se închide din X-ul de sus. */}
               <button
                 type="button"
                 onClick={handleAddMaintenance}

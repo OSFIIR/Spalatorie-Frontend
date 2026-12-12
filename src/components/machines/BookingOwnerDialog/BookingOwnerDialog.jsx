@@ -83,9 +83,7 @@ export default function BookingOwnerDialog({ booking, machineName, onClose }) {
           </Row>
         </div>
 
-        <button type="button" className="owner-dialog__ok" onClick={onClose}>
-          {t('Am înțeles')}
-        </button>
+        {/* Fără buton „Am înțeles”: fereastra se închide din X-ul din colț (sau Escape, sau click pe fundal). */}
       </div>
     </div>,
     document.body,
