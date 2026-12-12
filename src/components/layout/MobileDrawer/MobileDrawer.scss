@@ -19,11 +19,27 @@
   background-color: $card-bg;
   box-shadow: 0 -8px 25px -5px rgba($negru, 0.22);
 
+  &__indicator {
+    position: absolute;
+    top: 0.35rem;
+    bottom: calc(env(safe-area-inset-bottom) + 0.35rem);
+    z-index: 0;
+    border-radius: 0.85rem;
+    background-color: $card-icon-bg;
+    pointer-events: none;
+    transition:
+      left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: left, width;
+  }
+
   @media (max-width: $telefon-max) {
     display: grid;
   }
 
   &__item {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -39,13 +55,27 @@
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    transition: color 0.15s ease;
+
+    svg {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    span {
+      opacity: 0.78;
+      transition: opacity 0.2s ease;
+    }
 
     &--active {
-      background-color: $card-icon-bg;
       color: $card-title;
+
+      svg {
+        animation: mobile-tabbar-icon-bounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      span {
+        opacity: 1;
+      }
     }
 
     &:focus-visible {
@@ -53,17 +83,57 @@
       outline-offset: -2px;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__indicator {
+      transition: none;
+    }
+
+    &__item {
+      transition: none;
+
+      svg {
+        transition: none;
+      }
+
+      &--active svg {
+        animation: none;
+      }
+    }
+  }
 }
 
 .mobile-drawer__grip {
-  display: block;
-  width: 2.25rem;
-  height: 0.25rem;
-  border-radius: 9999px;
-  background-color: $card-icon-bg;
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  width: 3.75rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: grab;
+
+  &::before {
+    display: block;
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background-color: $card-icon-bg;
+    content: '';
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
 }
 
-// Fundalul întunecat + meniul care urcă de jos.
 .mobile-drawer {
   position: fixed;
   inset: 0;
@@ -73,7 +143,12 @@
   background-color: $cal-overlay;
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
-  animation: mobile-drawer-fade 0.18s ease-out;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+
+  &--open {
+    opacity: 1;
+  }
 
   @media (min-width: #{$telefon-max + 1px}) {
     display: none;
@@ -88,7 +163,13 @@
     background-color: $card-bg;
     box-shadow: 0 -10px 30px -10px rgba($negru, 0.4);
     outline: none;
-    animation: mobile-drawer-up 0.24s ease-out;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  &__sheet--dragging {
+    transition: none;
   }
 
   &__head {
@@ -139,39 +220,35 @@
     overflow-y: auto;
   }
 
-  &__group {
-    margin: 0.75rem 0.75rem 0.25rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: $card-muted;
-
-    &:first-child {
-      margin-top: 0.25rem;
-    }
-  }
-
   &__logout {
     margin-top: 0.5rem;
     color: $cal-danger;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    transition: none;
 
     &__sheet {
-      animation: none;
+      transition: none;
     }
   }
 }
 
-@keyframes mobile-drawer-fade {
-  from {
-    opacity: 0;
-  }
+.mobile-drawer--open .mobile-drawer__sheet {
+  transform: translateY(0);
 }
 
-@keyframes mobile-drawer-up {
-  from {
-    transform: translateY(100%);
+@keyframes mobile-tabbar-icon-bounce {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.2);
+  }
+  78% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
   }
 }
