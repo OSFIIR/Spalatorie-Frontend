@@ -1476,6 +1476,9 @@
       flex: 1;
       border-radius: 0;
       height: calc(2rem - 2px);
+      &.right {
+        border-left: 1px solid $card-icon-bg;
+      }
     }
   }
 
