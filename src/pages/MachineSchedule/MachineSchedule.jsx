@@ -207,7 +207,7 @@ const MachineSchedule = () => {
     };
   }, [machine?.id, dayKey, isApproved]);
 
-  // La deschidere, poziționăm doar tabelul pe primul interval liber; pagina rămâne sus.
+  // Pe desktop, poziționăm doar tabelul pe primul interval liber; pagina rămâne sus.
   useEffect(() => {
     const body = bodyRef.current;
     const context = `${machine?.id}|${dayKey}`;
@@ -215,6 +215,7 @@ const MachineSchedule = () => {
     if (settingsLoading || machinesLoading || bookingsLoading) return;
 
     initialScrollContextRef.current = context;
+    if (getComputedStyle(body).overflowY !== 'auto') return;
     if (firstAvailableIndex < 0) {
       body.scrollTop = 0;
       return;
@@ -228,7 +229,14 @@ const MachineSchedule = () => {
     const key = scrollToSlotKeyRef.current;
     if (key === null) return;
     scrollToSlotKeyRef.current = null;
-    bodyRef.current?.querySelector(`[data-slot-key="${key}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const body = bodyRef.current;
+    const row = body?.querySelector(`[data-slot-key="${key}"]`);
+    if (!body || !row) return;
+    if (getComputedStyle(body).overflowY === 'auto') {
+      body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    } else {
+      row.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }, [selectedKeys]);
 
   useEffect(() => {
@@ -236,7 +244,7 @@ const MachineSchedule = () => {
     if (hadSelectedSlotsRef.current && !hasSelectedSlots) {
       window.scrollTo(0, 0);
       const body = bodyRef.current;
-      if (body && firstAvailableIndex >= 0) {
+      if (body && getComputedStyle(body).overflowY === 'auto' && firstAvailableIndex >= 0) {
         const row = body.children[firstAvailableIndex];
         if (row) body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top;
       } else if (body) {
