@@ -44,13 +44,16 @@ import './MobileDrawer.scss';
 
 const DRAWER_TRANSITION_MS = 280;
 const DRAWER_DISMISS_DISTANCE = 80;
+const DRAWER_FLICK_DISTANCE = 36;
+const DRAWER_DISMISS_VELOCITY = 0.65;
 
 /**
  * @param {object} props
  * @param {boolean} props.isAdmin Arată „Panou administrator”.
+ * @param {{ name?: string, email?: string } | null} props.user Contul logat.
  * @returns {import('react').JSX.Element}
  */
-export default function MobileDrawer({ isAdmin }) {
+export default function MobileDrawer({ isAdmin, user }) {
   const { logout } = useSession();
   const documents = useCaminDocuments();
   const { pathname } = useLocation();
@@ -65,7 +68,13 @@ export default function MobileDrawer({ isAdmin }) {
   const closeTimeoutRef = useRef(null);
   const openFrameRef = useRef(null);
   const dragStartYRef = useRef(null);
+  const dragStartXRef = useRef(null);
+  const lastPointerRef = useRef(null);
   const dragOffsetRef = useRef(0);
+  const dragVelocityRef = useRef(0);
+  const horizontalDragRef = useRef(false);
+  const isClosingRef = useRef(false);
+  const afterCloseRef = useRef(null);
   useDialogFocus(panelRef, drawerMounted);
 
   const openDrawer = useCallback(() => {
@@ -73,6 +82,9 @@ export default function MobileDrawer({ isAdmin }) {
       window.clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
     }
+    if (openFrameRef.current !== null) window.cancelAnimationFrame(openFrameRef.current);
+    isClosingRef.current = false;
+    afterCloseRef.current = null;
     setDrawerMounted(true);
     openFrameRef.current = window.requestAnimationFrame(() => {
       setOpen(true);
@@ -80,7 +92,10 @@ export default function MobileDrawer({ isAdmin }) {
     });
   }, []);
 
-  const close = useCallback(() => {
+  const close = useCallback((afterClose) => {
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+    afterCloseRef.current = afterClose ?? null;
     setOpen(false);
     setRegulationsOpen(false);
     setDragging(false);
@@ -94,6 +109,10 @@ export default function MobileDrawer({ isAdmin }) {
       setDrawerMounted(false);
       setDragOffset(0);
       closeTimeoutRef.current = null;
+      isClosingRef.current = false;
+      const callback = afterCloseRef.current;
+      afterCloseRef.current = null;
+      callback?.();
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       finishClosing();
@@ -162,27 +181,62 @@ export default function MobileDrawer({ isAdmin }) {
         };
 
   const startDrag = (event) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || isClosingRef.current) return;
     event.preventDefault();
     dragStartYRef.current = event.clientY;
+    dragStartXRef.current = event.clientX;
+    lastPointerRef.current = { x: event.clientX, y: event.clientY, time: event.timeStamp };
     dragOffsetRef.current = 0;
+    dragVelocityRef.current = 0;
+    horizontalDragRef.current = false;
     setDragOffset(0);
     setDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const moveDrag = (event) => {
-    if (dragStartYRef.current === null) return;
-    const nextOffset = Math.max(0, event.clientY - dragStartYRef.current);
+    if (dragStartYRef.current === null || horizontalDragRef.current) return;
+
+    const deltaX = event.clientX - dragStartXRef.current;
+    const deltaY = event.clientY - dragStartYRef.current;
+    if (Math.abs(deltaX) > Math.max(12, Math.abs(deltaY) * 1.15)) {
+      horizontalDragRef.current = true;
+      dragOffsetRef.current = 0;
+      dragVelocityRef.current = 0;
+      setDragging(false);
+      setDragOffset(0);
+      return;
+    }
+
+    const previous = lastPointerRef.current;
+    const elapsed = Math.max(1, event.timeStamp - previous.time);
+    const movement = event.clientY - previous.y;
+    dragVelocityRef.current = movement / elapsed;
+    lastPointerRef.current = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+
+    const nextOffset = Math.max(0, deltaY);
     dragOffsetRef.current = nextOffset;
     setDragOffset(nextOffset);
   };
 
-  const finishDrag = (allowDismiss) => {
+  const finishDrag = (event, allowDismiss) => {
     if (dragStartYRef.current === null) return;
+    if (event) {
+      const previous = lastPointerRef.current;
+      if (event.clientX !== previous.x || event.clientY !== previous.y) moveDrag(event);
+      else if (event.timeStamp - previous.time > 120) dragVelocityRef.current = 0;
+    }
     dragStartYRef.current = null;
-    const shouldDismiss = allowDismiss && dragOffsetRef.current >= DRAWER_DISMISS_DISTANCE;
+    const shouldDismiss =
+      allowDismiss &&
+      !horizontalDragRef.current &&
+      (dragOffsetRef.current >= DRAWER_DISMISS_DISTANCE ||
+        (dragOffsetRef.current >= DRAWER_FLICK_DISTANCE && dragVelocityRef.current >= DRAWER_DISMISS_VELOCITY));
+    dragStartXRef.current = null;
+    lastPointerRef.current = null;
     dragOffsetRef.current = 0;
+    dragVelocityRef.current = 0;
+    horizontalDragRef.current = false;
     setDragging(false);
     setDragOffset(0);
     if (shouldDismiss) close();
@@ -219,7 +273,7 @@ export default function MobileDrawer({ isAdmin }) {
       </nav>
 
       {drawerMounted && (
-        <div className={`mobile-drawer ${open ? 'mobile-drawer--open' : ''}`} onClick={close}>
+        <div className={`mobile-drawer ${open ? 'mobile-drawer--open' : ''}`} onClick={() => close()}>
           <div
             ref={panelRef}
             id="mobile-drawer"
@@ -237,17 +291,34 @@ export default function MobileDrawer({ isAdmin }) {
                 aria-hidden="true"
                 onPointerDown={startDrag}
                 onPointerMove={moveDrag}
-                onPointerUp={() => finishDrag(true)}
-                onPointerCancel={() => finishDrag(false)}
+                onPointerUp={(event) => finishDrag(event, true)}
+                onPointerCancel={() => finishDrag(null, false)}
               />
-              <button type="button" className="mobile-drawer__close" onClick={close} aria-label={t('Închide meniul')}>
+              <button
+                type="button"
+                className="mobile-drawer__close"
+                onClick={() => close()}
+                aria-label={t('Închide meniul')}
+              >
                 <FiX size={20} aria-hidden="true" />
               </button>
             </div>
 
+            {(user?.name || user?.email) && (
+              <div className="mobile-drawer__account">
+                <span className="mobile-drawer__avatar" aria-hidden="true">
+                  <FiUser size={18} />
+                </span>
+                <span className="mobile-drawer__account-text">
+                  {user.name && <strong>{user.name}</strong>}
+                  {user.email && <span>{user.email}</span>}
+                </span>
+              </div>
+            )}
+
             <nav className="mobile-drawer__body" aria-label={t('Meniu')}>
               {isAdmin && (
-                <Link to="/admin" onClick={close} className={itemClass(false)}>
+                <Link to="/admin" onClick={() => close()} className={itemClass(false)}>
                   <span className="app-navbar__menu-icon">
                     <FiSliders size={18} aria-hidden="true" />
                   </span>
@@ -282,7 +353,7 @@ export default function MobileDrawer({ isAdmin }) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={close}
+                      onClick={() => close()}
                       className="app-navbar__menu-subitem mobile-drawer__document"
                     >
                       <FiDownload size={14} aria-hidden="true" className="app-navbar__menu-subicon" />
@@ -292,14 +363,13 @@ export default function MobileDrawer({ isAdmin }) {
                 </div>
               )}
 
-              <LanguageToggle variant="menu" />
+              <LanguageToggle variant="menu" onToggled={() => close()} />
 
               <button
                 type="button"
                 className="app-navbar__menu-item mobile-drawer__logout"
                 onClick={() => {
-                  close();
-                  logout();
+                  close(logout);
                 }}
               >
                 <span className="app-navbar__menu-icon">
