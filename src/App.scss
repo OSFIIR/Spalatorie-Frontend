@@ -63,17 +63,7 @@
       }
     }
 
-    // Orarul unei mașini: toată lățimea ecranului, fără limită (doar marginile interioare rămân).
-    &--full {
-      max-width: none;
-
-      @media (min-width: 768px) {
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
-      }
-    }
-
-    // Profilul are nevoie de lățime de la tabletă, nu abia de la 1024px.
+    // Orarul unei mașini și profilul: late (până la 64rem) de la tabletă, nu abia de la 1024px.
     &--wide {
       @media (min-width: 768px) {
         max-width: 64rem;
