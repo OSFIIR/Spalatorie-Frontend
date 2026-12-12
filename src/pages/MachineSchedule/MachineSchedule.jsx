@@ -61,6 +61,8 @@ const MachineSchedule = () => {
   const [saving, setSaving] = useState(false);
   const bodyRef = useRef(null);
   const scrollToSlotKeyRef = useRef(null);
+  const initialScrollContextRef = useRef(null);
+  const hadSelectedSlotsRef = useRef(false);
 
   const machine = machinesById[machineId] || location.state?.machine || null;
   const maintenances = useMaintenances(machine?.id);
@@ -105,6 +107,7 @@ const MachineSchedule = () => {
     return { status: 'free' };
   };
   const states = slots.map(slotState);
+  const firstAvailableIndex = states.findIndex((state) => state.status === 'free');
 
   // Limita zilnică e separată: mașinile de spălat au `maxSlots`, uscătoarele `maxDryerSlotsPerDay`.
   // Numărăm intervalele userului din ziua aleasă, doar la tipul de aparat deschis acum (M = mașini, U = uscătoare).
@@ -204,18 +207,22 @@ const MachineSchedule = () => {
     };
   }, [machine?.id, dayKey, isApproved]);
 
-  // Tabelul nu are derulare proprie: se derulează pagina (așa fereastra de rezervare de jos nu mai
-  // „prinde” degetul într-un tabel mic). Azi, pagina coboară la intervalul de acum, ca să nu derulezi
-  // peste orele trecute; în altă zi rămâne sus.
+  // La deschidere, poziționăm doar tabelul pe primul interval liber; pagina rămâne sus.
   useEffect(() => {
     const body = bodyRef.current;
-    if (!body) return;
-    const today = new Date();
-    if (dayKey !== format(today, 'yyyy-MM-dd')) return;
-    const nowMin = today.getHours() * 60 + today.getMinutes();
-    const index = Math.max(0, Math.floor((nowMin - openMinutes) / SLOT_MINUTES));
-    body.children[index]?.scrollIntoView({ block: 'center', behavior: 'instant' });
-  }, [dayKey, openMinutes, machine?.id]);
+    const context = `${machine?.id}|${dayKey}`;
+    if (!body || !machine?.id || initialScrollContextRef.current === context) return;
+    if (settingsLoading || machinesLoading || bookingsLoading) return;
+
+    initialScrollContextRef.current = context;
+    if (firstAvailableIndex < 0) {
+      body.scrollTop = 0;
+      return;
+    }
+
+    const row = body.children[firstAvailableIndex];
+    if (row) body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+  }, [dayKey, machine?.id, settingsLoading, machinesLoading, bookingsLoading, firstAvailableIndex]);
 
   useEffect(() => {
     const key = scrollToSlotKeyRef.current;
@@ -223,6 +230,21 @@ const MachineSchedule = () => {
     scrollToSlotKeyRef.current = null;
     bodyRef.current?.querySelector(`[data-slot-key="${key}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [selectedKeys]);
+
+  useEffect(() => {
+    const hasSelectedSlots = selectedSlots.length > 0;
+    if (hadSelectedSlotsRef.current && !hasSelectedSlots) {
+      window.scrollTo(0, 0);
+      const body = bodyRef.current;
+      if (body && firstAvailableIndex >= 0) {
+        const row = body.children[firstAvailableIndex];
+        if (row) body.scrollTop += row.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      } else if (body) {
+        body.scrollTop = 0;
+      }
+    }
+    hadSelectedSlotsRef.current = hasSelectedSlots;
+  }, [selectedSlots.length, firstAvailableIndex]);
 
   const handleSlotClick = (slot, state) => {
     if (state.status === 'busy') {
