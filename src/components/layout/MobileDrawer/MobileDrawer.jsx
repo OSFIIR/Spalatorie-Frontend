@@ -71,15 +71,9 @@ export default function MobileDrawer({ isAdmin, user }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, close]);
 
-  // Cât e deschis, pagina din spate nu se derulează (altfel derularea „trece” prin meniu).
-  useEffect(() => {
-    if (!open) return undefined;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
+  // Derularea paginii din spate o blochează tot `useDialogFocus`, cât e meniul deschis. Nu o blocăm și aici:
+  // două blocări care își rețin fiecare „starea de dinainte” se pot încurca la închidere și lasă pagina
+  // fără derulare.
 
   /** Secțiunea de profil deschisă acum (pentru evidențiere), `null` în afara profilului. */
   const activeSection = pathname.startsWith("/profil")
