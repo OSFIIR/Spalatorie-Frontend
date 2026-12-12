@@ -887,6 +887,21 @@ const en = {
   'Instalarea nu este disponibilă în acest browser': 'Installation is unavailable in this browser',
   'Deschide aplicația în Chrome sau în alt browser compatibil PWA.':
     'Open the app in Chrome or another PWA-compatible browser.',
+  'Butonul deschide instalarea nativă când browserul o permite.':
+    'The button opens the native installation when the browser allows it.',
+  'Instalează Spălătoria pe Android': 'Install Laundry on Android',
+  'Confirmă instalarea din meniul Chrome.': 'Confirm installation from the Chrome menu.',
+  '1. Deschide meniul Chrome': '1. Open the Chrome menu',
+  'Apasă cele trei puncte din colțul din dreapta sus.': 'Tap the three dots in the top-right corner.',
+  '2. Alege „Instalează aplicația”': '2. Choose “Install app”',
+  'Dacă nu apare, alege „Adaugă pe ecranul principal”.':
+    'If it is not shown, choose “Add to Home Screen”.',
+  '3. Confirmă instalarea': '3. Confirm installation',
+  'Aplicația va fi adăugată pe ecranul principal.': 'The app will be added to your home screen.',
+  'Instalează Spălătoria pe iPhone sau iPad': 'Install Laundry on iPhone or iPad',
+  'Instalează pe iPhone sau iPad': 'Install on iPhone or iPad',
+  'iPhone-ul sau iPad-ul cere confirmare manuală. Urmează pașii în Safari.':
+    'iPhone or iPad requires manual confirmation. Follow the steps in Safari.',
   'Instalarea aplicației a început.': 'App installation started.',
   'Este disponibilă o versiune nouă': 'A new version is available',
   'Actualizarea se va aplica fără a te deloga.': 'The update will be applied without signing you out.',

@@ -13,21 +13,35 @@ const isIos = () => {
   return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 };
 
-const isMobileOrTablet = () => window.matchMedia('(max-width: 1023px)').matches;
+const isAndroid = () => /Android/i.test(window.navigator.userAgent || '');
+
+const isMobileOrTablet = () =>
+  window.matchMedia('(max-width: 1023px)').matches ||
+  window.matchMedia('(pointer: coarse)').matches ||
+  navigator.maxTouchPoints > 0 ||
+  isIos() ||
+  isAndroid();
 
 const InstallAppCard = () => {
-  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(() => window.__pwaInstallPrompt ?? null);
   const [installed, setInstalled] = useState(isStandalone);
   const [showIosTutorial, setShowIosTutorial] = useState(false);
+  const [showAndroidTutorial, setShowAndroidTutorial] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateBusy, setUpdateBusy] = useState(false);
   const ios = isIos();
+  const android = isAndroid();
   const mobile = isMobileOrTablet();
 
   useEffect(() => {
     const handlePrompt = (event) => {
       event.preventDefault();
-      setInstallPrompt(event);
+      window.__pwaInstallPrompt = event;
+      setInstallPrompt(event.detail ?? event);
+    };
+    const handleAvailable = (event) => {
+      const promptEvent = event.detail ?? window.__pwaInstallPrompt;
+      if (promptEvent) setInstallPrompt(promptEvent);
     };
     const handleInstalled = () => {
       setInstallPrompt(null);
@@ -38,6 +52,8 @@ const InstallAppCard = () => {
 
     window.addEventListener('beforeinstallprompt', handlePrompt);
     window.addEventListener('appinstalled', handleInstalled);
+    window.addEventListener('pwa-install-available', handleAvailable);
+    window.addEventListener('pwa-app-installed', handleInstalled);
     window.addEventListener('pwa-update-ready', handleUpdate);
     navigator.serviceWorker?.getRegistration().then((registration) => {
       if (registration?.waiting) setUpdateAvailable(true);
@@ -45,6 +61,8 @@ const InstallAppCard = () => {
     return () => {
       window.removeEventListener('beforeinstallprompt', handlePrompt);
       window.removeEventListener('appinstalled', handleInstalled);
+      window.removeEventListener('pwa-install-available', handleAvailable);
+      window.removeEventListener('pwa-app-installed', handleInstalled);
       window.removeEventListener('pwa-update-ready', handleUpdate);
     };
   }, []);
@@ -65,6 +83,7 @@ const InstallAppCard = () => {
     }
 
     if (ios) setShowIosTutorial(true);
+    if (android) setShowAndroidTutorial(true);
   };
 
   const updateApp = async () => {
@@ -94,10 +113,10 @@ const InstallAppCard = () => {
             {installed
               ? t('Aplicația este instalată')
               : ios
-                ? t('Instalează pe iPhone')
-                : installPrompt
+                ? t('Instalează pe iPhone sau iPad')
+                : android
                   ? t('Descarcă aplicația')
-                  : t('Instalarea nu este disponibilă în acest browser')}
+                  : t('Instalează aplicația')}
           </h4>
           <p>
             {installed
@@ -106,10 +125,10 @@ const InstallAppCard = () => {
                 ? t('Instalează Spălătoria pe ecranul principal pentru acces rapid.')
                 : installPrompt
                   ? t('Confirmă instalarea în fereastra browserului.')
-                  : t('Deschide aplicația în Chrome sau în alt browser compatibil PWA.')}
+                  : t('Butonul deschide instalarea nativă când browserul o permite.')}
           </p>
         </div>
-        {!installed && (ios || installPrompt) && (
+        {!installed && (ios || android || installPrompt) && (
           <button type="button" className="profile-page__btn profile-page__btn--primary" onClick={install}>
             <FiDownload size={17} aria-hidden="true" />
             {ios ? t('Vezi pașii') : t('Instalează aplicația')}
@@ -141,6 +160,9 @@ const InstallAppCard = () => {
       )}
 
       {showIosTutorial && <PwaInstallModal onClose={() => setShowIosTutorial(false)} />}
+      {showAndroidTutorial && (
+        <PwaInstallModal platform="android" onClose={() => setShowAndroidTutorial(false)} />
+      )}
     </section>
   );
 };
