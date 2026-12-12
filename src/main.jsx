@@ -14,6 +14,17 @@ import { createRoot } from 'react-dom/client';
 import '@/styles/global.scss';
 import App from './App.jsx';
 
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  window.__pwaInstallPrompt = event;
+  window.dispatchEvent(new CustomEvent('pwa-install-available', { detail: event }));
+});
+
+window.addEventListener('appinstalled', () => {
+  window.__pwaInstallPrompt = null;
+  window.dispatchEvent(new CustomEvent('pwa-app-installed'));
+});
+
 createRoot(document.getElementById('root')).render(<App />);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
