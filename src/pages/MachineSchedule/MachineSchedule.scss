@@ -7,10 +7,10 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 85vh;
-  min-height: 85dvh;
+  height: 85vh;
+  height: 85dvh;
   padding: 16px;
-  overflow: visible;
+  overflow: hidden;
   border-radius: 16px;
   background: $cal-root-bg;
   box-shadow: 0 20px 25px -5px rgba($negru, 0.2);
@@ -36,6 +36,10 @@
 }
 
 .mc-root--with-panel {
+  height: auto;
+  min-height: 85vh;
+  min-height: 85dvh;
+  overflow: visible;
   margin-bottom: 12rem;
 
   @media (max-width: $telefon-max) {
@@ -185,10 +189,11 @@
 
 /* Tabelul: ore în stânga, starea mașinii în dreapta */
 .mc-table {
-  flex: none;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: visible;
+  overflow: hidden;
   border: 1px solid $cal-table-border;
   border-radius: 12px;
   background: $cal-table-bg;
@@ -219,7 +224,17 @@
 }
 
 .mc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.mc-root--with-panel .mc-table,
+.mc-root--with-panel .mc-body {
   flex: none;
+  min-height: auto;
   overflow: visible;
 }
 
