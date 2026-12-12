@@ -12,7 +12,9 @@
  * 2. Ține Tab și Shift+Tab în interiorul ferestrei („focus trap”): după ultimul buton revine la primul.
  * 3. La închidere întoarce focusul pe elementul apăsat înainte (de ex. butonul „Șterge”), ca userul să nu
  *    se piardă în pagină.
- * 4. Blochează derularea paginii din spate cât e deschisă fereastra.
+ * 4. Blochează derularea paginii din spate cât e deschisă fereastra. Dacă sunt mai multe ferestre deschise
+ *    una peste alta (ex. fereastra unui student și „Mută utilizatorul” peste ea), le numără (`openDialogs`):
+ *    derularea revine abia când se închide ultima, indiferent în ce ordine se închid.
  *
  * Escape-ul îl tratează fiecare dialog singur (unele nu se închid cât timp salvează).
  *
@@ -20,6 +22,25 @@
  * `const panelRef = useRef(null); useDialogFocus(panelRef);` și `<div ref={panelRef} role="dialog" tabIndex={-1}>`.
  */
 import { useEffect } from 'react';
+
+/** Câte ferestre sunt deschise acum și ce `overflow` avea `<body>` înainte de prima. */
+let openDialogs = 0;
+let overflowBefore = '';
+
+/** Prima fereastră deschisă oprește derularea paginii; următoarele doar se numără. */
+const lockScroll = () => {
+  if (openDialogs === 0) {
+    overflowBefore = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+  openDialogs += 1;
+};
+
+/** Ultima fereastră închisă repune derularea cum era înainte de prima. */
+const unlockScroll = () => {
+  openDialogs = Math.max(0, openDialogs - 1);
+  if (openDialogs === 0) document.body.style.overflow = overflowBefore;
+};
 
 /** Elementele în care se poate ajunge cu Tab. */
 const FOCUSABLE = [
@@ -70,13 +91,12 @@ export function useDialogFocus(panelRef, active = true) {
       }
     };
 
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     document.addEventListener('keydown', onKeyDown);
 
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = overflow;
+      unlockScroll();
       if (previous instanceof HTMLElement && document.contains(previous)) previous.focus({ preventScroll: true });
     };
   }, [panelRef, active]);
