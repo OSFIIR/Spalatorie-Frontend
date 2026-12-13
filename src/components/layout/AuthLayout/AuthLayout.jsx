@@ -12,7 +12,7 @@
  * Așa fiecare pagină își pune propriul formular, iar restul cadrului rămâne identic.
  */
 import { Link } from 'react-router-dom';
-import { FiBell, FiCalendar, FiRadio } from 'react-icons/fi';
+import { FiCalendar, FiList, FiRadio } from 'react-icons/fi';
 import Logo from '@/components/ui/Logo/Logo';
 import ThemeToggle from '@/components/layout/ThemeToggle/ThemeToggle';
 import LanguageToggle from '@/components/layout/LanguageToggle/LanguageToggle';
@@ -24,7 +24,7 @@ import { t } from '@/i18n/i18n';
 const FEATURES = [
   { icon: FiCalendar, title: 'Rezervi în câteva secunde', text: 'Alegi mașina și intervalul, din telefon.' },
   { icon: FiRadio, title: 'Vezi live ce e liber', text: 'Orarul se actualizează singur, fără refresh.' },
-  { icon: FiBell, title: 'Afli când e gata', text: 'Primești notificare la finalul programului.' },
+  { icon: FiList, title: 'Rezervări și istoric', text: 'Îți vezi rezervările și istoricul într-un singur loc.' },
 ];
 
 /**

@@ -80,7 +80,7 @@ export default function TermsContent({ compact = false }) {
         <h2>{t('4. Administratorii căminelor')}</h2>
         <p>
           {t(
-            'Cine înregistrează un cămin devine administratorul lui și răspunde de datele căminului (program, mașini, camere, documente, adresa de email de pe care pleacă notificările), de aprobarea studenților și de folosirea corectă a datelor lor, doar pentru spălătorie.',
+            'Cine înregistrează un cămin devine administratorul lui și răspunde de datele căminului (program, mașini, camere, documente și adresa de email configurată pentru cămin), de aprobarea studenților și de folosirea corectă a datelor lor, doar pentru spălătorie.',
           )}
         </p>
       </section>
@@ -95,11 +95,6 @@ export default function TermsContent({ compact = false }) {
           </strong>{' '}
           {t('Aceste ferestre se închid cu un click și nu îți condiționează folosirea aplicației.')}
         </p>
-        <p>
-          {t(
-            'Pe email primești doar mesaje legate de cont și de programările tale (confirmări, anulări, resetarea parolei, mentenanțe).',
-          )}
-        </p>
       </section>
 
       <section>
@@ -111,7 +106,7 @@ export default function TermsContent({ compact = false }) {
           <li>
             <strong>{t('De ce:')}</strong>{' '}
             {t(
-              'ca să funcționeze programările, ca administratorul și colegii să știe cine a rezervat un interval și ca să-ți trimitem notificările.',
+              'ca să funcționeze programările și ca administratorul și colegii să știe cine a rezervat un interval.',
             )}
           </li>
           <li>

@@ -35,7 +35,7 @@ const FIELD = Object.fromEntries(PROFILE_FIELDS.map((field) => [field.key, field
  */
 const GROUPS = [
   { title: 'Date personale', keys: ['lastName', 'firstName'] },
-  { title: 'Contact', keys: ['email', 'phone'], note: 'Pe acest email primești notificările și te loghezi.' },
+  { title: 'Contact', keys: ['email', 'phone'], note: 'Folosește această adresă de email pentru autentificare.' },
   {
     title: 'Camera ta',
     keys: ['room'],

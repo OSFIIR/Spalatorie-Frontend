@@ -159,22 +159,20 @@ const en = {
   'Aplicația te ajută să te organizezi, dar nu garantează că o mașină funcționează în momentul programării.':
     "The app helps you get organized, but it doesn't guarantee a machine is working at the time of your booking.",
   '4. Administratorii căminelor': '4. Dorm administrators',
-  'Cine înregistrează un cămin devine administratorul lui și răspunde de datele căminului (program, mașini, camere, documente, adresa de email de pe care pleacă notificările), de aprobarea studenților și de folosirea corectă a datelor lor, doar pentru spălătorie.':
-    "Whoever registers a dorm becomes its administrator and is responsible for the dorm's data (schedule, machines, rooms, documents, the email address notifications are sent from), for approving students and for using their data properly, only for the laundry room.",
+  'Cine înregistrează un cămin devine administratorul lui și răspunde de datele căminului (program, mașini, camere, documente și adresa de email configurată pentru cămin), de aprobarea studenților și de folosirea corectă a datelor lor, doar pentru spălătorie.':
+    "Whoever registers a dorm becomes its administrator and is responsible for the dorm's data (schedule, machines, rooms, documents, and the email address configured for the dorm), for approving students and for using their data properly, only for the laundry room.",
   '5. Mesaje și pop-up-uri promoționale': '5. Promotional messages and pop-ups',
   'OSFIIR își rezervă dreptul de a afișa în aplicație, oricând și fără o notificare prealabilă, ferestre pop-up de promovare a oricăror evenimente, proiecte sau inițiative ale sale ori ale partenerilor săi.':
     "OSFIIR reserves the right to show pop-up windows in the app, at any time and without prior notice, promoting any of its own or its partners' events, projects or initiatives.",
   'Aceste ferestre se închid cu un click și nu îți condiționează folosirea aplicației.':
     'These windows close with one click and never restrict your use of the app.',
-  'Pe email primești doar mesaje legate de cont și de programările tale (confirmări, anulări, resetarea parolei, mentenanțe).':
-    'By email you only receive messages about your account and your bookings (confirmations, cancellations, password resets, maintenance).',
   '6. Datele tale personale': '6. Your personal data',
   'Ce păstrăm:': 'What we keep:',
   'numele, emailul, telefonul, căminul, camera și programările tale.':
     'your name, email, phone, dorm, room and bookings.',
   'De ce:': 'Why:',
-  'ca să funcționeze programările, ca administratorul și colegii să știe cine a rezervat un interval și ca să-ți trimitem notificările.':
-    'so bookings work, so the administrator and other students know who booked a slot, and so we can send you notifications.',
+  'ca să funcționeze programările și ca administratorul și colegii să știe cine a rezervat un interval.':
+    'so bookings work and the administrator and other students know who booked a slot.',
   'Cine le vede:': 'Who sees it:',
   'administratorul căminului și echipa OSFIIR care întreține aplicația. Ceilalți studenți văd doar numele și camera de la o programare. Nu vindem și nu dăm datele altcuiva.':
     "the dorm administrator and the OSFIIR team that maintains the app. Other students only see the name and room on a booking. We don't sell or give your data to anyone else.",
@@ -801,8 +799,8 @@ const en = {
   'Alegi mașina și intervalul, din telefon.': 'Pick the machine and the slot, from your phone.',
   'Vezi live ce e liber': "See what's free, live",
   'Orarul se actualizează singur, fără refresh.': 'The schedule updates itself, no refresh needed.',
-  'Afli când e gata': "Know when it's done",
-  'Primești notificare la finalul programului.': 'Get a notification when the cycle ends.',
+  'Rezervări și istoric': 'Bookings and history',
+  'Îți vezi rezervările și istoricul într-un singur loc.': 'See your bookings and history in one place.',
   'Statistici (Google Analytics)': 'Analytics (Google Analytics)',
   'Câte persoane folosesc aplicația și ce pagini deschid. Oprit: nu se trimite nimic către Google.':
     'How many people use the app and which pages they open. Off: nothing is sent to Google.',
@@ -819,8 +817,8 @@ const en = {
     'No advance bookings: whoever finds the dryer free starts it.',
   'Pe cardul uscătorului liber apare butonul „Pornește acum”. Studentul alege cât durează programul (30 min – 2 h).':
     'A "Start now" button appears on the card of a free dryer. The student picks how long the cycle lasts (30 min – 2 h).',
-  'Ceilalți văd uscătorul ocupat și cât timp mai e până se eliberează, iar studentul primește o notificare când se termină.':
-    "Others see the dryer as busy and how long until it's free, and the student gets a notification when it's done.",
+  'Cât timp este ocupat, uscătorul afișează timpul rămas până se eliberează.':
+    'While it is in use, the dryer shows how long until it is free.',
   'Potrivit când uscătoarele sunt de obicei libere și nu are rost să fie rezervate cu zile înainte.':
     "Good when dryers are usually free and there's no point booking them days ahead.",
   'Panou de Control': 'Dashboard',
@@ -930,7 +928,7 @@ const en = {
     'Use the browser menu and choose “Install app” or “Add to home screen”.',
   'Date personale': 'Personal details',
   Contact: 'Contact',
-  'Pe acest email primești notificările și te loghezi.': 'You receive notifications and log in with this email.',
+  'Folosește această adresă de email pentru autentificare.': 'Use this email address to sign in.',
   'Parola contului': 'Account password',
   'Câte intervale de 30 min poate folosi un student într-o zi, la uscătoare (rezervate sau pornite pe loc). 6 intervale = 3 ore.':
     'How many 30-minute slots a student can use per day on the dryers (booked or started on the spot). 6 slots = 3 hours.',
