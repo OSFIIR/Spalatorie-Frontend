@@ -9,8 +9,8 @@
  *    e mereu ce e salvat. Cât așteptăm, comutatorul acelui rând e dezactivat.
  *
  * CÂND SERVERUL REFUZĂ
- * Dacă adminul e singurul din căminul lui, serverul răspunde `LastAdmin`: un cămin nu are voie să rămână
- * fără admin, iar un admin cu super admin acordat nu mai e numărat ca admin al căminului. Mesajul apare sus.
+ * Pentru `LastAdmin`, backendul trebuie să numere împreună rolurile `ADMIN` și `GIVEN_SUPER_ADMIN`, astfel
+ * încât acordarea accesului de super admin să nu scoată adminul din verificarea ultimului admin.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { adminsApi } from '@/api/adminsApi';
@@ -78,7 +78,7 @@ export default function AdminsPage() {
       <div className="sa-page-head">
         <h2 className="sa-page-title">Admini</h2>
         <p className="sa-page-sub">
-          Adminii tuturor căminelor. Comutatorul le dă drepturi de super admin (de exemplu, să programeze pop-up-uri).
+          Adminii tuturor căminelor. Comutatorul le acordă acces la pop-up-uri, păstrându-le rolul de admin al căminului.
           {admins && ` ${admins.length} admini, dintre care ${givenCount} cu super admin acordat.`}
         </p>
       </div>
@@ -113,7 +113,7 @@ export default function AdminsPage() {
                   <span className="sa-row__title">{admin.numeComplet}</span>
                   <span className="sa-muted sa-row__meta">{admin.email}</span>
                 </div>
-                <span className="sa-muted sa-row__role">{given ? 'Super admin acordat' : 'Admin'}</span>
+                <span className="sa-muted sa-row__role">{given ? 'Admin · super admin acordat' : 'Admin'}</span>
                 <ToggleSwitch
                   checked={given}
                   onChange={() => toggleGiven(admin)}

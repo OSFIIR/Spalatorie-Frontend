@@ -25,8 +25,8 @@
  *
  * CINE CE POATE
  * - super adminul: creează, editează orice pop-up, îl activează / oprește și îl șterge;
- * - super adminul acordat: creează și își editează pop-up-urile lui; nu vede „Activează”, „Oprește” și
- *   „Șterge”. Serverul verifică și el, deci ascunderea butoanelor e doar pentru claritate.
+ * - super adminul acordat: creează, editează și șterge pop-up-urile lui; nu vede „Activează” și „Oprește”.
+ *   Serverul verifică și el dreptul de ștergere după proprietarul pop-up-ului.
  *
  * DE CE „VEZI CODUL” ȘI NU PREVIZUALIZARE PENTRU POP-UP-URILE DIN LISTĂ
  * Codul din listă vine de pe server și poate fi scris de altcineva; dacă l-am afișa ca HTML, ar putea rula
@@ -175,9 +175,9 @@ const PopupsPage = () => {
 
   /**
    * @param {object} popup
-   * @returns {boolean} Poate userul logat să editeze pop-up-ul? (super adminul: oricare; acordat: doar ale lui)
+   * @returns {boolean} Poate userul logat să editeze sau să șteargă pop-up-ul? (super adminul: oricare; acordat: doar ale lui)
    */
-  const canEdit = (popup) => full || popup.addedBy?.email === user?.email;
+  const canManage = (popup) => full || popup.addedBy?.email === user?.email;
 
   /** Cere din nou lista de la server (la deschidere și după orice modificare). */
   const loadPopups = useCallback(async () => {
@@ -332,7 +332,7 @@ const PopupsPage = () => {
   };
 
   /**
-   * Șterge un pop-up, după confirmare (doar super adminul vede butonul).
+   * Șterge un pop-up, după confirmare (super adminul sau autorul lui).
    *
    * @param {{ id: number, titlu?: string }} popup
    */
@@ -553,7 +553,7 @@ const PopupsPage = () => {
                 >
                   <FiCode size={14} aria-hidden="true" /> Vezi codul
                 </button>
-                {canEdit(p) && (
+                {canManage(p) && (
                   <button
                     type="button"
                     className="sa-btn sa-btn--ghost sa-btn--small"
@@ -583,7 +583,7 @@ const PopupsPage = () => {
                     <FiPause size={14} aria-hidden="true" /> Oprește
                   </button>
                 )}
-                {full && (
+                {canManage(p) && (
                   <button
                     type="button"
                     className="sa-btn sa-btn--danger sa-btn--small"

@@ -70,6 +70,7 @@ export const popupConfigApi = {
 
   /**
    * @param {number} id
+   * Super adminul poate șterge orice pop-up; super adminul acordat doar pop-up-urile create de el.
    * @returns {Promise<boolean>}
    */
   remove: (id) => http.delete(`/popup/${id}`),

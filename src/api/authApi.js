@@ -4,7 +4,7 @@
  * Panoul e pentru două roluri:
  * - `SUPER_ADMIN`: vede tot;
  * - `GIVEN_SUPER_ADMIN` (un admin căruia super adminul i-a dat drepturi în plus): vede doar pop-up-urile,
- *   le poate adăuga și le poate edita pe ale lui, dar nu le poate șterge (vezi `App.jsx` și `PopupsPage.jsx`).
+ *   le poate adăuga, edita și șterge pe ale lui (vezi `App.jsx` și `PopupsPage.jsx`).
  *   Serverul face aceleași verificări, deci ascunderea butoanelor aici e doar pentru confort.
  *
  * Dacă cineva cu alt rol e logat (același cookie ca în aplicația principală), `me()` întoarce `null` și se

@@ -48,7 +48,7 @@ export const adminsApi = {
    * @param {string} email
    * @param {boolean} given `true` = devine `GIVEN_SUPER_ADMIN`; `false` = redevine `ADMIN`.
    * @returns {Promise<object>} Userul actualizat.
-   * @throws {import('./client').ApiError} `LastAdmin` dacă e singurul admin al căminului.
+   * @throws {import('./client').ApiError} `LastAdmin` dacă schimbarea ar elimina ultimul admin al căminului.
    */
   setGiven(email, given) {
     return http.put('/auth/update', { email, role: given ? 'GIVEN_SUPER_ADMIN' : 'ADMIN' });
