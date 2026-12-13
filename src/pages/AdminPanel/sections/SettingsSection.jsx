@@ -44,6 +44,8 @@ export default function SettingsSection({ admin }) {
     setWasherCountDraft,
     totalSlots,
   } = admin;
+  const dryerStyleChanged = activeDraft.dryerStyle !== saved.dryerStyle;
+  const firstComeWithDryers = activeDryerCount > 0 && activeDraft.dryerStyle === DRYER_STYLES.FIRST_COME;
 
   return (
     <>
@@ -268,9 +270,12 @@ export default function SettingsSection({ admin }) {
                     'Câte intervale de {minutes} de minute poate folosi un student într-o zi, separat la mașinile de spălat și la uscătoare.',
                     { minutes: SLOT_MINUTES },
                   )}
-                  {activeDryerCount > 0 &&
-                    activeDraft.dryerStyle === DRYER_STYLES.FIRST_COME &&
-                    ' ' + t('La uscătoare, limita e și cea mai lungă durată care se poate alege la „Pornește acum”.')}
+                  <span
+                    className={`adm__dryer-limit-note${firstComeWithDryers ? ' adm__dryer-limit-note--visible' : ''}`}
+                    aria-hidden={!firstComeWithDryers}
+                  >
+                    {t('La uscătoare, limita e și cea mai lungă durată care se poate alege la „Pornește acum”.')}
+                  </span>
                 </p>
 
                 <div className={activeDryerCount > 0 ? 'adm__two-cols' : undefined}>
@@ -360,15 +365,12 @@ export default function SettingsSection({ admin }) {
                   onChange={(dryerStyle) => patch({ dryerStyle })}
                   disabled={saving}
                 />
-                {activeDraft.dryerStyle !== saved.dryerStyle && (
-                  <p className="adm__note">
-                    {activeDraft.dryerStyle === DRYER_STYLES.FIRST_COME
-                      ? t(
-                          'Rezervările deja făcute la uscătoare rămân valabile. După salvare, studenții nu mai pot face rezervări noi din timp: pornesc uscătorul liber cu „Pornește acum”.',
-                        )
-                      : t('După salvare, uscătoarele primesc din nou orar și pot fi rezervate din timp, ca mașinile.')}
-                  </p>
-                )}
+                <p
+                  className={`adm__note adm__dryer-style-note${dryerStyleChanged ? ' adm__dryer-style-note--visible' : ''}`}
+                  aria-hidden={!dryerStyleChanged}
+                >
+                  {t('Setarea se aplică după salvare. Rezervările deja făcute la uscătoare rămân valabile.')}
+                </p>
               </section>
             </div>
 

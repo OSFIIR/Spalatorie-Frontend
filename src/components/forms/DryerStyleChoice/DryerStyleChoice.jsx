@@ -36,7 +36,7 @@ const OPTIONS = [
     summary: 'Fără rezervări din timp: cine găsește uscătorul liber îl pornește.',
     details: [
       'Pe cardul uscătorului liber apare butonul „Pornește acum”. Studentul alege cât durează programul (30 min – 2 h).',
-      'Ceilalți văd uscătorul ocupat și cât timp mai e până se eliberează, iar studentul primește o notificare când se termină.',
+      'Cât timp este ocupat, uscătorul afișează timpul rămas până se eliberează.',
       'Potrivit când uscătoarele sunt de obicei libere și nu are rost să fie rezervate cu zile înainte.',
     ],
   },

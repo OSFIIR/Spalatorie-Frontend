@@ -753,6 +753,15 @@
     margin: -0.35rem 0 0.5rem;
   }
 
+  &__dryer-limit-note {
+    display: block;
+    visibility: hidden;
+
+    &--visible {
+      visibility: visible;
+    }
+  }
+
   &__stats-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1939,6 +1948,14 @@
     font-size: 0.78rem;
     color: $on-bg-muted;
     margin: 0;
+  }
+
+  &__dryer-style-note {
+    visibility: hidden;
+
+    &--visible {
+      visibility: visible;
+    }
   }
 
   &__settings-actions {
