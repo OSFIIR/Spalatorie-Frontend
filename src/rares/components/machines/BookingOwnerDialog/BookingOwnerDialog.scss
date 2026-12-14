@@ -1,0 +1,74 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.owner-dialog {
+  @include dialog-overlay;
+
+  &__box {
+    @include dialog-box;
+  }
+
+  &__close {
+    @include btn-icon;
+    position: absolute;
+    top: $space-3;
+    right: $space-3;
+  }
+
+  &__title {
+    @include dialog-title;
+    padding-right: $space-7;
+  }
+
+  &__when {
+    @include muted;
+    margin-top: $space-1;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  &__details {
+    margin-top: $space-4;
+    border-top: 1px solid $border;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 0;
+    font-size: $text-sm;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    & + & {
+      border-top: 1px solid $border;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    color: $text-muted;
+  }
+
+  &__label {
+    color: $text-muted;
+  }
+
+  &__value {
+    justify-self: end;
+    font-weight: $weight-medium;
+    text-align: right;
+    overflow-wrap: anywhere;
+
+    a {
+      color: $accent-text;
+      text-underline-offset: 3px;
+    }
+  }
+}

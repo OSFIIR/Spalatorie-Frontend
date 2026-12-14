@@ -1,0 +1,199 @@
+@use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
+
+.cookie-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid $cal-row-border;
+  background: $card-bg;
+  box-shadow: 0 -10px 30px -12px rgba($negru, 0.3);
+  max-height: 85dvh;
+  overflow-y: auto;
+  color: $card-title;
+  animation: cookie-banner-in 0.25s ease-out;
+
+  &__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 72rem;
+    margin: 0 auto;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0 0 0.2rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: $card-muted;
+
+    a {
+      color: $card-title;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.6rem;
+  }
+
+  &__btn {
+    min-width: 7.5rem;
+    padding: 0.65rem 1.25rem;
+    @include btn-primary;
+    border: 1.5px solid transparent;
+    border-radius: 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &--outline {
+      border-color: $cal-row-border;
+      background: transparent;
+      color: $card-title;
+
+      @include hover {
+        background: $card-inner-bg;
+      }
+    }
+  }
+
+  &__customize {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.35rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $card-title;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    @include hover {
+      color: $cal-link;
+    }
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 0.6rem;
+    max-width: 72rem;
+    margin: 0.9rem auto 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid $cal-row-border;
+    border-radius: 0.7rem;
+    background: $card-inner-bg;
+  }
+
+  &__option-title {
+    margin: 0 0 0.15rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  &__option-text {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: $card-muted;
+  }
+
+  &__always {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $ok;
+    white-space: nowrap;
+  }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: $card-muted;
+    cursor: pointer;
+
+    @include hover {
+      background: $card-inner-bg;
+      color: $card-title;
+    }
+  }
+
+  @media (max-width: 640px) {
+    &__inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.85rem;
+    }
+
+    &__content {
+      padding-right: 2rem;
+    }
+
+    &__actions {
+      gap: 0.5rem;
+    }
+
+    &__btn {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__close {
+      position: absolute;
+      top: -0.25rem;
+      right: -0.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes cookie-banner-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}

@@ -1,0 +1,68 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+// Câmpul „Cameră” cu listă (vezi RoomPicker.jsx). Folosește stilul câmpurilor obișnuite (`form-field`),
+// plus săgeata din dreapta și lista care se deschide sub câmp.
+.room-picker {
+  &__control {
+    position: relative;
+  }
+
+  // Loc pentru săgeată, ca textul să nu intre sub ea.
+  &__input {
+    padding-right: calc($control + $space-1);
+  }
+
+  &__toggle {
+    @include btn-icon;
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      transition: transform 0.15s ease;
+    }
+  }
+
+  &__chevron--open {
+    transform: rotate(180deg);
+  }
+
+  // Lista stă peste conținutul de dedesubt (nu îl împinge în jos) și se derulează dacă e lungă.
+  &__list {
+    @include floating;
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + $space-1);
+    left: 0;
+    right: 0;
+    max-height: 15rem;
+    margin: 0;
+    padding: $space-1;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__option {
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    color: $text;
+    cursor: pointer;
+
+    &--active {
+      background-color: $surface-hover;
+    }
+
+    &--selected {
+      color: $accent-text;
+      font-weight: $weight-bold;
+    }
+  }
+
+  &__empty {
+    @include muted;
+    padding: $space-2 $space-3;
+  }
+}

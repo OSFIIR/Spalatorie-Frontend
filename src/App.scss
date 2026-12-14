@@ -1,0 +1,145 @@
+@use '@/styles/variabile' as *;
+.app-gate {
+  min-height: 100vh;
+  background-color: $app-bg;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  color: $on-bg;
+  font-weight: 700;
+  text-align: center;
+
+  &__retry {
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: $btn-bg;
+    color: $alb;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.app-shell {
+  min-height: 100vh;
+  background-color: $app-bg;
+  position: relative;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  font-family: inherit;
+  color: $on-bg;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &__container {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    width: 100%;
+    max-width: 28rem;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 1rem;
+    display: flex;
+    flex-direction: column;
+
+    @media (min-width: 1024px) {
+      max-width: 64rem;
+      padding: 1.5rem 2rem 1rem;
+    }
+
+    // Ecranul cu cardurile mașinilor: pe laptop 56rem, cât pentru 3 carduri pe rând (vezi `containerWidth`).
+    &--narrow {
+      @media (min-width: 1024px) {
+        max-width: 56rem;
+      }
+    }
+
+    // Orarul unei mașini și profilul: late (până la 64rem) de la tabletă, nu abia de la 1024px.
+    &--wide {
+      @media (min-width: 268px) {
+        max-width: 64rem;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+    }
+  }
+
+  &__nav {
+    margin-bottom: 1.5rem;
+    width: 100%;
+
+    // Pe telefon, Mașini și Rezervări sunt în bara fixă de jos; nu le mai repetăm sus.
+    @media (max-width: $telefon-max) {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      max-width: 28rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-bottom: 2rem;
+  }
+
+  &__view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+  }
+}
+
+/*
+ * ACCESIBILITATE: conturul de focus
+ * Cine folosește tastatura (Tab) trebuie să vadă unde se află. `:focus-visible` apare doar la navigarea cu
+ * tastatura, nu și la click cu mouse-ul, deci nu încarcă vizual butoanele pentru restul userilor.
+ */
+:focus-visible {
+  outline: 2px solid $focus-ring;
+  outline-offset: 2px;
+}
+
+/* Ferestrele primesc focus doar ca „punct de pornire” pentru Tab; nu le desenăm contur. */
+[role='dialog']:focus {
+  outline: none;
+}
+
+/* Linkul „Sari la conținut”: ascuns până primește focus cu Tab, apoi apare în colțul din stânga sus. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.6rem 1rem;
+  border-radius: 0.6rem;
+  background: $alb;
+  color: $ardezie;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+/* Pagina primește focus de la „Sari la conținut”, fără contur peste tot conținutul. */
+#continut:focus {
+  outline: none;
+}

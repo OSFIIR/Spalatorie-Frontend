@@ -1,0 +1,17 @@
+@use '@rares/styles/variabile' as *;
+
+.move-user {
+  display: flex;
+  flex-direction: column;
+
+  .form-field {
+    margin-top: $space-4;
+  }
+
+  &__warning {
+    margin: $space-3 0 0;
+    font-size: $text-sm;
+    line-height: 1.5;
+    color: $danger;
+  }
+}

@@ -1,0 +1,46 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.popup-modal {
+  @include dialog-overlay;
+  z-index: 1000;
+
+  &__card {
+    @include dialog-box;
+    max-width: 28rem;
+
+    h1,
+    h2,
+    h3 {
+      margin-top: 0;
+      padding-right: $space-7;
+      font-size: $text-lg;
+      line-height: 1.4;
+      font-weight: $weight-bold;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__card--wide {
+    max-width: 40rem;
+    padding: 0;
+  }
+
+  &__close {
+    @include btn-icon;
+    position: absolute;
+    top: $space-3;
+    right: $space-3;
+    z-index: 1;
+    font-size: $text-xl;
+  }
+
+  // pop-up-urile late au o imagine sau un fundal colorat până în margine
+  &__card--wide &__close {
+    background: rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+  }
+}

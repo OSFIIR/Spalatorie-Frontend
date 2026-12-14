@@ -1,0 +1,1271 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.adm {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  color: $text;
+
+  .acting-banner {
+    border: 1px solid $border;
+    border-radius: $radius;
+  }
+
+  &__forbidden {
+    @include card;
+    margin: auto;
+    padding: $space-5;
+  }
+
+  &__forbidden-title {
+    @include section-title;
+  }
+
+  &__forbidden-text {
+    @include muted;
+  }
+
+  /* ---------- Sidebar ---------- */
+
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background-color: $overlay;
+
+    @media (min-width: 1024px) {
+      display: none;
+    }
+  }
+
+  &__sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    width: 16rem;
+    padding: $space-5 $space-3 $space-4;
+    overflow-y: auto;
+    border-right: 1px solid $border;
+    background-color: $surface;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+
+    &--open {
+      transform: none;
+    }
+
+    @media (min-width: 1024px) {
+      position: sticky;
+      flex-shrink: 0;
+      height: 100vh;
+      transform: none;
+    }
+  }
+
+  &__workspace-box {
+    flex-shrink: 0;
+    margin-bottom: calc(-1 * $space-4 + $space-1); // ca distanța dintre rândurile meniului
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 $space-3;
+  }
+
+  &__brand-link {
+    color: $accent-text;
+  }
+
+  &__brand-svg {
+    height: 2rem;
+  }
+
+  &__sidebar-close {
+    @include btn-icon;
+
+    @media (min-width: 1024px) {
+      display: none;
+    }
+  }
+
+  // Dashboard-ul: un rând de meniu ca toate celelalte, cu iconița în stânga.
+  &__workspace-label {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: $space-3;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &__nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+
+  &__workspace-box,
+  &__nav-item,
+  &__nav-group-head,
+  &__nav-subitem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    width: 100%;
+    min-height: $control;
+    padding: 0 $space-3;
+    border: 0;
+    border-radius: $radius;
+    background: transparent;
+    color: $text;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    text-align: left;
+    cursor: pointer;
+
+    @include hover() {
+      background-color: $surface-hover;
+    }
+  }
+
+  &__workspace-box--active,
+  &__nav-item--active,
+  &__nav-subitem--active {
+    background-color: $accent-soft;
+    color: $accent-text;
+
+    @include hover() {
+      background-color: $accent-soft;
+    }
+  }
+
+  &__nav-group-head--active {
+    color: $accent-text;
+  }
+
+  &__nav-item-left {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+  }
+
+  &__nav-badge {
+    font-size: $text-xs;
+    font-weight: $weight-medium;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  // modificări nesalvate în Setări
+  &__nav-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: $warn;
+  }
+
+  &__nav-sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+  }
+
+  // textul se aliniază cu textul rândului părinte, nu cu iconița lui
+  &__nav-subitem {
+    min-height: $control-sm;
+    padding-left: 2.625rem;
+    font-weight: 400;
+
+    &--active {
+      font-weight: $weight-medium;
+    }
+  }
+
+  &__schedule-widget {
+    padding: $space-4 $space-3 0;
+    border-top: 1px solid $border;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__schedule-widget-title {
+    order: -1;
+    margin: 0;
+    font-size: $text-sm;
+    color: $text-muted;
+  }
+
+  &__schedule-widget-time {
+    display: inline-flex;
+    align-items: center;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    font-variant-numeric: tabular-nums;
+
+    svg {
+      display: none;
+    }
+  }
+
+  &__schedule-widget-sub {
+    margin: 0;
+    font-size: $text-xs;
+    color: $text-muted;
+  }
+
+  &__profile {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-3 0 0 $space-3;
+    border-top: 1px solid $border;
+  }
+
+  &__profile-avatar {
+    display: none;
+  }
+
+  &__profile-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__profile-name {
+    @include truncate;
+    margin: 0;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+  }
+
+  &__profile-email {
+    @include truncate;
+    margin: 0;
+    font-size: $text-xs;
+    color: $text-muted;
+  }
+
+  &__profile-exit {
+    @include btn-icon;
+  }
+
+  /* ---------- Zona principală ---------- */
+
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: $space-5;
+    min-width: 0;
+    max-width: 90rem;
+    // loc pentru bara de jos de pe telefon
+    padding: $space-4 $space-4 6rem;
+
+    @media (min-width: 768px) {
+      padding: $space-5 $space-5 6rem;
+    }
+
+    @media (min-width: 1024px) {
+      padding: $space-5 $space-6 $space-7;
+    }
+  }
+
+  &__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    min-height: $control;
+  }
+
+  &__topbar-left {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    min-width: 0;
+
+    @media (max-width: 767px) {
+      gap: $space-2;
+    }
+  }
+
+  &__mobile-brand {
+    flex-shrink: 0;
+    color: $accent-text;
+
+    @media (min-width: 1024px) {
+      display: none;
+    }
+  }
+
+  &__mobile-logo {
+    height: 1.625rem;
+  }
+
+  &__page-title {
+    @include page-title;
+    @include truncate;
+
+    @media (max-width: 767px) {
+      font-size: $text-md;
+    }
+  }
+
+  &__topbar-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: $space-1;
+  }
+
+  // În afara barei colorate a aplicației, butonul de limbă are culorile unui buton obișnuit.
+  &__topbar-actions .language-toggle {
+    color: $text-muted;
+
+    @include hover(':not(:disabled)') {
+      background-color: $surface-hover;
+      color: $text;
+    }
+
+    &:focus-visible {
+      outline-color: $accent-text;
+    }
+  }
+
+  &__theme-pill {
+    display: inline-flex;
+  }
+
+  // Se vede doar butonul care schimbă tema; cel al temei curente nu ar face nimic.
+  &__theme-pill-btn {
+    @include btn-icon;
+
+    &--active {
+      display: none;
+    }
+  }
+
+  &__icon-btn {
+    @include btn-icon;
+  }
+
+  &__back-link {
+    @include btn-secondary;
+
+    @media (max-width: 767px) {
+      width: $control;
+      padding: 0;
+
+      span {
+        display: none;
+      }
+    }
+  }
+
+  &__alert {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    border-radius: $radius;
+    font-size: $text-sm;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    &--error {
+      background-color: $danger-soft;
+      color: $danger;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: $space-5;
+    padding-bottom: $space-7; // loc pentru butonul de ajutor, ca să nu acopere „Salvează”
+  }
+
+  /* ---------- Dashboard ---------- */
+
+  &__hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-4;
+
+    @media (min-width: 900px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  // Cardurile dashboardului stau la aceeași distanță între ele, și pe verticală.
+  &__hero-grid + .email-usage {
+    margin-top: calc(-1 * $space-2);
+  }
+
+  &__stats-card,
+  &__progress-card,
+  &__panel-card {
+    @include card;
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    padding: $space-4;
+
+    @media (min-width: 768px) {
+      padding: $space-5;
+    }
+  }
+
+  &__card-heading {
+    @include section-title;
+  }
+
+  &__card-sub {
+    @include muted;
+    max-width: 70ch;
+    margin-top: calc(-1 * $space-3);
+  }
+
+  &__stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-4;
+  }
+
+  &__stat-num {
+    display: block;
+    font-size: $text-xl;
+    line-height: 1.3;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__stat-sub {
+    @include muted;
+  }
+
+  &__progress-legend {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__progress-legend-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: $space-1 $space-3;
+    font-size: $text-sm;
+  }
+
+  &__progress-legend-val {
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__progress-track {
+    grid-column: 1 / -1;
+    height: 0.5rem;
+    border-radius: 2px;
+    background-color: $surface-hover;
+    overflow: hidden;
+  }
+
+  &__progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background-color: $chart-washer;
+  }
+
+  /* ---------- Coloane (3 pe desktop, un selector pe telefon) ---------- */
+
+  &__mobile-section-bar {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+
+    @media (min-width: 900px) {
+      display: none;
+    }
+  }
+
+  &__mobile-section-title {
+    @include section-title;
+  }
+
+  &__mobile-seg,
+  &__settings-tabs {
+    display: flex;
+    gap: $space-1;
+    padding: $space-1;
+    border-radius: $radius;
+    background-color: $surface-hover;
+  }
+
+  // Paginile din „Setări”, ca file: doar cât meniul din stânga e ascuns. Pe telefon, două pe rând.
+  &__settings-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1024px) {
+      display: none;
+    }
+  }
+
+  &__mobile-seg-btn,
+  &__settings-tab {
+    flex: 1 1 auto;
+    min-height: $control-sm;
+    padding: 0 $space-2;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text-muted;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &--active {
+      background-color: $surface;
+      color: $text;
+      box-shadow: 0 0 0 1px $border;
+    }
+  }
+
+  &__kanban {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-5;
+    align-items: start;
+
+    @media (min-width: 900px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: $space-4;
+    }
+
+    @media (min-width: 1280px) {
+      gap: $space-5;
+    }
+  }
+
+  &__kanban-col {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    min-width: 0;
+
+    &--mobile-hidden {
+      @media (max-width: 899px) {
+        display: none;
+      }
+    }
+  }
+
+  // Pe telefon titlul coloanei e deja în selectorul de deasupra (dacă pagina are unul).
+  &__kanban-head {
+    display: flex;
+    align-items: baseline;
+    gap: $space-2;
+  }
+
+  &__mobile-section-bar ~ &__kanban &__kanban-head {
+    @media (max-width: 899px) {
+      display: none;
+    }
+  }
+
+  &__kanban-title {
+    @include section-title;
+  }
+
+  &__kanban-count {
+    font-size: $text-sm;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  &__kanban-add {
+    @include btn-primary;
+    width: 100%;
+  }
+
+  &__kanban-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__kanban-empty {
+    padding: $space-4;
+    border: 1px dashed $border;
+    border-radius: $radius;
+    font-size: $text-sm;
+    color: $text-muted;
+  }
+
+  &__cards-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-3;
+
+    @media (min-width: 720px) {
+      grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+      gap: $space-4;
+    }
+  }
+
+  /* ---------- Cardul unei programări / mașini / unui utilizator ---------- */
+
+  &__kcard {
+    @include card;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    padding: $space-4;
+
+    &--cancelled {
+      background-color: transparent;
+    }
+  }
+
+  &__kcard-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__kcard-machine-head {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+  }
+
+  &__kcard-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: $text-muted;
+  }
+
+  &__kcard-title {
+    @include section-title;
+    overflow-wrap: anywhere;
+  }
+
+  &__kcard-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-3;
+  }
+
+  &__kcard-tag {
+    font-size: $text-sm;
+    color: $text-muted;
+
+    &--warn {
+      color: $warn;
+    }
+
+    &--danger {
+      color: $danger;
+    }
+  }
+
+  &__kcard-date {
+    flex-shrink: 0;
+    font-size: $text-sm;
+    line-height: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  &__kcard-desc {
+    @include muted;
+
+    strong {
+      font-weight: $weight-medium;
+      color: $text;
+    }
+  }
+
+  // Numele din card e buton: deschide datele studentului.
+  &__kcard-user {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $accent-text;
+    font: inherit;
+    font-weight: $weight-medium;
+    cursor: pointer;
+
+    @include hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__kcard-skeleton-line {
+    margin-top: $space-2;
+  }
+
+  &__kcard-icon:empty {
+    width: 20px;
+    height: 20px;
+    border-radius: $radius-sm;
+    background-color: $surface-hover;
+  }
+
+  &__kcard-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-4;
+  }
+
+  &__kcard-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    font-size: $text-sm;
+    color: $text-muted;
+    overflow-wrap: anywhere;
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &__kcard-progress-row {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    font-size: $text-sm;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__kcard-progress-count {
+    color: $text-muted;
+  }
+
+  &__kcard-progress-track {
+    flex: 1;
+    height: 0.375rem;
+    border-radius: 2px;
+    background-color: $surface-hover;
+    overflow: hidden;
+  }
+
+  &__kcard-progress-fill {
+    height: 100%;
+    background-color: $chart-washer;
+    transition: width 0.3s ease;
+  }
+
+  // Butoanele stau mereu jos, ca să fie aliniate între cardurile de pe același rând.
+  &__kcard-actions {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-top: auto;
+  }
+
+  &__kcard-input {
+    @include input;
+    min-height: $control-sm;
+    padding-block: $space-1;
+
+    @media (pointer: fine) {
+      font-size: $text-sm;
+    }
+
+    &--error {
+      border-color: $danger;
+    }
+  }
+
+  &__kcard-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    // Patru acțiuni nu încap pe un rând: două câte două, cu aceeași lățime.
+    &:has(> :nth-child(4)) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__kcard-btn {
+    flex-shrink: 0;
+
+    &--primary {
+      @include btn-primary;
+      @include btn-small;
+    }
+
+    &--ghost {
+      @include btn-secondary;
+      @include btn-small;
+    }
+
+    &--danger {
+      @include btn-danger-quiet;
+      @include btn-small;
+    }
+  }
+
+  // Acțiunile unui utilizator: cea principală (activare / dezactivare) și ștergerea sus, în colțuri opuse,
+  // ca ștergerea să nu fie apăsată din greșeală; rolul și mutarea pe rândul de dedesubt.
+  &__uactions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'primary delete'
+      'group group';
+    gap: $space-2;
+    margin-top: auto;
+  }
+
+  &__uaction {
+    @include btn-secondary;
+    @include btn-small;
+    white-space: nowrap;
+
+    &--primary {
+      grid-area: primary;
+    }
+
+    &--activate {
+      @include btn-primary;
+      @include btn-small;
+    }
+
+    &--danger {
+      @include btn-danger-quiet;
+      @include btn-small;
+    }
+
+    &--icon {
+      grid-area: delete;
+      width: $control-sm;
+      padding: 0;
+    }
+  }
+
+  &__uaction-group {
+    grid-area: group;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    .adm__uaction {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* ---------- Căutare și filtre ---------- */
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3 $space-4;
+  }
+
+  &__search-box {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 32rem;
+  }
+
+  &__search-icon {
+    position: absolute;
+    top: 50%;
+    left: $space-3;
+    transform: translateY(-50%);
+    color: $text-muted;
+    pointer-events: none;
+  }
+
+  &__search-input {
+    @include input;
+    padding-left: 2.5rem;
+    text-overflow: ellipsis;
+  }
+
+  &__filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__pill {
+    @include btn-secondary;
+    @include btn-small;
+    font-weight: $weight-medium;
+
+    &--active {
+      border-color: $accent-text;
+      background-color: $accent-soft;
+      color: $accent-text;
+
+      @include hover(':not(:disabled)') {
+        background-color: $accent-soft;
+      }
+    }
+  }
+
+  &__pill-count {
+    font-size: $text-xs;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  /* ---------- Setări și formulare ---------- */
+
+  &__settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-4;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  // Cardurile din paginile „Datele căminului”, „Camere” și „Regulamente”, unul sub altul.
+  &__settings-camin {
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+  }
+
+  // Cele două explicații țin loc și cât sunt ascunse, ca pagina să nu sară când schimbi opțiunea.
+  &__dryer-limit-note,
+  &__dryer-style-note {
+    display: block;
+    visibility: hidden;
+
+    &--visible {
+      visibility: visible;
+    }
+  }
+
+  // „Cum se folosesc uscătoarele” are două variante una lângă alta, deci ocupă toată lățimea.
+  &__panel-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  &__panel-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-4;
+  }
+
+  &__panel-card-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: $space-3;
+  }
+
+  &__setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-4;
+  }
+
+  &__setting-info {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+  }
+
+  &__setting-icon {
+    flex-shrink: 0;
+    color: $text-muted;
+  }
+
+  &__setting-name {
+    @include label;
+  }
+
+  &__setting-desc {
+    @include muted;
+  }
+
+  &__number-input {
+    @include input;
+    width: 5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__two-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-4;
+
+    @media (min-width: 520px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+  }
+
+  &__label {
+    @include label;
+  }
+
+  &__input,
+  &__select {
+    @include input;
+  }
+
+  &__textarea {
+    min-height: 5rem;
+    resize: vertical;
+  }
+
+  &__checkbox-label {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: $space-3;
+    font-size: $text-sm;
+    cursor: pointer;
+
+    input {
+      flex-shrink: 0;
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0.1rem 0 0;
+      accent-color: $accent;
+    }
+  }
+
+  &__summary-badge {
+    @include muted;
+    margin-top: calc(-1 * $space-2);
+
+    strong {
+      font-weight: $weight-medium;
+      color: $text;
+    }
+  }
+
+  &__stepper-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+  }
+
+  &__stepper-head {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+
+    svg {
+      color: $text-muted;
+    }
+  }
+
+  &__stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid $border-strong;
+    border-radius: $radius;
+  }
+
+  &__step-btn {
+    @include btn-icon;
+    color: $text;
+  }
+
+  &__stepper-val {
+    min-width: 5.25rem;
+    white-space: nowrap;
+    font-size: $text-xs;
+    line-height: 1.2;
+    text-align: center;
+
+    strong {
+      display: block;
+      font-size: $text-md;
+      font-weight: $weight-bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    span {
+      color: $text-muted;
+    }
+  }
+
+  &__maint-slots-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    margin-bottom: calc(-1 * $space-2);
+  }
+
+  &__maint-slots-label {
+    @include label;
+  }
+
+  &__maint-hint {
+    @include muted;
+  }
+
+  &__maint-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+    gap: $space-2;
+  }
+
+  &__maint-slot {
+    @include btn-secondary;
+    @include btn-small;
+    padding-inline: $space-1;
+    font-weight: $weight-medium;
+    font-variant-numeric: tabular-nums;
+
+    &--selected {
+      border-color: $accent;
+      background-color: $accent;
+      color: $on-accent;
+
+      @include hover(':not(:disabled)') {
+        background-color: $accent-hover;
+      }
+    }
+  }
+
+  &__settings-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-4;
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &__note {
+    @include muted;
+    max-width: 70ch;
+  }
+
+  &__settings-actions {
+    flex-shrink: 0;
+    display: grid;
+  }
+
+  &__btn {
+    &--primary {
+      @include btn-primary;
+    }
+  }
+
+  /* ---------- Bara de jos pe telefon (< 1024px) ---------- */
+
+  &__bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: $space-1 $space-1 calc($space-1 + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid $border;
+    background-color: $surface;
+
+    @media (min-width: 1024px) {
+      display: none;
+    }
+  }
+
+  &__bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $space-1;
+    min-height: 3.25rem;
+    padding: 0 2px;
+    border: 0;
+    border-radius: $radius;
+    background: transparent;
+    color: $text-muted;
+    font-size: $text-xs;
+    line-height: 1;
+    cursor: pointer;
+
+    span {
+      max-width: 100%;
+    }
+
+    &--active {
+      color: $accent-text;
+      font-weight: $weight-bold;
+    }
+  }
+
+  /* ---------- Programările pe care le-ar anula o mentenanță (dialog) ---------- */
+
+  // Înălțime maximă și scroll, ca dialogul să încapă pe ecran și când sunt multe programări.
+  &__conflicts {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    max-height: 14rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__conflicts-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__conflicts-muted {
+    font-weight: 400;
+    color: $text-muted;
+  }
+}

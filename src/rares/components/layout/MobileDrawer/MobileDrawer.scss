@@ -1,0 +1,214 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+// Meniul de jos de pe telefon (vezi MobileDrawer.jsx). Pe ecrane de la 768px nu se vede deloc.
+// Itemii din el folosesc stilul rândurilor din meniul barei de sus (`app-navbar__menu-item`, în Navbar.scss).
+
+// Bara fixă de jos, mereu vizibilă pe telefon: 3–4 butoane egale, fiecare cu iconiță și text sub ea.
+.mobile-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: calc(#{$tabbar-inaltime} + env(safe-area-inset-bottom));
+  padding: 0.35rem 0.5rem env(safe-area-inset-bottom);
+  border-top: 1px solid $border;
+  background-color: $surface;
+
+  @media (max-width: $telefon-max) {
+    display: grid;
+  }
+
+  // Poziția și lățimea vin din JSX (`indicatorStyle`) și depind de paddingul barei: 0.5rem pe laterale.
+  &__indicator {
+    position: absolute;
+    top: 0.35rem;
+    bottom: calc(env(safe-area-inset-bottom) + 0.35rem);
+    z-index: 0;
+    border-radius: $radius;
+    background-color: $accent-soft;
+    pointer-events: none;
+    transition:
+      left 0.2s ease,
+      width 0.2s ease;
+  }
+
+  &__item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $space-1;
+    margin: 0 0.15rem 0.35rem;
+    padding: 0;
+    border: 0;
+    border-radius: $radius;
+    background: transparent;
+    color: $text-muted;
+    font-size: $text-xs;
+    line-height: 1;
+    font-weight: $weight-medium;
+    text-decoration: none;
+    cursor: pointer;
+
+    &--active {
+      color: $accent-text;
+      font-weight: $weight-bold;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}
+
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  background-color: $overlay;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+
+  &--open {
+    opacity: 1;
+  }
+
+  @media (min-width: #{$telefon-max + 1px}) {
+    display: none;
+  }
+
+  &__sheet {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 85vh;
+    border-radius: $radius-lg $radius-lg 0 0;
+    background-color: $surface;
+    box-shadow: $shadow;
+    color: $text;
+    outline: none;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  &--open &__sheet {
+    transform: translateY(0);
+  }
+
+  // Cât tragi foaia cu degetul, ea urmează degetul direct, fără întârziere.
+  &__sheet--dragging {
+    transition: none;
+  }
+
+  &__head {
+    position: relative;
+    min-height: 3.5rem;
+  }
+
+  // Mânerul de care tragi în jos: zona atinsă e mult mai mare decât liniuța care se vede.
+  &__grip {
+    position: absolute;
+    top: $space-2;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.75rem;
+    height: 2.5rem;
+    transform: translateX(-50%);
+    touch-action: none;
+    cursor: grab;
+
+    &::before {
+      width: 2.25rem;
+      height: 0.25rem;
+      border-radius: $radius-sm;
+      background-color: $border-strong;
+      content: '';
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__close {
+    @include btn-icon;
+    position: absolute;
+    top: $space-2;
+    right: $space-2;
+  }
+
+  &__account {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    padding: 0 $space-5 $space-4;
+    border-bottom: 1px solid $border;
+  }
+
+  &__avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: $text-muted;
+  }
+
+  &__account-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong,
+    span {
+      @include truncate;
+    }
+
+    strong {
+      font-weight: $weight-bold;
+    }
+
+    span {
+      font-size: $text-sm;
+      color: $text-muted;
+    }
+  }
+
+  // Lista se derulează dacă nu încape (ex. multe regulamente), iar capul rămâne fix.
+  &__body {
+    display: flex;
+    flex-direction: column;
+    padding: $space-2 $space-3 calc($space-4 + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  &__document {
+    min-height: 2.75rem;
+  }
+
+  &__logout {
+    margin-top: $space-2;
+    color: $danger;
+
+    .app-navbar__menu-icon {
+      color: inherit;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &__sheet {
+      transition: none;
+    }
+  }
+}

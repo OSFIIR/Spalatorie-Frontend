@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "paths": { "@rares/*": ["./src/rares/*"], "@/*": ["./src/*"] },
+    "jsx": "react-jsx"
+  },
+  "include": ["src"]
+}

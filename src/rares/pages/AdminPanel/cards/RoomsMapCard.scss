@@ -1,0 +1,240 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+// „Harta camerelor” (vezi RoomsMapCard.jsx): o grilă de camere, fiecare cu studenții ei.
+
+.rooms-map {
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-1 $space-4;
+
+    .adm__card-sub {
+      margin-top: 0;
+    }
+  }
+
+  &__count {
+    font-size: $text-sm;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2 $space-4;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-4;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: $text-sm;
+    color: $text-muted;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: $space-2;
+    }
+  }
+
+  &__dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+
+    &--active {
+      background-color: $text-muted;
+    }
+
+    &--pending {
+      background-color: $warn;
+    }
+
+    &--admin {
+      background-color: $accent-text;
+    }
+  }
+
+  &__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    font-size: $text-sm;
+    cursor: pointer;
+
+    input {
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0;
+      accent-color: $accent;
+    }
+  }
+
+  // Câte camere încap pe rând (cel puțin 9rem fiecare); pe telefon, două pe rând.
+  // Înălțimea maximă + derulare, ca un cămin cu sute de camere să nu lungească pagina la nesfârșit.
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: $space-2;
+    max-height: 32rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+
+    @media (max-width: 480px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__room {
+    display: flex;
+    flex-direction: column;
+    gap: $space-1;
+    min-width: 0;
+    padding: $space-2;
+    border: 1px solid $border;
+    border-radius: $radius;
+
+    // Camera liberă: mai stinsă, ca ochiul să se ducă la camerele ocupate.
+    &--empty {
+      border-style: dashed;
+      color: $text-muted;
+    }
+
+    &--skeleton {
+      display: block;
+      height: 5.5rem;
+      border: 0;
+    }
+  }
+
+  &__room-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-2;
+    padding: 0 $space-1;
+    font-size: $text-sm;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__room-name {
+    @include truncate;
+    font-weight: $weight-bold;
+  }
+
+  &__room-count {
+    flex-shrink: 0;
+    color: $text-muted;
+  }
+
+  &__people {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    // Varianta pe un rând, pentru studenții fără cameră validă (sub grilă).
+    &--row {
+      flex-flow: row wrap;
+      gap: $space-2;
+    }
+  }
+
+  // Un student: inițialele + prenumele. E buton, deci se apasă și din tastatură.
+  &__person {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    width: 100%;
+    min-width: 0;
+    min-height: 2rem;
+    padding: $space-1;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text;
+    font-size: $text-sm;
+    text-align: left;
+    cursor: pointer;
+
+    @include hover() {
+      background: $surface-hover;
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    svg {
+      flex-shrink: 0;
+      color: $accent-text;
+    }
+  }
+
+  &__people--row &__person {
+    width: auto;
+    padding-right: $space-2;
+    border: 1px solid $border;
+  }
+
+  // Culoarea spune starea contului, ca în legendă.
+  &__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: $radius-sm;
+    background-color: $surface-hover;
+    color: $text;
+    font-size: 0.625rem;
+    font-weight: $weight-bold;
+  }
+
+  &__person--pending &__avatar {
+    background-color: $warn-soft;
+    color: $warn;
+  }
+
+  &__person--admin &__avatar {
+    background-color: $accent-soft;
+    color: $accent-text;
+  }
+
+  &__person-name {
+    @include truncate;
+  }
+
+  &__empty {
+    padding: $space-4;
+    margin: 0;
+    border: 1px dashed $border;
+    border-radius: $radius;
+    font-size: $text-sm;
+    color: $text-muted;
+  }
+
+  &__others {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__others-title {
+    @include muted;
+  }
+}

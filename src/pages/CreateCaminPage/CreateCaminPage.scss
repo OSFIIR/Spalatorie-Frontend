@@ -1,0 +1,450 @@
+@use '@/styles/variabile' as *;
+.create-camin {
+  gap: 1.1rem;
+
+  &__title {
+    margin: 0.25rem 0 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: $card-title;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    animation: create-camin-step-in 0.25s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__lead {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: $card-muted;
+
+    strong {
+      color: $card-title;
+    }
+  }
+
+  &__subtitle {
+    margin: 0.4rem 0 -0.25rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: $card-title;
+  }
+
+  // Un grup de câmpuri din pasul 1 (titlu, explicație scurtă, câmpurile). Spațiul dintre titlu și câmpuri
+  // e mai mic decât cel dintre grupuri, ca fiecare titlu să se lege vizual de câmpurile lui.
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    .create-camin__subtitle {
+      margin: 0;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 0.75rem;
+
+    @media (max-width: 560px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+
+    > .form-field {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &--center {
+      align-items: flex-end;
+    }
+  }
+
+  &__dash {
+    padding-bottom: 0.75rem;
+    color: $card-muted;
+    font-weight: 700;
+  }
+
+  &__info {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem;
+    border-radius: 0.85rem;
+    border: 1px solid $cal-row-border;
+    background: $card-icon-bg;
+
+    // `--cal-link` e culoarea de link a temei: albastru închis pe fundal deschis, albastru deschis în
+    // dark mode. (`--btn-bg`, folosit înainte, e aproape negru în dark mode, deci linkul nu se vedea.)
+    a {
+      color: $cal-link;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    &--accent {
+      flex-direction: row;
+      align-items: flex-start;
+      border-color: transparent;
+      background: $cal-badge-bg;
+
+      // Pe fundalul albăstrui al casetei, textul gri obișnuit are contrast prea mic (mai ales în dark mode).
+      // Folosim culoarea textului de titlu, iar exemplul și linkul ies în evidență prin greutate.
+      .create-camin__note {
+        color: $card-title;
+      }
+
+      em {
+        font-style: normal;
+        font-weight: 700;
+      }
+    }
+  }
+
+  &__info-icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: $cal-badge-text;
+  }
+
+  &__info-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: $card-title;
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: $card-muted;
+
+    strong {
+      color: $card-title;
+    }
+  }
+
+  &__steps {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: $card-title;
+  }
+
+  &__limits {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.6rem;
+      background: $card-bg;
+      font-size: 0.875rem;
+      color: $card-muted;
+
+      strong {
+        color: $card-title;
+      }
+    }
+  }
+
+  &__ranges {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  &__range {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__rooms-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__rooms-count {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: $card-muted;
+  }
+
+  &__room-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    max-height: 12rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  &__room {
+    min-width: 2.6rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    background: $card-inner-bg;
+    border: 1px solid $cal-row-border;
+    color: $card-title;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    &--mine {
+      border-color: $btn-bg;
+      background: $btn-bg;
+      color: $alb;
+    }
+  }
+
+  &__dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 1.5rem 1rem;
+    border-radius: 0.85rem;
+    border: 2px dashed $card-muted;
+    background: $card-inner-bg;
+    color: $card-title;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+
+    &:hover {
+      border-color: $btn-bg;
+      background: $card-icon-bg;
+    }
+
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &--disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  &__dropzone-title {
+    font-weight: 800;
+  }
+
+  &__doc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  &__doc {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid $cal-row-border;
+    background: $card-inner-bg;
+    color: $card-title;
+    font-size: 0.875rem;
+  }
+
+  &__doc-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__doc-size {
+    flex-shrink: 0;
+    color: $card-muted;
+  }
+
+  &__remove {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: 1.6rem;
+    border-radius: 0.6rem;
+    border: 0;
+    background: $card-inner-bg;
+    color: $card-title;
+    font-size: 1.1rem;
+    cursor: pointer;
+
+    &--small {
+      width: 1.9rem;
+      height: 1.9rem;
+      margin-top: 0;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  &__row--center &__remove {
+    margin-top: 0;
+  }
+
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  &__summary-section {
+    padding: 0.8rem 1rem;
+    border-radius: 0.85rem;
+    border: 1px solid $cal-row-border;
+    background: $card-inner-bg;
+  }
+
+  &__summary-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  &__summary-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: $card-title;
+  }
+
+  &__edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    border: 0;
+    background: $card-icon-bg;
+    color: $card-title;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  &__summary-rows {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+  }
+
+  &__summary-row {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+
+    dt {
+      color: $card-muted;
+    }
+
+    dd {
+      margin: 0;
+      color: $card-title;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  &__accept {
+    padding: 0.85rem 1rem;
+    border-radius: 0.85rem;
+    border: 1px solid $cal-row-border;
+    background: $card-inner-bg;
+  }
+
+  &__nav {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__next {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0;
+  }
+}
+
+@keyframes create-camin-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

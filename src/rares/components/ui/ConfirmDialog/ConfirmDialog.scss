@@ -1,0 +1,68 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.confirm-dialog {
+  @include dialog-overlay;
+
+  &__box {
+    @include dialog-box;
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__title {
+    @include dialog-title;
+  }
+
+  // Tras în colț, ca iconița (nu zona ei de atingere) să fie aliniată cu marginea ferestrei.
+  &__close {
+    @include btn-icon;
+    margin: calc(-1 * $space-2) calc(-1 * $space-2) 0 0;
+  }
+
+  &__text {
+    @include muted;
+    margin-top: $space-1;
+  }
+
+  &__meta {
+    margin-top: $space-4;
+    padding: $space-3;
+    border-radius: $radius;
+    background-color: $surface-2;
+    font-size: $text-sm;
+    line-height: 1.5;
+    font-weight: $weight-medium;
+    overflow-wrap: anywhere;
+  }
+
+  &__error {
+    @include muted;
+    margin-top: $space-3;
+    color: $danger;
+  }
+
+  &__actions {
+    margin-top: $space-5;
+  }
+
+  &__btn {
+    &--danger {
+      @include btn-danger;
+    }
+
+    &--primary {
+      @include btn-primary;
+    }
+
+    &--danger,
+    &--primary {
+      width: 100%;
+    }
+  }
+}

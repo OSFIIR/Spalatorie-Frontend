@@ -1,0 +1,127 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+// Antet (iconiță, nume, stare), apoi timpul rămas, apoi butonul lipit de marginea de jos.
+.machine-card {
+  @include card;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: $space-3;
+  width: 100%;
+  height: 100%;
+  padding: $space-4;
+
+  &__icon {
+    grid-row: span 2;
+    align-self: start;
+    display: inline-flex;
+    color: $accent-text;
+
+    // Scheletul cardului nu știe încă dacă e mașină sau uscător.
+    &:empty {
+      width: 28px;
+      height: 28px;
+      border-radius: $radius-sm;
+      background-color: $surface-hover;
+    }
+  }
+
+  &--unavailable &__icon {
+    color: $text-muted;
+  }
+
+  &__title {
+    @include section-title;
+  }
+
+  &__status {
+    @include muted;
+  }
+
+  &__status-value {
+    font-weight: $weight-medium;
+
+    &--available {
+      color: $ok;
+    }
+
+    &--busy {
+      color: $warn;
+    }
+
+    &--disabled {
+      color: $danger;
+    }
+  }
+
+  &__timer,
+  &__hint,
+  &__btn,
+  &__btn-skeleton {
+    grid-column: 1 / -1;
+    align-self: end;
+  }
+
+  &__timer {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: $space-4;
+    font-size: $text-sm;
+  }
+
+  &__timer-label {
+    margin: 0;
+    color: $text-muted;
+  }
+
+  &__timer-value {
+    margin: 0;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+    color: $text;
+  }
+
+  // Doar aparatele libere au buton plin: ele sunt ce caută studentul.
+  &__btn {
+    @include btn-primary;
+    width: 100%;
+    margin-top: $space-4;
+
+    // „Oprește uscătorul”: roșu, ca să se vadă că anulează rezervarea în desfășurare.
+    &--stop {
+      @include btn-danger-quiet;
+    }
+  }
+
+  &--busy &__btn:not(#{&}__btn--stop),
+  &--unavailable &__btn {
+    @include btn-secondary;
+  }
+
+  // Cât se încarcă programările, blocul gri ține exact locul butonului.
+  &__btn-skeleton {
+    height: $control !important; // înălțimea din JSX e scrisă inline
+    margin-top: $space-4;
+  }
+
+  // Textul mic de deasupra butonului la uscătoarele „primul venit, primul servit” (de ce nu se poate porni
+  // acum, sau regula).
+  &__hint {
+    margin: $space-4 0 0;
+    font-size: $text-xs;
+    line-height: 1.4;
+    color: $text-muted;
+  }
+
+  &__timer + &__hint {
+    margin-top: $space-2;
+  }
+
+  &__timer + &__btn,
+  &__hint + &__btn,
+  &__hint + &__btn-skeleton {
+    margin-top: $space-3;
+  }
+}

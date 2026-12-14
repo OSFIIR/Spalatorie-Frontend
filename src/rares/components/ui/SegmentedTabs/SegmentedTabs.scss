@@ -1,0 +1,47 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.segmented-tabs {
+  display: flex;
+  gap: $space-1;
+  padding: $space-1;
+  border-radius: $radius;
+  background-color: $surface-hover;
+
+  &__tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    min-height: $control;
+    padding: 0 $space-4;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    color: $text-muted;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.12s ease,
+      color 0.12s ease;
+
+    @include hover() {
+      color: $text;
+    }
+
+    &--active {
+      background-color: $surface;
+      color: $text;
+      box-shadow: 0 0 0 1px $border;
+    }
+  }
+
+  &__badge {
+    font-size: $text-xs;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+}

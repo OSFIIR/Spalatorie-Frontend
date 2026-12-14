@@ -1,0 +1,215 @@
+// =============================================================================================
+// _variabile.scss: TOATE variabilele de stil ale aplicației (culori, fonturi, spații, dimensiuni).
+//
+// CUM SE FOLOSESC
+// Orice fișier .scss care are nevoie de ele începe cu:
+//     @use '@rares/styles/variabile' as *;
+// și apoi scrie `color: $text;`, nu o culoare de mână (`#2d4b8a`) și nici `var(--...)`.
+// Așa, o valoare se schimbă dintr-un singur loc, aici.
+//
+// REGULILE INTERFEȚEI
+// - Spațiere: doar scala `$space-*`. Elemente din același grup: 1–2, interiorul unui card: 4–5, secțiuni: 6–7.
+// - Suprafețele se separă prin bordură, nu prin umbră. `$shadow` e doar pentru ce plutește (meniuri, dialoguri).
+// - `$accent` e rezervat pentru acțiunea principală, elementul activ și linkuri.
+// - Verde / galben / roșu înseamnă mereu o stare (liber, atenție, eroare), niciodată decor.
+//
+// DE CE UNELE VARIABILE AU VALOAREA `var(--...)`?
+// Variabilele SCSS (`$ceva`) există doar când se construiește aplicația: în browser ajunge doar
+// valoarea lor. Tema însă se schimbă în browser, la un click (luminos ↔ întunecat), fără reîncărcare.
+// Ca să meargă amândouă:
+//   - culorile fiecărei teme stau în hărțile `$tema-luminoasa` și `$tema-intunecata` (secțiunea 4);
+//   - `styles/_teme.scss` le transformă în variabile CSS (`--surface`), câte un set pentru fiecare temă;
+//   - aici, `$surface: var(--surface);` dă fiecărei culori de temă un nume SCSS.
+// Rezultatul: în componente scrii doar `$surface`; `var(--...)` apare DOAR în acest fișier.
+//
+// CE SĂ MODIFICI
+// - o culoare care diferă între teme → în ambele hărți (secțiunea 4), cu aceeași cheie;
+// - o culoare nouă de temă → cheia în ambele hărți + o linie `$cheie: var(--cheie);` în secțiunea 5;
+// - un font, un spațiu sau o dimensiune → secțiunile 1–3.
+// =============================================================================================
+
+// ---------------------------------------------------------------------------------------------
+// 1. FONTURI
+// ---------------------------------------------------------------------------------------------
+/** Fontul aplicației: fontul sistemului (San Francisco pe Apple, Segoe UI pe Windows, Roboto pe Android). */
+$font-baza:
+  ui-sans-serif,
+  system-ui,
+  -apple-system,
+  BlinkMacSystemFont,
+  'Segoe UI',
+  Roboto,
+  'Helvetica Neue',
+  Arial,
+  sans-serif;
+$font-inaltime-rand: 1.5;
+
+$text-xs: 0.75rem;
+$text-sm: 0.875rem;
+$text-md: 1rem;
+$text-lg: 1.125rem;
+$text-xl: 1.375rem;
+
+$weight-medium: 500;
+$weight-bold: 600;
+
+// ---------------------------------------------------------------------------------------------
+// 2. SPAȚII ȘI COLȚURI
+// ---------------------------------------------------------------------------------------------
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+
+$radius-sm: 0.25rem;
+$radius: 0.5rem;
+$radius-lg: 0.75rem;
+
+// ---------------------------------------------------------------------------------------------
+// 3. DIMENSIUNI
+// ---------------------------------------------------------------------------------------------
+/** Înălțimea butoanelor și a câmpurilor. Pe ecrane tactile crește la 44px (vezi `_teme.scss`). */
+$control: var(--control);
+$control-sm: var(--control-sm);
+
+/** Lățimea conținutului: bara de sus, pagina și subsolul au aceleași margini. */
+$pagina-latime: 64rem;
+
+/** Sub această lățime a ecranului (telefon, tabletă), butoanele din bara de sus se mută în meniul derulant. */
+$navbar-meniu-latime: 900px;
+
+/** Sub această lățime (telefon) bara de sus are doar logo-ul și tema; restul e în meniul de jos (`MobileDrawer`). */
+$telefon-max: 767px;
+
+/** Înălțimea barei fixe de jos de pe telefon (Mașini, Rezervări, Profil, Meniu), fără zona de sub ea a
+ *  telefoanelor fără buton (`env(safe-area-inset-bottom)`). Conținutul lasă atâta loc jos, ca bara să nu-l acopere. */
+$tabbar-inaltime: 3.75rem;
+
+// ---------------------------------------------------------------------------------------------
+// 4. CULORILE TEMELOR
+// Aceleași chei în ambele hărți, cu valoarea pentru fiecare temă. Le transformă în variabile CSS
+// fișierul `styles/_teme.scss`. În componente NU folosi hărțile direct: folosește secțiunea 5.
+// ---------------------------------------------------------------------------------------------
+$tema-luminoasa: (
+  // Pagina și suprafețele
+  'bg': #f3f5f8,
+  'surface': #ffffff,
+  'surface-2': #f3f5f8,
+  'surface-hover': #e9edf3,
+  'border': #dce1e9,
+  'border-strong': #8c96a6,
+  'text': #18202e,
+  'text-muted': #566173,
+
+  // Acțiunea principală, elementul activ, linkurile
+  'accent': #2d4b8a,
+  'accent-hover': #223b70,
+  'accent-text': #2d4b8a,
+  'accent-soft': #e6ecf7,
+  'on-accent': #ffffff,
+
+  // Stări: liber, atenție, pericol
+  'ok': #177245,
+  'ok-soft': #e5f3eb,
+  'warn': #975208,
+  'warn-soft': #fcf0db,
+  'danger': #b92525,
+  'danger-soft': #fbe9e8,
+  'danger-solid': #b92525,
+  'danger-solid-hover': #981c1c,
+
+  // Grafice
+  'chart-washer': #2d4b8a,
+  'chart-dryer': #2f8fb3,
+
+  // Bara de sus
+  'nav-bg': #223b70,
+  'nav-text': #ffffff,
+  'nav-hover': rgba(255, 255, 255, 0.12),
+
+  // Ce plutește peste pagină
+  'overlay': rgba(16, 24, 40, 0.5),
+  'shadow': (
+    0 12px 32px rgba(16, 24, 40, 0.18),
+  ),
+);
+
+$tema-intunecata: (
+  // Pagina și suprafețele
+  'bg': #101318,
+  'surface': #181c23,
+  'surface-2': #20252e,
+  'surface-hover': #2a303b,
+  'border': #2c333f,
+  'border-strong': #697385,
+  'text': #e9ecf1,
+  'text-muted': #9ba5b5,
+
+  // Acțiunea principală, elementul activ, linkurile
+  'accent': #456bb9,
+  'accent-hover': #527ac9,
+  'accent-text': #a3bdf0,
+  'accent-soft': #202d48,
+  'on-accent': #ffffff,
+
+  // Stări: liber, atenție, pericol
+  'ok': #63c592,
+  'ok-soft': #16301f,
+  'warn': #e5ae5b,
+  'warn-soft': #35280f,
+  'danger': #f08a84,
+  'danger-soft': #3a1c1c,
+  'danger-solid': #b83a36,
+  'danger-solid-hover': #cb4642,
+
+  // Grafice
+  'chart-washer': #7697dc,
+  'chart-dryer': #4ea9cb,
+
+  // Bara de sus
+  'nav-bg': #181c23,
+  'nav-text': #e9ecf1,
+  'nav-hover': #2a303b,
+
+  // Ce plutește peste pagină
+  'overlay': rgba(0, 0, 0, 0.65),
+  'shadow': (
+    0 12px 32px rgba(0, 0, 0, 0.5),
+  ),
+);
+
+// ---------------------------------------------------------------------------------------------
+// 5. CULORILE TEMEI, CU NUME SCSS
+// Pe acestea le folosesc componentele. Valoarea se alege în browser, după tema activă.
+// ---------------------------------------------------------------------------------------------
+$bg: var(--bg);
+$surface: var(--surface);
+$surface-2: var(--surface-2);
+$surface-hover: var(--surface-hover);
+$border: var(--border);
+$border-strong: var(--border-strong);
+$text: var(--text);
+$text-muted: var(--text-muted);
+$accent: var(--accent);
+$accent-hover: var(--accent-hover);
+$accent-text: var(--accent-text);
+$accent-soft: var(--accent-soft);
+$on-accent: var(--on-accent);
+$ok: var(--ok);
+$ok-soft: var(--ok-soft);
+$warn: var(--warn);
+$warn-soft: var(--warn-soft);
+$danger: var(--danger);
+$danger-soft: var(--danger-soft);
+$danger-solid: var(--danger-solid);
+$danger-solid-hover: var(--danger-solid-hover);
+$chart-washer: var(--chart-washer);
+$chart-dryer: var(--chart-dryer);
+$nav-bg: var(--nav-bg);
+$nav-text: var(--nav-text);
+$nav-hover: var(--nav-hover);
+$overlay: var(--overlay);
+$shadow: var(--shadow);

@@ -1,0 +1,146 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.pwa-install-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background-color: $overlay;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+
+  &--open {
+    opacity: 1;
+  }
+
+  // Foaie care urcă de jos și se închide trasă în jos (vezi PwaInstallModal.jsx).
+  &__box {
+    position: relative;
+    width: 100%;
+    max-width: 42rem;
+    max-height: 85dvh;
+    overflow-y: auto;
+    padding: $space-6 $space-5 calc($space-5 + env(safe-area-inset-bottom));
+    border-radius: $radius-lg $radius-lg 0 0;
+    background: $surface;
+    box-shadow: $shadow;
+    color: $text;
+    outline: none;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    touch-action: pan-y;
+
+    @media (max-width: 520px) {
+      max-height: 90dvh;
+      padding-inline: $space-4;
+    }
+  }
+
+  &--open &__box {
+    transform: translateY(0);
+  }
+
+  &__box--dragging {
+    transition: none;
+  }
+
+  &__grip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.75rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transform: translateX(-50%);
+    touch-action: none;
+    cursor: grab;
+
+    span {
+      width: 2.25rem;
+      height: 0.25rem;
+      border-radius: $radius-sm;
+      background: $border-strong;
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__icon,
+  &__step-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: $accent-text;
+  }
+
+  &__close {
+    @include btn-icon;
+    margin-right: calc(-1 * $space-2);
+  }
+
+  &__title {
+    @include dialog-title;
+    margin-top: $space-2;
+  }
+
+  &__description {
+    @include muted;
+    margin-top: $space-1;
+  }
+
+  &__steps {
+    margin: $space-4 0 $space-5;
+    padding: 0;
+    border-block: 1px solid $border;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: $space-3;
+      padding: $space-3 0;
+
+      & + li {
+        border-top: 1px solid $border;
+      }
+    }
+
+    strong {
+      display: block;
+      font-size: $text-sm;
+      font-weight: $weight-bold;
+    }
+
+    p {
+      @include muted;
+    }
+  }
+
+  &__confirm {
+    @include btn-primary;
+    width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &__box {
+      transition: none;
+    }
+  }
+}

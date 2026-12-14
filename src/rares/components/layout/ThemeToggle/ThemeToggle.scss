@@ -1,0 +1,16 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.theme-toggle {
+  @include btn-icon;
+  color: $nav-text;
+
+  @include hover(':not(:disabled)') {
+    background-color: $nav-hover;
+    color: $nav-text;
+  }
+
+  &:focus-visible {
+    outline-color: $nav-text;
+  }
+}

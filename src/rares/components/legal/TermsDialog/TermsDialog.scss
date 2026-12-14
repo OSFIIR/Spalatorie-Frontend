@@ -1,0 +1,82 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.terms-dialog {
+  @include dialog-overlay;
+  z-index: 1000;
+  animation: terms-dialog-fade 0.15s ease-out;
+
+  // Capul și butoanele rămân fixe; se derulează doar textul.
+  &__box {
+    @include dialog-box;
+    display: flex;
+    flex-direction: column;
+    max-width: 42rem;
+    max-height: min(85dvh, 52rem);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-4;
+    padding: $space-3 $space-3 $space-3 $space-5;
+    border-bottom: 1px solid $border;
+  }
+
+  &__title {
+    @include dialog-title;
+  }
+
+  &__close {
+    @include btn-icon;
+  }
+
+  &__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: $space-2 $space-5;
+    overscroll-behavior: contain;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $space-4;
+    padding: $space-4 $space-5;
+    border-top: 1px solid $border;
+
+    @media (max-width: 480px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: $space-3;
+    }
+  }
+
+  // Ce mai lipsește ca „Accept” să se activeze. Stă în stânga butonului pe ecrane late și deasupra lui pe telefon.
+  &__wait {
+    @include muted;
+    margin-right: auto;
+  }
+
+  &__accept {
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes terms-dialog-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,440 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.tutorial-assistant {
+  &__launcher {
+    position: fixed;
+    right: max($space-4, env(safe-area-inset-right));
+    bottom: calc($space-4 + env(safe-area-inset-bottom));
+    z-index: 35; // sub bara de jos, meniuri și ferestre
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: $accent;
+    box-shadow: $shadow;
+    color: $on-accent;
+    cursor: pointer;
+
+    @include hover {
+      background: $accent-hover;
+    }
+
+    // Sub 1024px jos e o bară fixă (a aplicației sau a adminului): butonul stă deasupra ei.
+    @media (max-width: 1023px) {
+      bottom: calc(#{$tabbar-inaltime} + $space-4 + env(safe-area-inset-bottom));
+    }
+  }
+
+  &__help {
+    @include floating;
+    position: fixed;
+    right: max($space-4, env(safe-area-inset-right));
+    bottom: calc($space-4 + 2.75rem + $space-3 + env(safe-area-inset-bottom));
+    z-index: 36;
+    width: min(23rem, calc(100vw - $space-6));
+    max-height: min(70vh, 36rem);
+    overflow-y: auto;
+    padding: $space-4;
+    border-radius: $radius-lg;
+    color: $text;
+
+    @media (max-width: 1023px) {
+      bottom: calc(#{$tabbar-inaltime} + $space-4 + 2.75rem + $space-3 + env(safe-area-inset-bottom));
+    }
+  }
+
+  &__help-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+    margin-bottom: $space-4;
+
+    h2 {
+      @include dialog-title;
+    }
+
+    p {
+      @include muted;
+    }
+  }
+
+  // Ghidul complet e acțiunea recomandată; cele rapide sunt o listă simplă, dedesubt.
+  &__walkthrough {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    width: 100%;
+    padding: $space-3 $space-4;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    color: $text;
+    text-align: left;
+    cursor: pointer;
+
+    > svg {
+      flex-shrink: 0;
+      color: $text-muted;
+    }
+
+    @include hover(':not(:disabled)') {
+      background: $surface-hover;
+    }
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.5;
+    }
+  }
+
+  &__walkthrough-icon,
+  &__tour-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: $accent-text;
+  }
+
+  &__walkthrough-info,
+  &__tour-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      font-size: $text-sm;
+      font-weight: $weight-bold;
+    }
+
+    small {
+      color: $text-muted;
+      font-size: $text-xs;
+      line-height: 1.4;
+    }
+  }
+
+  &__quick-tours {
+    margin-top: $space-3;
+
+    summary {
+      padding: $space-2 0;
+      font-size: $text-sm;
+      font-weight: $weight-medium;
+      color: $text-muted;
+      cursor: pointer;
+    }
+  }
+
+  &__tour-link {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    width: 100%;
+    padding: $space-3 $space-1;
+    border: 0;
+    border-top: 1px solid $border;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    > svg {
+      flex-shrink: 0;
+      color: $text-muted;
+    }
+
+    @include hover(':not(:disabled)') {
+      background: $surface-hover;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  /* ---------- Un ghid pornit: ecranul întunecat, conturul elementului și cardul cu explicația ---------- */
+
+  &__layer {
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    pointer-events: auto;
+  }
+
+  &__shade {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    pointer-events: auto;
+  }
+
+  &__cutout {
+    transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  // Colțurile sunt cele ale decupajului din TutorialAssistant.jsx (`rx={14}`).
+  &__spotlight {
+    position: fixed;
+    z-index: 1;
+    border: 2px solid #ffffff;
+    border-radius: 14px;
+    pointer-events: none;
+    transition:
+      top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      left 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-radius 240ms ease;
+
+    &--circle {
+      border-radius: 50%;
+    }
+  }
+
+  &__card {
+    @include floating;
+    position: fixed;
+    z-index: 2;
+    width: min(24rem, calc(100vw - $space-5));
+    max-height: min(80vh, 38rem);
+    overflow-y: auto;
+    padding: $space-5;
+    border-radius: $radius-lg;
+    color: $text;
+    animation: tutorial-card-enter 180ms ease-out;
+
+    h2 {
+      @include dialog-title;
+    }
+
+    > p {
+      @include muted;
+      margin-top: $space-1;
+    }
+
+    @media (max-width: 480px) {
+      max-height: min(70vh, 34rem);
+      padding: $space-4;
+    }
+  }
+
+  // X-ul stă pe același rând cu „Pasul 1 din 5”, nu pe un rând gol deasupra lui.
+  &__card-top {
+    float: right;
+    margin: calc(-1 * $space-2) calc(-1 * $space-2) 0 $space-2;
+  }
+
+  &__progress {
+    margin-bottom: $space-3;
+    font-size: $text-sm;
+    color: $text-muted;
+  }
+
+  &__progress-track {
+    clear: both;
+    height: 2px;
+    margin-bottom: $space-4;
+    background: $border;
+
+    span {
+      display: block;
+      height: 100%;
+      background: $accent-text;
+      transition: width 220ms ease;
+    }
+  }
+
+  &__icon-button {
+    @include btn-icon;
+  }
+
+  &__actions {
+    display: grid;
+    gap: $space-3;
+    margin-top: $space-5;
+  }
+
+  &__action-options {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__step-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-3;
+  }
+
+  &__primary {
+    @include btn-primary;
+  }
+
+  &__secondary {
+    @include btn-secondary;
+  }
+
+  &__text-button {
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-muted;
+    font-size: $text-sm;
+    text-align: left;
+    cursor: pointer;
+
+    @include hover {
+      color: $text;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  /* ---------- Exemplul din card: o machetă mică a ecranului explicat ---------- */
+
+  &__demo {
+    margin-top: $space-4;
+    padding: $space-3;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface-2;
+    font-size: $text-xs;
+    line-height: 1.5;
+
+    p {
+      margin: 0;
+      color: $text-muted;
+    }
+  }
+
+  &__demo &__demo-label {
+    margin-bottom: $space-2;
+    font-weight: $weight-medium;
+  }
+
+  &__demo &__demo-note {
+    margin-top: $space-2;
+  }
+
+  &__demo-booking {
+    display: grid;
+    gap: $space-2;
+    color: $text-muted;
+  }
+
+  &__demo-row,
+  &__demo-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+  }
+
+  &__demo-row strong {
+    min-width: 0;
+    font-weight: $weight-bold;
+    color: $text;
+    overflow-wrap: anywhere;
+  }
+
+  &__demo-status {
+    flex-shrink: 0;
+    color: $text-muted;
+  }
+
+  &__demo-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: $space-1 $space-2;
+    border: 1px solid $border;
+    border-radius: $radius-sm;
+    background: $surface;
+    color: $text;
+    font-weight: $weight-bold;
+
+    &--danger {
+      color: $danger;
+    }
+  }
+
+  &__demo-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-2;
+  }
+
+  &__demo-field {
+    display: grid;
+    min-width: 0;
+
+    span {
+      color: $text-muted;
+    }
+
+    strong {
+      padding: $space-1 $space-2;
+      border: 1px solid $border;
+      border-radius: $radius-sm;
+      background: $surface;
+      color: $text;
+      font-weight: $weight-medium;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__card &__error,
+  &__help &__error {
+    margin: $space-3 0;
+    font-size: $text-sm;
+    color: $danger;
+  }
+
+  &__complete-icon {
+    display: inline-flex;
+    margin-bottom: $space-2;
+    color: $ok;
+  }
+
+  &__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__cutout,
+    &__spotlight,
+    &__card,
+    &__progress-track span {
+      animation: none;
+      transition: none;
+    }
+  }
+}
+
+@keyframes tutorial-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

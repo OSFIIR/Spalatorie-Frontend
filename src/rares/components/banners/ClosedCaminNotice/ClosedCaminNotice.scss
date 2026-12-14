@@ -1,0 +1,29 @@
+@use '@rares/styles/variabile' as *;
+
+// Banda „spălătoria e închisă” pentru super admin (vezi ClosedCaminNotice.jsx).
+.closed-camin {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  margin-bottom: $space-5;
+  padding: $space-3 $space-4;
+  border-radius: $radius;
+  background-color: $danger-soft;
+  color: $text;
+
+  &__icon {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.3125rem;
+    color: $danger;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: $text-sm;
+
+    strong {
+      font-weight: $weight-bold;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+// Butonul de sub o listă lungă. `grid-column: 1 / -1` îl întinde pe toată lățimea când lista e o grilă.
+.show-more {
+  @include btn-secondary;
+  grid-column: 1 / -1;
+  width: 100%;
+}

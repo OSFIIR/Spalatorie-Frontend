@@ -1,0 +1,144 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.app-footer {
+  width: 100%;
+  margin-top: auto;
+  border-top: 1px solid $border;
+  background-color: $surface;
+
+  // Pe telefon, jos e bara fixă (MobileDrawer): lăsăm loc sub subsol, ca ea să nu acopere textul.
+  @media (max-width: $telefon-max) {
+    padding-bottom: calc(#{$tabbar-inaltime} + env(safe-area-inset-bottom));
+  }
+
+  &__container {
+    width: 100%;
+    max-width: $pagina-latime;
+    margin: 0 auto;
+    padding: $space-6 $space-4 $space-5;
+
+    @media (min-width: 768px) {
+      padding-inline: $space-5;
+    }
+
+    @media (max-width: $telefon-max) {
+      max-width: 30rem;
+    }
+  }
+
+  &__top {
+    display: flex;
+    flex-direction: column;
+    gap: $space-6;
+    padding-bottom: $space-6;
+
+    @media (min-width: 860px) {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: $space-7;
+    }
+  }
+
+  &__brand-col {
+    max-width: 24rem;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__brand {
+    width: fit-content;
+    color: $accent-text;
+  }
+
+  &__logo {
+    height: 2rem;
+  }
+
+  &__desc {
+    @include muted;
+  }
+
+  &__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    justify-content: start;
+    gap: $space-5 $space-7;
+
+    @media (max-width: 479px) {
+      gap: $space-5;
+    }
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__col-title {
+    margin: 0;
+    font-size: $text-sm;
+    font-weight: $weight-bold;
+    color: $text;
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__link {
+    font-size: $text-sm;
+    color: $text-muted;
+    text-decoration: none;
+
+    @include hover() {
+      color: $text;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__empty {
+    @include muted;
+  }
+
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $space-1;
+    padding-top: $space-4;
+    border-top: 1px solid $border;
+    font-size: $text-xs;
+    color: $text-muted;
+
+    @media (min-width: 640px) {
+      flex-direction: row;
+    }
+  }
+
+  &__copy,
+  &__made-by {
+    margin: 0;
+
+    strong {
+      font-weight: $weight-medium;
+      color: $text;
+    }
+  }
+}

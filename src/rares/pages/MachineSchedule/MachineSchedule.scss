@@ -1,0 +1,354 @@
+@use '@rares/styles/variabile' as *;
+@use '@rares/styles/mixins' as *;
+
+.mc-root {
+  display: grid;
+  grid-template:
+    'top today' auto
+    'nav nav' auto
+    'table table' minmax(0, 1fr) / minmax(0, 1fr) auto;
+  gap: $space-3 $space-4;
+  align-items: center;
+  width: 100%;
+  height: 80vh;
+  height: 80dvh;
+  min-height: 26rem;
+
+  @media (min-width: 768px) {
+    grid-template:
+      'top today nav' auto
+      'table table table' minmax(0, 1fr) / minmax(0, 1fr) auto auto;
+    row-gap: $space-4;
+  }
+}
+
+/* Antet */
+.mc-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-width: 0;
+}
+
+.mc-back {
+  @include btn-secondary;
+  flex-shrink: 0;
+  padding-inline: $space-3;
+
+  &-label {
+    display: none;
+
+    @media (min-width: 640px) {
+      display: inline;
+    }
+  }
+}
+
+.mc-title {
+  @include page-title;
+  @include truncate;
+
+  &-icon {
+    display: inline-block;
+    vertical-align: -0.25rem;
+    margin-left: $space-2;
+    color: $text-muted;
+  }
+}
+
+/* Navigare între zile */
+.mc-daynav {
+  grid-area: nav;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  padding: $space-1;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background: $surface;
+
+  @media (min-width: 768px) {
+    min-width: 17rem;
+  }
+
+  &-btn {
+    @include btn-icon;
+    border-radius: $radius-sm;
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  &-label {
+    display: flex;
+    gap: $space-2;
+    align-items: baseline;
+    font-size: $text-sm;
+  }
+
+  &-day {
+    font-weight: $weight-bold;
+    text-transform: capitalize;
+  }
+
+  &-date {
+    color: $text-muted;
+  }
+}
+
+.mc-today-wrap {
+  grid-area: today;
+}
+
+.mc-today {
+  min-height: $control;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $accent-text;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  cursor: pointer;
+
+  @include hover() {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Tabelul: ore în stânga, starea mașinii în dreapta */
+.mc-table {
+  @include card;
+  grid-area: table;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mc-head,
+.mc-row {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+}
+
+.mc-head {
+  flex: none;
+  border-bottom: 1px solid $border;
+  background: $surface-2;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+
+  > div {
+    padding: $space-2 $space-4;
+  }
+}
+
+.mc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Cât e deschisă fereastra de rezervare (fixată jos), ultimele intervale se pot derula deasupra ei.
+.mc-root--with-panel .mc-body {
+  padding-bottom: 12rem;
+}
+
+// Înălțimea e folosită și în MachineSchedule.jsx (ROW_HEIGHT), pentru derularea la ora curentă.
+.mc-row {
+  height: 48px;
+  border-bottom: 1px solid $border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.mc-time {
+  display: flex;
+  align-items: center;
+  padding: 0 $space-4;
+  border-right: 1px solid $border;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Intervalele libere sunt singurele pe fundal deschis și cu text colorat, deci sar în ochi.
+// Cele ocupate sau trecute se retrag în fundal.
+.mc-cell {
+  @include truncate;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 $space-4;
+  border: 0;
+  background: transparent;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &--free {
+    color: $ok;
+
+    @include hover() {
+      background: $ok-soft;
+    }
+  }
+
+  &--busy {
+    background: $surface-2;
+    color: $text-muted;
+
+    @include hover() {
+      background: $surface-hover;
+      color: $text;
+    }
+  }
+
+  &--mine {
+    background: $accent-soft;
+    color: $accent-text;
+    font-weight: $weight-bold;
+
+    @include hover() {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &--selected {
+    background: $accent;
+    color: $on-accent;
+    font-weight: $weight-bold;
+
+    &:focus-visible {
+      outline-color: $on-accent;
+    }
+  }
+
+  &--past {
+    background: $surface-2;
+    color: $text-muted;
+    font-weight: 400;
+  }
+
+  &--maintenance,
+  &--held {
+    background: $warn-soft;
+    color: $warn;
+  }
+
+  // Nu știm încă dacă intervalul e liber sau ocupat (vezi `ScheduleSkeleton.jsx`).
+  &--skeleton {
+    display: flex;
+    align-items: center;
+    cursor: default;
+  }
+}
+
+.mc-cell-icon {
+  display: inline-block;
+  vertical-align: -0.15rem;
+  margin-right: $space-2;
+}
+
+/* Panou flotant de confirmare */
+.mc-panel-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc($space-4 + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 0 $space-4;
+  pointer-events: none;
+
+  // Pe telefon fereastra de rezervare stă deasupra barei fixe de jos, nu peste ea.
+  @media (max-width: $telefon-max) {
+    bottom: calc(#{$tabbar-inaltime} + $space-2 + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.mc-panel {
+  @include floating;
+  width: 100%;
+  max-width: 28rem;
+  padding: $space-4;
+  border-radius: $radius-lg;
+  color: $text;
+  pointer-events: auto;
+
+  &-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &-sub {
+    @include muted;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  &-range {
+    margin: 0;
+    font-size: $text-xl;
+    line-height: 1.3;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.mc-badge {
+  flex: none;
+  font-size: $text-sm;
+  line-height: 1.8;
+  font-weight: $weight-medium;
+  color: $text-muted;
+}
+
+.mc-warn {
+  margin: $space-2 0 0;
+  font-size: $text-sm;
+  color: $warn;
+}
+
+.mc-actions {
+  display: flex;
+  gap: $space-3;
+  margin-top: $space-4;
+}
+
+.mc-btn {
+  &--ghost {
+    @include btn-secondary;
+    flex: 1;
+  }
+
+  &--primary {
+    @include btn-primary;
+    flex: 2;
+  }
+}
