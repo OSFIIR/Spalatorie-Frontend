@@ -8,13 +8,12 @@ import { t } from '@/i18n/i18n';
 /**
  * @param {object} props
  * @param {object} props.user Utilizatorul.
- * @param {string} props.accentClass
- * @param {string} props.tagClass
+ * @param {string} [props.tagClass] Doar pentru o stare care cere atenție (`adm__kcard-tag--warn`).
  * @param {string} props.tagLabel Eticheta (ex. „Admin”).
  * @param {object} props.admin Starea panoului (vezi `AdminPanel.jsx`).
  * @returns {import('react').JSX.Element}
  */
-export default function UserCard({ user: u, accentClass, tagClass, tagLabel, admin }) {
+export default function UserCard({ user: u, tagLabel, tagClass = '', admin }) {
   const { busyUserId, handleToggleUserApproved, handleToggleUserRole, setMovingUser, setDeleteError, setDeletingUser } =
     admin;
   const isBusy = busyUserId === u.id;
@@ -22,7 +21,7 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
   const isAdminRole = u.role === 'admin';
 
   return (
-    <article key={u.id} className={`adm__kcard ${accentClass}`}>
+    <article key={u.id} className="adm__kcard">
       <div className="adm__kcard-top">
         <div>
           <h4 className="adm__kcard-title">{u.name || t('Utilizator fără nume')}</h4>
@@ -63,7 +62,7 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
           type="button"
           disabled={isBusy}
           onClick={() => handleToggleUserApproved(u)}
-          className={`adm__uaction adm__uaction--primary ${isApproved ? 'adm__uaction--warn' : 'adm__uaction--mint'}`}
+          className={`adm__uaction adm__uaction--primary ${isApproved ? '' : 'adm__uaction--activate'}`}
           data-tutorial={!isApproved ? 'admin-user-activate-action' : undefined}
         >
           {isApproved ? <FiSlash size={14} aria-hidden="true" /> : <FiCheck size={14} aria-hidden="true" />}
@@ -87,7 +86,7 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
             type="button"
             disabled={isBusy}
             onClick={() => setMovingUser(u)}
-            className="adm__uaction right"
+            className="adm__uaction"
             data-tutorial="admin-user-move-action"
           >
             <FiRepeat size={13} aria-hidden="true" />

@@ -4,69 +4,86 @@
 .tutorial-assistant {
   &__launcher {
     position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: calc(1rem + env(safe-area-inset-bottom));
-    z-index: 1900;
+    right: max($space-4, env(safe-area-inset-right));
+    bottom: calc($space-4 + env(safe-area-inset-bottom));
+    z-index: 35; // sub bara de jos, meniuri și ferestre
     display: grid;
     place-items: center;
-    @include btn-primary;
-    width: 3rem;
-    height: 3rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    box-shadow: 0 6px 18px rgba($negru, 0.2);
+    background: $accent;
+    box-shadow: $shadow;
+    color: $on-accent;
+    cursor: pointer;
+
+    @include hover {
+      background: $accent-hover;
+    }
+
+    // Sub 1024px jos e o bară fixă (a aplicației sau a adminului): butonul stă deasupra ei.
+    @media (max-width: 1023px) {
+      bottom: calc(#{$tabbar-inaltime} + $space-4 + env(safe-area-inset-bottom));
+    }
   }
 
   &__help {
+    @include floating;
     position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: calc(4.75rem + env(safe-area-inset-bottom));
-    z-index: 1901;
-    width: min(23rem, calc(100vw - 2rem));
+    right: max($space-4, env(safe-area-inset-right));
+    bottom: calc($space-4 + 2.75rem + $space-3 + env(safe-area-inset-bottom));
+    z-index: 36;
+    width: min(23rem, calc(100vw - $space-6));
     max-height: min(70vh, 36rem);
     overflow-y: auto;
-    padding: 1.5rem;
-    @include card;
-    border: 1px solid $card-border;
-    color: $card-title;
+    padding: $space-4;
+    border-radius: $radius-lg;
+    color: $text;
+
+    @media (max-width: 1023px) {
+      bottom: calc(#{$tabbar-inaltime} + $space-4 + 2.75rem + $space-3 + env(safe-area-inset-bottom));
+    }
   }
 
   &__help-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1rem;
+    gap: $space-3;
+    margin-bottom: $space-4;
 
     h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      line-height: 1.75rem;
+      @include dialog-title;
     }
 
     p {
-      margin: 0.4rem 0 0;
-      color: $card-muted;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
+      @include muted;
     }
   }
 
+  // Ghidul complet e acțiunea recomandată; cele rapide sunt o listă simplă, dedesubt.
   &__walkthrough {
     display: flex;
-    width: 100%;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.9rem;
-    border: 1px solid $card-inner-border;
-    border-radius: 0.75rem;
-    background: $card-inner-bg;
-    color: $card-title;
+    gap: $space-3;
+    width: 100%;
+    padding: $space-3 $space-4;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    color: $text;
     text-align: left;
     cursor: pointer;
 
+    > svg {
+      flex-shrink: 0;
+      color: $text-muted;
+    }
+
     @include hover(':not(:disabled)') {
-      background: $card-icon-bg;
+      background: $surface-hover;
     }
 
     &:disabled {
@@ -75,99 +92,73 @@
     }
   }
 
-  &__walkthrough-icon {
-    display: grid;
-    flex: 0 0 auto;
-    width: 2.4rem;
-    height: 2.4rem;
-    place-items: center;
-    border-radius: 0.65rem;
-    background: $card-icon-bg;
-    color: $card-title;
+  &__walkthrough-icon,
+  &__tour-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: $accent-text;
   }
 
-  &__walkthrough-info {
+  &__walkthrough-info,
+  &__tour-info {
     display: flex;
     flex: 1;
-    min-width: 0;
     flex-direction: column;
-    gap: 0.24rem;
+    min-width: 0;
 
     strong {
-      font-size: 0.9rem;
+      font-size: $text-sm;
+      font-weight: $weight-bold;
     }
 
     small {
-      color: $card-muted;
-      font-size: 0.75rem;
-      line-height: 1.25rem;
+      color: $text-muted;
+      font-size: $text-xs;
+      line-height: 1.4;
     }
   }
 
   &__quick-tours {
-    margin-top: 0.9rem;
-    border-top: 1px solid $card-inner-border;
+    margin-top: $space-3;
 
     summary {
-      padding: 0.8rem 0 0.25rem;
-      color: $card-muted;
-      font-size: 0.78rem;
-      font-weight: 700;
+      padding: $space-2 0;
+      font-size: $text-sm;
+      font-weight: $weight-medium;
+      color: $text-muted;
       cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid $focus-ring;
-        outline-offset: 3px;
-      }
     }
   }
 
   &__tour-link {
     display: flex;
-    width: 100%;
     align-items: center;
-    gap: 0.65rem;
-    padding: 0.7rem 0.35rem;
+    gap: $space-3;
+    width: 100%;
+    padding: $space-3 $space-1;
     border: 0;
-    border-top: 1px solid $card-inner-border;
+    border-top: 1px solid $border;
     background: transparent;
     color: inherit;
     text-align: left;
     cursor: pointer;
 
-    @include hover {
-      background: $card-inner-bg;
+    > svg {
+      flex-shrink: 0;
+      color: $text-muted;
+    }
+
+    @include hover(':not(:disabled)') {
+      background: $surface-hover;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
     }
   }
 
-  &__tour-icon,
-  &__complete-icon {
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    background: $card-icon-bg;
-    color: $card-title;
-  }
-
-  &__tour-info {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0.15rem;
-
-    strong {
-      font-size: 0.88rem;
-    }
-
-    small {
-      color: $card-muted;
-      font-size: 0.75rem;
-    }
-  }
+  /* ---------- Un ghid pornit: ecranul întunecat, conturul elementului și cardul cu explicația ---------- */
 
   &__layer {
     position: fixed;
@@ -190,12 +181,12 @@
     transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  // Colțurile sunt cele ale decupajului din TutorialAssistant.jsx (`rx={14}`).
   &__spotlight {
     position: fixed;
     z-index: 1;
-    border: 2px solid $albastru-deschis;
+    border: 2px solid #ffffff;
     border-radius: 14px;
-    box-shadow: 0 0 0 3px rgba($negru, 0.18);
     pointer-events: none;
     transition:
       top 240ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -210,218 +201,135 @@
   }
 
   &__card {
+    @include floating;
     position: fixed;
     z-index: 2;
-    width: min(24rem, calc(100vw - 1.5rem));
+    width: min(24rem, calc(100vw - $space-5));
     max-height: min(80vh, 38rem);
     overflow-y: auto;
-    padding: 1.5rem;
-    border-radius: 1rem;
-    @include card;
-    border: 1px solid $card-border;
-    color: $card-title;
+    padding: $space-5;
+    border-radius: $radius-lg;
+    color: $text;
     animation: tutorial-card-enter 180ms ease-out;
+
+    h2 {
+      @include dialog-title;
+    }
+
+    > p {
+      @include muted;
+      margin-top: $space-1;
+    }
+
+    @media (max-width: 480px) {
+      max-height: min(70vh, 34rem);
+      padding: $space-4;
+    }
   }
 
-  &__card-top,
-  &__progress {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
+  // X-ul stă pe același rând cu „Pasul 1 din 5”, nu pe un rând gol deasupra lui.
   &__card-top {
-    justify-content: flex-end;
+    float: right;
+    margin: calc(-1 * $space-2) calc(-1 * $space-2) 0 $space-2;
   }
 
   &__progress {
-    margin: 0.25rem 0 0.5rem;
-    color: $card-muted;
-    font-size: 0.8rem;
-
-    span:first-child {
-      color: $card-title;
-      font-weight: 700;
-    }
-
-    span:last-child {
-      flex: 0 0 auto;
-      white-space: nowrap;
-    }
+    margin-bottom: $space-3;
+    font-size: $text-sm;
+    color: $text-muted;
   }
 
   &__progress-track {
-    height: 0.25rem;
-    overflow: hidden;
-    margin: 0 0 1.1rem;
-    border-radius: 999px;
-    background: $card-inner-bg;
+    clear: both;
+    height: 2px;
+    margin-bottom: $space-4;
+    background: $border;
 
     span {
       display: block;
       height: 100%;
-      border-radius: inherit;
-      background: $btn-bg;
+      background: $accent-text;
       transition: width 220ms ease;
     }
   }
 
-  &__card h2 {
-    margin: 0.4rem 0 0.6rem;
-    color: $card-title;
-    font-size: 1.25rem;
-    font-weight: 800;
-    line-height: 1.75rem;
-  }
-
-  &__card p {
-    margin: 0 0 1.25rem;
-    color: $card-muted;
-    font-size: 0.875rem;
-    line-height: 1.4rem;
-  }
-
   &__icon-button {
-    display: inline-grid;
-    flex: 0 0 auto;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 0;
-    border-radius: 0.65rem;
-    background: transparent;
-    color: $card-muted;
-    cursor: pointer;
-
-    @include hover {
-      background: $card-inner-bg;
-      color: $card-title;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $focus-ring;
-      outline-offset: 2px;
-    }
+    @include btn-icon;
   }
 
   &__actions {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.65rem;
-    align-items: center;
-    margin-top: 1.25rem;
+    gap: $space-3;
+    margin-top: $space-5;
   }
 
   &__action-options {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    gap: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    gap: $space-3;
   }
 
   &__step-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-  }
-
-  &__primary,
-  &__secondary,
-  &__text-button {
-    display: inline-flex;
-    width: 100%;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 0.65rem 1rem;
-    border-radius: 0.7rem;
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 700;
-    cursor: pointer;
+    gap: $space-3;
   }
 
   &__primary {
     @include btn-primary;
-    min-width: 0;
   }
 
   &__secondary {
-    min-width: 0;
-    border: 0;
-    background: $card-inner-bg;
-    color: $card-title;
-
-    @include hover(':not(:disabled)') {
-      background: $card-icon-bg;
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    @include btn-secondary;
   }
 
   &__text-button {
     min-height: 1.75rem;
-    padding: 0.15rem 0;
-    justify-content: flex-start;
+    padding: 0;
     border: 0;
     background: transparent;
-    color: $card-muted;
-    font-size: 0.78rem;
+    color: $text-muted;
+    font-size: $text-sm;
     text-align: left;
-    line-height: 1.2;
-
-    &:last-child {
-      justify-self: end;
-      justify-content: flex-end;
-      text-align: right;
-    }
+    cursor: pointer;
 
     @include hover {
-      color: $card-title;
+      color: $text;
       text-decoration: underline;
-    }
-
-    &:focus-visible {
-      color: $card-title;
-      outline: 2px solid $focus-ring;
-      outline-offset: 2px;
+      text-underline-offset: 3px;
     }
   }
+
+  /* ---------- Exemplul din card: o machetă mică a ecranului explicat ---------- */
 
   &__demo {
-    margin: -0.4rem 0 1rem;
-    padding: 0.75rem;
-    border: 1px solid $card-inner-border;
-    border-radius: 0.75rem;
-    background: $card-inner-bg;
+    margin-top: $space-4;
+    padding: $space-3;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface-2;
+    font-size: $text-xs;
+    line-height: 1.5;
+
+    p {
+      margin: 0;
+      color: $text-muted;
+    }
   }
 
-  &__demo-label {
-    margin: 0 0 0.55rem !important;
-    color: $card-muted !important;
-    font-size: 0.65rem !important;
-    font-weight: 700;
-    letter-spacing: 0.035em;
-    line-height: 1rem !important;
-    text-transform: uppercase;
+  &__demo &__demo-label {
+    margin-bottom: $space-2;
+    font-weight: $weight-medium;
+  }
+
+  &__demo &__demo-note {
+    margin-top: $space-2;
   }
 
   &__demo-booking {
     display: grid;
-    gap: 0.45rem;
-    color: $card-muted;
-    font-size: 0.75rem;
-
-    p {
-      margin: 0 !important;
-      font-size: 0.7rem !important;
-      line-height: 1.2rem !important;
-    }
+    gap: $space-2;
+    color: $text-muted;
   }
 
   &__demo-row,
@@ -429,90 +337,72 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: $space-2;
   }
 
   &__demo-row strong {
     min-width: 0;
-    color: $card-title;
-    font-size: 0.75rem;
+    font-weight: $weight-bold;
+    color: $text;
     overflow-wrap: anywhere;
   }
 
-  &__demo-status,
+  &__demo-status {
+    flex-shrink: 0;
+    color: $text-muted;
+  }
+
   &__demo-button {
     display: inline-flex;
-    flex: 0 0 auto;
+    flex-shrink: 0;
     align-items: center;
-    min-height: 1.7rem;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid $card-inner-border;
-    border-radius: 0.5rem;
-    background: $card-bg;
-    color: $card-title;
-    font-size: 0.68rem;
-    font-weight: 700;
-  }
+    padding: $space-1 $space-2;
+    border: 1px solid $border;
+    border-radius: $radius-sm;
+    background: $surface;
+    color: $text;
+    font-weight: $weight-bold;
 
-  &__demo-status {
-    color: $card-muted;
-  }
-
-  &__demo-button--danger {
-    color: $cal-danger;
+    &--danger {
+      color: $danger;
+    }
   }
 
   &__demo-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.45rem;
+    gap: $space-2;
   }
 
   &__demo-field {
     display: grid;
     min-width: 0;
-    gap: 0.2rem;
 
     span {
-      color: $card-muted;
-      font-size: 0.62rem;
-      line-height: 0.9rem;
+      color: $text-muted;
     }
 
     strong {
+      padding: $space-1 $space-2;
+      border: 1px solid $border;
+      border-radius: $radius-sm;
+      background: $surface;
+      color: $text;
+      font-weight: $weight-medium;
       overflow-wrap: anywhere;
-      padding: 0.35rem 0.45rem;
-      border: 1px solid $card-inner-border;
-      border-radius: 0.4rem;
-      background: $card-bg;
-      color: $card-title;
-      font-size: 0.68rem;
-      font-weight: 600;
-      line-height: 1rem;
     }
   }
 
-  &__demo-note {
-    margin: 0.55rem 0 0 !important;
-    color: $card-muted !important;
-    font-size: 0.68rem !important;
-    line-height: 1.2rem !important;
-  }
-
-  &__error {
-    width: 100%;
-    padding: 0.55rem 0.7rem;
-    border-radius: 0.6rem;
-    background: $card-inner-bg;
-    color: $cal-danger !important;
-    font-size: 0.875rem !important;
+  &__card &__error,
+  &__help &__error {
+    margin: $space-3 0;
+    font-size: $text-sm;
+    color: $danger;
   }
 
   &__complete-icon {
-    width: 2.75rem;
-    height: 2.75rem;
-    margin: 0.9rem 0 0.6rem;
-    background: $card-icon-bg;
+    display: inline-flex;
+    margin-bottom: $space-2;
     color: $ok;
   }
 
@@ -525,44 +415,26 @@
     white-space: nowrap;
     clip-path: inset(50%);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__cutout,
+    &__spotlight,
+    &__card,
+    &__progress-track span {
+      animation: none;
+      transition: none;
+    }
+  }
 }
 
 @keyframes tutorial-card-enter {
   from {
     opacity: 0;
-    transform: translateY(0.4rem) scale(0.985);
+    transform: translateY(0.4rem);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (max-width: 480px) {
-  .tutorial-assistant__launcher {
-    right: 0.75rem;
-    bottom: calc(5.2rem + env(safe-area-inset-bottom));
-  }
-
-  .tutorial-assistant__help {
-    right: 0.75rem;
-    bottom: calc(8.7rem + env(safe-area-inset-bottom));
-  }
-
-  .tutorial-assistant__card {
-    max-height: min(70vh, 34rem);
-    padding: 1rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tutorial-assistant__cutout,
-  .tutorial-assistant__spotlight,
-  .tutorial-assistant__launcher,
-  .tutorial-assistant__card,
-  .tutorial-assistant__progress-track span {
-    animation: none;
-    transition: none;
+    transform: none;
   }
 }

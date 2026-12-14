@@ -467,9 +467,11 @@ Un cod nou de eroare din backend? Adaugă-l în `api/errors.js`, în `STATUS_BY_
 - **Fiecare componentă își are fișierul `.scss`** lângă ea și îl importă (`import './Navbar.scss'`).
 - **Denumirea claselor: BEM** (`bloc__element--modificator`): `machine-card`, `machine-card__title`,
   `machine-card__status-value--busy`. Așa clasele nu se ciocnesc între componente.
-- **Culorile sunt variabile CSS** (`var(--card-bg)`), definite în `styles/theme.css` pentru light și dark.
-  Nu scrie culori „de mână” în componente; adaugă o variabilă în ambele teme.
-- `styles/_mixins.scss` are bucăți refolosibile: `@use '@/styles/mixins' as *;` și apoi `@include hover() { ... }`.
+- **Culorile, distanțele și mărimile de text sunt variabile SCSS** (`$surface`, `$space-4`, `$text-sm`), din
+  `styles/_variabile.scss`; valorile culorilor pe cele două teme sunt în `styles/_teme.scss`. Nu scrie culori sau
+  distanțe „de mână” în componente; adaugă o variabilă în ambele teme.
+- `styles/_mixins.scss` are bucăți refolosibile: carduri (`card`), butoane (`btn-primary`, `btn-secondary`),
+  câmpuri (`input`), ferestre (`dialog-box`). Pui `@use '@/styles/mixins' as *;` și apoi `@include card;`.
 
 ---
 

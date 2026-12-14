@@ -72,7 +72,7 @@ export default function MachinesSection({ admin }) {
             <div className="adm__two-cols">
               <div className="adm__field">
                 <label htmlFor="maint-start-date" className="adm__label">
-                  {t('DATA START')}
+                  {t('Data de început')}
                 </label>
                 <input
                   id="maint-start-date"
@@ -90,7 +90,7 @@ export default function MachinesSection({ admin }) {
 
               <div className="adm__field">
                 <label htmlFor="maint-end-date" className="adm__label">
-                  {t('DATA SFÂRȘIT (OPȚIONAL)')}
+                  {t('Data de sfârșit (opțional)')}
                 </label>
                 <input
                   id="maint-end-date"
@@ -163,7 +163,7 @@ export default function MachinesSection({ admin }) {
 
             <div className="adm__field">
               <label htmlFor="maint-motiv" className="adm__label">
-                MOTIV (6–500 CARACTERE)
+                {t('Motiv (6–500 caractere)')}
               </label>
               <textarea
                 id="maint-motiv"
@@ -191,7 +191,7 @@ export default function MachinesSection({ admin }) {
                 }
                 className="adm__btn adm__btn--primary"
               >
-                {addingMaint ? t('Se adaugă...') : t('Salvează Mentenanța')}
+                {addingMaint ? t('Se adaugă...') : t('Salvează mentenanța')}
               </button>
             </div>
           </section>
@@ -238,8 +238,7 @@ export default function MachinesSection({ admin }) {
           {/* Coloana 1: Echipamente Active */}
           <div className={`adm__kanban-col ${machinesMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
-              <span className="adm__shape adm__shape--circle-mint" />
-              <h3 className="adm__kanban-title">{t('Mașini Active')}</h3>
+              <h3 className="adm__kanban-title">{t('Mașini active')}</h3>
               <span className="adm__kanban-count">
                 <Val loading={caminLoading} width="1rem">
                   {activeMachinesList.length}
@@ -249,14 +248,14 @@ export default function MachinesSection({ admin }) {
 
             <div className="adm__kanban-list">
               {activeMachinesList.length === 0 ? (
-                <KanbanPlaceholder loading={caminLoading} kind="machine" count={3} accentClass="adm__kcard--mint">
+                <KanbanPlaceholder loading={caminLoading} kind="machine" count={3}>
                   {t('Nicio mașină activă.')}
                 </KanbanPlaceholder>
               ) : (
                 activeMachinesList.map((m) => {
                   const isDryer = m.type === 'dryer';
                   return (
-                    <article key={m.id} className="adm__kcard adm__kcard--mint">
+                    <article key={m.id} className="adm__kcard">
                       <div className="adm__kcard-top">
                         <div className="adm__kcard-machine-head">
                           <span className="adm__kcard-icon">
@@ -264,11 +263,7 @@ export default function MachinesSection({ admin }) {
                           </span>
                           <div>
                             <h4 className="adm__kcard-title">{m.name}</h4>
-                            <span
-                              className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}
-                            >
-                              {isDryer ? t('Uscător') : t('Mașină de spălat')}
-                            </span>
+                            <span className="adm__kcard-tag">{isDryer ? t('Uscător') : t('Mașină de spălat')}</span>
                           </div>
                         </div>
                       </div>
@@ -300,8 +295,7 @@ export default function MachinesSection({ admin }) {
           {features.maintenance && (
             <div className={`adm__kanban-col ${machinesMobileCol !== 'maint' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
               <div className="adm__kanban-head">
-                <span className="adm__shape adm__shape--triangle-purple" />
-                <h3 className="adm__kanban-title">{t('Intervale Mentenanță')}</h3>
+                <h3 className="adm__kanban-title">{t('Intervale mentenanță')}</h3>
                 {features.maintenanceList && <span className="adm__kanban-count">{maintenances.length}</span>}
               </div>
 
@@ -332,11 +326,11 @@ export default function MachinesSection({ admin }) {
                        cu numele lor din listă când îl avem, altfel cu id-ul. */
                     const machineNames = item.machineIds.map((id) => machinesMap[id]?.name ?? id).join(', ');
                     return (
-                      <article key={item.id} className="adm__kcard adm__kcard--purple">
+                      <article key={item.id} className="adm__kcard">
                         <div className="adm__kcard-top">
                           <div>
                             <h4 className="adm__kcard-title">{machineNames}</h4>
-                            <span className="adm__kcard-tag adm__kcard-tag--purple">{t('Mentenanță programată')}</span>
+                            <span className="adm__kcard-tag">{t('Mentenanță programată')}</span>
                           </div>
                           <button
                             type="button"
@@ -376,8 +370,7 @@ export default function MachinesSection({ admin }) {
           {/* Coloana 3: Mașini Dezactivate / Oprite */}
           <div className={`adm__kanban-col ${machinesMobileCol !== 'stopped' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
-              <span className="adm__shape adm__shape--square-red" />
-              <h3 className="adm__kanban-title">{t('Mașini Oprite')}</h3>
+              <h3 className="adm__kanban-title">{t('Mașini oprite')}</h3>
               <span className="adm__kanban-count">
                 <Val loading={caminLoading} width="1rem">
                   {disabledMachinesList.length}
@@ -387,7 +380,7 @@ export default function MachinesSection({ admin }) {
 
             <div className="adm__kanban-list">
               {disabledMachinesList.length === 0 ? (
-                <KanbanPlaceholder loading={caminLoading} kind="machine" count={1} accentClass="adm__kcard--stopped">
+                <KanbanPlaceholder loading={caminLoading} kind="machine" count={1}>
                   {t('Toate mașinile sunt funcționale în acest moment.')}
                 </KanbanPlaceholder>
               ) : (
@@ -395,7 +388,7 @@ export default function MachinesSection({ admin }) {
                   // Mentenanța care oprește aparatul acum. Lipsește doar dacă aparatul e dezactivat de tot.
                   const activeMaint = maintenanceNowById[m.id];
                   return (
-                    <article key={m.id} className="adm__kcard adm__kcard--stopped">
+                    <article key={m.id} className="adm__kcard">
                       <div className="adm__kcard-top">
                         <div className="adm__kcard-machine-head">
                           <span className="adm__kcard-icon">
@@ -403,7 +396,7 @@ export default function MachinesSection({ admin }) {
                           </span>
                           <div>
                             <h4 className="adm__kcard-title">{m.name}</h4>
-                            <span className="adm__kcard-tag adm__kcard-tag--red">
+                            <span className="adm__kcard-tag adm__kcard-tag--danger">
                               {activeMaint ? t('În mentenanță') : t('Dezactivată')}
                             </span>
                           </div>

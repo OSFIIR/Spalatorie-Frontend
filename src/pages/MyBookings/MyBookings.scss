@@ -2,318 +2,251 @@
 @use '@/styles/mixins' as *;
 
 .my-bookings {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: $space-5;
+  width: 100%;
 
-  @media (min-width: 1024px) {
-    max-width: 48rem;
-    margin: 0 auto;
+  > .segmented-tabs {
+    margin-top: calc(-1 * $space-2);
+
+    @media (min-width: 768px) {
+      align-self: flex-start;
+      min-width: 22rem;
+    }
   }
 
   &__title {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 700;
-    color: $on-bg;
-    filter: drop-shadow(0 1px 1px rgba($negru, 0.05));
-    padding: 0 0.5rem;
-    margin: 0;
+    @include page-title;
   }
 
   &__day-heading {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    color: $on-bg-muted;
-    text-transform: capitalize;
-    padding: 0 0.5rem;
-    margin: 0 0 0.5rem;
+    margin: 0 0 $space-3;
+    font-size: $text-md;
+    font-weight: $weight-bold;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
   }
 
   &__day-date {
     font-weight: 400;
+    color: $text-muted;
   }
 
   &__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    list-style: none;
-    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-3;
     margin: 0;
+    padding: 0;
+    list-style: none;
 
-    @media (min-width: 1024px) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+      gap: $space-4;
     }
   }
 
   &__card {
-    background-color: $card-bg;
-    border: 1px solid $card-border;
-    border-radius: 1rem;
-    padding: 1rem;
-    box-shadow:
-      0 10px 15px -3px rgba($negru, 0.1),
-      0 4px 6px -4px rgba($negru, 0.1);
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
+    @include card;
+    display: flex;
+    flex-direction: column;
+    padding: $space-4;
 
+    &--past,
     &--cancelled {
-      border-color: $cal-danger;
-      opacity: 0.92;
+      background-color: transparent;
     }
-
-    &--past {
-      opacity: 0.8;
-    }
-  }
-
-  &__card-btn-skeleton {
-    margin-top: 0.75rem;
   }
 
   &__card-top {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: $space-3;
+
+    &:has(+ .my-bookings__card-btn) {
+      margin-bottom: $space-4;
+    }
   }
 
   &__card-icon {
-    width: 3rem;
-    height: 3rem;
+    display: inline-flex;
     flex-shrink: 0;
-    border-radius: 9999px;
-    background-color: $card-icon-bg;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: $card-title;
-    box-shadow: inset 0 2px 4px 0 rgba($negru, 0.05);
+    color: $accent-text;
+  }
+
+  &__card--past &__card-icon,
+  &__card--cancelled &__card-icon {
+    color: $text-muted;
   }
 
   &__card-info {
-    min-width: 0;
     flex: 1;
+    min-width: 0;
   }
 
   &__card-name {
-    font-size: 1rem;
-    font-weight: 700;
-    color: $card-title;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin: 0;
+    @include section-title;
+    @include truncate;
   }
 
   &__card-time {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: $card-muted;
-    margin: 0;
+    @include muted;
+    font-variant-numeric: tabular-nums;
   }
 
   &__card-hours {
-    font-weight: 700;
+    color: $text;
   }
 
   &__card-status {
-    margin: 0.75rem 0 0;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    font-weight: 700;
+    margin: $space-3 0 0;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+
+    &:has(+ .my-bookings__card-btn) {
+      margin-bottom: $space-4;
+    }
 
     &--active {
       color: $ok;
     }
 
     &--soon {
-      color: $timer;
+      color: $warn;
     }
 
     &--cancelled {
-      color: $cal-danger;
+      color: $danger;
     }
 
     &--done {
-      color: $card-muted;
+      color: $text-muted;
     }
+  }
+
+  // timpul rămas al rezervării în desfășurare: cifre de lățime egală, ca textul să nu „tremure” la fiecare secundă
+  &__countdown {
+    font-variant-numeric: tabular-nums;
   }
 
   &__card-reason {
-    margin-top: 0.625rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.625rem;
-    background-color: $card-inner-bg;
-    border: 1px solid $card-inner-border;
-    font-size: 0.8125rem;
-    line-height: 1.25rem;
-    color: $card-title;
+    margin-top: $space-1;
+    font-size: $text-sm;
+    color: $text;
   }
 
   &__card-reason-label {
-    font-weight: 700;
-    color: $cal-danger;
+    color: $text-muted;
   }
 
-  &__card-reason-text {
-    color: $card-title;
-  }
-
+  // Butonul stă jos, ca să fie aliniat între cardurile de pe același rând.
   &__card-btn {
-    margin-top: 0.75rem;
     width: 100%;
-    padding: 0.625rem 0;
-    border-radius: 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    border: 2px solid transparent;
-    background: transparent;
-    cursor: pointer;
-    transition: transform 0.15s ease;
-
-    &:active {
-      transform: scale(0.98);
-    }
-
-    &--release {
-      border: 0;
-      background-color: $btn-bg;
-      color: $btn-text;
-
-      @include hover() {
-        background-color: $btn-hover;
-      }
-    }
+    margin-top: auto;
 
     &--cancel {
-      border-color: $cal-danger;
-      color: $cal-danger;
+      @include btn-danger-quiet;
     }
+  }
+
+  &__card-btn-skeleton {
+    height: $control !important; // înălțimea din JSX e scrisă inline
+    margin-top: $space-4;
+  }
+
+  &__card-icon:empty {
+    width: 26px;
+    height: 26px;
+    border-radius: $radius-sm;
+    background-color: $surface-hover;
   }
 
   &__empty {
-    background-color: $card-bg;
-    border: 1px solid $card-border;
-    border-radius: 1rem;
-    padding: 1.5rem;
-    text-align: center;
-    box-shadow:
-      0 10px 15px -3px rgba($negru, 0.1),
-      0 4px 6px -4px rgba($negru, 0.1);
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
+    @include card;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-4;
+    padding: $space-5;
   }
 
   &__empty-text {
-    color: $card-muted;
-    margin: 0 0 1rem;
+    margin: 0;
+    color: $text-muted;
   }
 
   &__empty-btn {
-    padding: 0.75rem 1.25rem;
-    border: 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    color: $alb;
-    background-color: $btn-bg;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-
-    @include hover() {
-      background-color: $btn-hover;
-    }
-
-    &:active {
-      background-color: $btn-active;
-    }
+    @include btn-primary;
   }
 
   &__stats-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: $space-3;
+
+    @media (min-width: 768px) {
+      gap: $space-4;
+    }
   }
 
   &__stat-tile {
-    background-color: $card-bg;
-    border: 1px solid $card-border;
-    border-radius: 1rem;
-    padding: 1rem;
-    box-shadow:
-      0 10px 15px -3px rgba($negru, 0.1),
-      0 4px 6px -4px rgba($negru, 0.1);
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
+    @include card;
+    padding: $space-4;
   }
 
   &__stat-label {
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: $card-muted;
-    margin: 0 0 0.25rem;
+    @include muted;
   }
 
   &__stat-value {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: $card-title;
-    line-height: 1.25;
     margin: 0;
+    font-size: $text-xl;
+    line-height: 1.3;
+    font-weight: $weight-bold;
   }
 
   &__chart {
-    background-color: $card-bg;
-    border: 1px solid $card-border;
-    border-radius: 1rem;
-    padding: 1rem;
-    box-shadow:
-      0 10px 15px -3px rgba($negru, 0.1),
-      0 4px 6px -4px rgba($negru, 0.1);
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
+    @include card;
+    padding: $space-4;
+
+    @media (min-width: 768px) {
+      padding: $space-5;
+    }
   }
 
   &__chart-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 1rem;
+    gap: $space-1 $space-4;
+    margin-bottom: $space-4;
   }
 
   &__chart-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: $card-title;
-    margin: 0;
+    @include section-title;
   }
 
   &__chart-legend {
     display: flex;
-    gap: 0.75rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: $card-muted;
+    gap: $space-4;
+    font-size: $text-sm;
+    color: $text-muted;
   }
 
   &__chart-legend-item {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: $space-2;
   }
 
   &__chart-dot {
     width: 0.625rem;
     height: 0.625rem;
-    border-radius: 9999px;
+    border-radius: 2px;
 
     &--washer {
       background-color: $chart-washer;
@@ -327,61 +260,49 @@
   &__chart-list {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    list-style: none;
-    padding: 0;
+    gap: $space-4;
     margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   &__chart-row-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 0.375rem;
+    gap: $space-3;
+    margin-bottom: $space-1;
+    font-size: $text-sm;
   }
 
   &__chart-row-name {
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    color: $card-title;
+    @include truncate;
   }
 
   &__chart-row-icon {
     display: inline-block;
     vertical-align: -4px;
-    margin-right: 0.375rem;
+    margin-right: $space-2;
+    color: $text-muted;
   }
 
   &__chart-row-val {
     flex-shrink: 0;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    color: $card-title;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
   }
 
   &__chart-track {
-    height: 0.75rem;
-    width: 100%;
-    border-radius: 9999px;
-    background-color: $card-icon-bg;
+    height: 0.5rem;
+    border-radius: 2px;
+    background-color: $surface-2;
     overflow: hidden;
   }
 
   &__chart-bar {
     height: 100%;
-    border-radius: 9999px;
-    transition: width 700ms ease-out;
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
+    border-radius: 2px;
+    transition: width 0.3s ease-out;
 
     &--washer {
       background-color: $chart-washer;
@@ -393,22 +314,12 @@
   }
 
   &__top-machine {
-    text-align: center;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: $on-bg-muted;
-    padding: 0 0.5rem;
-    margin: 0;
+    @include muted;
+    margin-top: calc(-1 * $space-2);
   }
 
   &__top-machine-name {
-    font-weight: 700;
-    color: $on-bg;
+    font-weight: $weight-medium;
+    color: $text;
   }
-}
-
-// timpul rămas al rezervării în desfășurare: cifre de lățime egală, ca textul să nu „tremure” la fiecare secundă
-.my-bookings__countdown {
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
 }

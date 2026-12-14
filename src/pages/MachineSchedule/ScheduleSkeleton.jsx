@@ -68,7 +68,7 @@ const ScheduleSkeleton = ({ machineId: machineIdProp }) => {
           <span className="mc-back-label">{t('Înapoi')}</span>
         </button>
         <h2 className="mc-title">
-          {name ?? <Skeleton inline width="8rem" height="1.5rem" className="skeleton--on-bg" />}
+          {name ?? <Skeleton inline width="8rem" height="1.5rem" />}
           {type && <MachineIcon type={type} size={24} className="mc-title-icon" />}
         </h2>
       </div>

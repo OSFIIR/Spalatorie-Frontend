@@ -20,7 +20,7 @@
  * *   mentenanțe și programări (mesajele de succes și erorile apar ca toast-uri);
  * - `sections/`: ce se vede, câte un fișier pentru fiecare secțiune, plus meniul, bara de sus, bara de jos
  *   de pe telefon și ferestrele de confirmare;
- * - `cards/`: cardul unei programări, al unui utilizator și inelele din dashboard;
+ * - `cards/`: cardul unei programări, al unui utilizator, consumul de emailuri;
  * - `adminHelpers.js`: constante și funcții simple, fără React.
  *
  * OBIECTUL `admin`
@@ -150,11 +150,10 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       recentDone: recentCompleted.length,
       maintCount: maintenances.length,
       pendingUsers: pendingUsersCount,
-      rings: [
-        // `tone` alege culoarea din SCSS (clasele `adm__ring--washer` etc.), nu o culoare scrisă în JS.
-        { label: t('Mașini de spălat active'), percent: washerPct, tone: 'washer' },
-        { label: t('Uscătoare active'), percent: dryerPct, tone: 'dryer' },
-        { label: t('Conturi aprobate'), percent: usersPct, tone: 'users' },
+      availability: [
+        { label: t('Mașini de spălat active'), percent: washerPct },
+        { label: t('Uscătoare active'), percent: dryerPct },
+        { label: t('Conturi aprobate'), percent: usersPct },
       ],
     };
   }, [allBookings, users, machines, maintenances, now]);
@@ -265,11 +264,11 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
     sectionTitles: SECTION_TITLES,
     caminLoading,
   };
-  admin.renderBookingCard = (b, accentClass, showUserDetails = false) => (
-    <BookingCard key={b.id} booking={b} accentClass={accentClass} showUserDetails={showUserDetails} admin={admin} />
+  admin.renderBookingCard = (b, showUserDetails = false) => (
+    <BookingCard key={b.id} booking={b} showUserDetails={showUserDetails} admin={admin} />
   );
-  admin.renderUserCard = (u, accentClass, tagClass, tagLabel) => (
-    <UserCard key={u.id} user={u} accentClass={accentClass} tagClass={tagClass} tagLabel={tagLabel} admin={admin} />
+  admin.renderUserCard = (u, tagLabel, tagClass = '') => (
+    <UserCard key={u.id} user={u} tagLabel={tagLabel} tagClass={tagClass} admin={admin} />
   );
 
   // Formularul de setări pornește de la valorile salvate, deci până vin ele arătăm doar forma lui.
