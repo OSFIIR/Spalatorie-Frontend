@@ -1,7 +1,14 @@
-// Butonul rotund preia forma de la `.theme-toggle`; aici doar scrisul (codul limbii, ex. „EN”).
-.language-toggle,
+@use '@/styles/variabile' as *;
+// Butonul preia forma de la `.theme-toggle`; aici doar scrisul (codul limbii, ex. „EN”).
+.language-toggle {
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+}
+
+// În meniu, codul stă pe coloana iconițelor (18px), deci trebuie să fie la fel de îngust ca ele.
 .language-toggle__code {
-  font-weight: 800;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
+  justify-content: center;
+  width: 1.125rem;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
 }

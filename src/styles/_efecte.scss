@@ -1,0 +1,49 @@
+@use 'variabile' as *;
+// Efectele globale: notificările, apariția paginilor și oprirea animațiilor pentru cine le-a dezactivat în sistem.
+// Se încarcă o singură dată, din `global.scss`.
+
+// Notificările (react-toastify) folosesc aceleași suprafețe și culori de stare.
+:root {
+  --toastify-color-light: #{$surface};
+  --toastify-text-color-light: #{$text};
+  --toastify-color-success: #{$ok};
+  --toastify-color-warning: #{$warn};
+  --toastify-color-error: #{$danger};
+  --toastify-color-info: #{$accent-text};
+  --toastify-icon-color-success: #{$ok};
+  --toastify-icon-color-warning: #{$warn};
+  --toastify-icon-color-error: #{$danger};
+  --toastify-toast-bd-radius: #{$radius};
+  --toastify-toast-shadow: #{$shadow};
+  --toastify-font-family: inherit;
+}
+
+.Toastify__toast {
+  border: 1px solid $border;
+  font-size: $text-sm;
+}
+
+.Toastify__close-button {
+  color: $text;
+}
+
+// Apariția conținutului la schimbarea paginii
+.view-enter {
+  animation: view-in 0.15s ease-out backwards;
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Fără notificări: bara lor de progres e o animație, iar când se termină, notificarea se închide.
+@media (prefers-reduced-motion: reduce) {
+  *:not([class*='Toastify']),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

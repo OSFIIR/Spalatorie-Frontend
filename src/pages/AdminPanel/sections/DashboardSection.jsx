@@ -1,11 +1,9 @@
 /**
- * @fileoverview Secțiunea „Dashboard”: statistici pe 7 zile, inelele de disponibilitate, emailurile de azi și
+ * @fileoverview Secțiunea „Dashboard”: statistici pe 7 zile, disponibilitatea aparatelor, emailurile de azi și
  * tabla cu programări (viitoare / în curs / finalizate).
  */
 import { features } from '@/config/features';
-import { FiCalendar, FiCheck, FiPlus, FiTool } from 'react-icons/fi';
 import EmailUsageCard from '../cards/EmailUsageCard';
-import ConcentricRings from '../cards/ConcentricRings';
 import { KanbanPlaceholder } from '../cards/KanbanCardSkeleton';
 import { Val } from '@/components/ui/Skeleton/Skeleton';
 import { t } from '@/i18n/i18n';
@@ -27,10 +25,9 @@ export default function DashboardSection({ admin }) {
     usersLoading,
   } = admin;
 
-  // Fiecare inel depinde de altă încărcare: primele două de mașini (cămin), al treilea de conturi.
-  const ringsLoading = [caminLoading, caminLoading, usersLoading];
-  // Cât se încarcă, inelele pornesc goale (0%) în loc să arate o valoare greșită.
-  const rings = stats.rings.map((ring, i) => (ringsLoading[i] ? { ...ring, percent: 0 } : ring));
+  // Fiecare bară depinde de altă încărcare: primele două de mașini (cămin), a treia de conturi.
+  // Cât se încarcă, barele sunt goale (0%) în loc să arate o valoare greșită.
+  const availabilityLoading = [caminLoading, caminLoading, usersLoading];
 
   return (
     <>
@@ -41,83 +38,33 @@ export default function DashboardSection({ admin }) {
 
             <div className="adm__stats-grid">
               <div className="adm__stat-item">
-                <div className="adm__stat-top">
-                  <span className="adm__stat-circle adm__stat-circle--cyan">
-                    <FiCalendar size={18} />
-                  </span>
-                  <strong className="adm__stat-num">
-                    <Val loading={bookingsLoading}>{stats.recentTotal}</Val>
-                  </strong>
-                </div>
-                <div className="adm__stat-info">
-                  <p className="adm__stat-value">
-                    <Val loading={bookingsLoading} width="6rem">
-                      {t('{count} Programări', { count: stats.recentTotal })}
-                    </Val>
-                  </p>
-                  <p className="adm__stat-sub">{t('Programări (7 zile)')}</p>
-                </div>
+                <strong className="adm__stat-num">
+                  <Val loading={bookingsLoading}>{stats.recentTotal}</Val>
+                </strong>
+                <p className="adm__stat-sub">{t('Programări (7 zile)')}</p>
               </div>
 
               <div className="adm__stat-item">
-                <div className="adm__stat-top">
-                  <span className="adm__stat-circle adm__stat-circle--purple">
-                    <FiCheck size={18} />
-                  </span>
-                  <strong className="adm__stat-num">
-                    <Val loading={bookingsLoading}>{stats.recentDone}</Val>
-                  </strong>
-                </div>
-                <div className="adm__stat-info">
-                  <p className="adm__stat-value">
-                    <Val loading={bookingsLoading} width="6rem">
-                      {t('{count} Finalizate', { count: stats.recentDone })}
-                    </Val>
-                  </p>
-                  <p className="adm__stat-sub">{t('Finalizate (7 zile)')}</p>
-                </div>
+                <strong className="adm__stat-num">
+                  <Val loading={bookingsLoading}>{stats.recentDone}</Val>
+                </strong>
+                <p className="adm__stat-sub">{t('Finalizate (7 zile)')}</p>
               </div>
 
               <div className="adm__stat-item">
-                <div className="adm__stat-top">
-                  <span className="adm__stat-circle adm__stat-circle--mint">
-                    <FiTool size={18} />
-                  </span>
-                  <strong className="adm__stat-num">
-                    <Val loading={caminLoading}>{features.maintenanceList ? stats.maintCount : machines.length}</Val>
-                  </strong>
-                </div>
-                <div className="adm__stat-info">
-                  <p className="adm__stat-value">
-                    <Val loading={caminLoading} width="6rem">
-                      {features.maintenanceList
-                        ? t('{count} Mentenanțe', { count: stats.maintCount })
-                        : t('{count} Aparate', { count: machines.length })}
-                    </Val>
-                  </p>
-                  <p className="adm__stat-sub">
-                    {features.maintenanceList ? t('Intervale mentenanță') : t('Echipamente active')}
-                  </p>
-                </div>
+                <strong className="adm__stat-num">
+                  <Val loading={caminLoading}>{features.maintenanceList ? stats.maintCount : machines.length}</Val>
+                </strong>
+                <p className="adm__stat-sub">
+                  {features.maintenanceList ? t('Intervale mentenanță') : t('Echipamente active')}
+                </p>
               </div>
 
               <div className="adm__stat-item">
-                <div className="adm__stat-top">
-                  <span className="adm__stat-circle adm__stat-circle--pink">
-                    <FiPlus size={18} />
-                  </span>
-                  <strong className="adm__stat-num">
-                    <Val loading={usersLoading}>{stats.pendingUsers}</Val>
-                  </strong>
-                </div>
-                <div className="adm__stat-info">
-                  <p className="adm__stat-value">
-                    <Val loading={usersLoading} width="6rem">
-                      {t('{count} Conturi', { count: stats.pendingUsers })}
-                    </Val>
-                  </p>
-                  <p className="adm__stat-sub">{t('Conturi în așteptare')}</p>
-                </div>
+                <strong className="adm__stat-num">
+                  <Val loading={usersLoading}>{stats.pendingUsers}</Val>
+                </strong>
+                <p className="adm__stat-sub">{t('Conturi în așteptare')}</p>
               </div>
             </div>
           </section>
@@ -125,25 +72,24 @@ export default function DashboardSection({ admin }) {
           <section className="adm__progress-card">
             <h2 className="adm__card-heading">{t('Disponibilitate sistem')}</h2>
 
-            <div className="adm__progress-body">
-              <ul className="adm__progress-legend">
-                {rings.map((ring, i) => (
-                  <li key={ring.label} className="adm__progress-legend-item">
-                    <span className="adm__progress-legend-label">
-                      <span className={`adm__progress-dot adm__ring--${ring.tone}`} />
-                      {t(ring.label)}
-                    </span>
-                    <strong className="adm__progress-legend-val">
-                      <Val loading={ringsLoading[i]} width="2.25rem">
-                        {ring.percent}%
-                      </Val>
-                    </strong>
-                  </li>
-                ))}
-              </ul>
-
-              <ConcentricRings items={rings} />
-            </div>
+            <ul className="adm__progress-legend">
+              {stats.availability.map((item, i) => (
+                <li key={item.label} className="adm__progress-legend-item">
+                  <span>{t(item.label)}</span>
+                  <strong className="adm__progress-legend-val">
+                    <Val loading={availabilityLoading[i]} width="2.25rem">
+                      {item.percent}%
+                    </Val>
+                  </strong>
+                  <div className="adm__progress-track" aria-hidden="true">
+                    <div
+                      className="adm__progress-fill"
+                      style={{ width: availabilityLoading[i] ? 0 : `${item.percent}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
 
@@ -188,7 +134,6 @@ export default function DashboardSection({ admin }) {
         <div className="adm__kanban" data-tutorial="admin-dashboard-bookings">
           <div className={`adm__kanban-col ${dashMobileCol !== 'upcoming' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
-              <span className="adm__shape adm__shape--triangle-purple" />
               <h3 className="adm__kanban-title">{t('Viitoare')}</h3>
               <span className="adm__kanban-count">
                 <Val loading={bookingsLoading} width="1rem">
@@ -199,18 +144,15 @@ export default function DashboardSection({ admin }) {
 
             <div className="adm__kanban-list">
               {categorizedBookings.upcoming.length === 0 ? (
-                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--purple">
-                  {t('Nicio programare viitoare.')}
-                </KanbanPlaceholder>
+                <KanbanPlaceholder loading={bookingsLoading}>{t('Nicio programare viitoare.')}</KanbanPlaceholder>
               ) : (
-                categorizedBookings.upcoming.slice(0, 6).map((b) => renderBookingCard(b, 'adm__kcard--purple'))
+                categorizedBookings.upcoming.slice(0, 6).map((b) => renderBookingCard(b))
               )}
             </div>
           </div>
 
           <div className={`adm__kanban-col ${dashMobileCol !== 'in_progress' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
-              <span className="adm__shape adm__shape--circle-cyan" />
               <h3 className="adm__kanban-title">{t('În desfășurare')}</h3>
               <span className="adm__kanban-count">
                 <Val loading={bookingsLoading} width="1rem">
@@ -221,18 +163,17 @@ export default function DashboardSection({ admin }) {
 
             <div className="adm__kanban-list">
               {categorizedBookings.inProgress.length === 0 ? (
-                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--cyan">
+                <KanbanPlaceholder loading={bookingsLoading}>
                   {t('Nicio mașină nu rulează în acest moment.')}
                 </KanbanPlaceholder>
               ) : (
-                categorizedBookings.inProgress.slice(0, 6).map((b) => renderBookingCard(b, 'adm__kcard--cyan'))
+                categorizedBookings.inProgress.slice(0, 6).map((b) => renderBookingCard(b))
               )}
             </div>
           </div>
 
           <div className={`adm__kanban-col ${dashMobileCol !== 'completed' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
-              <span className="adm__shape adm__shape--star-mint" />
               <h3 className="adm__kanban-title">{t('Finalizate')}</h3>
               <span className="adm__kanban-count">
                 <Val loading={bookingsLoading} width="1rem">
@@ -243,11 +184,11 @@ export default function DashboardSection({ admin }) {
 
             <div className="adm__kanban-list">
               {categorizedBookings.completed.length === 0 ? (
-                <KanbanPlaceholder loading={bookingsLoading} accentClass="adm__kcard--mint">
+                <KanbanPlaceholder loading={bookingsLoading}>
                   {t('Nicio programare finalizată recent.')}
                 </KanbanPlaceholder>
               ) : (
-                categorizedBookings.completed.slice(0, 6).map((b) => renderBookingCard(b, 'adm__kcard--mint'))
+                categorizedBookings.completed.slice(0, 6).map((b) => renderBookingCard(b))
               )}
             </div>
           </div>

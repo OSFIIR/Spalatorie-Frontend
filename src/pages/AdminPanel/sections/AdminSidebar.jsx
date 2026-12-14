@@ -88,8 +88,7 @@ export default function AdminSidebar({ admin }) {
           </button>
         </div>
 
-        {/* Dashboard-ul ține locul fostului titlu „Panou Administrator” și are stilul lui: o casetă
-            evidențiată, în capul meniului. Rămâne buton: duce la Dashboard. */}
+        {/* Dashboard-ul, în capul meniului, deasupra celorlalte secțiuni. */}
         <button
           type="button"
           onClick={() => selectSection('dashboard')}
@@ -111,7 +110,7 @@ export default function AdminSidebar({ admin }) {
           >
             <span className="adm__nav-item-left">
               <MachineIcon type="washer" size={18} />
-              <span>{t('Mașini & Mentenanță')}</span>
+              <span>{t('Mașini & mentenanță')}</span>
             </span>
             <span className="adm__nav-badge">
               <Val loading={caminLoading} width="1rem">
@@ -206,7 +205,6 @@ export default function AdminSidebar({ admin }) {
                     activeSection === 'bookings' && bookingsSubFilter === 'all' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
-                  <span className="adm__shape adm__shape--circle-cyan" />
                   <span>{t('Toate')}</span>
                   <span className="adm__nav-badge">
                     <Val loading={bookingsLoading} width="1rem">
@@ -224,7 +222,6 @@ export default function AdminSidebar({ admin }) {
                       : ''
                   }`}
                 >
-                  <span className="adm__shape adm__shape--circle-mint" />
                   <span>{t('În desfășurare')}</span>
                   <span className="adm__nav-badge">
                     <Val loading={bookingsLoading} width="1rem">
@@ -240,7 +237,6 @@ export default function AdminSidebar({ admin }) {
                     activeSection === 'bookings' && bookingsSubFilter === 'upcoming' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
-                  <span className="adm__shape adm__shape--triangle-purple" />
                   <span>{t('Viitoare')}</span>
                   <span className="adm__nav-badge">
                     <Val loading={bookingsLoading} width="1rem">
@@ -256,7 +252,6 @@ export default function AdminSidebar({ admin }) {
                     activeSection === 'bookings' && bookingsSubFilter === 'completed' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
-                  <span className="adm__shape adm__shape--star-mint" />
                   <span>{t('Finalizate')}</span>
                   <span className="adm__nav-badge">
                     <Val loading={bookingsLoading} width="1rem">
@@ -272,7 +267,6 @@ export default function AdminSidebar({ admin }) {
                     activeSection === 'bookings' && bookingsSubFilter === 'cancelled' ? 'adm__nav-subitem--active' : ''
                   }`}
                 >
-                  <span className="adm__shape adm__shape--square-red" />
                   <span>{t('Anulate')}</span>
                   <span className="adm__nav-badge">
                     <Val loading={bookingsLoading} width="1rem">
@@ -296,20 +290,12 @@ export default function AdminSidebar({ admin }) {
               </Val>
             </span>
           </div>
-          <p className="adm__schedule-widget-title">{t('Program Spălătorie')}</p>
+          <p className="adm__schedule-widget-title">{t('Program spălătorie')}</p>
           <p className="adm__schedule-widget-sub">
             <Val loading={caminLoading} width="9rem">
               {t('{slots} intervale / zi · avans {days} zile', { slots: totalSlots, days: activeDraft.maxAdvanceDays })}
             </Val>
           </p>
-          <div className="adm__schedule-widget-bar">
-            <div
-              className="adm__schedule-widget-fill"
-              style={{
-                width: caminLoading ? 0 : `${Math.min(100, Math.round((totalSlots / 48) * 100))}%`,
-              }}
-            />
-          </div>
         </div>
 
         {/* Profil administrator & buton întoarcere în aplicație */}

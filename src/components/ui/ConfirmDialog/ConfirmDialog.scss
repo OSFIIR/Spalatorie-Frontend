@@ -2,146 +2,67 @@
 @use '@/styles/mixins' as *;
 
 .confirm-dialog {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background-color: $cal-overlay;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  @include dialog-overlay;
 
   &__box {
-    position: relative;
-    width: 100%;
-    max-width: 24rem;
-    border-radius: 1rem;
-    padding: 1.5rem;
-    background-color: $card-bg;
-    border: 1px solid $card-border;
-    box-shadow: 0 25px 50px -12px rgba($negru, 0.25);
-    color: $card-title;
-    animation: confirm-dialog-in 0.22s ease-out;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
+    @include dialog-box;
   }
 
   &__head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: $space-3;
   }
 
   &__title {
-    flex: 1;
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    font-weight: 800;
-    margin: 0 0 0.6rem;
+    @include dialog-title;
   }
 
+  // Tras în colț, ca iconița (nu zona ei de atingere) să fie aliniată cu marginea ferestrei.
   &__close {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    margin: -0.25rem -0.25rem 0 0;
-    padding: 0;
-    border: 0;
-    border-radius: 9999px;
-    background: $card-inner-bg;
-    color: $card-muted;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      color: $card-title;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $btn-bg;
-      outline-offset: 2px;
-    }
+    @include btn-icon;
+    margin: calc(-1 * $space-2) calc(-1 * $space-2) 0 0;
   }
 
   &__text {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: $card-muted;
-    margin: 0 0 1.65rem;
+    @include muted;
+    margin-top: $space-1;
   }
 
   &__meta {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    margin: 0 0 1.25rem;
+    margin-top: $space-4;
+    padding: $space-3;
+    border-radius: $radius;
+    background-color: $surface-2;
+    font-size: $text-sm;
+    line-height: 1.5;
+    font-weight: $weight-medium;
+    overflow-wrap: anywhere;
   }
 
   &__error {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    color: $cal-danger;
-    margin: 0 0 0.75rem;
+    @include muted;
+    margin-top: $space-3;
+    color: $danger;
   }
 
   &__actions {
-    display: flex;
-    gap: 0.75rem;
+    margin-top: $space-5;
   }
 
   &__btn {
-    flex: 1;
-    padding: 0.75rem 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.1s ease;
-
-    &:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    // Roșu închis fix (nu cel de temă), ca textul alb să aibă contrast bun și pe tema întunecată.
     &--danger {
-      border: 0;
-      background-color: $buton-pericol;
-      color: $alb;
-
-      @include hover(':not(:disabled)') {
-        background-color: $buton-pericol-hover;
-      }
+      @include btn-danger;
     }
 
     &--primary {
       @include btn-primary;
     }
-  }
-}
 
-@keyframes confirm-dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    &--danger,
+    &--primary {
+      width: 100%;
+    }
   }
 }

@@ -4,10 +4,10 @@
 //
 // CUM SE SCHIMBĂ TEMA?
 // `ThemeToggle` pune pe `<html>` atributul `data-theme="dark"` (sau `light`). Selectorii de mai jos aleg
-// setul de culori potrivit, iar toate `$card-bg`, `$card-title`… (care sunt `var(--card-bg)`…) iau pe loc
+// setul de culori potrivit, iar toate `$surface`, `$text`… (care sunt `var(--surface)`…) iau pe loc
 // valorile noii teme, fără reîncărcarea paginii.
 //
-// `@each $cheie, $valoare in $harta` parcurge harta: pentru `'card-bg': #f4f7fb` scrie `--card-bg: #f4f7fb;`.
+// `@each $cheie, $valoare in $harta` parcurge harta: pentru `'surface': #ffffff` scrie `--surface: #ffffff;`.
 
 :root,
 :root[data-theme='light'] {
@@ -23,5 +23,18 @@
 
   @each $cheie, $valoare in $tema-intunecata {
     --#{$cheie}: #{$valoare};
+  }
+}
+
+// Înălțimea butoanelor și a câmpurilor: mai mare acolo unde se apasă cu degetul.
+:root {
+  --control: 2.5rem;
+  --control-sm: 2rem;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 2.75rem;
+    --control-sm: 2.5rem;
   }
 }

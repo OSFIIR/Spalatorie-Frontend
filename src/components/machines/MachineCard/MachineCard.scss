@@ -1,178 +1,127 @@
 @use '@/styles/variabile' as *;
 @use '@/styles/mixins' as *;
 
+// Antet (iconiță, nume, stare), apoi timpul rămas, apoi butonul lipit de marginea de jos.
 .machine-card {
-  background-color: $card-bg;
-  border: 0;
-  padding: 1.5rem;
-  border-radius: 1rem;
-  box-shadow:
-    0 20px 25px -5px rgba($negru, 0.1),
-    0 8px 10px -6px rgba($negru, 0.1);
+  @include card;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: $space-3;
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  transition:
-    transform 0.15s ease,
-    background-color 0.3s ease,
-    color 0.3s ease,
-    opacity 0.2s ease;
-
-  &:active:not(&--disabled) {
-    transform: scale(0.98);
-  }
-
-  &--disabled {
-    opacity: 0.78;
-  }
+  padding: $space-4;
 
   &__icon {
-    width: 4rem;
-    height: 4rem;
-    background-color: $card-icon-bg;
-    border-radius: 9999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 0.75rem;
-    box-shadow: inset 0 2px 4px 0 rgba($negru, 0.05);
-    color: $card-title;
-  }
+    grid-row: span 2;
+    align-self: start;
+    display: inline-flex;
+    color: $accent-text;
 
-  &__title {
-    font-weight: 700;
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    color: $card-title;
-    margin: 0 0 0.25rem;
-  }
-
-  &__status {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: $card-muted;
-    margin: 0 0 1.25rem;
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    flex-wrap: nowrap;
-    min-height: 1.25rem;
-
-    &--disabled {
-      max-width: 100%;
+    // Scheletul cardului nu știe încă dacă e mașină sau uscător.
+    &:empty {
+      width: 28px;
+      height: 28px;
+      border-radius: $radius-sm;
+      background-color: $surface-hover;
     }
   }
 
-  &__status-label {
-    flex: 0 0 auto;
-    margin-right: 0.25rem;
+  &--unavailable &__icon {
+    color: $text-muted;
+  }
+
+  &__title {
+    @include section-title;
+  }
+
+  &__status {
+    @include muted;
   }
 
   &__status-value {
-    font-weight: 700;
-    white-space: nowrap;
+    font-weight: $weight-medium;
 
     &--available {
       color: $ok;
     }
 
     &--busy {
-      color: $busy-text;
+      color: $warn;
     }
 
     &--disabled {
-      color: $cal-danger;
+      color: $danger;
     }
+  }
+
+  &__timer,
+  &__hint,
+  &__btn,
+  &__btn-skeleton {
+    grid-column: 1 / -1;
+    align-self: end;
   }
 
   &__timer {
-    width: 100%;
-    border: 0;
-    background-color: $card-inner-bg;
-    border-radius: 0.5rem;
-    padding: 0.5rem 0;
-    margin-bottom: 1rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: $space-4;
+    font-size: $text-sm;
   }
 
   &__timer-label {
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: $card-muted;
-    margin: 0 0 0.25rem;
+    margin: 0;
+    color: $text-muted;
   }
 
   &__timer-value {
-    font-weight: 700;
-    color: $timer;
     margin: 0;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+    color: $text;
   }
 
+  // Doar aparatele libere au buton plin: ele sunt ce caută studentul.
   &__btn {
-    margin-top: auto;
+    @include btn-primary;
     width: 100%;
-    padding: 0.75rem 0;
-    border: 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    color: $btn-text;
-    background-color: $btn-bg;
-    box-shadow:
-      0 4px 6px -1px rgba($negru, 0.1),
-      0 2px 4px -2px rgba($negru, 0.1);
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      opacity 0.15s ease;
+    margin-top: $space-4;
 
-    @include hover(':not(:disabled)') {
-      background-color: $btn-hover;
-    }
-
-    &:active:not(:disabled) {
-      background-color: $btn-active;
-    }
-
-    /* „Oprește uscătorul”: roșu, ca să se vadă că anulează rezervarea în desfășurare. */
+    // „Oprește uscătorul”: roșu, ca să se vadă că anulează rezervarea în desfășurare.
     &--stop {
-      background-color: $cal-busy-bg;
-      color: $cal-busy-text;
-      box-shadow: inset 0 0 0 1.5px $cal-busy-edge;
-
-      @include hover(':not(:disabled)') {
-        background-color: $cal-busy-edge;
-        color: $alb;
-      }
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      box-shadow: none;
+      @include btn-danger-quiet;
     }
   }
-}
 
-// textul mic de sub buton la uscătoarele „primul venit, primul servit” (de ce nu se poate porni acum, sau regula)
-// Explicația și butonul stau lipite, împreună, jos în card: explicația ia spațiul liber de deasupra
-// (`margin-top: auto`), iar butonul de după ea nu mai are nevoie de al lui. Butonul ajunge astfel
-// mereu pe ultimul rând al cardului, la aceeași înălțime ca butoanele vecinilor.
-.machine-card__hint {
-  margin: auto 0 0.75rem;
-  font-size: 0.75rem;
-  line-height: 1.1rem;
-  color: $card-muted;
-  text-align: center;
-}
+  &--busy &__btn:not(#{&}__btn--stop),
+  &--unavailable &__btn {
+    @include btn-secondary;
+  }
 
-// Butonul gri din `MachineCardSkeleton` stă jos în card, ca butonul real (`margin-top: auto`).
-.machine-card__btn-skeleton {
-  margin-top: auto;
-}
+  // Cât se încarcă programările, blocul gri ține exact locul butonului.
+  &__btn-skeleton {
+    height: $control !important; // înălțimea din JSX e scrisă inline
+    margin-top: $space-4;
+  }
 
-.machine-card__hint + .machine-card__btn,
-.machine-card__hint + .machine-card__btn-skeleton {
-  margin-top: 0;
+  // Textul mic de deasupra butonului la uscătoarele „primul venit, primul servit” (de ce nu se poate porni
+  // acum, sau regula).
+  &__hint {
+    margin: $space-4 0 0;
+    font-size: $text-xs;
+    line-height: 1.4;
+    color: $text-muted;
+  }
+
+  &__timer + &__hint {
+    margin-top: $space-2;
+  }
+
+  &__timer + &__btn,
+  &__hint + &__btn,
+  &__hint + &__btn-skeleton {
+    margin-top: $space-3;
+  }
 }

@@ -74,11 +74,11 @@ export const buildMaintenanceRanges = (selectedTimes, closeMinutes) => {
 
 /** Titlul afișat sus, pentru fiecare secțiune a panoului. */
 export const SECTION_TITLES = {
-  dashboard: 'Panou de Control',
-  bookings: 'Management Programări',
-  machines: 'Mașini & Mentenanță',
-  users: 'Utilizatori & Acces',
-  settings: 'Configurare Sistem',
+  dashboard: 'Panou de control',
+  bookings: 'Management programări',
+  machines: 'Mașini & mentenanță',
+  users: 'Utilizatori & acces',
+  settings: 'Configurare sistem',
 };
 
 /**

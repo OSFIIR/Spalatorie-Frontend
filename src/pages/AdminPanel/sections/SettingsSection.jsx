@@ -141,7 +141,7 @@ export default function SettingsSection({ admin }) {
                 <div className="adm__two-cols">
                   <div className="adm__field">
                     <label htmlFor="admin-open" className="adm__label">
-                      {t('DESCHIDERE')}
+                      {t('Deschidere')}
                     </label>
                     <select
                       id="admin-open"
@@ -159,7 +159,7 @@ export default function SettingsSection({ admin }) {
 
                   <div className="adm__field">
                     <label htmlFor="admin-close" className="adm__label">
-                      {t('ÎNCHIDERE')}
+                      {t('Închidere')}
                     </label>
                     <select
                       id="admin-close"
@@ -282,7 +282,7 @@ export default function SettingsSection({ admin }) {
                   <div className="adm__stepper-box">
                     <div className="adm__stepper-head">
                       <MachineIcon type="washer" size={18} />
-                      <span>{t('Limită Spălare / Zi')}</span>
+                      <span>{t('Limită spălare / zi')}</span>
                     </div>
                     <div className="adm__stepper">
                       <button
@@ -317,7 +317,7 @@ export default function SettingsSection({ admin }) {
                     <div className="adm__stepper-box">
                       <div className="adm__stepper-head">
                         <MachineIcon type="dryer" size={18} />
-                        <span>{t('Limită Uscare / Zi')}</span>
+                        <span>{t('Limită uscare / zi')}</span>
                       </div>
                       <div className="adm__stepper">
                         <button

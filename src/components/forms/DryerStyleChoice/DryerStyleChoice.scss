@@ -1,32 +1,41 @@
 @use '@/styles/variabile' as *;
-// Cele două carduri de alegere a modului uscătoarelor. Varianta aleasă are chenar colorat.
+@use '@/styles/mixins' as *;
+
+// Cele două carduri de alegere a modului uscătoarelor. Varianta aleasă are chenar și fundal de accent.
 .dryer-style {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.75rem;
+  gap: $space-3;
 
   @media (min-width: 640px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-4;
   }
 
   &__option {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    padding: 0.9rem 1rem;
-    border-radius: 0.85rem;
-    border: 2px solid $card-inner-border;
-    background: $card-inner-bg;
-    color: $card-title;
-    cursor: pointer;
+    gap: $space-2;
+    padding: $space-4;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    color: $text;
     text-align: left;
+    cursor: pointer;
     transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease;
+      border-color 0.12s ease,
+      background-color 0.12s ease;
+
+    @include hover(':not(.dryer-style__option--disabled)') {
+      border-color: $border-strong;
+    }
 
     &--checked {
-      border-color: $btn-bg;
+      border-color: $accent-text;
+      background: $accent-soft;
+      box-shadow: inset 0 0 0 1px $accent-text;
     }
 
     &--disabled {
@@ -36,7 +45,7 @@
 
     // cardul arată unde e focusul de tastatură (radio-ul propriu-zis e ascuns)
     &:has(.dryer-style__radio:focus-visible) {
-      outline: 2px solid $btn-bg;
+      outline: 2px solid $accent-text;
       outline-offset: 2px;
     }
   }
@@ -53,44 +62,35 @@
   &__head {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: $space-2;
   }
 
   &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 9999px;
-    background: $card-icon-bg;
-    color: $card-title;
+    display: inline-flex;
     flex-shrink: 0;
+    color: $text-muted;
   }
 
   &__option--checked &__icon {
-    background: $btn-bg;
-    color: $btn-text;
+    color: $accent-text;
   }
 
   &__title {
-    font-weight: 800;
-    font-size: 0.95rem;
+    font-weight: $weight-bold;
   }
 
   &__summary {
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: $text-sm;
   }
 
   &__details {
     margin: 0;
-    padding-left: 1.1rem;
+    padding-left: 1.125rem;
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.8125rem;
-    line-height: 1.35;
-    color: $card-muted;
+    gap: $space-1;
+    font-size: $text-sm;
+    line-height: 1.45;
+    color: $text-muted;
   }
 }

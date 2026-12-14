@@ -36,13 +36,13 @@ Se importă cu alias-ul `@/`, de exemplu: `import Stepper from '@/components/ui/
 
 ## `styles/`
 
-| Fișier            | Rol                                                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `_variabile.scss` | **Toate** culorile, fonturile și dimensiunile, ca variabile `$...`. Componentele folosesc doar aceste variabile. |
-| `_mixins.scss`    | Bucăți de stil refolosite (`card`, `btn-primary`, `hover`).                                                      |
-| `_teme.scss`      | Transformă culorile temei luminoase și întunecate în variabile CSS, ca tema să se schimbe fără reîncărcare.      |
-| `_baza.scss`      | Reguli de bază pentru toată pagina (font, margini).                                                              |
-| `_fundal.scss`    | Cercurile din fundal și animațiile globale.                                                                      |
-| `global.scss`     | Le încarcă pe cele de mai sus; e importat o singură dată, din `main.jsx`.                                        |
+| Fișier            | Rol                                                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `_variabile.scss` | **Toate** culorile, fonturile, spațiile și dimensiunile, ca variabile `$...`. Componentele folosesc doar aceste variabile. |
+| `_mixins.scss`    | Bucăți de stil refolosite (`card`, `btn-primary`, `hover`).                                                                |
+| `_teme.scss`      | Transformă culorile temei luminoase și întunecate în variabile CSS, ca tema să se schimbe fără reîncărcare.                |
+| `_baza.scss`      | Reguli de bază pentru toată pagina (font, margini).                                                                        |
+| `_efecte.scss`    | Notificările și animațiile globale.                                                                                        |
+| `global.scss`     | Le încarcă pe cele de mai sus; e importat o singură dată, din `main.jsx`.                                                  |
 
 Un fișier `.scss` care are nevoie de culori începe cu `@use '@/styles/variabile' as *;`.

@@ -12,12 +12,11 @@ import UserDetailsDialog from '../dialogs/UserDetailsDialog';
 /**
  * @param {object} props
  * @param {object} props.booking Programarea.
- * @param {string} [props.accentClass] Culoarea benzii din stânga.
  * @param {boolean} [props.showUserDetails] Face numele rezervantului apăsabil.
  * @param {object} props.admin Starea panoului (vezi `AdminPanel.jsx`).
  * @returns {import('react').JSX.Element}
  */
-export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cyan', showUserDetails = false, admin }) {
+export default function BookingCard({ booking: b, showUserDetails = false, admin }) {
   const {
     now,
     machinesMap,
@@ -45,15 +44,13 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
   const ownerName = owner?.name || b.userName || b.userId || t('Utilizator');
 
   return (
-    <article key={b.id} className={`adm__kcard ${accentClass} ${isCancelled ? 'adm__kcard--cancelled' : ''}`}>
+    <article key={b.id} className={`adm__kcard ${isCancelled ? 'adm__kcard--cancelled' : ''}`}>
       <div className="adm__kcard-top">
         <div>
           <h4 className="adm__kcard-title">{machineName}</h4>
           <div className="adm__kcard-tags">
-            <span className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}>
-              {isDryer ? t('Uscător') : t('Mașină de spălat')}
-            </span>
-            {isCancelled && <span className="adm__kcard-tag adm__kcard-tag--red">{t('Anulat')}</span>}
+            <span className="adm__kcard-tag">{isDryer ? t('Uscător') : t('Mașină de spălat')}</span>
+            {isCancelled && <span className="adm__kcard-tag adm__kcard-tag--danger">{t('Anulat')}</span>}
           </div>
         </div>
         <span className="adm__kcard-date">{format(b.start, 'dd/MM/yyyy')}</span>
@@ -126,7 +123,7 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
               type="button"
               disabled={isCancelled || isBusy}
               onClick={() => handleCancelBooking(b)}
-              className="adm__kcard-btn adm__kcard-btn--warn"
+              className="adm__kcard-btn adm__kcard-btn--ghost"
             >
               {isCancelled ? t('Anulat') : t('Anulează')}
             </button>

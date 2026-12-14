@@ -4,7 +4,6 @@ import { t } from '@/i18n/i18n';
 const options = {
   position: 'top-center',
   closeOnClick: true,
-  theme: 'colored',
 };
 
 const toast_promise = async (fct, succ, fail) => {
