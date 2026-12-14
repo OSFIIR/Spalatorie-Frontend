@@ -2,50 +2,37 @@
 @use '@/styles/mixins' as *;
 
 .adm {
-  position: relative;
-  z-index: 10;
-  min-height: 100vh;
-  width: 100%;
   display: flex;
-  color: $on-bg;
-  font-family: inherit;
-  transition: color 0.25s ease;
+  width: 100%;
+  min-height: 100vh;
+  color: $text;
 
   .acting-banner {
-    border-radius: 0.875rem;
-    border-bottom: 0;
-    box-shadow: 0 4px 12px rgba($negru, 0.1);
+    border: 1px solid $border;
+    border-radius: $radius;
   }
 
   &__forbidden {
-    margin: auto;
     @include card;
-    padding: 2rem;
-    text-align: center;
+    margin: auto;
+    padding: $space-5;
   }
 
   &__forbidden-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: $card-title;
-    margin: 0;
+    @include section-title;
   }
 
   &__forbidden-text {
-    font-size: 0.875rem;
-    color: $card-muted;
-    margin: 0.35rem 0 0;
+    @include muted;
   }
 
-  /* =========================================================
-     SIDEBAR STÂNGA
-     ========================================================= */
+  /* ---------- Sidebar ---------- */
+
   &__backdrop {
     position: fixed;
     inset: 0;
-    background-color: $cal-overlay;
-    backdrop-filter: blur(2px);
     z-index: 40;
+    background-color: $overlay;
 
     @media (min-width: 1024px) {
       display: none;
@@ -57,411 +44,242 @@
     top: 0;
     left: 0;
     bottom: 0;
-    width: 17.5rem;
-    background-color: $card-bg;
-    border-right: 1px solid $cal-row-border;
-    box-shadow: 0 10px 25px -5px rgba($negru, 0.15);
+    z-index: 50;
     display: flex;
     flex-direction: column;
-    padding: 1.5rem 1.125rem;
-    gap: 1.125rem;
-    z-index: 50;
-    transform: translateX(-100%);
-    transition:
-      transform 0.25s ease,
-      background-color 0.3s ease,
-      border-color 0.3s ease;
+    gap: $space-4;
+    width: 16rem;
+    padding: $space-5 $space-3 $space-4;
     overflow-y: auto;
+    border-right: 1px solid $border;
+    background-color: $surface;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
 
     &--open {
-      transform: translateX(0);
+      transform: none;
     }
 
     @media (min-width: 1024px) {
       position: sticky;
-      top: 0;
+      flex-shrink: 0;
       height: 100vh;
       transform: none;
-      flex-shrink: 0;
     }
+  }
+
+  &__workspace-box {
+    flex-shrink: 0;
+    margin-bottom: calc(-1 * $space-4 + $space-1); // ca distanța dintre rândurile meniului
   }
 
   &__brand {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0 0.25rem;
+    padding: 0 $space-3;
   }
 
   &__brand-link {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: $card-title;
-    text-decoration: none;
-    min-width: 0;
+    color: $accent-text;
   }
 
   &__brand-svg {
-    height: 2.15rem;
-    color: $card-title;
+    height: 2rem;
   }
 
   &__sidebar-close {
-    border: 0;
-    background: transparent;
-    color: $card-muted;
-    padding: 0.35rem;
-    border-radius: 0.5rem;
-    cursor: pointer;
+    @include btn-icon;
 
     @media (min-width: 1024px) {
       display: none;
     }
   }
 
-  &__workspace-box {
-    padding: 0.75rem 0.9rem;
-    border-radius: 0.875rem;
-    background-color: $card-inner-bg;
-  }
-
-  // Dashboard-ul, în capul meniului, cu stilul casetei de mai sus. E buton, deci scoatem stilurile
-  // implicite ale butonului și îi dăm un efect la hover și o stare activă.
-  &__workspace-box--btn {
-    width: 100%;
-    border: 0;
-    text-align: left;
-    font: inherit;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      box-shadow 0.15s ease;
-
-    @include hover() {
-      background-color: $card-icon-bg;
-    }
-  }
-
-  &__workspace-box--active {
-    box-shadow: inset 0 0 0 2px $btn-bg;
-  }
-
+  // Dashboard-ul: un rând de meniu ca toate celelalte, cu iconița în stânga.
   &__workspace-label {
     display: flex;
+    flex-direction: row-reverse;
     align-items: center;
-    justify-content: space-between;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: $card-title;
+    gap: $space-3;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
   }
 
   &__nav {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    flex: 1;
+    gap: $space-1;
   }
 
-  &__nav-item {
-    width: 100%;
+  &__workspace-box,
+  &__nav-item,
+  &__nav-group-head,
+  &__nav-subitem {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.7rem 0.85rem;
-    border-radius: 0.75rem;
-    border: 1px solid transparent;
+    gap: $space-3;
+    width: 100%;
+    min-height: $control;
+    padding: 0 $space-3;
+    border: 0;
+    border-radius: $radius;
     background: transparent;
-    color: $card-muted;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
+    color: $text;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
     text-align: left;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease,
-      border-color 0.15s ease;
+    cursor: pointer;
 
     @include hover() {
-      background-color: $card-icon-bg;
-      color: $card-title;
+      background-color: $surface-hover;
     }
+  }
 
-    &--active {
-      background-color: $btn-bg;
-      color: $btn-text;
+  &__workspace-box--active,
+  &__nav-item--active,
+  &__nav-subitem--active {
+    background-color: $accent-soft;
+    color: $accent-text;
 
-      .adm__nav-badge {
-        background-color: rgba($alb, 0.14);
-        color: $btn-text;
-      }
+    @include hover() {
+      background-color: $accent-soft;
     }
+  }
+
+  &__nav-group-head--active {
+    color: $accent-text;
   }
 
   &__nav-item-left {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: $space-3;
   }
 
   &__nav-badge {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: $card-title;
-    background-color: $card-icon-bg;
-    padding: 0.125rem 0.45rem;
-    border-radius: 9999px;
+    font-size: $text-xs;
+    font-weight: $weight-medium;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
   }
 
+  // modificări nesalvate în Setări
   &__nav-dot {
     width: 0.5rem;
     height: 0.5rem;
-    border-radius: 9999px;
-    background-color: $timer;
-  }
-
-  /* Grupul pliabil Programări */
-  &__nav-group {
-    margin: 0.35rem 0;
-    padding: 0.5rem;
-    border-radius: 1rem;
-    background-color: $card-inner-bg;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  &__nav-group-head {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.55rem 0.65rem;
-    border-radius: 0.65rem;
-    border: 0;
-    background: transparent;
-    color: $card-title;
-    font-size: 0.875rem;
-    font-weight: 700;
-    cursor: pointer;
-
-    &--active {
-      background-color: $card-icon-bg;
-    }
+    border-radius: 50%;
+    background-color: $warn;
   }
 
   &__nav-sublist {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    padding-top: 0.25rem;
+    gap: 2px;
+    margin-top: 2px;
   }
 
+  // textul se aliniază cu textul rândului părinte, nu cu iconița lui
   &__nav-subitem {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.5rem 0.65rem 0.5rem 1.1rem;
-    border-radius: 0.6rem;
-    border: 0;
-    background: transparent;
-    color: $card-muted;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: left;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
-
-    span:nth-child(2) {
-      flex: 1;
-    }
-
-    @include hover() {
-      background-color: $card-icon-bg;
-      color: $card-title;
-    }
+    min-height: $control-sm;
+    padding-left: 2.625rem;
+    font-weight: 400;
 
     &--active {
-      background-color: $card-icon-bg;
-      color: $card-title;
-      font-weight: 700;
+      font-weight: $weight-medium;
     }
   }
 
-  /* Forme geometrice cu culorile din paleta aplicației */
-  &__shape {
-    display: inline-block;
-    width: 0.55rem;
-    height: 0.55rem;
-    flex-shrink: 0;
-
-    &--circle-cyan {
-      border-radius: 9999px;
-      background-color: $chart-dryer;
-    }
-
-    &--circle-mint {
-      border-radius: 9999px;
-      background-color: $ok;
-    }
-
-    &--triangle-purple {
-      width: 0;
-      height: 0;
-      background: transparent;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-bottom: 9px solid $chart-washer;
-    }
-
-    &--square-red {
-      border-radius: 2px;
-      background-color: $cal-danger;
-    }
-
-    &--star-mint {
-      border-radius: 2px;
-      transform: rotate(45deg);
-      background-color: $ok;
-    }
-  }
-
-  /* Cardul de program din stânga-jos */
   &__schedule-widget {
-    padding: 1rem;
-    border-radius: 1rem;
-    background-color: $card-inner-bg;
+    padding: $space-4 $space-3 0;
+    border-top: 1px solid $border;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+  }
+
+  &__schedule-widget-title {
+    order: -1;
+    margin: 0;
+    font-size: $text-sm;
+    color: $text-muted;
   }
 
   &__schedule-widget-time {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: $card-muted;
-  }
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+    font-variant-numeric: tabular-nums;
 
-  &__schedule-widget-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: $card-title;
-    margin: 0;
+    svg {
+      display: none;
+    }
   }
 
   &__schedule-widget-sub {
-    font-size: 0.75rem;
-    color: $card-muted;
-    margin: 0 0 0.35rem;
+    margin: 0;
+    font-size: $text-xs;
+    color: $text-muted;
   }
 
-  &__schedule-widget-bar {
-    height: 0.35rem;
-    border-radius: 9999px;
-    background-color: $card-icon-bg;
-    overflow: hidden;
-  }
-
-  &__schedule-widget-fill {
-    height: 100%;
-    border-radius: 9999px;
-    background-color: $chart-washer;
-    transition: width 0.3s ease;
-  }
-
-  /* Profil în baza sidebar-ului */
   &__profile {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.5rem 0.25rem 0;
-    border-top: 1px solid $cal-row-border;
+    gap: $space-2;
+    padding: $space-3 0 0 $space-3;
+    border-top: 1px solid $border;
   }
 
   &__profile-avatar {
-    width: 2.35rem;
-    height: 2.35rem;
-    border-radius: 9999px;
-    background-color: $btn-bg;
-    color: $alb;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    flex-shrink: 0;
+    display: none;
   }
 
   &__profile-info {
-    min-width: 0;
     flex: 1;
+    min-width: 0;
   }
 
   &__profile-name {
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: $card-title;
+    @include truncate;
     margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
   }
 
   &__profile-email {
-    font-size: 0.72rem;
-    color: $card-muted;
+    @include truncate;
     margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: $text-xs;
+    color: $text-muted;
   }
 
   &__profile-exit {
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 0.6rem;
-    border: 0;
-    background-color: $card-inner-bg;
-    color: $card-title;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    flex-shrink: 0;
-    transition:
-      color 0.15s ease,
-      background-color 0.15s ease;
-
-    @include hover() {
-      background-color: $card-icon-bg;
-    }
+    @include btn-icon;
   }
 
-  /* =========================================================
-     ZONA PRINCIPALĂ DREAPTA
-     ========================================================= */
+  /* ---------- Zona principală ---------- */
+
   &__main {
     flex: 1;
-    min-width: 0;
-    padding: 1.25rem 1rem 6.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: $space-5;
+    min-width: 0;
+    max-width: 90rem;
+    // loc pentru bara de jos de pe telefon
+    padding: $space-4 $space-4 6rem;
 
     @media (min-width: 768px) {
-      padding: 1.75rem 2rem 6.5rem;
-      gap: 1.5rem;
+      padding: $space-5 $space-5 6rem;
     }
 
     @media (min-width: 1024px) {
-      padding: 2rem 2.25rem 3rem;
+      padding: $space-5 $space-6 $space-7;
     }
   }
 
@@ -469,85 +287,24 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-
-    // Telefon: două rânduri ordonate, nu butoane care „curg” pe rândul următor.
-    //   rândul 1: logo-ul în stânga, butoanele (limbă, temă, înapoi) în dreapta, toate la aceeași înălțime;
-    //   rândul 2: titlul paginii, pe toată lățimea.
-    // `display: contents` pe `__topbar-left` face ca logo-ul și titlul să fie așezate direct de grila barei,
-    // ca și cum cutia lor n-ar exista; așa le putem pune pe rânduri diferite.
-    @media (max-width: $telefon-max) {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      grid-template-areas:
-        'brand actions'
-        'title title';
-      align-items: center;
-      gap: 0.85rem 0.75rem;
-
-      .adm__topbar-left {
-        display: contents;
-      }
-
-      .adm__mobile-brand {
-        grid-area: brand;
-      }
-
-      .adm__page-title {
-        grid-area: title;
-        font-size: 1.5rem;
-      }
-
-      .adm__topbar-actions {
-        grid-area: actions;
-        justify-self: end;
-        gap: 0.4rem;
-      }
-
-      // Aceeași înălțime (2.25rem) pentru limbă, pastila de temă și „Înapoi”, ca să stea pe o linie.
-      .language-toggle,
-      .adm__back-link {
-        width: 2.25rem;
-        height: 2.25rem;
-        padding: 0;
-        justify-content: center;
-      }
-
-      // Pe telefon „Înapoi la aplicație” e doar săgeata (numele complet rămâne pentru cititoarele de ecran).
-      .adm__back-link span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-      }
-
-      .adm__theme-pill {
-        padding: 0.18rem;
-      }
-
-      .adm__theme-pill-btn {
-        width: 1.9rem;
-        height: 1.9rem;
-      }
-    }
+    gap: $space-2;
+    min-height: $control;
   }
 
   &__topbar-left {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: $space-3;
     min-width: 0;
+
+    @media (max-width: 767px) {
+      gap: $space-2;
+    }
   }
 
   &__mobile-brand {
-    display: inline-flex;
-    align-items: center;
-    color: $on-bg;
-    text-decoration: none;
     flex-shrink: 0;
+    color: $accent-text;
 
     @media (min-width: 1024px) {
       display: none;
@@ -555,407 +312,194 @@
   }
 
   &__mobile-logo {
-    height: 1.85rem;
+    height: 1.625rem;
   }
 
   &__page-title {
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: $on-bg;
-    filter: drop-shadow(0 1px 2px rgba($negru, 0.12));
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @include page-title;
+    @include truncate;
 
-    @media (min-width: 768px) {
-      font-size: 1.75rem;
+    @media (max-width: 767px) {
+      font-size: $text-md;
     }
   }
 
   &__topbar-actions {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: $space-1;
+  }
+
+  // În afara barei colorate a aplicației, butonul de limbă are culorile unui buton obișnuit.
+  &__topbar-actions .language-toggle {
+    color: $text-muted;
+
+    @include hover(':not(:disabled)') {
+      background-color: $surface-hover;
+      color: $text;
+    }
+
+    &:focus-visible {
+      outline-color: $accent-text;
+    }
   }
 
   &__theme-pill {
     display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
-    padding: 0.22rem;
-    border-radius: 9999px;
-    background-color: $toggle-bg;
   }
 
+  // Se vede doar butonul care schimbă tema; cel al temei curente nu ar face nimic.
   &__theme-pill-btn {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 9999px;
-    border: 0;
-    background: transparent;
-    color: $on-bg-muted;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+    @include btn-icon;
 
     &--active {
-      background-color: $card-bg;
-      color: $card-title;
-      box-shadow: 0 2px 6px rgba($negru, 0.15);
+      display: none;
     }
   }
 
   &__icon-btn {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 9999px;
-    border: 0;
-    background-color: $toggle-bg;
-    color: $toggle-icon;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-
-    @include hover() {
-      background-color: $toggle-hover;
-    }
+    @include btn-icon;
   }
 
   &__back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.5rem 0.85rem;
-    border-radius: 9999px;
-    border: 0;
-    background-color: $toggle-bg;
-    color: $on-bg;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background-color 0.15s ease;
+    @include btn-secondary;
 
-    @media (max-width: 520px) {
+    @media (max-width: 767px) {
+      width: $control;
+      padding: 0;
+
       span {
         display: none;
       }
-      padding: 0.55rem;
     }
-
-    @include hover() {
-      background-color: $toggle-hover;
-    }
-  }
-
-  /* Alerte / mesaje de feedback */
-  &__alerts {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  &__alert-text {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
   }
 
   &__alert {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.875rem;
-    font-size: 0.875rem;
-    font-weight: 700;
-    @include card;
+    gap: $space-3;
+    padding: $space-3 $space-4;
+    border-radius: $radius;
+    font-size: $text-sm;
 
-    &--ok {
-      border: 1px solid $ok;
-      color: $ok;
+    svg {
+      flex-shrink: 0;
     }
 
     &--error {
-      border: 1px solid $cal-danger;
-      color: $cal-danger;
+      background-color: $danger-soft;
+      color: $danger;
     }
-  }
-
-  &__alert-close {
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    padding: 0.2rem;
-    display: flex;
   }
 
   &__content {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: $space-5;
+    padding-bottom: $space-7; // loc pentru butonul de ajutor, ca să nu acopere „Salvează”
   }
 
-  /* =========================================================
-     STATISTICI & INELE CONCENTRICE (Top Cards)
-     ========================================================= */
+  /* ---------- Dashboard ---------- */
+
   &__hero-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-4;
 
-    @media (min-width: 1100px) {
-      grid-template-columns: 1.35fr 1fr;
+    @media (min-width: 900px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  &__stats-card,
-  &__progress-card {
-    @include card;
-    padding: 1.35rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
+  // Cardurile dashboardului stau la aceeași distanță între ele, și pe verticală.
+  &__hero-grid + .email-usage {
+    margin-top: calc(-1 * $space-2);
   }
 
-  @media (max-width: 767px) {
-    &__stats-card {
-      background: transparent;
-      box-shadow: none;
-      padding: 0;
-      gap: 0.65rem;
+  &__stats-card,
+  &__progress-card,
+  &__panel-card {
+    @include card;
+    display: flex;
+    flex-direction: column;
+    gap: $space-4;
+    padding: $space-4;
 
-      .adm__card-heading {
-        display: none;
-      }
+    @media (min-width: 768px) {
+      padding: $space-5;
     }
   }
 
   &__card-heading {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: $card-title;
-    margin: 0;
+    @include section-title;
   }
 
   &__card-sub {
-    font-size: 0.8125rem;
-    color: $card-muted;
-    margin: -0.35rem 0 0.5rem;
-  }
-
-  &__dryer-limit-note {
-    display: block;
-    visibility: hidden;
-
-    &--visible {
-      visibility: visible;
-    }
+    @include muted;
+    max-width: 70ch;
+    margin-top: calc(-1 * $space-3);
   }
 
   &__stats-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-
-    @media (min-width: 768px) {
-      gap: 1.1rem;
-    }
-  }
-
-  &__stat-item {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.65rem;
-    padding: 1rem;
-    border-radius: 1.15rem;
-    background-color: $card-bg;
-    box-shadow:
-      0 10px 15px -3px rgba($negru, 0.1),
-      0 4px 6px -4px rgba($negru, 0.1);
-
-    @media (min-width: 768px) {
-      flex-direction: row;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 0.9rem;
-      padding: 0;
-      background: transparent;
-      box-shadow: none;
-    }
-  }
-
-  &__stat-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    gap: $space-4;
   }
 
   &__stat-num {
-    font-size: 1.45rem;
-    font-weight: 800;
-    color: $card-title;
-    line-height: 1;
-
-    @media (min-width: 768px) {
-      display: none;
-    }
-  }
-
-  &__stat-circle {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: $alb;
-
-    @media (min-width: 768px) {
-      width: 3rem;
-      height: 3rem;
-      border-radius: 9999px;
-    }
-
-    &--cyan {
-      background-color: $chart-dryer;
-    }
-
-    &--purple {
-      background-color: $chart-washer;
-    }
-
-    &--mint {
-      background-color: $ok;
-    }
-
-    &--pink {
-      background-color: $timer;
-    }
-  }
-
-  &__stat-value {
-    display: none;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: $card-title;
-    margin: 0;
-
-    @media (min-width: 768px) {
-      display: block;
-    }
+    display: block;
+    font-size: $text-xl;
+    line-height: 1.3;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
   }
 
   &__stat-sub {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: $card-muted;
-    margin: 0;
-
-    @media (min-width: 768px) {
-      font-weight: 400;
-      margin: 0.15rem 0 0;
-    }
-  }
-
-  &__progress-body {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem;
-    flex-wrap: wrap;
+    @include muted;
   }
 
   &__progress-legend {
-    list-style: none;
-    padding: 0;
-    margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    flex: 1;
-    min-width: 11rem;
+    gap: $space-3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   &__progress-legend-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    font-size: 0.85rem;
-  }
-
-  &__progress-legend-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: $card-muted;
-    font-weight: 600;
-  }
-
-  &__progress-dot {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 9999px;
-    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: $space-1 $space-3;
+    font-size: $text-sm;
   }
 
   &__progress-legend-val {
-    font-weight: 800;
-    color: $card-title;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
   }
 
-  &__rings-svg {
-    flex-shrink: 0;
-    margin: 0 auto;
+  &__progress-track {
+    grid-column: 1 / -1;
+    height: 0.5rem;
+    border-radius: 2px;
+    background-color: $surface-hover;
+    overflow: hidden;
   }
 
-  &__ring-progress {
-    transition: stroke-dashoffset 0.6s ease;
+  &__progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background-color: $chart-washer;
   }
 
-  // Culorile inelelor din „Disponibilitate sistem”. Aceeași clasă colorează și arcul (`stroke`) din
-  // `ConcentricRings`, și punctul din legendă (`background-color`), ca să fie mereu la fel.
-  &__ring-track {
-    stroke: $dashboard-ring-track;
-  }
+  /* ---------- Coloane (3 pe desktop, un selector pe telefon) ---------- */
 
-  &__ring--washer {
-    stroke: $dashboard-ring-washer;
-    background-color: $dashboard-ring-washer;
-  }
-
-  &__ring--dryer {
-    stroke: $dashboard-ring-dryer;
-    background-color: $dashboard-ring-dryer;
-  }
-
-  &__ring--users {
-    stroke: $dashboard-ring-users;
-    background-color: $dashboard-ring-users;
-  }
-
-  /* =========================================================
-     KANBAN BOARD (3 Coloane pe Desktop, Segmented Tab pe Mobil)
-     ========================================================= */
   &__mobile-section-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: $space-3;
 
     @media (min-width: 900px) {
       display: none;
@@ -963,663 +507,22 @@
   }
 
   &__mobile-section-title {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: $on-bg;
-    margin: 0;
+    @include section-title;
   }
 
-  &__mobile-seg {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
-    padding: 0.25rem;
-    border-radius: 9999px;
-    background-color: $card-bg;
-    box-shadow: 0 4px 12px rgba($negru, 0.12);
-    max-width: 100%;
-    overflow-x: auto;
-  }
-
-  &__mobile-seg-btn {
-    border: 0;
-    border-radius: 9999px;
-    padding: 0.4rem 0.75rem;
-    font-size: 0.74rem;
-    font-weight: 700;
-    background: transparent;
-    color: $card-muted;
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
-
-    &--active {
-      background-color: $btn-bg;
-      color: $btn-text;
-      box-shadow: 0 2px 6px rgba($negru, 0.15);
-    }
-  }
-
-  &__kanban {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    align-items: start;
-
-    @media (min-width: 900px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  &__kanban-col {
+  &__mobile-seg,
+  &__settings-tabs {
     display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    min-width: 0;
-
-    &--mobile-hidden {
-      display: none;
-
-      @media (min-width: 900px) {
-        display: flex;
-      }
-    }
+    gap: $space-1;
+    padding: $space-1;
+    border-radius: $radius;
+    background-color: $surface-hover;
   }
 
-  // Titlul coloanei. Pe telefon e ascuns acolo unde o singură coloană e vizibilă, aleasă din butoanele de
-  // deasupra (Dashboard, Mașini, Utilizatori). La Programări, coloanele stau una sub alta, deci titlul
-  // rămâne (`adm__kanban--labeled`), ca să știi din ce grup e fiecare programare.
-  &__kanban-head {
-    display: none;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0 0.25rem;
-
-    @media (min-width: 900px) {
-      display: flex;
-    }
-
-    .adm__kanban--labeled & {
-      display: flex;
-    }
-  }
-
-  &__kanban-title {
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: $on-bg;
-    margin: 0;
-  }
-
-  &__kanban-count {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: $on-bg-muted;
-  }
-
-  &__kanban-add {
-    width: 100%;
-    padding: 0.65rem 1rem;
-    border-radius: 0.875rem;
-    border: 0;
-    background-color: $btn-bg;
-    color: $btn-text;
-    font-size: 0.85rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    cursor: pointer;
-    box-shadow: 0 4px 6px -1px rgba($negru, 0.12);
-    transition:
-      background-color 0.15s ease,
-      transform 0.1s ease;
-
-    @include hover() {
-      background-color: $btn-hover;
-    }
-
-    &:active {
-      transform: scale(0.99);
-    }
-  }
-
-  &__kanban-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-
-  &__kanban-empty {
-    @include card;
-    padding: 1.5rem 1rem;
-    text-align: center;
-    font-size: 0.85rem;
-    color: $card-muted;
-  }
-
-  &__cards-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-
-    @media (min-width: 720px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @media (min-width: 1200px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  /* Cardul individual din Kanban */
-  &__kcard {
-    @include card;
-    padding: 1.15rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-
-    &--cancelled {
-      opacity: 0.72;
-    }
-
-    &--cyan .adm__kcard-progress-fill {
-      background-color: $chart-dryer;
-    }
-
-    &--purple .adm__kcard-progress-fill {
-      background-color: $chart-washer;
-    }
-
-    &--mint .adm__kcard-progress-fill {
-      background-color: $ok;
-    }
-  }
-
-  &__kcard-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  &__kcard-machine-head {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
-
-  &__kcard-icon {
-    width: 2.35rem;
-    height: 2.35rem;
-    border-radius: 0.75rem;
-    background-color: $card-icon-bg;
-    color: $card-title;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  &__kcard-title {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: $card-title;
-    margin: 0 0 0.15rem;
-  }
-
-  &__kcard-tags {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  &__kcard-tag {
-    display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 700;
-
-    &--cyan {
-      color: $chart-washer;
-    }
-
-    &--pink {
-      color: $chart-dryer;
-    }
-
-    &--purple,
-    &--amber {
-      color: $timer;
-    }
-
-    &--mint {
-      color: $ok;
-    }
-
-    &--red {
-      color: $cal-danger;
-    }
-  }
-
-  &__kcard-date {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: $card-muted;
-    background-color: $card-icon-bg;
-    padding: 0.2rem 0.5rem;
-    border-radius: 0.45rem;
-    white-space: nowrap;
-  }
-
-  &__kcard-desc {
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: $card-muted;
-    margin: 0;
-
-    strong {
-      color: $card-title;
-      font-weight: 700;
-    }
-  }
-
-  &__kcard-user {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: $card-title;
-    font: inherit;
-    font-weight: 700;
-    text-decoration: underline dotted;
-    text-underline-offset: 0.15em;
-    cursor: pointer;
-
-    &:hover {
-      color: $cal-link;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $focus-ring;
-      outline-offset: 2px;
-    }
-  }
-
-  &__kcard-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  &__kcard-meta-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: $card-muted;
-    word-break: break-all;
-
-    svg {
-      color: $card-title;
-      flex-shrink: 0;
-    }
-  }
-
-  &__kcard-progress {
-    padding-top: 0.15rem;
-  }
-
-  &__kcard-progress-row {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  &__kcard-progress-pct,
-  &__kcard-progress-count {
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: $card-title;
-    white-space: nowrap;
-  }
-
-  &__kcard-progress-track {
-    flex: 1;
-    height: 0.4rem;
-    border-radius: 9999px;
-    background-color: $card-icon-bg;
-    overflow: hidden;
-  }
-
-  &__kcard-progress-fill {
-    height: 100%;
-    border-radius: 9999px;
-    background-color: $btn-bg;
-    transition: width 0.35s ease;
-  }
-
-  &__kcard-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid $cal-row-border;
-  }
-
-  &__kcard-input {
-    width: 100%;
-    padding: 0.45rem 0.65rem;
-    border-radius: 0.55rem;
-    border: 1px solid $cal-row-border;
-    background-color: $card-inner-bg;
-    color: $card-title;
-    font-size: 0.78rem;
-
-    &::placeholder {
-      color: $card-muted;
-    }
-
-    &:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px $btn-bg;
-    }
-
-    &--error {
-      border-color: $cal-danger;
-      box-shadow: 0 0 0 2px rgba($rosu, 0.25);
-    }
-  }
-
-  &__kcard-btns {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-  }
-
-  &__kcard-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.75rem;
-    border-radius: 0.55rem;
-    border: 0;
-    font-size: 0.76rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      opacity 0.15s ease,
-      background-color 0.15s ease;
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    &--warn {
-      background-color: $portocaliu;
-      color: $alb;
-
-      @include hover(':not(:disabled)') {
-        background-color: $portocaliu-inchis;
-      }
-    }
-
-    &--danger {
-      background-color: $rosu;
-      color: $alb;
-
-      @include hover(':not(:disabled)') {
-        background-color: $rosu-inchis;
-      }
-    }
-
-    &--mint {
-      background-color: $verde;
-      color: $alb;
-
-      @include hover(':not(:disabled)') {
-        background-color: $verde-inchis;
-      }
-    }
-
-    &--ghost {
-      background-color: $card-icon-bg;
-      color: $card-title;
-
-      @include hover(':not(:disabled)') {
-        opacity: 0.88;
-      }
-    }
-  }
-
-  /* =========================================================
-     BARA DE ACȚIUNI A CARDULUI DE UTILIZATOR (vezi `cards/UserCard.jsx`)
-     Două rânduri fixe, ca bara să arate la fel în orice coloană, oricât de îngustă:
-       rândul 1: acțiunea principală (cât e loc) + ștergerea (pătrat, în dreapta);
-       rândul 2: grupul de acțiuni secundare, pe toată lățimea, cu butoane egale.
-     `grid-template-areas` așază zonele după nume, indiferent de ordinea lor în JSX.
-     Culorile sunt „estompate” (fundal transparent din culoarea butonului, text în culoarea plină),
-     nu pline: arată mai liniștit într-o listă cu multe carduri, iar culoarea tot spune ce face butonul.
-     ========================================================= */
-  &__uactions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'primary delete'
-      'group group';
-    gap: 0.5rem;
-    margin-top: 0.25rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid $card-icon-bg;
-  }
-
-  &__uaction {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    height: 2rem;
-    padding: 0 0.75rem;
-    border: 0;
-    border-radius: 0.55rem;
-    background: transparent;
-    color: $card-title;
-    font-size: 0.76rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease,
-      opacity 0.15s ease;
-
-    @include hover(':not(:disabled)') {
-      background-color: $card-icon-bg;
-    }
-
-    &:focus-visible {
-      outline: 2px solid $card-title;
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    &--warn {
-      background-color: rgba($portocaliu, 0.14);
-      color: $portocaliu-inchis;
-
-      @include hover(':not(:disabled)') {
-        background-color: rgba($portocaliu, 0.24);
-      }
-    }
-
-    &--mint {
-      background-color: rgba($verde, 0.14);
-      color: $verde-inchis;
-
-      @include hover(':not(:disabled)') {
-        background-color: rgba($verde, 0.24);
-      }
-    }
-
-    &--primary {
-      grid-area: primary;
-    }
-
-    /* Butonul doar cu iconiță: pătrat, în colțul din dreapta. */
-    &--icon {
-      grid-area: delete;
-      width: 2rem;
-      padding: 0;
-    }
-
-    &--danger {
-      color: $rosu;
-
-      @include hover(':not(:disabled)') {
-        background-color: rgba($rosu, 0.14);
-      }
-    }
-  }
-
-  /* Grupul de acțiuni secundare: butoanele stau lipite într-un singur chenar. */
-  &__uaction-group {
-    grid-area: group;
-    display: flex;
-    align-items: stretch;
-    border: 1px solid $card-icon-bg;
-    border-radius: 0.6rem;
-    overflow: hidden;
-
-    .adm__uaction {
-      flex: 1;
-      border-radius: 0;
-      height: calc(2rem - 2px);
-      &.right {
-        border-left: 1px solid $card-icon-bg;
-      }
-    }
-  }
-
-  /* =========================================================
-     TOOLBAR CĂUTARE & FILTRE
-     ========================================================= */
-  &__toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  &__search-box {
-    position: relative;
-    flex: 1 1 18rem;
-    max-width: 30rem;
-  }
-
-  &__search-icon {
-    position: absolute;
-    left: 0.9rem;
-    top: 50%;
-    transform: translateY(-50%);
-    color: $card-muted;
-    pointer-events: none;
-  }
-
-  &__search-input {
-    width: 100%;
-    padding: 0.65rem 0.9rem 0.65rem 2.4rem;
-    border-radius: 0.85rem;
-    border: 0;
-    background-color: $card-bg;
-    color: $card-title;
-    font-size: 0.85rem;
-    box-shadow: 0 4px 10px -2px rgba($negru, 0.08);
-
-    &::placeholder {
-      color: $card-muted;
-    }
-
-    &:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px $btn-bg;
-    }
-  }
-
-  &__filter-pills {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex-wrap: wrap;
-  }
-
-  &__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.85rem;
-    border-radius: 9999px;
-    border: 0;
-    background-color: $toggle-bg;
-    color: $on-bg;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
-
-    @include hover() {
-      background-color: $toggle-hover;
-    }
-
-    &--active {
-      background-color: $tab-active-bg;
-      color: $tab-active-text;
-      box-shadow: 0 4px 6px -1px rgba($negru, 0.12);
-    }
-  }
-
-  &__pill-count {
-    font-size: 0.7rem;
-    opacity: 0.85;
-  }
-
-  /* =========================================================
-     SETĂRI & FORMULARE (Mentenanță / Configurare)
-     ========================================================= */
-  &__settings-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-
-    @media (min-width: 960px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  // File cu paginile din „Setări”, doar pe ecrane mici: acolo meniul din stânga e ascuns (se vede de la
-  // 1024px), deci altfel adminul n-ar avea cum să ajungă la „Camere” sau „Regulamente”.
-  // Se derulează orizontal dacă nu încap toate pe un rând.
-  // Filele setărilor, pe telefon și tabletă: o grilă de 2 coloane, ca toate 4 să fie la vedere. Pe un singur
-  // rând derulabil, ultima filă ieșea din ecran fără niciun semn că există.
+  // Paginile din „Setări”, ca file: doar cât meniul din stânga e ascuns. Pe telefon, două pe rând.
   &__settings-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.4rem;
-    margin-bottom: 1rem;
 
     @media (min-width: 640px) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1630,111 +533,501 @@
     }
   }
 
+  &__mobile-seg-btn,
   &__settings-tab {
-    min-width: 0;
-    padding: 0.5rem 0.9rem;
-    border: 1px solid $cal-row-border;
-    border-radius: 999px;
-    background: $card-bg;
-    color: $card-muted;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    flex: 1 1 auto;
+    min-height: $control-sm;
+    padding: 0 $space-2;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text-muted;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
     white-space: nowrap;
     cursor: pointer;
 
-    // Fila deschisă: albă, cu text închis, vizibilă pe ambele teme (vezi și filele din profil).
     &--active {
-      border-color: $alb;
-      background: $alb;
-      color: $ardezie;
+      background-color: $surface;
+      color: $text;
+      box-shadow: 0 0 0 1px $border;
+    }
+  }
+
+  &__kanban {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-5;
+    align-items: start;
+
+    @media (min-width: 900px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: $space-4;
+    }
+
+    @media (min-width: 1280px) {
+      gap: $space-5;
+    }
+  }
+
+  &__kanban-col {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    min-width: 0;
+
+    &--mobile-hidden {
+      @media (max-width: 899px) {
+        display: none;
+      }
+    }
+  }
+
+  // Pe telefon titlul coloanei e deja în selectorul de deasupra (dacă pagina are unul).
+  &__kanban-head {
+    display: flex;
+    align-items: baseline;
+    gap: $space-2;
+  }
+
+  &__mobile-section-bar ~ &__kanban &__kanban-head {
+    @media (max-width: 899px) {
+      display: none;
+    }
+  }
+
+  &__kanban-title {
+    @include section-title;
+  }
+
+  &__kanban-count {
+    font-size: $text-sm;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  &__kanban-add {
+    @include btn-primary;
+    width: 100%;
+  }
+
+  &__kanban-list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  &__kanban-empty {
+    padding: $space-4;
+    border: 1px dashed $border;
+    border-radius: $radius;
+    font-size: $text-sm;
+    color: $text-muted;
+  }
+
+  &__cards-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-3;
+
+    @media (min-width: 720px) {
+      grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+      gap: $space-4;
+    }
+  }
+
+  /* ---------- Cardul unei programări / mașini / unui utilizator ---------- */
+
+  &__kcard {
+    @include card;
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    padding: $space-4;
+
+    &--cancelled {
+      background-color: transparent;
+    }
+  }
+
+  &__kcard-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-3;
+  }
+
+  &__kcard-machine-head {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-3;
+  }
+
+  &__kcard-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: $text-muted;
+  }
+
+  &__kcard-title {
+    @include section-title;
+    overflow-wrap: anywhere;
+  }
+
+  &__kcard-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-3;
+  }
+
+  &__kcard-tag {
+    font-size: $text-sm;
+    color: $text-muted;
+
+    &--warn {
+      color: $warn;
+    }
+
+    &--danger {
+      color: $danger;
+    }
+  }
+
+  &__kcard-date {
+    flex-shrink: 0;
+    font-size: $text-sm;
+    line-height: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  &__kcard-desc {
+    @include muted;
+
+    strong {
+      font-weight: $weight-medium;
+      color: $text;
+    }
+  }
+
+  // Numele din card e buton: deschide datele studentului.
+  &__kcard-user {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $accent-text;
+    font: inherit;
+    font-weight: $weight-medium;
+    cursor: pointer;
+
+    @include hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__kcard-skeleton-line {
+    margin-top: $space-2;
+  }
+
+  &__kcard-icon:empty {
+    width: 20px;
+    height: 20px;
+    border-radius: $radius-sm;
+    background-color: $surface-hover;
+  }
+
+  &__kcard-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-4;
+  }
+
+  &__kcard-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    font-size: $text-sm;
+    color: $text-muted;
+    overflow-wrap: anywhere;
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &__kcard-progress-row {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    font-size: $text-sm;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__kcard-progress-count {
+    color: $text-muted;
+  }
+
+  &__kcard-progress-track {
+    flex: 1;
+    height: 0.375rem;
+    border-radius: 2px;
+    background-color: $surface-hover;
+    overflow: hidden;
+  }
+
+  &__kcard-progress-fill {
+    height: 100%;
+    background-color: $chart-washer;
+    transition: width 0.3s ease;
+  }
+
+  // Butoanele stau mereu jos, ca să fie aliniate între cardurile de pe același rând.
+  &__kcard-actions {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-top: auto;
+  }
+
+  &__kcard-input {
+    @include input;
+    min-height: $control-sm;
+    padding-block: $space-1;
+
+    @media (pointer: fine) {
+      font-size: $text-sm;
+    }
+
+    &--error {
+      border-color: $danger;
+    }
+  }
+
+  &__kcard-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    // Patru acțiuni nu încap pe un rând: două câte două, cu aceeași lățime.
+    &:has(> :nth-child(4)) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__kcard-btn {
+    flex-shrink: 0;
+
+    &--primary {
+      @include btn-primary;
+      @include btn-small;
+    }
+
+    &--ghost {
+      @include btn-secondary;
+      @include btn-small;
+    }
+
+    &--danger {
+      @include btn-danger-quiet;
+      @include btn-small;
+    }
+  }
+
+  // Acțiunile unui utilizator: cea principală (activare / dezactivare) și ștergerea sus, în colțuri opuse,
+  // ca ștergerea să nu fie apăsată din greșeală; rolul și mutarea pe rândul de dedesubt.
+  &__uactions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'primary delete'
+      'group group';
+    gap: $space-2;
+    margin-top: auto;
+  }
+
+  &__uaction {
+    @include btn-secondary;
+    @include btn-small;
+    white-space: nowrap;
+
+    &--primary {
+      grid-area: primary;
+    }
+
+    &--activate {
+      @include btn-primary;
+      @include btn-small;
+    }
+
+    &--danger {
+      @include btn-danger-quiet;
+      @include btn-small;
+    }
+
+    &--icon {
+      grid-area: delete;
+      width: $control-sm;
+      padding: 0;
+    }
+  }
+
+  &__uaction-group {
+    grid-area: group;
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    .adm__uaction {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* ---------- Căutare și filtre ---------- */
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3 $space-4;
+  }
+
+  &__search-box {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 32rem;
+  }
+
+  &__search-icon {
+    position: absolute;
+    top: 50%;
+    left: $space-3;
+    transform: translateY(-50%);
+    color: $text-muted;
+    pointer-events: none;
+  }
+
+  &__search-input {
+    @include input;
+    padding-left: 2.5rem;
+    text-overflow: ellipsis;
+  }
+
+  &__filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  &__pill {
+    @include btn-secondary;
+    @include btn-small;
+    font-weight: $weight-medium;
+
+    &--active {
+      border-color: $accent-text;
+      background-color: $accent-soft;
+      color: $accent-text;
+
+      @include hover(':not(:disabled)') {
+        background-color: $accent-soft;
+      }
+    }
+  }
+
+  &__pill-count {
+    font-size: $text-xs;
+    font-variant-numeric: tabular-nums;
+    color: $text-muted;
+  }
+
+  /* ---------- Setări și formulare ---------- */
+
+  &__settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-4;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   // Cardurile din paginile „Datele căminului”, „Camere” și „Regulamente”, unul sub altul.
   &__settings-camin {
-    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: $space-4;
   }
 
-  &__panel-card {
-    @include card;
-    padding: 1.35rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+  // Cele două explicații țin loc și cât sunt ascunse, ca pagina să nu sară când schimbi opțiunea.
+  &__dryer-limit-note,
+  &__dryer-style-note {
+    display: block;
+    visibility: hidden;
+
+    &--visible {
+      visibility: visible;
+    }
+  }
+
+  // „Cum se folosesc uscătoarele” are două variante una lângă alta, deci ocupă toată lățimea.
+  &__panel-card--wide {
+    grid-column: 1 / -1;
   }
 
   &__panel-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-
-    .adm__icon-btn {
-      background-color: $card-icon-bg;
-      color: $card-title;
-    }
+    gap: $space-4;
   }
 
   &__panel-card-foot {
     display: flex;
     justify-content: flex-end;
-    gap: 0.75rem;
-    padding-top: 0.5rem;
+    gap: $space-3;
   }
 
   &__setting-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.85rem 1rem;
-    border-radius: 0.9rem;
-    background-color: $card-inner-bg;
+    gap: $space-4;
   }
 
   &__setting-info {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: $space-3;
   }
 
   &__setting-icon {
-    color: $card-title;
     flex-shrink: 0;
+    color: $text-muted;
   }
 
   &__setting-name {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: $card-title;
-    margin: 0;
+    @include label;
   }
 
   &__setting-desc {
-    font-size: 0.76rem;
-    color: $card-muted;
-    margin: 0.1rem 0 0;
+    @include muted;
   }
 
   &__number-input {
-    width: 4.5rem;
-    padding: 0.45rem 0.5rem;
-    border-radius: 0.6rem;
-    border: 1px solid $cal-row-border;
-    background-color: $card-bg;
-    color: $card-title;
-    font-weight: 800;
-    font-size: 0.95rem;
-    text-align: center;
+    @include input;
+    width: 5rem;
+    font-variant-numeric: tabular-nums;
   }
 
   &__two-cols {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-4;
 
     @media (min-width: 520px) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1744,265 +1037,171 @@
   &__field {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: $space-1;
   }
 
   &__label {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: $card-muted;
+    @include label;
   }
 
   &__input,
   &__select {
-    width: 100%;
-    padding: 0.65rem 0.85rem;
-    border-radius: 0.75rem;
-    border: 1px solid $cal-row-border;
-    background-color: $card-inner-bg;
-    color: $card-title;
-    font-size: 0.875rem;
-    font-weight: 600;
-
-    &::placeholder {
-      color: $card-muted;
-      font-weight: 400;
-    }
-
-    &:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px $btn-bg;
-    }
+    @include input;
   }
 
   &__textarea {
+    min-height: 5rem;
     resize: vertical;
-    min-height: 4.5rem;
-    font-family: inherit;
   }
 
   &__checkbox-label {
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: $card-title;
+    align-items: flex-start;
+    gap: $space-3;
+    font-size: $text-sm;
     cursor: pointer;
 
     input {
-      width: 1rem;
-      height: 1rem;
-      accent-color: $btn-bg;
+      flex-shrink: 0;
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0.1rem 0 0;
+      accent-color: $accent;
     }
   }
 
   &__summary-badge {
-    margin: 0;
-    padding: 0.65rem 0.9rem;
-    border-radius: 0.75rem;
-    background-color: $card-inner-bg;
-    font-size: 0.82rem;
-    color: $card-muted;
+    @include muted;
+    margin-top: calc(-1 * $space-2);
 
     strong {
-      color: $card-title;
+      font-weight: $weight-medium;
+      color: $text;
     }
   }
 
   &__stepper-box {
-    padding: 0.9rem;
-    border-radius: 0.9rem;
-    background-color: $card-inner-bg;
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
   }
 
   &__stepper-head {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: $card-title;
+    gap: $space-2;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
 
     svg {
-      color: $card-title;
+      color: $text-muted;
     }
   }
 
   &__stepper {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    border: 1px solid $border-strong;
+    border-radius: $radius;
   }
 
   &__step-btn {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.65rem;
-    border: 0;
-    background-color: $card-icon-bg;
-    color: $card-title;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-
-    @include hover(':not(:disabled)') {
-      opacity: 0.85;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    @include btn-icon;
+    color: $text;
   }
 
   &__stepper-val {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    min-width: 5.25rem;
+    white-space: nowrap;
+    font-size: $text-xs;
+    line-height: 1.2;
     text-align: center;
 
     strong {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: $card-title;
-      line-height: 1.15;
+      display: block;
+      font-size: $text-md;
+      font-weight: $weight-bold;
+      font-variant-numeric: tabular-nums;
     }
 
     span {
-      font-size: 0.75rem;
-      color: $card-muted;
+      color: $text-muted;
     }
   }
 
   &__maint-slots-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-
-    .adm__pill {
-      background-color: $card-icon-bg;
-      color: $card-title;
-    }
+    gap: $space-2;
+    margin-bottom: calc(-1 * $space-2);
   }
 
   &__maint-slots-label {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: $card-muted;
+    @include label;
   }
 
   &__maint-hint {
-    margin: -0.35rem 0 0;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: $card-title;
+    @include muted;
   }
 
   &__maint-slots-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
-    gap: 0.45rem;
+    grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+    gap: $space-2;
   }
 
   &__maint-slot {
-    padding: 0.55rem 0.4rem;
-    border-radius: 0.6rem;
-    border: 1px solid $cal-row-border;
-    background-color: $card-inner-bg;
-    color: $card-title;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      border-color 0.15s ease;
+    @include btn-secondary;
+    @include btn-small;
+    padding-inline: $space-1;
+    font-weight: $weight-medium;
+    font-variant-numeric: tabular-nums;
 
     &--selected {
-      background-color: $chart-washer;
-      border-color: $chart-washer;
-      color: $alb;
+      border-color: $accent;
+      background-color: $accent;
+      color: $on-accent;
+
+      @include hover(':not(:disabled)') {
+        background-color: $accent-hover;
+      }
     }
   }
 
   &__settings-footer {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    padding-top: 0.5rem;
+    gap: $space-4;
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 
   &__note {
-    font-size: 0.78rem;
-    color: $on-bg-muted;
-    margin: 0;
-  }
-
-  &__dryer-style-note {
-    visibility: hidden;
-
-    &--visible {
-      visibility: visible;
-    }
+    @include muted;
+    max-width: 70ch;
   }
 
   &__settings-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    flex-shrink: 0;
+    display: grid;
   }
 
   &__btn {
-    padding: 0.65rem 1.25rem;
-    border-radius: 0.75rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition:
-      background-color 0.15s ease,
-      opacity 0.15s ease;
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
     &--primary {
-      background-color: $btn-bg;
-      color: $btn-text;
-
-      @include hover(':not(:disabled)') {
-        background-color: $btn-hover;
-      }
-    }
-
-    &--ghost {
-      background-color: $card-icon-bg;
-      border: 0;
-      color: $card-title;
-
-      @include hover(':not(:disabled)') {
-        opacity: 0.88;
-      }
+      @include btn-primary;
     }
   }
 
-  /* =========================================================
-     BOTTOM NAVIGATION BAR PE TELEFON (< 1024px)
-     ========================================================= */
+  /* ---------- Bara de jos pe telefon (< 1024px) ---------- */
+
   &__bottom-nav {
     position: fixed;
     left: 0;
@@ -2011,10 +1210,9 @@
     z-index: 45;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: center;
-    padding: 0.45rem 0.35rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
-    background-color: $card-bg;
-    box-shadow: 0 -8px 25px -5px rgba($negru, 0.22);
+    padding: $space-1 $space-1 calc($space-1 + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid $border;
+    background-color: $surface;
 
     @media (min-width: 1024px) {
       display: none;
@@ -2022,74 +1220,52 @@
   }
 
   &__bottom-nav-item {
-    border: 0;
-    background: transparent;
-    color: $card-muted;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.22rem;
-    padding: 0.35rem 0.15rem;
-    border-radius: 0.75rem;
-    font-size: 0.68rem;
-    font-weight: 700;
+    gap: $space-1;
+    min-height: 3.25rem;
+    padding: 0 2px;
+    border: 0;
+    border-radius: $radius;
+    background: transparent;
+    color: $text-muted;
+    font-size: $text-xs;
+    line-height: 1;
     cursor: pointer;
-    transition:
-      color 0.15s ease,
-      background-color 0.15s ease;
 
     span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       max-width: 100%;
     }
 
     &--active {
-      color: $card-title;
-      background-color: $card-icon-bg;
+      color: $accent-text;
+      font-weight: $weight-bold;
     }
   }
-}
 
-/* Lista programărilor pe care le-ar anula o mentenanță (dialogul de la „Salvează Mentenanța”).
-   Are înălțime maximă și scroll, ca dialogul să încapă pe ecran și când sunt multe programări. */
-.adm__conflicts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 14rem;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
+  /* ---------- Programările pe care le-ar anula o mentenanță (dialog) ---------- */
 
-.adm__conflicts-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.55rem 0.7rem;
-  border-radius: 0.6rem;
-  background: $card-inner-bg;
-}
+  // Înălțime maximă și scroll, ca dialogul să încapă pe ecran și când sunt multe programări.
+  &__conflicts {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    max-height: 14rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
 
-.adm__conflicts-muted {
-  font-weight: 400;
-  color: $card-muted;
-}
+  &__conflicts-item {
+    display: flex;
+    flex-direction: column;
+  }
 
-/* Cardul „Cum se folosesc uscătoarele” ocupă toată lățimea grilei de setări (are două variante una lângă alta). */
-.adm__panel-card--wide {
-  grid-column: 1 / -1;
-}
-
-// Scheletele de încărcare (vezi `cards/KanbanCardSkeleton.jsx` și `sections/SettingsSkeleton.jsx`).
-.adm__kcard-skeleton-line {
-  margin-top: 0.375rem;
-}
-
-.adm__settings-skeleton-field {
-  margin-top: 0.75rem;
+  &__conflicts-muted {
+    font-weight: 400;
+    color: $text-muted;
+  }
 }

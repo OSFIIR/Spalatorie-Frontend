@@ -2,222 +2,123 @@
 @use '@/styles/mixins' as *;
 
 .start-now {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  overflow-y: auto;
-  background: $cal-overlay;
+  @include dialog-overlay;
 
   &__panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    width: min(26rem, 100%);
-    padding: 1.35rem;
-    @include card;
-    border-radius: 1.25rem;
-    box-shadow: 0 30px 60px -15px rgba($negru, 0.45);
-    color: $card-title;
-    animation: start-now-in 0.18s ease-out;
+    @include dialog-box;
   }
 
   &__head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
+    gap: $space-3;
   }
 
   &__eyebrow {
-    margin: 0 0 0.15rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: $card-muted;
+    @include muted;
   }
 
   &__title {
-    margin: 0;
-    font-size: 1.35rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    @include dialog-title;
   }
 
   &__close {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 0;
-    border-radius: 0.6rem;
-    background: $card-inner-bg;
-    color: $card-title;
-    cursor: pointer;
-
-    @include hover(':not(:disabled)') {
-      background: $card-icon-bg;
-    }
+    @include btn-icon;
+    margin: calc(-1 * $space-2) calc(-1 * $space-2) 0 0;
   }
 
+  // Durata: butoanele − și + de o parte și de alta a orelor alese.
   &__duration {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem;
-    border-radius: 1rem;
-    background: $card-inner-bg;
+    gap: $space-4;
+    margin-top: $space-5;
   }
 
   &__step {
-    display: grid;
+    @include btn-secondary;
     flex-shrink: 0;
-    place-items: center;
     width: 3rem;
     height: 3rem;
-    border: 0;
-    border-radius: 0.85rem;
-    background: $card-bg;
-    color: $card-title;
-    font-size: 1.25rem;
-    cursor: pointer;
-    box-shadow: 0 1px 2px rgba($negru, 0.12);
-    transition:
-      background-color 0.15s ease,
-      transform 0.1s ease;
-
-    @include hover(':not(:disabled)') {
-      background: $card-icon-bg;
-    }
-
-    &:active:not(:disabled) {
-      transform: scale(0.95);
-    }
-
-    &:focus-visible {
-      outline: 2px solid $btn-bg;
-      outline-offset: 2px;
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
+    padding: 0;
+    font-size: $text-lg;
   }
 
   &__total {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.15rem;
+    text-align: center;
 
     strong {
-      font-size: 2.6rem;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.03em;
+      display: block;
+      font-size: 2rem;
+      line-height: 1.2;
+      font-weight: $weight-bold;
       font-variant-numeric: tabular-nums;
     }
 
     span {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: $card-muted;
+      font-size: $text-sm;
+      color: $text-muted;
     }
   }
 
   &__times {
     display: flex;
     align-items: center;
-    justify-content: space-around;
-    gap: 1rem;
-    text-align: center;
+    justify-content: space-between;
+    gap: $space-4;
+    margin-top: $space-5;
+    padding: $space-3 $space-4;
+    border-radius: $radius;
+    background-color: $surface-2;
 
     span {
       display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: $card-muted;
+      font-size: $text-sm;
+      color: $text-muted;
     }
 
     strong {
-      font-size: 1.15rem;
-      font-weight: 800;
+      font-size: $text-xl;
+      line-height: 1.3;
+      font-weight: $weight-bold;
       font-variant-numeric: tabular-nums;
+    }
+
+    > :last-child {
+      text-align: right;
     }
   }
 
   &__arrow {
-    color: $card-muted;
+    flex-shrink: 0;
+    color: $text-muted;
   }
 
-  &__hint,
-  &__user {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: $card-muted;
-    text-align: center;
+  &__hint {
+    @include muted;
+    margin-top: $space-2;
   }
 
   &__user {
-    padding-top: 0.85rem;
-    border-top: 1px solid $cal-row-border;
+    @include muted;
+    margin-top: $space-4;
+    padding-top: $space-4;
+    border-top: 1px solid $border;
 
     strong {
-      color: $card-title;
+      font-weight: $weight-medium;
+      color: $text;
     }
   }
 
   &__actions {
-    display: flex;
-    gap: 0.6rem;
+    margin-top: $space-4;
   }
 
-  &__button {
-    flex: 1;
-    padding: 0.75rem 1rem;
-    border: 0;
-    border-radius: 0.75rem;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-
-    &--ghost {
-      background: $card-inner-bg;
-      color: $card-title;
-
-      @include hover(':not(:disabled)') {
-        background: $card-icon-bg;
-      }
-    }
-
-    &--primary {
-      flex: 2;
-      @include btn-primary;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &__panel {
-      animation: none;
-    }
-  }
-}
-
-@keyframes start-now-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+  &__button--primary {
+    @include btn-primary;
+    width: 100%;
   }
 }

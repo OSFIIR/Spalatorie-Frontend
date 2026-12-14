@@ -55,7 +55,7 @@ export default function UsersSection({ admin }) {
                 type="button"
                 disabled={!userEmailValid || Boolean(busyUserId)}
                 onClick={() => handleUserByEmail('approve')}
-                className="adm__kcard-btn adm__kcard-btn--mint"
+                className="adm__kcard-btn adm__kcard-btn--primary"
               >
                 {t('Aprobă')}
               </button>
@@ -79,7 +79,7 @@ export default function UsersSection({ admin }) {
                 type="button"
                 disabled={!userEmailValid || Boolean(busyUserId)}
                 onClick={() => handleUserByEmail('user')}
-                className="adm__kcard-btn adm__kcard-btn--warn"
+                className="adm__kcard-btn adm__kcard-btn--ghost"
               >
                 {t('Fă user')}
               </button>
@@ -142,7 +142,6 @@ export default function UsersSection({ admin }) {
                 className={`adm__kanban-col ${usersMobileCol !== 'pending' ? 'adm__kanban-col--mobile-hidden' : ''}`}
               >
                 <div className="adm__kanban-head">
-                  <span className="adm__shape adm__shape--triangle-purple" />
                   <h3 className="adm__kanban-title" data-tutorial="admin-user-activation">
                     {t('În așteptare')}
                   </h3>
@@ -155,16 +154,14 @@ export default function UsersSection({ admin }) {
 
                 <div className="adm__kanban-list">
                   {pendingUsersList.length === 0 ? (
-                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--purple">
+                    <KanbanPlaceholder loading={usersLoading} kind="user">
                       {t('Niciun cont dezactivat.')}
                     </KanbanPlaceholder>
                   ) : (
                     <ShowMoreList
                       key={userSearch}
                       items={pendingUsersList}
-                      renderItem={(u) =>
-                        renderUserCard(u, 'adm__kcard--purple', 'adm__kcard-tag--red', t('Așteaptă activarea'))
-                      }
+                      renderItem={(u) => renderUserCard(u, t('Așteaptă activarea'), 'adm__kcard-tag--warn')}
                     />
                   )}
                 </div>
@@ -173,9 +170,8 @@ export default function UsersSection({ admin }) {
               {/* Coloana 2: Utilizatori Activi */}
               <div className={`adm__kanban-col ${usersMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
                 <div className="adm__kanban-head">
-                  <span className="adm__shape adm__shape--circle-cyan" />
                   <h3 className="adm__kanban-title" data-tutorial="admin-user-role admin-user-move">
-                    {t('Locatari Activi')}
+                    {t('Locatari activi')}
                   </h3>
                   <span className="adm__kanban-count">
                     <Val loading={usersLoading} width="1rem">
@@ -186,16 +182,14 @@ export default function UsersSection({ admin }) {
 
                 <div className="adm__kanban-list">
                   {standardUsersList.length === 0 ? (
-                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--cyan">
+                    <KanbanPlaceholder loading={usersLoading} kind="user">
                       {t('Niciun utilizator activ găsit.')}
                     </KanbanPlaceholder>
                   ) : (
                     <ShowMoreList
                       key={userSearch}
                       items={standardUsersList}
-                      renderItem={(u) =>
-                        renderUserCard(u, 'adm__kcard--cyan', 'adm__kcard-tag--cyan', t('Locatar aprobat'))
-                      }
+                      renderItem={(u) => renderUserCard(u, t('Locatar aprobat'))}
                     />
                   )}
                 </div>
@@ -204,7 +198,6 @@ export default function UsersSection({ admin }) {
               {/* Coloana 3: Administratori */}
               <div className={`adm__kanban-col ${usersMobileCol !== 'admins' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
                 <div className="adm__kanban-head">
-                  <span className="adm__shape adm__shape--star-mint" />
                   <h3 className="adm__kanban-title">{t('Administratori')}</h3>
                   <span className="adm__kanban-count">
                     <Val loading={usersLoading} width="1rem">
@@ -215,16 +208,14 @@ export default function UsersSection({ admin }) {
 
                 <div className="adm__kanban-list">
                   {adminUsersList.length === 0 ? (
-                    <KanbanPlaceholder loading={usersLoading} kind="user" accentClass="adm__kcard--mint">
+                    <KanbanPlaceholder loading={usersLoading} kind="user">
                       {t('Niciun administrator găsit.')}
                     </KanbanPlaceholder>
                   ) : (
                     <ShowMoreList
                       key={userSearch}
                       items={adminUsersList}
-                      renderItem={(u) =>
-                        renderUserCard(u, 'adm__kcard--mint', 'adm__kcard-tag--mint', t('Administrator'))
-                      }
+                      renderItem={(u) => renderUserCard(u, t('Administrator'))}
                     />
                   )}
                 </div>

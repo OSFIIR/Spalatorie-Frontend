@@ -1,12 +1,12 @@
 @use '@/styles/variabile' as *;
+
 .terms {
-  color: $card-title;
-  font-size: 0.9375rem;
+  color: $text;
   line-height: 1.6;
 
   section {
-    padding: 1rem 0;
-    border-top: 1px solid $cal-row-border;
+    padding: $space-5 0;
+    border-top: 1px solid $border;
 
     &:first-of-type {
       border-top: 0;
@@ -14,14 +14,15 @@
   }
 
   h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.05rem;
-    font-weight: 800;
+    margin: 0 0 $space-2;
+    font-size: $text-lg;
+    line-height: 1.4;
+    font-weight: $weight-bold;
   }
 
   p {
-    margin: 0 0 0.6rem;
-    color: $card-muted;
+    max-width: 70ch;
+    margin: 0 0 $space-3;
 
     &:last-child {
       margin-bottom: 0;
@@ -29,58 +30,62 @@
   }
 
   strong {
-    color: $card-title;
+    font-weight: $weight-bold;
   }
 
   ul {
+    max-width: 70ch;
     margin: 0;
-    padding-left: 1.2rem;
-    color: $card-muted;
+    padding-left: 1.25rem;
 
     li + li {
-      margin-top: 0.35rem;
+      margin-top: $space-1;
     }
   }
 
   a {
-    color: $cal-link;
-    font-weight: 700;
+    color: $accent-text;
     text-underline-offset: 3px;
   }
 
   &__updated {
-    font-size: 0.8125rem;
+    font-size: $text-sm;
+    color: $text-muted;
   }
 
-  &__highlight {
-    margin: 0.25rem 0;
-    padding: 1rem !important;
-    border: 0 !important;
-    border-radius: 0.85rem;
-    background: $card-inner-bg;
+  // Rezumatul de la început: fundal propriu în locul liniei de separare.
+  section#{&}__highlight {
+    margin: $space-2 0;
+    padding: $space-4;
+    border: 0;
+    border-radius: $radius;
+    background: $surface-2;
   }
 
   &__inline-btn {
     padding: 0;
     border: 0;
     background: none;
-    color: $cal-link;
+    color: $accent-text;
     font: inherit;
-    font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
   }
 
   &__back {
-    padding-top: 1rem;
+    padding-top: $space-4;
   }
 
   &--compact {
-    font-size: 0.875rem;
+    font-size: $text-sm;
+
+    section {
+      padding: $space-4 0;
+    }
 
     h2 {
-      font-size: 0.95rem;
+      font-size: $text-md;
     }
   }
 }

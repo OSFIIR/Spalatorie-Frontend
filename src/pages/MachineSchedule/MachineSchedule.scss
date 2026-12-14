@@ -1,71 +1,40 @@
 @use '@/styles/variabile' as *;
 @use '@/styles/mixins' as *;
 
-// Toate culorile vin din styles/_variabile.scss (variabilele $cal-*)
 .mc-root {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template:
+    'top today' auto
+    'nav nav' auto
+    'table table' minmax(0, 1fr) / minmax(0, 1fr) auto;
+  gap: $space-3 $space-4;
+  align-items: center;
   width: 100%;
-  height: 85vh;
-  height: 85dvh;
-  padding: 16px;
-  overflow: hidden;
-  border-radius: 16px;
-  background: $cal-root-bg;
-  box-shadow: 0 20px 25px -5px rgba($negru, 0.2);
-  color: $cal-text;
-  font-family: inherit;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+  height: 80vh;
+  height: 80dvh;
+  min-height: 26rem;
 
-  &,
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
+  @media (min-width: 768px) {
+    grid-template:
+      'top today nav' auto
+      'table table table' minmax(0, 1fr) / minmax(0, 1fr) auto auto;
+    row-gap: $space-4;
   }
-
-  // Fără limită proprie de lățime: orarul ocupă toată pagina, care are maximum 64rem
-  // (vezi `app-shell__container--wide`).
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-.mc-panel,
-.mc-panel * {
-  box-sizing: border-box;
 }
 
 /* Antet */
 .mc-top {
+  grid-area: top;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: $space-3;
+  min-width: 0;
 }
 
 .mc-back {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 12px;
-  background: $cal-btn-bg;
-  color: $cal-text;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-
-  @media (hover: hover) {
-    @include hover() {
-      background: $cal-btn-hover;
-    }
-  }
+  @include btn-secondary;
+  flex-shrink: 0;
+  padding-inline: $space-3;
 
   &-label {
     display: none;
@@ -77,137 +46,107 @@
 }
 
 .mc-title {
-  margin: 0 0 0 8px;
-  min-width: 0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  @include page-title;
+  @include truncate;
 
   &-icon {
     display: inline-block;
-    vertical-align: -4px;
-    margin-left: 10px;
-    opacity: 0.85;
+    vertical-align: -0.25rem;
+    margin-left: $space-2;
+    color: $text-muted;
   }
 }
 
 /* Navigare între zile */
 .mc-daynav {
+  grid-area: nav;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px;
-  margin-bottom: 8px;
-  border: 1px solid $cal-nav-border;
-  border-radius: 12px;
-  background: $cal-nav-bg;
+  gap: $space-2;
+  padding: $space-1;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background: $surface;
+
+  @media (min-width: 768px) {
+    min-width: 17rem;
+  }
 
   &-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: $cal-nav-icon;
-    cursor: pointer;
+    @include btn-icon;
+    border-radius: $radius-sm;
 
     svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    @media (hover: hover) {
-      @include hover(':not(:disabled)') {
-        background: $cal-btn-hover;
-        color: $cal-nav-icon-hover;
-      }
+      width: 1.25rem;
+      height: 1.25rem;
     }
   }
 
   &-label {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    gap: $space-2;
+    align-items: baseline;
+    font-size: $text-sm;
   }
 
   &-day {
-    font-size: 0.875rem;
-    font-weight: 700;
+    font-weight: $weight-bold;
     text-transform: capitalize;
   }
 
   &-date {
-    font-size: 0.75rem;
-    color: $cal-muted;
+    color: $text-muted;
   }
 }
 
 .mc-today-wrap {
-  height: 20px;
-  margin-bottom: 8px;
-  text-align: center;
+  grid-area: today;
 }
 
 .mc-today {
+  min-height: $control;
   padding: 0;
   border: 0;
   background: transparent;
-  color: $cal-link;
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
+  color: $accent-text;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
   cursor: pointer;
 
   @include hover() {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
 /* Tabelul: ore în stânga, starea mașinii în dreapta */
 .mc-table {
-  flex: 1;
-  min-height: 0;
+  @include card;
+  grid-area: table;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   overflow: hidden;
-  border: 1px solid $cal-table-border;
-  border-radius: 12px;
-  background: $cal-table-bg;
 }
 
 .mc-head,
 .mc-row {
   display: grid;
-  grid-template-columns: 8.25rem 1fr;
+  grid-template-columns: 8rem 1fr;
 }
 
 .mc-head {
   flex: none;
-  background: $cal-head-bg;
-  color: $cal-head-text;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  border-bottom: 1px solid $border;
+  background: $surface-2;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
 
   > div {
-    padding: 12px 16px;
-  }
-
-  &-machine {
-    text-align: center;
+    padding: $space-2 $space-4;
   }
 }
 
@@ -218,105 +157,117 @@
   -webkit-overflow-scrolling: touch;
 }
 
+// Cât e deschisă fereastra de rezervare (fixată jos), ultimele intervale se pot derula deasupra ei.
 .mc-root--with-panel .mc-body {
   padding-bottom: 12rem;
-
-  @media (max-width: $telefon-max) {
-    padding-bottom: calc(12rem + #{$tabbar-inaltime} + env(safe-area-inset-bottom, 0px));
-  }
 }
 
+// Înălțimea e folosită și în MachineSchedule.jsx (ROW_HEIGHT), pentru derularea la ora curentă.
 .mc-row {
   height: 48px;
-  border-bottom: 1px solid $cal-row-border;
+  border-bottom: 1px solid $border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
 }
 
 .mc-time {
   display: flex;
   align-items: center;
-  padding: 0 16px;
-  font-size: 0.875rem;
-  font-weight: 700;
+  padding: 0 $space-4;
+  border-right: 1px solid $border;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+// Intervalele libere sunt singurele pe fundal deschis și cu text colorat, deci sar în ochi.
+// Cele ocupate sau trecute se retrag în fundal.
 .mc-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include truncate;
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 0;
+  padding: 0 $space-4;
   border: 0;
-  border-radius: 0;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 700;
+  background: transparent;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s;
-  -webkit-tap-highlight-color: transparent;
 
-  gap: 0.35rem;
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 1;
-    -webkit-text-fill-color: currentColor;
   }
 
   &--free {
-    background: $cal-free-bg;
-    color: $cal-free-text;
+    color: $ok;
 
-    @media (hover: hover) {
-      @include hover() {
-        background: $cal-free-hover;
-      }
+    @include hover() {
+      background: $ok-soft;
     }
   }
 
   &--busy {
-    background: $cal-busy-bg;
-    color: $cal-busy-text;
+    background: $surface-2;
+    color: $text-muted;
+
+    @include hover() {
+      background: $surface-hover;
+      color: $text;
+    }
   }
 
   &--mine {
-    background: $cal-mine-bg;
-    color: $cal-mine-text;
+    background: $accent-soft;
+    color: $accent-text;
+    font-weight: $weight-bold;
 
-    @media (hover: hover) {
-      @include hover() {
-        background: $cal-mine-hover;
-      }
+    @include hover() {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
   }
 
   &--selected {
-    background: $cal-sel-bg;
-    color: $cal-sel-text;
-    box-shadow: inset 0 0 0 2px $cal-sel-edge;
+    background: $accent;
+    color: $on-accent;
+    font-weight: $weight-bold;
+
+    &:focus-visible {
+      outline-color: $on-accent;
+    }
   }
 
   &--past {
-    background: $cal-past-bg;
-    color: $cal-past-text;
+    background: $surface-2;
+    color: $text-muted;
+    font-weight: 400;
   }
 
-  &--maintenance {
-    background: $cal-maint-bg;
-    color: $cal-maint-text;
-  }
-
-  // Rezervat temporar de altcineva (încă alege): dungi gri, ca „ocupat pentru moment”, nu definitiv.
+  &--maintenance,
   &--held {
-    background: repeating-linear-gradient(-45deg, $cal-held-stripe 0 6px, transparent 6px 12px), $cal-held-bg;
-    color: $cal-held-text;
-    font-style: italic;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    background: $warn-soft;
+    color: $warn;
   }
+
+  // Nu știm încă dacă intervalul e liber sau ocupat (vezi `ScheduleSkeleton.jsx`).
+  &--skeleton {
+    display: flex;
+    align-items: center;
+    cursor: default;
+  }
+}
+
+.mc-cell-icon {
+  display: inline-block;
+  vertical-align: -0.15rem;
+  margin-right: $space-2;
 }
 
 /* Panou flotant de confirmare */
@@ -324,141 +275,80 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-
-  // Pe telefon fereastra de rezervare stă deasupra barei fixe de jos, nu peste ea.
-  @media (max-width: $telefon-max) {
-    bottom: calc(#{$tabbar-inaltime} + 0.5rem + env(safe-area-inset-bottom, 0px));
-  }
-
+  bottom: calc($space-4 + env(safe-area-inset-bottom, 0px));
   z-index: 40;
   display: flex;
   justify-content: center;
-  padding: 0 16px;
+  padding: 0 $space-4;
   pointer-events: none;
+
+  // Pe telefon fereastra de rezervare stă deasupra barei fixe de jos, nu peste ea.
+  @media (max-width: $telefon-max) {
+    bottom: calc(#{$tabbar-inaltime} + $space-2 + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .mc-panel {
+  @include floating;
   width: 100%;
   max-width: 28rem;
-  padding: 16px;
-  border: 1px solid $cal-panel-border;
-  border-radius: 16px;
-  background: $cal-panel-bg;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: $cal-panel-shadow;
-  color: $cal-text;
-  font-family: inherit;
+  padding: $space-4;
+  border-radius: $radius-lg;
+  color: $text;
   pointer-events: auto;
-  animation: mc-slide-up 0.22s ease-out;
 
   &-top {
     display: flex;
-    align-items: flex-start;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: $space-3;
   }
 
   &-sub {
-    margin: 0;
-    font-size: 0.875rem;
-    color: $cal-muted;
-    text-transform: capitalize;
+    @include muted;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
   }
 
   &-range {
-    margin: 4px 0 0;
-    font-size: 1.25rem;
-    font-weight: 800;
+    margin: 0;
+    font-size: $text-xl;
     line-height: 1.3;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
   }
 }
 
 .mc-badge {
   flex: none;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: $cal-badge-bg;
-  color: $cal-badge-text;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
+  font-size: $text-sm;
+  line-height: 1.8;
+  font-weight: $weight-medium;
+  color: $text-muted;
 }
 
 .mc-warn {
-  margin: 0 0 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: $cal-warn;
+  margin: $space-2 0 0;
+  font-size: $text-sm;
+  color: $warn;
 }
 
 .mc-actions {
   display: flex;
-  gap: 12px;
+  gap: $space-3;
+  margin-top: $space-4;
 }
 
 .mc-btn {
-  padding: 12px;
-  border-radius: 12px;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    transform 0.1s,
-    background-color 0.15s;
-
-  &:active {
-    transform: scale(0.98);
-  }
-
-  &:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
   &--ghost {
+    @include btn-secondary;
     flex: 1;
-    border: 0;
-    background: $cal-btn-bg;
-    color: $cal-ghost-text;
-
-    @include hover(':not(:disabled)') {
-      background: $cal-btn-hover;
-    }
   }
 
   &--primary {
+    @include btn-primary;
     flex: 2;
-    border: 0;
-    background: $btn-bg;
-    color: $alb;
-    box-shadow: 0 4px 6px -1px rgba($negru, 0.3);
-
-    @include hover(':not(:disabled)') {
-      background: $btn-hover;
-    }
   }
-}
-
-@keyframes mc-slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-// Celula unui interval cât nu știm încă dacă e liber sau ocupat (vezi `ScheduleSkeleton.jsx`).
-.mc-cell--skeleton {
-  cursor: default;
-  background-color: transparent;
 }

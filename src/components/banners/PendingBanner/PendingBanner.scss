@@ -1,32 +1,28 @@
 @use '@/styles/variabile' as *;
+
 .pending-banner {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 0.9rem 1rem;
-  border-radius: 1rem;
-  border: 0;
-  background-color: $card-bg;
-  color: $card-title;
-  box-shadow:
-    0 10px 15px -3px rgba($negru, 0.1),
-    0 4px 6px -4px rgba($negru, 0.1);
+  gap: $space-3;
+  margin-bottom: $space-5;
+  padding: $space-3 $space-4;
+  border-radius: $radius;
+  background-color: $warn-soft;
+  color: $text;
 
   &__icon {
     flex-shrink: 0;
-    margin-top: 0.15rem;
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1.125rem;
+    height: 1.3125rem;
+    color: $warn;
   }
 
   &__text {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: $text-sm;
 
     strong {
-      font-weight: 700;
+      font-weight: $weight-bold;
     }
   }
 }

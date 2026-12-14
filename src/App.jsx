@@ -54,7 +54,7 @@ export default function App() {
     <ErrorBoundary fullPage>
       <BrowserRouter>
         <ThemeContext.Provider value={themeValue}>
-          <ToastContainer autoClose={3000} stacked theme="colored" />
+          <ToastContainer autoClose={3000} stacked />
           <ScrollToTop />
           <CookieBanner key={`cookies-${language}`} />
           <SessionProvider>

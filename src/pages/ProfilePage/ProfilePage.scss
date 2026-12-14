@@ -2,20 +2,17 @@
 @use '@/styles/mixins' as *;
 
 .profile-page {
-  width: 100%;
-  max-width: 28rem;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: $space-4;
+  width: 100%;
 
   // Tabletă și calculator: meniul în stânga (lățime fixă), secțiunea deschisă în dreapta.
   @media (min-width: 768px) {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 14rem minmax(0, 1fr);
     align-items: start;
-    gap: 1.5rem;
-    max-width: 64rem;
+    gap: $space-6;
   }
 
   // ---------- Meniul din stânga (doar de la tabletă în sus) ----------
@@ -25,35 +22,27 @@
     // `sticky`: meniul rămâne în ecran când derulezi o secțiune lungă (ex. „Datele tale”).
     @media (min-width: 768px) {
       position: sticky;
-      top: 5.5rem;
+      top: calc(3.75rem + $space-5);
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-      @include card;
-      padding: 1rem;
+      gap: $space-4;
     }
   }
 
-  // Cine e logat: cerc cu iconiță, numele și emailul.
+  // Cine e logat: numele și emailul.
   &__who {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: $space-3;
     min-width: 0;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid $cal-row-border;
+    padding: 0 $space-3 $space-4;
+    border-bottom: 1px solid $border;
   }
 
   &__who-avatar {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 9999px;
-    background: $btn-bg;
-    color: $alb;
+    color: $text-muted;
   }
 
   &__who-text {
@@ -63,95 +52,83 @@
 
     strong,
     span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      @include truncate;
+      font-size: $text-sm;
     }
 
     strong {
-      font-size: 0.9rem;
-      color: $card-title;
+      font-weight: $weight-bold;
     }
 
     span {
-      font-size: 0.75rem;
-      color: $card-muted;
+      color: $text-muted;
     }
   }
 
   &__nav {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: $space-1;
   }
 
   &__nav-item {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    padding: 0.6rem 0.75rem;
-    border-radius: 0.65rem;
-    color: $card-muted;
-    font-size: 0.9rem;
-    font-weight: 600;
+    gap: $space-3;
+    min-height: $control;
+    padding: $space-2 $space-3;
+    border-radius: $radius;
+    color: $text;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
     text-decoration: none;
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
+
+    svg {
+      flex-shrink: 0;
+      color: $text-muted;
+    }
 
     @include hover() {
-      background-color: $card-inner-bg;
-      color: $card-title;
+      background-color: $surface-hover;
     }
 
     &--active {
-      background-color: $card-inner-bg;
-      color: $card-title;
-      font-weight: 800;
+      background-color: $accent-soft;
+      color: $accent-text;
+      font-weight: $weight-bold;
 
       svg {
-        color: $btn-bg;
+        color: inherit;
       }
-    }
 
-    &:focus-visible {
-      outline: 2px solid $focus-ring;
-      outline-offset: 2px;
+      @include hover() {
+        background-color: $accent-soft;
+      }
     }
   }
 
   // ---------- Conținutul ----------
-  &__main {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    min-width: 0;
-  }
-
+  &__main,
   &__section:not([hidden]) {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: $space-4;
+    min-width: 0;
   }
 
   &__title {
-    margin: 0;
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 800;
-    color: $on-bg;
+    @include page-title;
   }
 
-  // Pe telefon: secțiunile ca file pe un rând, care se derulează în lateral dacă nu încap.
-  // Filele de pe telefon: toate patru pe un singur rând, cât lățimea ecranului. Fiecare primește spațiu
+  // Pe telefon: secțiunile ca file, toate pe un singur rând, cât lățimea ecranului. Fiecare primește spațiu
   // după lungimea textului (`flex: 1 1 auto`), iar pe ecrane foarte înguste textul se scurtează cu „…”
   // în loc să iasă din ecran. Nu se derulează în lateral: o filă ascunsă așa nu s-ar vedea deloc.
   &__tabs {
     display: flex;
-    gap: 0.3rem;
-    padding: 0.25rem;
-    border-radius: 9999px;
-    background-color: $toggle-bg;
+    gap: $space-1;
+    padding: $space-1;
+    border-radius: $radius;
+    background-color: $surface-hover;
 
     @media (min-width: 768px) {
       display: none;
@@ -159,62 +136,61 @@
   }
 
   &__tab {
+    @include truncate;
     flex: 1 1 auto;
-    min-width: 0;
-    padding: 0.45rem 0.5rem;
-    border-radius: 9999px;
-    color: $on-bg;
-    font-size: 0.78rem;
-    font-weight: 700;
+    padding: 0 $space-2;
+    border-radius: $radius-sm;
+    color: $text-muted;
+    font-size: $text-sm;
+    line-height: $control;
+    font-weight: $weight-medium;
     text-align: center;
     text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 
-    // Fila deschisă: albă, cu text închis. Se vede la fel de bine pe fundalul albastru (tema luminoasă)
-    // și pe cel închis (tema întunecată); culoarea butoanelor de temă ar fi aproape invizibilă pe dark.
     &--active {
-      background-color: $alb;
-      color: $ardezie;
+      background-color: $surface;
+      color: $text;
+      box-shadow: 0 0 0 1px $border;
     }
   }
 
-  // Cardul la care duce un link `#...`: lasă puțin spațiu deasupra, ca titlul să nu stea lipit de marginea ecranului.
+  // Cardul la care duce un link `#...`: titlul nu ajunge sub bara de sus, care rămâne fixată.
   &__card--anchor {
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: calc(3.75rem + $space-4);
   }
 
   &__card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
     @include card;
-    padding: 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-4;
+    padding: $space-4;
 
-    @media (min-width: 1024px) {
-      flex-direction: row;
-      flex-wrap: wrap;
-      column-gap: 1.25rem;
-
-      > .form-field {
-        flex: 1 1 18rem;
-      }
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: $space-5;
 
       > :not(.form-field) {
-        flex-basis: 100%;
+        grid-column: 1 / -1;
       }
     }
   }
 
   &__card-title {
+    @include section-title;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-    color: $card-title;
+    gap: $space-2;
+
+    svg {
+      color: $text-muted;
+    }
+  }
+
+  &__card-desc {
+    @include muted;
+    max-width: 65ch;
+    margin-top: calc(-1 * $space-3);
   }
 
   // Textul în stânga și comutatorul în dreapta, pe același rând (cardul „Emailuri”).
@@ -222,180 +198,117 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: $space-4;
+    margin-top: calc(-1 * $space-3);
 
     .profile-page__card-desc {
-      margin: 0;
+      margin-top: 0;
     }
   }
 
-  &__card-desc {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: $card-muted;
-  }
-
-  &__data-card {
-    gap: 1rem;
-  }
-
-  &__privacy-action {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-
-    h4 {
-      margin: 0 0 0.25rem;
-      color: $card-title;
-      font-size: 0.95rem;
-    }
-
-    p {
-      margin: 0;
-      color: $card-muted;
-      font-size: 0.85rem;
-      line-height: 1.4;
-    }
-
-    .profile-page__btn {
-      flex: 0 0 auto;
-      gap: 0.45rem;
-    }
-  }
-
-  &__install-action {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-
-    h4 {
-      margin: 0 0 0.25rem;
-      color: $card-title;
-      font-size: 0.95rem;
-    }
-
-    p {
-      margin: 0;
-      color: $card-muted;
-      font-size: 0.85rem;
-      line-height: 1.4;
-    }
-
-    .profile-page__btn {
-      flex: 0 0 auto;
-      gap: 0.45rem;
-    }
-  }
-
+  // Doar pe telefon și tabletă, unde aplicația se poate instala.
   &__install-card {
-    display: none;
-
-    @media (max-width: 1023px), (pointer: coarse) {
-      display: flex;
+    @media (min-width: 1024px) and (pointer: fine) {
+      display: none;
     }
   }
 
   &__update-action {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid $card-inner-border;
+    padding-top: $space-4;
+    border-top: 1px solid $border;
+  }
+
+  &__privacy-action,
+  &__install-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-4;
+
+    h4 {
+      margin: 0;
+      font-size: $text-sm;
+      font-weight: $weight-bold;
+    }
+
+    p {
+      @include muted;
+    }
+
+    @media (max-width: 520px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 
   &__danger-zone {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    padding-top: 1rem;
-    border-top: 1px solid $card-inner-border;
+    gap: $space-2;
+    padding-top: $space-4;
+    border-top: 1px solid $border;
 
     h4 {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: $space-2;
       margin: 0;
-      color: $cal-danger;
-      font-size: 0.95rem;
+      font-size: $text-sm;
+      font-weight: $weight-bold;
+      color: $danger;
     }
 
     p {
-      margin: 0;
-      color: $card-muted;
-      font-size: 0.85rem;
-      line-height: 1.45;
+      @include muted;
+      max-width: 65ch;
+    }
+
+    .profile-page__btn {
+      margin-top: $space-2;
     }
   }
 
   &__confirm-label {
-    color: $card-title;
-    font-size: 0.85rem;
-    font-weight: 700;
+    @include label;
+    margin-top: $space-2;
   }
 
   &__confirm-input {
-    width: 100%;
-    min-width: 0;
-    padding: 0.75rem 0.85rem;
-    border: 1px solid $field-border;
-    border-radius: 0.65rem;
-    background: $card-inner-bg;
-    color: $card-title;
-    font: inherit;
+    @include input;
 
-    &:focus-visible {
-      outline: 3px solid color-mix(in srgb, $btn-bg 35%, transparent);
-      outline-offset: 1px;
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    @media (min-width: 768px) {
+      max-width: 24rem;
     }
   }
 
   &__status {
     margin: 0;
-    font-size: 0.875rem;
-    font-weight: 700;
-
-    &--ok {
-      color: $ok;
-    }
+    font-size: $text-sm;
 
     &--error {
-      color: $cal-danger;
+      color: $danger;
     }
   }
 
   &__actions {
     display: flex;
-    gap: 0.75rem;
+    justify-content: flex-end;
+    gap: $space-3;
+
+    @media (max-width: 767px) {
+      > * {
+        flex: 1;
+      }
+    }
   }
 
+  // Pe desktop butoanele au lățimea textului lor; pe telefon ocupă tot rândul.
   &__btn {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      opacity 0.15s ease,
-      transform 0.15s ease;
+    flex-shrink: 0;
 
-    &:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    @media (min-width: 768px) {
+      justify-self: end;
+      align-self: flex-start;
     }
 
     &--primary {
@@ -403,71 +316,15 @@
     }
 
     &--secondary {
-      border: 0;
-      color: $card-title;
-      background-color: $card-inner-bg;
-
-      @include hover(':not(:disabled)') {
-        background-color: $card-icon-bg;
-      }
+      @include btn-secondary;
     }
 
-    // Roșu închis fix (nu cel de temă), ca textul alb să aibă contrast bun și pe tema întunecată.
     &--danger {
-      border: 0;
-      background: $buton-pericol;
-      color: $alb;
-
-      @include hover(':not(:disabled)') {
-        background: $buton-pericol-hover;
-      }
+      @include btn-danger;
     }
   }
 
-  // „Deconectare”, jos în meniul din stânga.
   &__logout {
-    display: inline-flex;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
-    border: 2px solid $on-bg-muted;
-    background: transparent;
-    color: $on-bg;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      transform 0.15s ease;
-
-    @include hover() {
-      background-color: $toggle-bg;
-    }
-
-    &:active {
-      transform: scale(0.98);
-    }
-  }
-
-  @media (max-width: 520px) {
-    .profile-page__privacy-action {
-      align-items: stretch;
-      flex-direction: column;
-
-      .profile-page__btn {
-        width: 100%;
-      }
-    }
-
-    .profile-page__install-action {
-      align-items: stretch;
-      flex-direction: column;
-
-      .profile-page__btn {
-        width: 100%;
-      }
-    }
+    @include btn-secondary;
   }
 }

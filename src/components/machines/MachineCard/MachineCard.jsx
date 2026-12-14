@@ -109,6 +109,11 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
 
   const canStart = firstCome && !isDisabled && !isBusy && !isHeld && isApproved && durations.length > 0;
 
+  // Doar aparatele libere au butonul plin (vezi MachineCard.scss).
+  let cardMod = '';
+  if (isDisabled) cardMod = 'machine-card--unavailable';
+  else if (isBusy || isHeld) cardMod = 'machine-card--busy';
+
   let hint = null;
   if (firstCome && !isDisabled) {
     if (isBusy) hint = t('Se eliberează la {time}.', { time: format(busyUntil, 'HH:mm') });
@@ -129,7 +134,7 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   /** Uscătorul rulează acum pe numele userului logat: îl poate opri, ca să-l elibereze pentru alții. */
   const canStop = firstCome && isBusy && activeBooking?.mine;
 
-  let buttonText = t('Vezi Orarul & Rezervă');
+  let buttonText = t('Vezi orarul & rezervă');
   if (isDisabled) buttonText = 'Indisponibil';
   else if (canStop) buttonText = t('Oprește uscătorul');
   else if (isHeld) buttonText = 'Ocupat acum';
@@ -156,22 +161,15 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   };
 
   return (
-    <div
-      className={`machine-card ${machine.enabled === false ? 'machine-card--disabled' : ''}`}
-      data-tutorial-machine={machine.id}
-    >
+    <div className={`machine-card ${cardMod}`} data-tutorial-machine={machine.id}>
       <div className="machine-card__icon">
-        <MachineIcon type={machine.type} size={34} />
+        <MachineIcon type={machine.type} size={28} />
       </div>
 
       <h3 className="machine-card__title">{machine.name}</h3>
 
-      <p className={`machine-card__status ${isDisabled ? 'machine-card__status--disabled' : ''}`}>
-        {!isDisabled && (
-          <span className="machine-card__status-label">
-            {t('Status:')} {/* Starea (liber / ocupat) se află din programări: până vin, un bloc gri în locul ei. */}
-          </span>
-        )}
+      <p className="machine-card__status">
+        {/* Starea (liber / ocupat) se află din programări: până vin, un bloc gri în locul ei. */}
         <span className={`machine-card__status-value ${statusMod}`}>
           <Val loading={bookingsLoading} width="5rem">
             {statusText}

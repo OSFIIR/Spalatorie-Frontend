@@ -1,4 +1,6 @@
 @use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
+
 // Câmpul „Cameră” cu listă (vezi RoomPicker.jsx). Folosește stilul câmpurilor obișnuite (`form-field`),
 // plus săgeata din dreapta și lista care se deschide sub câmp.
 .room-picker {
@@ -8,35 +10,19 @@
 
   // Loc pentru săgeată, ca textul să nu intre sub ea.
   &__input {
-    padding-right: 2.75rem;
+    padding-right: calc($control + $space-1);
   }
 
   &__toggle {
+    @include btn-icon;
     position: absolute;
-    top: 50%;
-    right: 0.5rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border: 0;
-    border-radius: 0.5rem;
-    background: transparent;
-    color: $card-muted;
-    cursor: pointer;
-    transform: translateY(-50%);
+    top: 0;
+    right: 0;
 
     svg {
-      width: 1.1rem;
-      height: 1.1rem;
+      width: 1.125rem;
+      height: 1.125rem;
       transition: transform 0.15s ease;
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.6;
     }
   }
 
@@ -46,42 +32,37 @@
 
   // Lista stă peste conținutul de dedesubt (nu îl împinge în jos) și se derulează dacă e lungă.
   &__list {
+    @include floating;
     position: absolute;
     z-index: 30;
-    top: calc(100% + 0.35rem);
+    top: calc(100% + $space-1);
     left: 0;
     right: 0;
     max-height: 15rem;
     margin: 0;
-    padding: 0.35rem;
+    padding: $space-1;
     overflow-y: auto;
     list-style: none;
-    border-radius: 0.75rem;
-    background-color: $card-bg;
-    box-shadow:
-      0 12px 28px -8px rgba($negru, 0.35),
-      0 0 0 1px $cal-row-border;
   }
 
   &__option {
-    padding: 0.5rem 0.65rem;
-    border-radius: 0.5rem;
-    color: $card-title;
-    font-weight: 600;
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    color: $text;
     cursor: pointer;
 
     &--active {
-      background-color: $card-inner-bg;
+      background-color: $surface-hover;
     }
 
     &--selected {
-      color: $cal-link;
+      color: $accent-text;
+      font-weight: $weight-bold;
     }
   }
 
   &__empty {
-    padding: 0.5rem 0.65rem;
-    color: $card-muted;
-    font-size: 0.875rem;
+    @include muted;
+    padding: $space-2 $space-3;
   }
 }

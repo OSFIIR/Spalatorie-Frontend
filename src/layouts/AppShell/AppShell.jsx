@@ -1,9 +1,9 @@
 /**
- * @fileoverview „Scheletul” paginilor pentru userii logați: fundal, meniu, tab-uri și rutele interne.
+ * @fileoverview „Scheletul” paginilor pentru userii logați: meniu, tab-uri și rutele interne.
  *
  * CE E UN LAYOUT?
- * Partea care rămâne la fel când schimbi pagina: meniul de sus, tab-urile „Mașini / Rezervările mele”,
- * cercurile din fundal. Doar zona din mijloc (`<main>`) se schimbă după adresă.
+ * Partea care rămâne la fel când schimbi pagina: meniul de sus, tab-urile „Mașini / Rezervările mele”
+ * și subsolul. Doar zona din mijloc (`<main>`) se schimbă după adresă.
  *
  * RUTE IMBRICATE
  * `AppRoutes` trimite aici orice adresă (`/*`). Aici avem un al doilea `<Routes>` care alege pagina:
@@ -54,7 +54,7 @@ import { createMainWalkthrough } from '@/tutorials/mainTutorials';
 import { useMachines } from '@/hooks/useMachines';
 import { useSettings } from '@/hooks/useSettings';
 import { features } from '@/config/features';
-import { SCENES, containerWidth, sceneForPath, viewForPath, viewKey } from './scenes';
+import { viewForPath, viewKey } from './scenes';
 import { t } from '@/i18n/i18n';
 
 // Paginile care nu sunt prima vedere se descarcă doar când userul intră pe ele (vezi `routes/lazyPage.js`).
@@ -130,9 +130,7 @@ export default function AppShell({ theme, toggleTheme }) {
     return () => window.clearTimeout(id);
   }, [canAdminister]);
 
-  /** Pozițiile celor 3 cercuri decorative din fundal pentru pagina curentă. */
   const activeView = viewForPath(location.pathname);
-  const blobs = SCENES[sceneForPath(location.pathname)];
 
   // Panoul de admin își arată scheletul cât se încarcă setările căminului. Asistentul tutorialului
   // rămâne montat în același loc când utilizatorul trece între paginile aplicației și admin.
@@ -143,9 +141,6 @@ export default function AppShell({ theme, toggleTheme }) {
       {isAdminView ? (
         <RequireAdmin allowed={canAdminister}>
           <>
-            {blobs.map((transform, index) => (
-              <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
-            ))}
             <ErrorBoundary resetKey={location.pathname}>
               <Suspense fallback={null}>
                 <AdminPanel theme={theme} toggleTheme={toggleTheme} />
@@ -160,15 +155,10 @@ export default function AppShell({ theme, toggleTheme }) {
           <a className="skip-link" href="#continut">
             {t('Sari la conținut')}
           </a>
-          {blobs.map((transform, index) => (
-            <div key={index} aria-hidden="true" className={`bg-blob bg-blob-${index + 1}`} style={{ transform }} />
-          ))}
 
           <Navbar theme={theme} toggleTheme={toggleTheme} isAdmin={canAdminister} user={user} />
 
-          {/* Lățimea paginii (vezi `containerWidth` din `scenes.js`): îngustă pe ecranul cu cardurile mașinilor,
-          lată de la tabletă pe profil și pe orarul unei mașini, normală în rest. */}
-          <div className={`app-shell__container app-shell__container--${containerWidth(location.pathname)}`}>
+          <div className="app-shell__container">
             {!isApproved && !caminInactive && <PendingBanner />}
             {/* Super adminul vede spălătoria și când e închisă, dar cu o bandă care spune asta. */}
             <ClosedCaminNotice />
