@@ -39,7 +39,7 @@
   &__title {
     margin: 0;
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 700;
   }
 
   &__text {
@@ -61,21 +61,10 @@
   }
 
   &__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.65rem 1.15rem;
     @include btn-primary;
-    font-size: 0.9rem;
-    text-decoration: none;
 
     &--ghost {
-      background-color: $card-inner-bg;
-      color: $card-title;
-
-      @include hover {
-        background-color: $card-icon-bg;
-      }
+      @include btn-secondary;
     }
   }
 }

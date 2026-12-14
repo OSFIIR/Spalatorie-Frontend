@@ -1,63 +1,93 @@
 @use '@/styles/variabile' as *;
 @use '@/styles/mixins' as *;
 
+// CARDUL UNEI MAȘINI
+// Așezare pe o grilă cu 2 coloane (CSS Grid): iconița în stânga, ocupând două rânduri, iar numele
+// și starea unul sub altul, în dreapta ei. Tot ce urmează (timpul rămas, explicația, butonul) se
+// întinde pe toată lățimea cardului (`grid-column: 1 / -1`). Așa cardul e mai compact și se citește
+// ca un rând de listă: „ce mașină e” → „în ce stare e” → „ce pot face”.
 .machine-card {
   background-color: $card-bg;
-  border: 0;
-  padding: 1.5rem;
+  border: 1px solid $cal-row-border;
+  padding: 1.25rem;
   border-radius: 1rem;
   box-shadow:
-    0 20px 25px -5px rgba($negru, 0.1),
-    0 8px 10px -6px rgba($negru, 0.1);
+    0 1px 2px rgba($negru, 0.04),
+    0 4px 12px -2px rgba($negru, 0.08);
   width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  // Rânduri: 1 nume, 2 stare, 3 timp rămas, 4 explicație, 5 spațiu elastic (1fr), 6 buton.
+  // Rândurile goale (timpul și explicația apar doar uneori) au înălțimea 0. Rândul elastic împinge
+  // butonul jos, deci butoanele cardurilor de pe același rând stau la aceeași înălțime.
+  grid-template-rows: auto auto auto auto 1fr auto;
+  column-gap: 1rem;
+  align-content: start;
+  text-align: left;
   transition:
-    transform 0.15s ease,
     background-color 0.3s ease,
     color 0.3s ease,
     opacity 0.2s ease;
 
-  &:active:not(&--disabled) {
-    transform: scale(0.98);
+  // Tot ce vine după nume și stare stă pe un rând întreg al grilei.
+  > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+
+  &__timer {
+    grid-row: 3;
+  }
+
+  &__hint {
+    grid-row: 4;
+  }
+
+  &__btn,
+  &__btn-skeleton {
+    grid-row: 6;
   }
 
   &--disabled {
     opacity: 0.78;
   }
 
+  // Iconița: un pătrat cu colțuri rotunjite (ca în platforma de voluntariat), nu un cerc.
   &__icon {
-    width: 4rem;
-    height: 4rem;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 3rem;
+    height: 3rem;
     background-color: $card-icon-bg;
-    border-radius: 9999px;
+    border-radius: 0.75rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 0.75rem;
-    box-shadow: inset 0 2px 4px 0 rgba($negru, 0.05);
     color: $card-title;
   }
 
   &__title {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
     font-weight: 700;
-    font-size: 1.25rem;
-    line-height: 1.75rem;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
     color: $card-title;
-    margin: 0 0 0.25rem;
+    margin: 0;
   }
 
   &__status {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
     font-size: 0.875rem;
     line-height: 1.25rem;
     color: $card-muted;
-    margin: 0 0 1.25rem;
+    margin: 0.25rem 0 0;
     display: flex;
     align-items: baseline;
-    justify-content: center;
     flex-wrap: nowrap;
     min-height: 1.25rem;
 
@@ -71,9 +101,22 @@
     margin-right: 0.25rem;
   }
 
+  // Valoarea stării are în față un punct de aceeași culoare (verde liber, portocaliu ocupat, roșu oprit),
+  // ca starea să se vadă dintr-o privire, nu doar din culoarea textului.
   &__status-value {
     font-weight: 700;
     white-space: nowrap;
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-right: 0.5rem;
+      border-radius: 9999px;
+      background-color: currentColor;
+      vertical-align: 0.0625rem;
+    }
 
     &--available {
       color: $ok;
@@ -88,20 +131,22 @@
     }
   }
 
+  // „Timp rămas”: o casetă pe toată lățimea, cu eticheta în stânga și timpul în dreapta.
   &__timer {
-    width: 100%;
-    border: 0;
-    background-color: $card-inner-bg;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 1rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 0.5rem;
-    padding: 0.5rem 0;
-    margin-bottom: 1rem;
+    background-color: $card-inner-bg;
   }
 
   &__timer-label {
-    font-size: 0.75rem;
-    line-height: 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
     color: $card-muted;
-    margin: 0 0 0.25rem;
+    margin: 0;
   }
 
   &__timer-value {
@@ -110,47 +155,16 @@
     margin: 0;
   }
 
+  // Butonul cardului: butonul principal al aplicației (vezi `btn-primary` în `_mixins.scss`), pe toată lățimea.
   &__btn {
-    margin-top: auto;
+    @include btn-primary;
+    margin-top: 1.25rem;
     width: 100%;
-    padding: 0.75rem 0;
-    border: 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    color: $btn-text;
-    background-color: $btn-bg;
-    box-shadow:
-      0 4px 6px -1px rgba($negru, 0.1),
-      0 2px 4px -2px rgba($negru, 0.1);
-    cursor: pointer;
-    transition:
-      background-color 0.15s ease,
-      opacity 0.15s ease;
 
-    @include hover(':not(:disabled)') {
-      background-color: $btn-hover;
-    }
-
-    &:active:not(:disabled) {
-      background-color: $btn-active;
-    }
-
-    /* „Oprește uscătorul”: roșu, ca să se vadă că anulează rezervarea în desfășurare. */
+    /* „Oprește uscătorul”: buton de pericol, ca să se vadă că anulează rezervarea în desfășurare. */
     &--stop {
-      background-color: $cal-busy-bg;
-      color: $cal-busy-text;
-      box-shadow: inset 0 0 0 1.5px $cal-busy-edge;
-
-      @include hover(':not(:disabled)') {
-        background-color: $cal-busy-edge;
-        color: $alb;
-      }
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      box-shadow: none;
+      @include btn-danger;
+      width: 100%;
     }
   }
 }
@@ -160,19 +174,18 @@
 // (`margin-top: auto`), iar butonul de după ea nu mai are nevoie de al lui. Butonul ajunge astfel
 // mereu pe ultimul rând al cardului, la aceeași înălțime ca butoanele vecinilor.
 .machine-card__hint {
-  margin: auto 0 0.75rem;
-  font-size: 0.75rem;
-  line-height: 1.1rem;
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   color: $card-muted;
-  text-align: center;
 }
 
 // Butonul gri din `MachineCardSkeleton` stă jos în card, ca butonul real (`margin-top: auto`).
 .machine-card__btn-skeleton {
-  margin-top: auto;
+  margin-top: 1.25rem;
 }
 
 .machine-card__hint + .machine-card__btn,
 .machine-card__hint + .machine-card__btn-skeleton {
-  margin-top: 0;
+  margin-top: 0.75rem;
 }

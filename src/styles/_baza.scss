@@ -8,6 +8,11 @@
   box-sizing: border-box;
 }
 
+html {
+  // Păstrează locul barei de derulare, ca pagina să nu „sară” când o fereastră blochează derularea.
+  scrollbar-gutter: stable;
+}
+
 html,
 body {
   margin: 0;
@@ -15,6 +20,8 @@ body {
   font-family: $font-baza;
   line-height: $font-inaltime-rand;
   -webkit-font-smoothing: antialiased;
+  // Bifele, butoanele radio și barele de progres native iau albastrul OSFIIR, în toată aplicația.
+  accent-color: $btn-bg;
 }
 
 button,

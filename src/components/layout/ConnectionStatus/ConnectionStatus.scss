@@ -15,11 +15,11 @@
   }
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   width: max-content;
   max-width: calc(100vw - 2rem);
-  padding: 0.6rem 0.75rem 0.6rem 1rem;
-  border-radius: 0.85rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-radius: 0.75rem;
   background: $maro;
   color: $portocaliu-pal;
   box-shadow: 0 12px 30px -10px rgba($negru, 0.45);
@@ -51,10 +51,10 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.7rem;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
     border: 1px solid rgba($alb, 0.35);
-    border-radius: 0.6rem;
+    border-radius: 0.5rem;
     background: rgba($alb, 0.12);
     color: inherit;
     font: inherit;

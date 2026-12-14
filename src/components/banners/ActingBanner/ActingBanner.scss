@@ -1,4 +1,5 @@
 @use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
 .acting-banner {
   display: flex;
   flex-wrap: wrap;
@@ -21,22 +22,7 @@
   }
 
   &__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.3rem 0.75rem;
-    border-radius: 9999px;
-    border: 0;
-    background: $card-inner-bg;
-    color: $card-title;
-    font: inherit;
-    font-weight: 600;
-    font-size: 0.8125rem;
-    text-decoration: none;
-    cursor: pointer;
-
-    &:hover {
-      background: $card-icon-bg;
-    }
+    @include btn-secondary;
+    @include btn-sm;
   }
 }

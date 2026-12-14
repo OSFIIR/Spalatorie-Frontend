@@ -1,0 +1,52 @@
+// Stilurile de bază ale ferestrei `<dialog>` (vezi `Modal.jsx`).
+//
+// Browserul dă oricărui `<dialog>` margini, chenar, fundal alb și o lățime maximă. Le anulăm, ca
+// `<dialog>`-ul să ocupe tot ecranul și să țină locul vechiului fundal (`<div>`). Aspectul îl dă apoi
+// clasa fiecărei ferestre (ex. `.confirm-dialog`): fundalul întunecat, centrarea cutiei.
+//
+// `:where(...)` are „greutate” (specificitate) zero: orice regulă din fișierul ferestrei câștigă în fața
+// acestor valori de bază, dar ele tot câștigă în fața stilurilor implicite ale browserului.
+:where(.modal) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  // `<dialog>` deschis e un container de derulare: dacă o fereastră e mai înaltă decât ecranul, derulezi în ea.
+  overflow: auto;
+  // Derularea din fereastră nu „trece” la pagina din spate.
+  overscroll-behavior: contain;
+}
+
+// Fereastra închisă nu se vede niciodată, chiar dacă clasa ei are `display: flex`.
+.modal:not([open]) {
+  display: none !important;
+}
+
+// Stratul pe care browserul îl pune în spatele ferestrei. Îl lăsăm transparent (fundalul întunecat îl
+// desenează clasa ferestrei) și îl facem să nu deruleze pagina când tragi cu degetul peste el.
+.modal::backdrop {
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+// Fereastra primește focusul doar ca punct de pornire pentru Tab; nu desenăm contur pe tot ecranul.
+.modal:focus {
+  outline: none;
+}
+
+// Pagina din spate nu se derulează cât e deschisă o fereastră.
+// Ghidul Chrome recomandă doar `overscroll-behavior` (de mai sus), dar Safari pe iPhone nu îl respectă încă
+// pe ferestre fără conținut de derulat, așa că păstrăm și blocarea clasică. `:has(...)` = „pagina care are
+// în ea o fereastră deschisă”: se aplică și se scoate singur, fără JavaScript.
+// `scrollbar-gutter: stable` (în `_baza.scss`) păstrează locul barei de derulare, deci pagina nu „sare” în lateral.
+html:has(.modal[open]) {
+  overflow: hidden;
+}

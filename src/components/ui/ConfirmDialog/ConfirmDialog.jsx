@@ -10,10 +10,8 @@
  * `e.stopPropagation()` pe cutie: un click în interiorul ferestrei să nu ajungă la fundal,
  * care o închide.
  */
-import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { FiX } from 'react-icons/fi';
-import { useDialogFocus } from '@/hooks/useDialogFocus';
+import Modal from '@/components/ui/Modal/Modal';
 import './ConfirmDialog.scss';
 import { t } from '@/i18n/i18n';
 
@@ -42,29 +40,10 @@ const ConfirmDialog = ({
   onConfirm,
   onClose,
 }) => {
-  // Focusul tastaturii intră în fereastră și revine la închidere (vezi `hooks/useDialogFocus.js`).
-  const panelRef = useRef(null);
-  useDialogFocus(panelRef);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !busy) onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [busy, onClose]);
-
-  return createPortal(
-    <div className="confirm-dialog" onClick={() => !busy && onClose()}>
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="confirm-dialog__box"
-        onClick={(e) => e.stopPropagation()}
-      >
+  // Focusul, tasta Escape și blocarea paginii din spate le face elementul nativ `<dialog>` (vezi `Modal.jsx`).
+  return (
+    <Modal className="confirm-dialog" label={title} onClose={onClose} dismissable={!busy}>
+      <div className="confirm-dialog__box">
         <div className="confirm-dialog__head">
           <h3 className="confirm-dialog__title">{title}</h3>
           <button
@@ -99,8 +78,7 @@ const ConfirmDialog = ({
           </button>
         </div>
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 };
 

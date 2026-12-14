@@ -26,29 +26,113 @@
     color 0.3s ease;
 }
 
-// Butonul principal (plin, albastru).
-@mixin btn-primary {
-  border: 0;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  color: $btn-text;
-  background-color: $btn-bg;
+// ─────────────────────────────────────────────────────────────────────────────
+// SISTEMUL DE BUTOANE
+// ─────────────────────────────────────────────────────────────────────────────
+// De ce un sistem: înainte, fiecare pagină își desena butoanele „de mână” (colțuri de 10, 12, 14 px,
+// grosimi 600–800, înălțimi diferite), iar aplicația părea făcută din bucăți. Acum toate butoanele
+// pornesc de la aceeași bază și diferă doar prin VARIANTĂ (culoare) și MĂRIME.
+//
+// Cum se folosește, într-un fișier .scss:
+//   .salveaza { @include btn-primary; }            → buton albastru plin (acțiunea principală)
+//   .renunta  { @include btn-secondary; }          → buton alb cu contur (acțiunea secundară)
+//   .sterge   { @include btn-danger; }             → buton roșu (acțiuni care șterg/anulează)
+//   .mic      { @include btn-primary; @include btn-sm; } → aceeași variantă, mai mic
+//
+// Stilul e luat din platforma de voluntariat OSFIIR: colțuri de 8px, text 14px semi-bold (600),
+// iar butonul principal are un contur subțire mai închis, care îi dă „greutate” fără umbră.
+
+// Baza comună: dimensiuni, font, aliniere, stări (focus, apăsat, dezactivat).
+@mixin btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem; // 44px: ținta minimă recomandată pentru deget pe telefon
+  padding: 0 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
-    opacity 0.15s ease,
-    transform 0.15s ease;
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
 
-  @include hover(':not(:disabled)') {
-    background-color: $btn-hover;
+  // Inelul de focus apare doar la navigarea cu tastatura (Tab), nu la click cu mouse-ul.
+  &:focus-visible {
+    outline: 2px solid $btn-bg;
+    outline-offset: 2px;
   }
 
+  // La apăsare butonul „coboară” foarte puțin: confirmă vizual click-ul.
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(1px);
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
+}
+
+// Butonul principal: albastrul OSFIIR, plin. Un singur buton principal pe ecran/card.
+@mixin btn-primary {
+  @include btn-base;
+  background-color: $btn-bg;
+  border-color: $btn-hover;
+  color: $btn-text;
+
+  @include hover(':not(:disabled)') {
+    background-color: $btn-hover;
+  }
+}
+
+// Butonul secundar: fundalul cardului, contur discret, text albastru (Înapoi, Renunță, Anulează).
+@mixin btn-secondary {
+  @include btn-base;
+  background-color: $card-bg;
+  border-color: $btn-outline;
+  color: $card-title;
+
+  @include hover(':not(:disabled)') {
+    background-color: $card-icon-bg;
+    border-color: $card-title;
+  }
+}
+
+// Butonul de pericol: pentru ștergeri și anulări definitive.
+@mixin btn-danger {
+  @include btn-base;
+  background-color: $card-bg;
+  border-color: $cal-danger;
+  color: $cal-danger;
+
+  @include hover(':not(:disabled)') {
+    background-color: $cal-danger;
+    color: $alb;
+  }
+}
+
+// Butonul „fantomă”: fără fundal și fără contur (acțiuni terțiare, ex. „Află mai multe”).
+@mixin btn-ghost {
+  @include btn-base;
+  background-color: transparent;
+  color: $card-title;
+
+  @include hover(':not(:disabled)') {
+    background-color: $card-icon-bg;
+  }
+}
+
+// Mărimea mică (36px), pentru butoanele din interiorul cardurilor dense (ex. lista de utilizatori).
+@mixin btn-sm {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
 }

@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-14T02:19:51.883Z",
+        "reason": "Fontul identitatii OSFIIR, impus de brief (acelasi ca platforma Voluntariat)"
+      }
+    ]
+  }
+}

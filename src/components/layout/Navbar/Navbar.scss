@@ -70,7 +70,7 @@
     max-width: 100%;
     font-size: 1.5rem;
     line-height: 2rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.025em;
     white-space: nowrap;
     overflow: hidden;
@@ -201,9 +201,9 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     border: 0;
-    border-radius: 0.625rem;
+    border-radius: 0.5rem;
     background: transparent;
     color: $card-title;
     font-size: 0.9375rem;
@@ -275,7 +275,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
-    padding: 0.5rem 0.625rem;
+    padding: 0.5rem 0.5rem;
     border-radius: 0.5rem;
     color: $card-title;
     font-size: 0.875rem;
@@ -295,7 +295,7 @@
 
   &__menu-subicon {
     flex-shrink: 0;
-    margin-top: 0.15rem;
+    margin-top: 0.125rem;
     color: $card-muted;
   }
 }

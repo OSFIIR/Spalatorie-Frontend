@@ -1,0 +1,40 @@
+// =============================================================================================
+// _fonturi.scss: fontul Montserrat, inclus în aplicație.
+//
+// DE CE MONTSERRAT?
+// E fontul identității OSFIIR: îl folosește și platforma de voluntariat. Așa, Spălătoria arată ca
+// parte din aceeași familie de aplicații (titluri, butoane, text).
+//
+// DE CE E AICI ȘI NU DE LA GOOGLE FONTS?
+// Fișierele `.woff2` stau în `public/fonts` și vin de pe același server ca aplicația. Așa nu depindem
+// de alt site, nu trimitem date despre vizitatori la Google și fontul merge și fără internet (PWA).
+//
+// CUM FUNCȚIONEAZĂ
+// - Montserrat e un font „variabil”: un singur fișier conține toate grosimile (de la 100 la 900).
+// - E împărțit în două bucăți, după litere (`unicode-range`): `latin` (literele de bază) și `latin-ext`
+//   (ă, â, î, ș, ț și alte diacritice). Browserul descarcă a doua bucată doar dacă pagina are diacritice.
+// - `font-display: swap`: până se încarcă fontul, textul apare cu fontul sistemului, apoi se schimbă.
+//   Textul nu rămâne niciodată invizibil.
+// =============================================================================================
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/montserrat-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/montserrat-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

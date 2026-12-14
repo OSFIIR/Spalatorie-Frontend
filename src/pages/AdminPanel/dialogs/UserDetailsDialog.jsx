@@ -26,7 +26,7 @@ import './UserDetailsDialog.scss';
  */
 const cardLook = (user) => {
   if (user.role === 'admin') return ['adm__kcard--mint', 'adm__kcard-tag--mint', t('Administrator')];
-  if (user.approved === false) return ['adm__kcard--purple', 'adm__kcard-tag--red', t('Așteaptă activarea')];
+  if (user.approved === false) return ['adm__kcard--purple', 'adm__kcard-tag--amber', t('Așteaptă activarea')];
   return ['adm__kcard--cyan', 'adm__kcard-tag--cyan', t('Locatar aprobat')];
 };
 

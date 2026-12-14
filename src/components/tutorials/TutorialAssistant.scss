@@ -12,6 +12,7 @@
     @include btn-primary;
     width: 3rem;
     height: 3rem;
+    padding: 0;
     border-radius: 50%;
     box-shadow: 0 6px 18px rgba($negru, 0.2);
   }
@@ -40,12 +41,12 @@
     h2 {
       margin: 0;
       font-size: 1.25rem;
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.75rem;
     }
 
     p {
-      margin: 0.4rem 0 0;
+      margin: 0.5rem 0 0;
       color: $card-muted;
       font-size: 0.875rem;
       line-height: 1.25rem;
@@ -57,7 +58,7 @@
     width: 100%;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.9rem;
+    padding: 1rem;
     border: 1px solid $card-inner-border;
     border-radius: 0.75rem;
     background: $card-inner-bg;
@@ -81,7 +82,7 @@
     width: 2.4rem;
     height: 2.4rem;
     place-items: center;
-    border-radius: 0.65rem;
+    border-radius: 0.75rem;
     background: $card-icon-bg;
     color: $card-title;
   }
@@ -91,7 +92,7 @@
     flex: 1;
     min-width: 0;
     flex-direction: column;
-    gap: 0.24rem;
+    gap: 0.25rem;
 
     strong {
       font-size: 0.9rem;
@@ -105,11 +106,11 @@
   }
 
   &__quick-tours {
-    margin-top: 0.9rem;
+    margin-top: 1rem;
     border-top: 1px solid $card-inner-border;
 
     summary {
-      padding: 0.8rem 0 0.25rem;
+      padding: 0.75rem 0 0.25rem;
       color: $card-muted;
       font-size: 0.78rem;
       font-weight: 700;
@@ -126,8 +127,8 @@
     display: flex;
     width: 100%;
     align-items: center;
-    gap: 0.65rem;
-    padding: 0.7rem 0.35rem;
+    gap: 0.75rem;
+    padding: 0.75rem 0.25rem;
     border: 0;
     border-top: 1px solid $card-inner-border;
     background: transparent;
@@ -157,7 +158,7 @@
     flex: 1;
     min-width: 0;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.125rem;
 
     strong {
       font-size: 0.88rem;
@@ -254,7 +255,7 @@
   &__progress-track {
     height: 0.25rem;
     overflow: hidden;
-    margin: 0 0 1.1rem;
+    margin: 0 0 1rem;
     border-radius: 999px;
     background: $card-inner-bg;
 
@@ -268,10 +269,10 @@
   }
 
   &__card h2 {
-    margin: 0.4rem 0 0.6rem;
+    margin: 0.5rem 0 0.5rem;
     color: $card-title;
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.75rem;
   }
 
@@ -289,7 +290,7 @@
     width: 2.25rem;
     height: 2.25rem;
     border: 0;
-    border-radius: 0.65rem;
+    border-radius: 0.75rem;
     background: transparent;
     color: $card-muted;
     cursor: pointer;
@@ -308,7 +309,7 @@
   &__actions {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.65rem;
+    gap: 0.75rem;
     align-items: center;
     margin-top: 1.25rem;
   }
@@ -323,50 +324,32 @@
   &__step-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: 0.75rem;
   }
 
-  &__primary,
-  &__secondary,
-  &__text-button {
-    display: inline-flex;
-    width: 100%;
-    min-height: 2.75rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    padding: 0.65rem 1rem;
-    border-radius: 0.7rem;
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
+  // Butoanele ghidului („Înainte”, „Înapoi”), din sistemul de butoane (`_mixins.scss`).
   &__primary {
     @include btn-primary;
+    width: 100%;
     min-width: 0;
   }
 
   &__secondary {
+    @include btn-secondary;
+    width: 100%;
     min-width: 0;
-    border: 0;
-    background: $card-inner-bg;
-    color: $card-title;
-
-    @include hover(':not(:disabled)') {
-      background: $card-icon-bg;
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
   }
 
+  // Butoanele-text (ex. „Sari peste”): doar text, fără chenar.
   &__text-button {
+    display: inline-flex;
+    align-items: center;
+    width: 100%;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
     min-height: 1.75rem;
-    padding: 0.15rem 0;
+    padding: 0.125rem 0;
     justify-content: flex-start;
     border: 0;
     background: transparent;
@@ -394,7 +377,7 @@
   }
 
   &__demo {
-    margin: -0.4rem 0 1rem;
+    margin: -0.5rem 0 1rem;
     padding: 0.75rem;
     border: 1px solid $card-inner-border;
     border-radius: 0.75rem;
@@ -402,7 +385,7 @@
   }
 
   &__demo-label {
-    margin: 0 0 0.55rem !important;
+    margin: 0 0 0.5rem !important;
     color: $card-muted !important;
     font-size: 0.65rem !important;
     font-weight: 700;
@@ -413,7 +396,7 @@
 
   &__demo-booking {
     display: grid;
-    gap: 0.45rem;
+    gap: 0.5rem;
     color: $card-muted;
     font-size: 0.75rem;
 
@@ -465,13 +448,13 @@
   &__demo-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.45rem;
+    gap: 0.5rem;
   }
 
   &__demo-field {
     display: grid;
     min-width: 0;
-    gap: 0.2rem;
+    gap: 0.25rem;
 
     span {
       color: $card-muted;
@@ -481,9 +464,9 @@
 
     strong {
       overflow-wrap: anywhere;
-      padding: 0.35rem 0.45rem;
+      padding: 0.25rem 0.5rem;
       border: 1px solid $card-inner-border;
-      border-radius: 0.4rem;
+      border-radius: 0.5rem;
       background: $card-bg;
       color: $card-title;
       font-size: 0.68rem;
@@ -493,7 +476,7 @@
   }
 
   &__demo-note {
-    margin: 0.55rem 0 0 !important;
+    margin: 0.5rem 0 0 !important;
     color: $card-muted !important;
     font-size: 0.68rem !important;
     line-height: 1.2rem !important;
@@ -501,8 +484,8 @@
 
   &__error {
     width: 100%;
-    padding: 0.55rem 0.7rem;
-    border-radius: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
     background: $card-inner-bg;
     color: $cal-danger !important;
     font-size: 0.875rem !important;
@@ -511,7 +494,7 @@
   &__complete-icon {
     width: 2.75rem;
     height: 2.75rem;
-    margin: 0.9rem 0 0.6rem;
+    margin: 1rem 0 0.5rem;
     background: $card-icon-bg;
     color: $ok;
   }

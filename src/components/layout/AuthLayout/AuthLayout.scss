@@ -37,7 +37,7 @@
     background:
       radial-gradient(60% 50% at 15% 10%, $blob-3 0%, transparent 70%),
       radial-gradient(55% 45% at 90% 85%, $blob-2 0%, transparent 70%), $app-bg;
-    border-radius: 0 0 1.5rem 1.5rem;
+    border-radius: 0 0 1rem 1rem;
 
     @media (min-width: 960px) {
       position: sticky;
@@ -93,7 +93,7 @@
 
     @media (min-width: 960px) {
       font-size: clamp(1.75rem, 2.6vw, 2.4rem);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.15;
       letter-spacing: -0.03em;
     }
@@ -102,7 +102,7 @@
   &__features {
     display: none;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -115,7 +115,7 @@
   &__feature {
     display: flex;
     align-items: flex-start;
-    gap: 0.85rem;
+    gap: 0.75rem;
     font-size: 0.9375rem;
 
     strong {
@@ -130,13 +130,13 @@
     place-items: center;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: 0.7rem;
+    border-radius: 0.75rem;
     background: $toggle-bg;
   }
 
   &__feature-text {
     display: block;
-    margin-top: 0.1rem;
+    margin-top: 0.125rem;
     font-size: 0.85rem;
     color: $on-bg-muted;
   }
@@ -167,7 +167,7 @@
     display: none;
     transform: translateX(-50%);
     font-size: clamp(7rem, 13vw, 12rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
     white-space: nowrap;
@@ -197,7 +197,7 @@
     max-width: 24rem;
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
+    gap: 1rem;
   }
 
   &--wide &__inner {
@@ -208,7 +208,7 @@
     margin: 0;
     font-size: 1.75rem;
     line-height: 1.2;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     color: $card-title;
   }
@@ -217,7 +217,7 @@
   &__card {
     display: flex;
     flex-direction: column;
-    gap: 0.875rem;
+    gap: 1rem;
   }
 
   &__error {
@@ -229,9 +229,8 @@
   }
 
   &__submit {
-    margin-top: 0.25rem;
-    padding: 0.8rem 1rem;
     @include btn-primary;
+    margin-top: 0.25rem;
   }
 
   // un link (<a> / <Link>) care arată ca butonul principal, ex. „Intră în cont” după resetarea parolei
@@ -244,7 +243,7 @@
   // linkul mic „Ai uitat parola?” de sub câmpul de parolă
   &__forgot {
     align-self: flex-end;
-    margin-top: -0.375rem;
+    margin-top: -0.5rem;
     font-size: 0.875rem;
     font-weight: 700;
     color: $card-muted;
@@ -273,8 +272,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    padding: 0.7rem 1rem;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
     border-radius: 0.75rem;
     border: 0;
     background: $card-inner-bg;
@@ -298,11 +297,12 @@
     gap: 0.5rem;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    color: $card-title;
+    color: $cal-text;
     text-align: left;
 
+
     input {
-      margin-top: 0.15rem;
+      margin-top: 0.125rem;
     }
 
     a {

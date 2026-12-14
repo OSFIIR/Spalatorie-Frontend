@@ -14,7 +14,7 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   height: calc(#{$tabbar-inaltime} + env(safe-area-inset-bottom));
-  padding: 0.35rem 0.5rem env(safe-area-inset-bottom);
+  padding: 0.25rem 0.5rem env(safe-area-inset-bottom);
   border-top: 1px solid $card-border;
   background-color: $card-bg;
   box-shadow: 0 -8px 25px -5px rgba($negru, 0.22);
@@ -24,7 +24,7 @@
     top: 0.35rem;
     bottom: calc(env(safe-area-inset-bottom) + 0.35rem);
     z-index: 0;
-    border-radius: 0.85rem;
+    border-radius: 0.75rem;
     background-color: $card-icon-bg;
     pointer-events: none;
     transition:
@@ -44,10 +44,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem;
-    margin: 0 0.15rem;
+    gap: 0.25rem;
+    margin: 0 0.125rem;
     border: 0;
-    border-radius: 0.85rem;
+    border-radius: 0.75rem;
     background: transparent;
     color: $card-muted;
     font: inherit;
@@ -58,7 +58,7 @@
     transition: color 0.15s ease;
 
     svg {
-      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     span {
@@ -70,7 +70,7 @@
       color: $card-title;
 
       svg {
-        animation: mobile-tabbar-icon-bounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: mobile-tabbar-icon-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       span {
@@ -159,7 +159,7 @@
     max-height: 85vh;
     display: flex;
     flex-direction: column;
-    border-radius: 1.25rem 1.25rem 0 0;
+    border-radius: 1rem 1rem 0 0;
     background-color: $card-bg;
     box-shadow: 0 -10px 30px -10px rgba($negru, 0.4);
     outline: none;
@@ -202,7 +202,7 @@
   &__account {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.75rem;
     padding: 0.75rem 1rem;
     border-bottom: 1px solid $cal-row-border;
   }
@@ -280,15 +280,12 @@
   transform: translateY(0);
 }
 
-@keyframes mobile-tabbar-icon-bounce {
+@keyframes mobile-tabbar-icon-pop {
   0% {
     transform: scale(1);
   }
-  55% {
-    transform: scale(1.2);
-  }
-  78% {
-    transform: scale(0.98);
+  50% {
+    transform: scale(1.1);
   }
   100% {
     transform: scale(1);

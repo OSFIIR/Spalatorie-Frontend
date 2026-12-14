@@ -41,8 +41,8 @@
     flex: 1;
     font-size: 1.25rem;
     line-height: 1.75rem;
-    font-weight: 800;
-    margin: 0 0 0.6rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
   }
 
   &__close {
@@ -78,7 +78,7 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     color: $card-muted;
-    margin: 0 0 1.65rem;
+    margin: 0 0 1.75rem;
   }
 
   &__meta {
@@ -101,26 +101,13 @@
     gap: 0.75rem;
   }
 
+  // Butoanele dialogului de confirmare, din sistemul de butoane (`_mixins.scss`).
   &__btn {
     flex: 1;
-    padding: 0.75rem 0;
-    border-radius: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.1s ease;
-
-    &:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
 
     // Roșu închis fix (nu cel de temă), ca textul alb să aibă contrast bun și pe tema întunecată.
     &--danger {
-      border: 0;
+      @include btn-base;
       background-color: $buton-pericol;
       color: $alb;
 

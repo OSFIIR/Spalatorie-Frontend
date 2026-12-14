@@ -163,7 +163,7 @@ export default function UsersSection({ admin }) {
                       key={userSearch}
                       items={pendingUsersList}
                       renderItem={(u) =>
-                        renderUserCard(u, 'adm__kcard--purple', 'adm__kcard-tag--red', t('Așteaptă activarea'))
+                        renderUserCard(u, 'adm__kcard--purple', 'adm__kcard-tag--amber', t('Așteaptă activarea'))
                       }
                     />
                   )}
