@@ -68,6 +68,10 @@ export default function RoomPicker({
   loading = false,
   disabled = false,
   disabledText,
+  placeholder: placeholderProp,
+  loadingText,
+  emptyText,
+  showAllLabel,
   error,
   hint,
   id: idProp,
@@ -103,10 +107,10 @@ export default function RoomPicker({
     listRef.current?.children[activeIndex]?.scrollIntoView?.({ block: 'nearest' });
   }, [listOpen, activeIndex, showAll]);
 
-  let placeholder = t('Scrie sau alege camera');
+  let placeholder = placeholderProp ?? t('Scrie sau alege camera');
   if (disabled && disabledText) placeholder = disabledText;
-  else if (loading) placeholder = t('Se încarcă camerele...');
-  else if (unavailable) placeholder = t('Scrie camera');
+  else if (loading) placeholder = loadingText ?? t('Se încarcă camerele...');
+  else if (unavailable) placeholder = placeholderProp ?? t('Scrie camera');
 
   const message =
     error || (unavailable && !disabled ? t('Nu am putut încărca lista de camere. Scrie camera de mână.') : hint);
@@ -205,7 +209,7 @@ export default function RoomPicker({
             onClick={toggleAll}
             disabled={blocked}
             tabIndex={-1}
-            aria-label={t('Arată toate camerele')}
+            aria-label={showAllLabel ?? t('Arată toate camerele')}
           >
             <FiChevronDown className={listOpen && showAll ? 'room-picker__chevron--open' : ''} aria-hidden="true" />
           </button>
@@ -215,7 +219,9 @@ export default function RoomPicker({
           <ul ref={listRef} id={listId} className="room-picker__list" role="listbox" aria-label={label}>
             {visible.length === 0 && (
               <li className="room-picker__empty" role="presentation">
-                {t('Nicio cameră nu se potrivește cu „{text}”.', { text: value.trim() })}
+                {emptyText
+                  ? emptyText(value.trim())
+                  : t('Nicio cameră nu se potrivește cu „{text}”.', { text: value.trim() })}
               </li>
             )}
             {visible.map((room, index) => (

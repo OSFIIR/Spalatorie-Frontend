@@ -33,6 +33,7 @@ import FormField from '@/components/forms/FormField/FormField';
 import { SPECIAL_ROOM_MAX, cleanSpecialRoom, roomsFromRanges, specialRoomError } from '@/models/roomsModel';
 import './CaminDetailsCard.scss';
 import { t } from '@/i18n/i18n';
+import SaveError from '@/components/ui/SaveError/SaveError';
 
 /**
  * Numele camerelor speciale salvate, din răspunsul serverului.
@@ -64,6 +65,8 @@ export default function SpecialRoomsCard() {
   const [draft, setDraft] = useState(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Mesajul „Nu s-a salvat” de lângă buton, după o salvare eșuată (`null` = nicio eroare). */
+  const [saveError, setSaveError] = useState(null);
 
   if (!camin) return null;
 
@@ -85,6 +88,7 @@ export default function SpecialRoomsCard() {
       return;
     }
     setSaving(true);
+    setSaveError(null);
     try {
       await caminApi.update({ camereSpeciale: cleaned.map((cameraName) => ({ cameraName })) });
       // Lista de camere ținută minte pentru `RoomPicker` e acum veche: o cerem din nou data viitoare.
@@ -94,11 +98,12 @@ export default function SpecialRoomsCard() {
       toast_success(t('Camerele speciale au fost salvate.'));
     } catch (err) {
       logError('admin:special-rooms', err);
-      toast_error(
+      const message =
         err?.code === 'NoPermission'
           ? t('Una dintre camerele scoase are studenți în ea. Mută-i întâi în altă cameră.')
-          : userMessage(err),
-      );
+          : userMessage(err);
+      toast_error(message);
+      setSaveError(message);
     } finally {
       setSaving(false);
     }
@@ -145,6 +150,8 @@ export default function SpecialRoomsCard() {
           <FiPlus size={16} aria-hidden="true" /> {t('Adaugă cameră specială')}
         </button>
       </div>
+
+      <SaveError message={saveError} />
 
       <div className="camin-details__actions">
         <button

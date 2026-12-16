@@ -22,6 +22,7 @@ import { toast_error, toast_success } from '@rares/utils/Toasts';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from '@rares/models/profileModel';
 import FormField from '@rares/components/forms/FormField/FormField';
 import { t } from '@rares/i18n/i18n';
+import SaveError from '@rares/components/ui/SaveError/SaveError';
 
 /** Valorile goale ale formularului (și după o salvare reușită). */
 const EMPTY = { password: '', passwordConfirm: '' };
@@ -35,6 +36,8 @@ const ChangePasswordCard = () => {
   /** Arătăm erorile de validare abia după prima încercare de salvare, nu cât timp userul scrie. */
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Mesajul „Nu s-a salvat” din formular, după o salvare eșuată (`null` = nicio eroare). */
+  const [saveError, setSaveError] = useState(null);
 
   const errors = validatePassword(values.password, values.passwordConfirm);
   const visible = showErrors ? errors : {};
@@ -42,6 +45,7 @@ const ChangePasswordCard = () => {
 
   /** @param {'password' | 'passwordConfirm'} key */
   const handleChange = (key) => (e) => {
+    setSaveError(null);
     setValues((v) => ({ ...v, [key]: e.target.value }));
   };
 
@@ -55,13 +59,17 @@ const ChangePasswordCard = () => {
     }
 
     setSaving(true);
+    setSaveError(null);
     try {
       await authApi.changePassword(user.email, values.password);
       setValues(EMPTY);
       setShowErrors(false);
       toast_success(t('Parola a fost schimbată. Data viitoare intri în cont cu parola nouă.'));
     } catch (err) {
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      // Pe lângă toast, mesajul rămâne în formular, ca userul să vadă clar că modificarea nu s-a păstrat.
+      setSaveError(message);
     } finally {
       setSaving(false);
     }
@@ -99,6 +107,8 @@ const ChangePasswordCard = () => {
         disabled={saving}
         error={visible.passwordConfirm}
       />
+
+      <SaveError message={saveError} />
 
       <button type="submit" className="profile-page__btn profile-page__btn--primary" disabled={saving || empty}>
         {saving ? t('Se salvează...') : t('Schimbă parola')}

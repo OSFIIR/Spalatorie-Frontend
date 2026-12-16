@@ -18,7 +18,7 @@
  * 4. „Creează căminul” validează tot. Dacă există o eroare într-un pas anterior, te duce la el.
  * 5. La succes, contul adminului e creat și logat automat, apoi ajunge în aplicație.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import { useSession } from '@rares/context/SessionProvider';
@@ -58,6 +58,17 @@ export default function CreateCaminPage() {
   const [submitting, setSubmitting] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const bodyRef = useRef(null);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const first = bodyRef.current?.querySelector(
+        'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(:disabled):not([readonly]), select:not(:disabled), textarea:not(:disabled)',
+      );
+      first?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [step]);
 
   const errors = validate(values);
   const isLast = step === STEPS.length - 1;
@@ -160,7 +171,7 @@ export default function CreateCaminPage() {
 
         <h2 className="create-camin__title">{t(STEPS[step].title)}</h2>
 
-        <div key={step} className="create-camin__body">
+        <div ref={bodyRef} key={step} className="create-camin__body">
           {isLast ? (
             <ReviewStep
               form={form}

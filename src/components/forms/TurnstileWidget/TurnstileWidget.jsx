@@ -69,7 +69,17 @@ export default function TurnstileWidget({ onToken, resetKey = 0 }) {
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, theme, resetKey]);
+  }, [siteKey, theme]);
+
+  useEffect(() => {
+    if (resetKey > 0 && widgetIdRef.current != null && window.turnstile) {
+      try {
+        window.turnstile.reset(widgetIdRef.current);
+      } catch {
+        // Ignorăm dacă widget-ul nu e gata.
+      }
+    }
+  }, [resetKey]);
 
   if (!siteKey) return null;
 

@@ -59,6 +59,8 @@ export function useAdminSettings({ machines }) {
   const [washerCountDraft, setWasherCountDraft] = useState(null);
   const [dryerCountDraft, setDryerCountDraft] = useState(null);
   const [saving, setSaving] = useState(false);
+  /** Mesajul „Nu s-a salvat” de sub setări, după o salvare eșuată (`null` = nicio eroare). */
+  const [saveError, setSaveError] = useState(null);
 
   const activeDraft = draft ?? saved;
 
@@ -83,6 +85,7 @@ export function useAdminSettings({ machines }) {
   const error = validateSettings(activeDraft);
 
   const patch = (changes) => {
+    setSaveError(null);
     setDraft((d) => {
       const base = d ?? saved;
       const next = { ...base, ...changes };
@@ -109,6 +112,7 @@ export function useAdminSettings({ machines }) {
     const nextVal = !activeDraft.blockPastSlots;
     const nextDraft = { ...activeDraft, blockPastSlots: nextVal };
     setDraft(nextDraft);
+    setSaveError(null);
     try {
       await settingsApi.update(toSave(nextDraft));
       toast_success(
@@ -116,13 +120,16 @@ export function useAdminSettings({ machines }) {
       );
     } catch (err) {
       logError('settings:blockPast', err);
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      setSaveError(message);
     }
   };
 
   const handleSave = async () => {
     if (error || !dirty || saving) return;
     setSaving(true);
+    setSaveError(null);
     try {
       if (countsDirty) {
         await machinesApi.syncCounts(activeWasherCount, activeDryerCount);
@@ -134,7 +141,9 @@ export function useAdminSettings({ machines }) {
       toast_success(t('Setările au fost salvate.'));
     } catch (err) {
       logError('settings:update', err);
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      setSaveError(message);
     } finally {
       setSaving(false);
     }
@@ -170,6 +179,7 @@ export function useAdminSettings({ machines }) {
     maxWasherSlotsPerDay,
     openMinutes,
     patch,
+    saveError,
     saved,
     savedDryerCount,
     savedWasherCount,

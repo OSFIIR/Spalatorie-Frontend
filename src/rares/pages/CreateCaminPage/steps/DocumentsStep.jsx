@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { FiFileText, FiUpload, FiX } from 'react-icons/fi';
-import { DOC_ACCEPT, DOC_MAX_BYTES, formatSize } from '../createCaminModel';
+import { DOC_ACCEPT, DOC_MAX_BYTES, formatSize, isPdfFile } from '../createCaminModel';
 import { t } from '@rares/i18n/i18n';
 
 /**
@@ -26,10 +26,10 @@ export default function DocumentsStep({ form }) {
     const picked = Array.from(e.target.files ?? []);
     e.target.value = '';
     if (picked.length === 0) return;
-    const bad = picked.filter((file) => file.size === 0 || file.size > DOC_MAX_BYTES);
+    const bad = picked.filter((file) => !isPdfFile(file) || file.size === 0 || file.size > DOC_MAX_BYTES);
     setSkipped(
       bad.length > 0
-        ? t('Ignorate (goale sau peste {size}): {files}', {
+        ? t('Ignorate (nu sunt PDF, sunt goale sau peste {size}): {files}', {
             size: formatSize(DOC_MAX_BYTES),
             files: bad.map((f) => f.name).join(', '),
           })
@@ -49,7 +49,7 @@ export default function DocumentsStep({ form }) {
       <label className={`create-camin__dropzone ${disabled ? 'create-camin__dropzone--disabled' : ''}`}>
         <FiUpload size={24} aria-hidden="true" />
         <span className="create-camin__dropzone-title">{t('Alege fișiere')}</span>
-        <span className="create-camin__note">PDF, Word sau imagini, maxim {formatSize(DOC_MAX_BYTES)} fiecare.</span>
+        <span className="create-camin__note">{t('Doar fișiere PDF, maxim {size} fiecare.', { size: formatSize(DOC_MAX_BYTES) })}</span>
         <input type="file" multiple accept={DOC_ACCEPT} onChange={addDocuments} disabled={disabled} />
       </label>
 

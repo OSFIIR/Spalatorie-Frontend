@@ -19,7 +19,10 @@ import { t } from '@/i18n/i18n';
 export const ROOM_RE = /^\d{1,3}$/;
 
 /** Tipurile de fișiere acceptate pentru documente (atributul `accept` al input-ului). */
-export const DOC_ACCEPT = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
+export const DOC_ACCEPT = '.pdf,application/pdf';
+
+/** Verifică dacă fișierul ales este PDF. */
+export const isPdfFile = (file) => Boolean(file) && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name));
 
 /** Mărimea maximă a unui document: 10 MB. */
 export const DOC_MAX_BYTES = 10 * 1024 * 1024;

@@ -23,6 +23,11 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
   const [userSearch, setUserSearch] = useState('');
   const [userEmail, setUserEmail] = useState('');
   const [busyUserId, setBusyUserId] = useState(null);
+  /**
+   * Ultima acțiune eșuată pe un utilizator (activare sau rol): `{ id, message }`, sau `null`.
+   * Cardul acelui utilizator afișează mesajul „Nu s-a salvat”, pe lângă toast.
+   */
+  const [userActionError, setUserActionError] = useState(null);
   const [movingUser, setMovingUser] = useState(null);
   const [deletingUser, setDeletingUser] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
@@ -60,6 +65,7 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
     if (busyUserId) return;
     const nextApproved = !targetUser.approved;
     setBusyUserId(targetUser.id);
+    setUserActionError(null);
     try {
       await usersApi.setApproved(targetUser.email, nextApproved);
       toast_success(
@@ -69,7 +75,9 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
       );
     } catch (err) {
       logError('admin:user-approved', err);
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      setUserActionError({ id: targetUser.id, message });
     } finally {
       setBusyUserId(null);
     }
@@ -79,6 +87,7 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
     if (busyUserId) return;
     const nextRole = targetUser.role === 'admin' ? 'user' : 'admin';
     setBusyUserId(targetUser.id);
+    setUserActionError(null);
     try {
       await usersApi.setRole(targetUser.email, nextRole);
       toast_success(
@@ -89,7 +98,9 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
       );
     } catch (err) {
       logError('admin:user-role', err);
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      setUserActionError({ id: targetUser.id, message });
     } finally {
       setBusyUserId(null);
     }
@@ -154,6 +165,7 @@ export function useAdminUsers({ isAdmin, activeCamin }) {
     standardUsersList,
     userEmail,
     userEmailValid,
+    userActionError,
     userSearch,
     users,
     usersLoading,

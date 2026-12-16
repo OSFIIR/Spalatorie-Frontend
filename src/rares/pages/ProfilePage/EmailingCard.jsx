@@ -23,6 +23,7 @@ import { userMessage } from '@rares/api/errors';
 import { toast_error, toast_success } from '@rares/utils/Toasts';
 import ToggleSwitch from '@rares/components/forms/ToggleSwitch/ToggleSwitch';
 import { t } from '@rares/i18n/i18n';
+import SaveError from '@rares/components/ui/SaveError/SaveError';
 
 /**
  * @returns {import('react').JSX.Element}
@@ -30,19 +31,25 @@ import { t } from '@rares/i18n/i18n';
 const EmailingCard = () => {
   const { user, updateEmailing } = useSession();
   const [saving, setSaving] = useState(false);
+  /** Mesajul „Nu s-a salvat” din formular, după o salvare eșuată (`null` = nicio eroare). */
+  const [saveError, setSaveError] = useState(null);
   const enabled = user?.emailing === true;
 
   /** Trimite valoarea opusă celei de acum și anunță rezultatul. */
   const toggle = async () => {
     if (saving) return;
     setSaving(true);
+    setSaveError(null);
     try {
       await updateEmailing(!enabled);
       toast_success(
         enabled ? t('Nu vei mai primi emailuri cu noutăți.') : t('Vei primi emailuri cu noutăți de la OSFIIR.'),
       );
     } catch (err) {
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      // Pe lângă toast, mesajul rămâne în formular, ca userul să vadă clar că modificarea nu s-a păstrat.
+      setSaveError(message);
     } finally {
       setSaving(false);
     }
@@ -65,6 +72,7 @@ const EmailingCard = () => {
           label={t('Primește emailuri cu noutăți de la OSFIIR')}
         />
       </div>
+      <SaveError message={saveError} />
     </section>
   );
 };

@@ -27,6 +27,7 @@ import { useRoomOptions } from '@rares/hooks/useRoomOptions';
 import { matchRoom, roomChoiceError } from '@rares/models/roomsModel';
 import ConfirmDialog from '@rares/components/ui/ConfirmDialog/ConfirmDialog';
 import { t } from '@rares/i18n/i18n';
+import SaveError from '@rares/components/ui/SaveError/SaveError';
 
 /**
  * Poziția căminului în lista oficială, pentru sortare (P1, P2, ... în ordinea corectă, nu alfabetică).
@@ -50,6 +51,8 @@ const ChangeCaminCard = () => {
   const [showErrors, setShowErrors] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Mesajul „Nu s-a salvat” din formular, după o salvare eșuată (`null` = nicio eroare). */
+  const [saveError, setSaveError] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -86,6 +89,7 @@ const ChangeCaminCard = () => {
 
   /** Pasul 1: validează și deschide confirmarea. */
   const handleContinue = () => {
+    setSaveError(null);
     if (Object.keys(errors).length > 0) {
       setShowErrors(true);
       return;
@@ -111,7 +115,10 @@ const ChangeCaminCard = () => {
         }),
       );
     } catch (err) {
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      // Pe lângă toast, mesajul rămâne în formular, ca userul să vadă clar că modificarea nu s-a păstrat.
+      setSaveError(message);
     } finally {
       // Și la reușită, și la eroare: fereastra se închide și butoanele se deblochează.
       setConfirming(false);
@@ -181,6 +188,8 @@ const ChangeCaminCard = () => {
       >
         {t('Schimbă căminul')}
       </button>
+
+      <SaveError message={saveError} title={t('Nu te-ai mutat.')} />
 
       {confirming && (
         <ConfirmDialog

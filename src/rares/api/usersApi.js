@@ -34,4 +34,8 @@ export const usersApi = {
   remove(userId) {
     return send(AXIOS.delete(`/auth/${userId}`));
   },
+
+  unapproveAll(camin) {
+    return send(AXIOS.post(`/auth/${encodeURIComponent(camin)}/unapprove-all`));
+  },
 };

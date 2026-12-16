@@ -932,7 +932,7 @@ const en = {
   'Parola contului': 'Account password',
   'Câte intervale de 30 min poate folosi un student într-o zi, la uscătoare (rezervate sau pornite pe loc). 6 intervale = 3 ore.':
     'How many 30-minute slots a student can use per day on the dryers (booked or started on the spot). 6 slots = 3 hours.',
-  'Derulează până la finalul textului ca să poți accepta.': 'Scroll to the end of the text to accept.',
+  '': 'Scroll to the end of the text to accept.',
   'Poți accepta în {s} s.': 'You can accept in {s} s.',
   'În mentenanță': 'In maintenance',
   'Oprită până la {time} pentru mentenanță. Nu se pot face rezervări în acest interval.':
@@ -995,8 +995,6 @@ const en = {
   'Documentele pe care le văd studenții la „Regulamente”, de exemplu regulamentul spălătoriei.':
     'The documents students see under “Rules”, for example the laundry rules.',
   'Regulamentele au fost salvate.': 'Rules saved.',
-  'Derulează până la finalul textului. Poți accepta în {s} s.':
-    'Scroll to the end of the text. You can accept in {s} s.',
   'Te-ai mutat în {camin}. Contul tău așteaptă aprobarea unui administrator din {camin}.':
     'You moved to {camin}. Your account is waiting for approval from a {camin} administrator.',
   'Harta camerelor': 'Room map',
@@ -1308,6 +1306,8 @@ const en = {
   'Se pregătește pasul următor...': 'Preparing the next step...',
   'Sari peste': 'Skip',
   'Nu mai afișa': 'Do not show again',
+  'Nu s-a salvat.': 'Not saved.',
+  'Nu te-ai mutat.': 'You were not moved.',
   Finalizează: 'Finish',
 };
 

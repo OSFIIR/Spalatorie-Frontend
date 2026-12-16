@@ -19,6 +19,7 @@ import SpecialRoomsCard from '../cards/SpecialRoomsCard';
 import RoomsMapCard from '../cards/RoomsMapCard';
 import { CLOSE_OPTIONS, OPEN_OPTIONS } from '../adminHelpers';
 import { t } from '@/i18n/i18n';
+import SaveError from '@/components/ui/SaveError/SaveError';
 // Comutatorul de design e comun ambelor interfețe, deci e importat din `src/` (`@/`).
 import DesignSwitchCard from '@/designSwitch/DesignSwitchCard';
 
@@ -383,6 +384,8 @@ export default function SettingsSection({ admin }) {
                   'Rezervările deja făcute rămân. Cele care ies din noul program se anulează, iar dacă scazi limita de intervale, studenții care o depășesc nu mai pot rezerva până nu coboară sub ea.',
                 )}
               </p>
+
+              <SaveError message={admin.saveError} />
 
               <div className="adm__settings-actions">
                 <button

@@ -4,6 +4,7 @@
  */
 import { FiCheck, FiHome, FiMail, FiPhone, FiRepeat, FiShield, FiSlash, FiTrash2 } from 'react-icons/fi';
 import { t } from '@rares/i18n/i18n';
+import SaveError from '@rares/components/ui/SaveError/SaveError';
 
 /**
  * @param {object} props
@@ -17,6 +18,8 @@ export default function UserCard({ user: u, tagLabel, tagClass = '', admin }) {
   const { busyUserId, handleToggleUserApproved, handleToggleUserRole, setMovingUser, setDeleteError, setDeletingUser } =
     admin;
   const isBusy = busyUserId === u.id;
+  // Mesajul „Nu s-a salvat” apare doar pe cardul utilizatorului la care a eșuat acțiunea.
+  const actionError = admin.userActionError?.id === u.id ? admin.userActionError.message : null;
   const isApproved = u.approved !== false;
   const isAdminRole = u.role === 'admin';
 
@@ -108,6 +111,8 @@ export default function UserCard({ user: u, tagLabel, tagClass = '', admin }) {
           <FiTrash2 size={15} aria-hidden="true" />
         </button>
       </div>
+
+      <SaveError message={actionError} />
     </article>
   );
 }

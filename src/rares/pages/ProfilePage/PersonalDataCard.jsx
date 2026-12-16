@@ -26,6 +26,7 @@ import RoomPicker from '@rares/components/forms/RoomPicker/RoomPicker';
 import { useRoomOptions } from '@rares/hooks/useRoomOptions';
 import { matchRoom, roomChoiceError } from '@rares/models/roomsModel';
 import { t } from '@rares/i18n/i18n';
+import SaveError from '@rares/components/ui/SaveError/SaveError';
 
 /** Câmpurile pe care userul le poate modifica (emailul nu). */
 /**
@@ -60,6 +61,8 @@ const PersonalDataCard = () => {
   const [draft, setDraft] = useState(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Mesajul „Nu s-a salvat” din formular, după o salvare eșuată (`null` = nicio eroare). */
+  const [saveError, setSaveError] = useState(null);
 
   const values = draft ?? saved;
   const cleaned = cleanProfile(values);
@@ -79,6 +82,7 @@ const PersonalDataCard = () => {
    * @param {string} key Câmpul modificat; prima modificare creează draft-ul.
    */
   const handleChange = (key) => (e) => {
+    setSaveError(null);
     setDraft({ ...values, [key]: e.target.value });
   };
 
@@ -96,6 +100,7 @@ const PersonalDataCard = () => {
     }
 
     setSaving(true);
+    setSaveError(null);
     try {
       await updateProfile({
         lastName: cleaned.lastName,
@@ -108,7 +113,10 @@ const PersonalDataCard = () => {
       setShowErrors(false);
       toast_success(t('Profilul a fost actualizat.'));
     } catch (err) {
-      toast_error(userMessage(err));
+      const message = userMessage(err);
+      toast_error(message);
+      // Pe lângă toast, mesajul rămâne în formular, ca userul să vadă clar că modificarea nu s-a păstrat.
+      setSaveError(message);
     } finally {
       setSaving(false);
     }
@@ -128,7 +136,10 @@ const PersonalDataCard = () => {
               key="room"
               label={t(field.label)}
               value={values.room}
-              onChange={(room) => setDraft({ ...values, room })}
+              onChange={(room) => {
+                setSaveError(null);
+                setDraft({ ...values, room });
+              }}
               options={rooms.options}
               loading={rooms.loading}
               disabled={saving}
@@ -157,6 +168,8 @@ const PersonalDataCard = () => {
         <p className="profile-page__status">{t('După salvare, contul trebuie aprobat din nou de un administrator.')}</p>
       )}
 
+      <SaveError message={saveError} />
+
       <div className="profile-page__actions">
         <button
           type="button"
@@ -165,6 +178,7 @@ const PersonalDataCard = () => {
           onClick={() => {
             setDraft(null);
             setShowErrors(false);
+            setSaveError(null);
           }}
         >
           {t('Renunță')}

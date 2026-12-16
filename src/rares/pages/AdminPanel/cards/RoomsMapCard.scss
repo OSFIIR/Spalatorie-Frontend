@@ -79,6 +79,38 @@
     }
   }
 
+  &__toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  &__unapprove-btn {
+    border: 1px solid $danger;
+    border-radius: $radius;
+    padding: 0.4rem 0.75rem;
+    background: transparent;
+    color: $danger;
+    font-size: $text-sm;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: $danger;
+      color: #ffffff;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
   // Câte camere încap pe rând (cel puțin 9rem fiecare); pe telefon, două pe rând.
   // Înălțimea maximă + derulare, ca un cămin cu sute de camere să nu lungească pagina la nesfârșit.
   &__grid {
