@@ -76,7 +76,6 @@ export default function SettingsSection({ admin }) {
         {settingsTab === 'config' && (
           <>
             <div className="adm__settings-grid">
-              <DesignSwitchCard />
               {/* Card 1: Reguli generale de disponibilitate */}
               <section className="adm__panel-card">
                 <h3 className="adm__card-heading" data-tutorial="admin-settings-content">
@@ -398,6 +397,10 @@ export default function SettingsSection({ admin }) {
                 </button>
               </div>
             </div>
+
+            {/* Comutatorul de design e o preferință doar a acestui browser, nu o setare a căminului: stă
+                separat, sub butonul de salvare, ca să nu pară că se salvează împreună cu setările de mai sus. */}
+            <DesignSwitchCard />
           </>
         )}
 

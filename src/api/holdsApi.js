@@ -28,13 +28,35 @@ export const holdsForMachine = (holds, machineId, day) =>
       })),
     );
 
+/**
+ * Coada cererilor de hold: fiecare `set` pleacă abia după ce s-a terminat cel dinainte.
+ *
+ * DE CE? Fereastra „Pornește acum” reînnoiește hold-ul periodic. Dacă o reînnoire era încă pe drum când userul
+ * închidea fereastra, serverul putea primi eliberarea (listă goală) ÎNAINTEA reînnoirii. Reînnoirea „reocupa”
+ * atunci uscătorul, iar ceilalți vedeau „Ocupat de...” încă un minut. Cu coada, ordinea în care pleacă cererile
+ * e ordinea în care le primește serverul, deci eliberarea ajunge mereu ultima.
+ */
+let holdQueue = Promise.resolve();
+
+/**
+ * @template T
+ * @param {() => Promise<T>} task
+ * @returns {Promise<T>}
+ */
+const enqueueHold = (task) => {
+  const run = holdQueue.catch(() => {}).then(task);
+  holdQueue = run.catch(() => {});
+  return run;
+};
+
 export const holdsApi = {
   async getAll(camin) {
     return (await send(AXIOS.get(`/programari/${camin}/hold`))) || [];
   },
 
   set(machineId, day, ranges) {
-    return send(AXIOS.put('/programari/hold', holdBody(requireActiveCamin(), machineId, day, ranges)));
+    const body = holdBody(requireActiveCamin(), machineId, day, ranges);
+    return enqueueHold(() => send(AXIOS.put('/programari/hold', body)));
   },
 
   releaseOnUnload(machineId, day) {

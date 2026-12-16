@@ -59,6 +59,14 @@ const refreshAccessToken = () => {
   return refreshPromise;
 };
 
+/**
+ * Cere backendului cookie-uri noi de sesiune (`/auth/refresh`). O folosește și conexiunea live înainte de
+ * a se reconecta: după 15 minute cookie-ul de acces expiră și serverul ar refuza reconectarea.
+ *
+ * @returns {Promise<boolean>} Aruncă eroare dacă sesiunea nu mai poate fi reînnoită (trebuie login din nou).
+ */
+export const refreshSession = () => refreshAccessToken();
+
 AXIOS.interceptors.response.use(
   (response) => response,
   async (error) => {

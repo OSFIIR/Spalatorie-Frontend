@@ -18,7 +18,13 @@ const DesignSwitchCard = () => {
         Alege aspectul aplicației. Se aplică doar în acest browser, iar pagina se reîncarcă.
       </p>
       {/* `role="radiogroup"` + `aria-checked`: cititorul de ecran anunță că e o alegere între variante. */}
-      <div className="adm__settings-tabs" role="radiogroup" aria-label="Design interfață" style={{ display: 'flex' }}>
+      {/* `alignSelf: 'flex-start'`: cele două butoane ocupă doar cât le trebuie, nu toată lățimea cardului. */}
+      <div
+        className="adm__settings-tabs"
+        role="radiogroup"
+        aria-label="Design interfață"
+        style={{ display: 'flex', alignSelf: 'flex-start' }}
+      >
         {DESIGNS.map((design) => (
           <button
             key={design.id}

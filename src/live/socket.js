@@ -26,6 +26,7 @@
  */
 import { Client, ReconnectionTimeMode } from '@stomp/stompjs';
 import { WS_URL } from '@/config/env';
+import { refreshSession } from '@/utils/Axios_config';
 import { getConnectionState, setConnectionState } from './connectionStatus';
 
 /** Prima pauză și pauza maximă între reîncercări, în milisecunde. */
@@ -99,6 +100,8 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCamin
   const topics = ['programari', 'config', 'mentenante', 'holds'];
   if (isAdmin) topics.push('admin');
   let connectedBefore = false;
+  /** Prima conectare folosește cookie-ul primit la login; doar reconectările cer întâi o sesiune nouă. */
+  let isFirstConnect = true;
   delay = BASE_DELAY;
   setConnectionState({ status: 'connecting', attempt: 0, nextRetryAt: null });
 
@@ -110,6 +113,17 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCamin
     connectionTimeout: 8000,
     heartbeatIncoming: 10000,
     heartbeatOutgoing: 10000,
+
+    // Înainte de fiecare reconectare reînnoim sesiunea: cookie-ul de acces ține doar 15 minute, iar după o
+    // pauză mai lungă serverul ar refuza conexiunea live cu cookie-ul vechi. Dacă refresh-ul eșuează,
+    // încercăm totuși; cererile HTTP vor observa sesiunea expirată și vor duce userul la login.
+    beforeConnect: async () => {
+      if (isFirstConnect) {
+        isFirstConnect = false;
+        return;
+      }
+      await refreshSession().catch(() => {});
+    },
 
     onConnect: () => {
       const isReconnect = connectedBefore;

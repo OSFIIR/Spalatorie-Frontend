@@ -683,6 +683,18 @@
     overflow-wrap: anywhere;
   }
 
+  // Rolul exact al utilizatorului, vizibil doar pentru super admin: o pastilă discretă lângă eticheta de stare.
+  &__kcard-role {
+    display: inline-block;
+    padding: 0 $space-2;
+    border: 1px solid $border;
+    border-radius: 999px;
+    color: $text;
+    font-size: $text-xs;
+    font-weight: $weight-medium;
+    line-height: 1.6;
+  }
+
   &__kcard-tags {
     display: flex;
     flex-wrap: wrap;
