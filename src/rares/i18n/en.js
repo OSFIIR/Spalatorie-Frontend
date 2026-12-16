@@ -1300,7 +1300,7 @@ const en = {
   'Pasul {current} din {total}': 'Step {current} of {total}',
   'Se pregătește pasul următor...': 'Preparing the next step...',
   'Sari peste': 'Skip',
-  'Nu mai afișa automat': 'Do not show automatically again',
+  'Nu mai afișa': 'Do not show again',
   Finalizează: 'Finish',
 };
 

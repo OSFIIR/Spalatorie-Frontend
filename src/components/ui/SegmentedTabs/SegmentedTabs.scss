@@ -24,7 +24,8 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     font-weight: 700;
-    color: $on-bg-muted;
+    // Fila neselectată: `on-bg-muted` avea doar 3.5:1 pe bara de file.
+    color: $on-bg;
     cursor: pointer;
     transition:
       background-color 0.15s ease,

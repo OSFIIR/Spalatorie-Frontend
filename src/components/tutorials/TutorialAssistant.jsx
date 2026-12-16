@@ -284,18 +284,22 @@ export default function TutorialAssistant({
     () => (preferencesReady ? stored.value : { tutorials: {} }),
     [preferencesReady, stored.value],
   );
-  const seenTutorial = user?.seenTutorial === true || preferences.seenTutorial === true;
+  // Sursa de adevăr e baza de date (`user.seenTutorial`, vine de la `/auth/me`). Doar dacă serverul nu trimite
+  // câmpul, ne uităm la ce s-a salvat local în browser.
+  const accountTracksTutorial = typeof user?.seenTutorial === 'boolean';
+  const seenTutorial = accountTracksTutorial ? user.seenTutorial : preferences.seenTutorial === true;
   const autoTour = tourReady
     ? availableTours.find((tour) => {
         const matches = tour.autoStartMatches ? tour.autoStartMatches(pathname) : tour.matches(pathname);
         if (!tour.autoStart || !matches || autoSuppressed.includes(tour.id) || !preferencesReady) return false;
         const saved = preferences.tutorials[tour.id];
-        const state =
-          saved?.version === (tour.version ?? PREFERENCE_VERSION)
-            ? saved.status
-            : tour.usesSeenTutorial && seenTutorial
-              ? 'completed'
-              : null;
+        const linkedToAccount = tour.usesSeenTutorial || tour.marksSeenTutorial;
+        // Turul de la început pornește singur cât timp în baza de date scrie că userul nu l-a văzut
+        // (`seenTotorial = false`), indiferent ce s-a salvat local pe acest dispozitiv.
+        let state = null;
+        if (linkedToAccount && accountTracksTutorial) state = seenTutorial ? 'completed' : null;
+        else if (saved?.version === (tour.version ?? PREFERENCE_VERSION)) state = saved.status;
+        else if (tour.usesSeenTutorial && seenTutorial) state = 'completed';
         return state !== 'completed' && state !== 'disabled';
       })
     : null;
@@ -349,8 +353,10 @@ export default function TutorialAssistant({
         [tour.id]: { version: tour.version ?? PREFERENCE_VERSION, status },
       },
     };
+    // „Nu mai afișa” (`disabled`) oprește tutorialul pentru cont, oricare ar fi turul deschis.
+    // Terminarea turului de la început (`completed`) are același efect.
     const marksSeen =
-      (tour.usesSeenTutorial || tour.marksSeenTutorial) && (status === 'completed' || status === 'disabled');
+      status === 'disabled' || ((tour.usesSeenTutorial || tour.marksSeenTutorial) && status === 'completed');
     if (marksSeen) nextValue.seenTutorial = true;
     persist(nextValue);
 
@@ -837,7 +843,7 @@ export default function TutorialAssistant({
                       {t('Sari peste')}
                     </button>
                     <button type="button" className="tutorial-assistant__text-button" onClick={disableAutoStart}>
-                      {t('Nu mai afișa automat')}
+                      {t('Nu mai afișa')}
                     </button>
                   </div>
                   <div className="tutorial-assistant__step-actions">

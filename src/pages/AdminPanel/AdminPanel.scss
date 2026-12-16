@@ -1194,7 +1194,8 @@
 
     &--purple,
     &--amber {
-      color: $timer;
+      // Portocaliul de text (`cal-maint-text`), nu cel al cronometrului: ca text pe card avea sub 4.5:1 în light.
+      color: $cal-maint-text;
     }
 
     &--mint {
@@ -1202,7 +1203,8 @@
     }
 
     &--red {
-      color: $cal-danger;
+      // Roșul de text (`cal-busy-text`): `cal-danger` avea 4.49:1 pe card în light.
+      color: $cal-busy-text;
     }
   }
 
@@ -1457,7 +1459,8 @@
 
     &--warn {
       background-color: rgba($portocaliu, 0.14);
-      color: $portocaliu-inchis;
+      // Culoare pe temă: portocaliul fix avea 2.7:1 în light.
+      color: $uaction-warn-text;
 
       @include hover(':not(:disabled)') {
         background-color: rgba($portocaliu, 0.24);
@@ -1466,7 +1469,7 @@
 
     &--mint {
       background-color: rgba($verde, 0.14);
-      color: $verde-inchis;
+      color: $uaction-mint-text;
 
       @include hover(':not(:disabled)') {
         background-color: rgba($verde, 0.24);

@@ -50,3 +50,9 @@
     color: $card-title;
   }
 }
+
+// Pagina de termeni deschisă fără cont nu e în interiorul aplicației, deci nu primea fundalul albastru:
+// logo-ul și „Intră în cont” (albe) nu se vedeau pe fundalul alb. Îi dăm fundalul aplicației.
+body:has(.terms-page--standalone) {
+  background-color: $app-bg;
+}

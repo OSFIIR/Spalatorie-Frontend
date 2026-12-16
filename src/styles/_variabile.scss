@@ -111,11 +111,11 @@ $tema-luminoasa: (
   'card-bg': #f4f7fb,
   'card-border': transparent,
   'card-title': #2d4b8a,
-  'card-muted': #64748b,
+  'card-muted': #556274,
   'card-icon-bg': #e1e9f4,
   'card-inner-bg': #ebf0f7,
   'card-inner-border': transparent,
-  'ok': #16a34a,
+  'ok': #15803d,
   'busy-text': #f97316,
   'timer': #f59e0b,
   'btn-bg': #3b5b9d,
@@ -124,13 +124,22 @@ $tema-luminoasa: (
   'btn-text': #ffffff,
 
   // Buton de temă
-  'toggle-bg': rgba(255, 255, 255, 0.16),
-  'toggle-hover': rgba(255, 255, 255, 0.28),
+  // Fundalul translucid al butoanelor și filelor de pe bara albastră. La 16% alb, textul alb avea doar
+  // 4.0:1; la 10% are 4.6:1 (WCAG AA).
+  'toggle-bg': rgba(255, 255, 255, 0.1),
+  'toggle-hover': rgba(255, 255, 255, 0.18),
   'toggle-icon': #f4f7fb,
   'tab-active-bg': #f4f7fb,
   'tab-active-text': #2d4b8a,
   'chart-washer': #3b5b9d,
-  'chart-dryer': #0ea5e9,
+  // Textele secundare, „Disponibil” și uscătoarele aveau contrast sub 4.5:1 pe cardurile deschise (WCAG AA);
+  // nuanțele de mai sus sunt aceleași culori, doar mai închise.
+  'chart-dryer': #0e7490,
+  // Textul de pe un fundal colorat (ex. inițialele din harta camerelor): alb pe culorile închise din light.
+  'on-accent-text': #ffffff,
+  // Butoanele „Dezactivează” / „Activează” din lista de utilizatori.
+  'uaction-warn-text': #9a3412,
+  'uaction-mint-text': #166534,
   'dashboard-ring-washer': #3b5b9d,
   'dashboard-ring-dryer': #0ea5e9,
   'dashboard-ring-users': #16a34a,
@@ -140,7 +149,7 @@ $tema-luminoasa: (
   // Calendar
   'cal-root-bg': #f4f7fb,
   'cal-text': #0f172a,
-  'cal-muted': #64748b,
+  'cal-muted': #556274,
   'cal-btn-bg': #e1e9f4,
   'cal-btn-hover': #d5e0ef,
   'cal-nav-bg': #ebf0f7,
@@ -223,6 +232,10 @@ $tema-intunecata: (
   'tab-active-text': #f1f5f9,
   'chart-washer': #5b85d9,
   'chart-dryer': #38bdf8,
+  // Pe tema dark culorile de accent sunt deschise, deci textul de pe ele e închis.
+  'on-accent-text': #0b1220,
+  'uaction-warn-text': #fdba74,
+  'uaction-mint-text': #86efac,
   'dashboard-ring-washer': #5b85d9,
   'dashboard-ring-dryer': #38bdf8,
   'dashboard-ring-users': #34d399,
@@ -313,6 +326,9 @@ $tab-active-bg: var(--tab-active-bg);
 $tab-active-text: var(--tab-active-text);
 $chart-washer: var(--chart-washer);
 $chart-dryer: var(--chart-dryer);
+$on-accent-text: var(--on-accent-text);
+$uaction-warn-text: var(--uaction-warn-text);
+$uaction-mint-text: var(--uaction-mint-text);
 $dashboard-ring-washer: var(--dashboard-ring-washer);
 $dashboard-ring-dryer: var(--dashboard-ring-dryer);
 $dashboard-ring-users: var(--dashboard-ring-users);

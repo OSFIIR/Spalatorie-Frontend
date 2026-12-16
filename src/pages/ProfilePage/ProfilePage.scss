@@ -316,7 +316,8 @@
       align-items: center;
       gap: 0.45rem;
       margin: 0;
-      color: $cal-danger;
+      // Roșul de text (mai închis în light) în loc de `cal-danger`, care avea 4.49:1 pe card.
+      color: $cal-busy-text;
       font-size: 0.95rem;
     }
 
@@ -433,9 +434,11 @@
     gap: 0.5rem;
     padding: 0.75rem 1rem;
     border-radius: 0.75rem;
-    border: 2px solid $on-bg-muted;
+    // Butonul stă pe cardul meniului (deschis în light), nu pe fundalul albastru: culorile pentru fundalul
+    // albastru (`on-bg`) îl făceau alb pe alb. Roșul de „pericol” se citește pe card în ambele teme.
+    border: 2px solid $cal-busy-text;
     background: transparent;
-    color: $on-bg;
+    color: $cal-busy-text;
     font-weight: 700;
     cursor: pointer;
     transition:
@@ -443,7 +446,7 @@
       transform 0.15s ease;
 
     @include hover() {
-      background-color: $toggle-bg;
+      background-color: $card-inner-bg;
     }
 
     &:active {

@@ -54,16 +54,21 @@
     &--active,
     .rooms-map__person--active & {
       background-color: $chart-dryer;
+      // Inițialele trebuie să se citească pe culoarea de fundal: albe în light, închise în dark.
+      color: $on-accent-text;
     }
 
     &--pending,
     .rooms-map__person--pending & {
       background-color: $timer;
+      // Pe galben-portocaliu (în ambele teme) se citește doar textul închis.
+      color: #1f2937;
     }
 
     &--admin,
     .rooms-map__person--admin & {
       background-color: $ok;
+      color: $on-accent-text;
     }
   }
 
