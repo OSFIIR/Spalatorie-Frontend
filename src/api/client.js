@@ -51,9 +51,10 @@ export class ApiError extends Error {
   /**
    * @param {number} status Codul HTTP (0 = serverul nu a putut fi contactat).
    * @param {string} code Codul de business (`responseStatus`) sau `HTTP_<status>`.
+   * @param {string | null} [serverMessage] Textul trimis de server (are prioritate: e cel mai precis).
    */
-  constructor(status, code) {
-    super(MESSAGES[code] ?? `Eroare (${code})`);
+  constructor(status, code, serverMessage = null) {
+    super(serverMessage || MESSAGES[code] || `Eroare (${code})`);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
@@ -113,6 +114,8 @@ function readXsrfToken() {
 }
 
 api.interceptors.request.use((config) => {
+  // Panoul e în română: serverul trimite mesajele de eroare în română.
+  config.headers['Accept-Language'] = 'ro';
   const method = (config.method ?? 'get').toLowerCase();
   if (['post', 'put', 'patch', 'delete'].includes(method)) {
     const token = readXsrfToken();
@@ -157,10 +160,11 @@ export function refreshSession() {
  * @param {import('axios').InternalAxiosRequestConfig | undefined} config Cererea care a eșuat (metodă, adresă).
  * @param {number} status
  * @param {string} code
+ * @param {string | null} [serverMessage] Textul de eroare trimis de server, dacă există.
  * @returns {ApiError}
  */
-function fail(config, status, code) {
-  const error = new ApiError(status, code);
+function fail(config, status, code, serverMessage = null) {
+  const error = new ApiError(status, code, serverMessage);
   if (isApiDown(status)) {
     reportFailure({
       method: (config?.method ?? 'get').toUpperCase(),
@@ -188,12 +192,13 @@ api.interceptors.response.use(
     }
 
     if (status < 200 || status >= 300) {
-      if ((status === 401 || status === 403) && !code && !isAuthRequest(config)) {
+      // 401 = nu mai ești logat. Un 403 cu cod („Nu ai permisiunea”, „CSRF”) nu înseamnă delogare.
+      if ((status === 401 || (status === 403 && !code)) && !isAuthRequest(config)) {
         unauthorizedListeners.forEach((listener) => listener());
       }
-      throw fail(config, status, code ?? `HTTP_${status}`);
+      throw fail(config, status, code ?? `HTTP_${status}`, data?.message ?? null);
     }
-    if (code && code !== 'OK') throw new ApiError(400, code);
+    if (code && code !== 'OK') throw new ApiError(400, code, data?.message ?? null);
     return data && typeof data === 'object' && 'body' in data ? data.body : null;
   },
   // Aici ajungem când serverul nu a răspuns deloc (oprit, fără internet, CORS).
