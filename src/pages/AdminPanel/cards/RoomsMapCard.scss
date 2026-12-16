@@ -94,6 +94,38 @@
     }
   }
 
+  &__toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__unapprove-btn {
+    border: 1px solid $cal-busy-edge;
+    border-radius: 0.6rem;
+    padding: 0.4rem 0.75rem;
+    background: $cal-busy-bg;
+    color: $cal-busy-text;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
+
+    @include hover(':not(:disabled)') {
+      background: $cal-busy-edge;
+      color: $alb;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
   // Grila: câte camere încap pe rând (cel puțin 9rem fiecare). Pe telefon, două pe rând.
   // Înălțimea maximă + derulare, ca un cămin cu sute de camere să nu lungească pagina la nesfârșit.
   &__grid {

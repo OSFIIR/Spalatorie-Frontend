@@ -17,6 +17,10 @@ import { useMemo, useState } from 'react';
 import { FiShield } from 'react-icons/fi';
 import { useSession } from '@/context/SessionProvider';
 import { useRoomOptions } from '@/hooks/useRoomOptions';
+import { usersApi } from '@/api/usersApi';
+import { userMessage } from '@/api/errors';
+import { toast_error, toast_success } from '@/utils/Toasts';
+import ConfirmDialog from '@/components/ui/ConfirmDialog/ConfirmDialog';
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
 import UserDetailsDialog from '../dialogs/UserDetailsDialog';
 import { t } from '@/i18n/i18n';
@@ -85,13 +89,38 @@ const userTone = (user) => {
  * @returns {import('react').JSX.Element}
  */
 export default function RoomsMapCard({ admin }) {
-  const { users, usersLoading } = admin;
-  const { activeCamin } = useSession();
+  const { users, usersLoading, setUsers } = admin;
+  const { activeCamin, user: currentUser } = useSession();
   const rooms = useRoomOptions(activeCamin);
   /** Doar camerele în care stă cineva (filtru), ca harta să fie scurtă într-un cămin mare. */
   const [onlyOccupied, setOnlyOccupied] = useState(false);
   /** Id-ul studentului deschis în fereastră. Ținem id-ul, nu obiectul, ca fereastra să arate mereu datele la zi. */
   const [openUserId, setOpenUserId] = useState(null);
+  const [confirmUnapproveOpen, setConfirmUnapproveOpen] = useState(false);
+  const [unapproving, setUnapproving] = useState(false);
+
+  const canUnapproveAll = ['ADMIN', 'GIVEN_SUPER_ADMIN', 'SUPER_ADMIN'].includes(currentUser?.role);
+  const unapproveTargetsCount = useMemo(
+    () => users.filter((u) => u.approved && (u.role === 'user' || u.role === 'given_super_admin')).length,
+    [users],
+  );
+
+  const handleUnapproveAll = async () => {
+    setUnapproving(true);
+    try {
+      await usersApi.unapproveAll(activeCamin);
+      if (setUsers) {
+        setUsers((prev) =>
+          prev.map((u) => (u.role === 'user' || u.role === 'given_super_admin' ? { ...u, approved: false } : u)),
+        );
+      }
+      toast_success(t('Toți utilizatorii eligibili au fost trecuți în stare neaprobată.'));
+      setConfirmUnapproveOpen(false);
+    } catch (err) {
+      toast_error(userMessage(err));
+    }
+    setUnapproving(false);
+  };
 
   // Grupăm studenții pe camere o singură dată pe listă (`useMemo`), nu la fiecare randare.
   const { list, others, occupiedCount } = useMemo(() => {
@@ -172,10 +201,22 @@ export default function RoomsMapCard({ admin }) {
             <span className="rooms-map__dot rooms-map__dot--admin" /> {t('Administrator')}
           </li>
         </ul>
-        <label className="rooms-map__filter">
-          <input type="checkbox" checked={onlyOccupied} onChange={(e) => setOnlyOccupied(e.target.checked)} />
-          {t('Doar camerele ocupate')}
-        </label>
+        <div className="rooms-map__toolbar-actions">
+          <label className="rooms-map__filter">
+            <input type="checkbox" checked={onlyOccupied} onChange={(e) => setOnlyOccupied(e.target.checked)} />
+            {t('Doar camerele ocupate')}
+          </label>
+          {canUnapproveAll && (
+            <button
+              type="button"
+              className="rooms-map__unapprove-btn"
+              disabled={loading || unapproveTargetsCount === 0 || unapproving}
+              onClick={() => setConfirmUnapproveOpen(true)}
+            >
+              {t('Dezactivează toți locatarii ({count})', { count: unapproveTargetsCount })}
+            </button>
+          )}
+        </div>
       </div>
 
       {loading ? (
@@ -212,6 +253,21 @@ export default function RoomsMapCard({ admin }) {
       )}
 
       {openUser && <UserDetailsDialog user={openUser} admin={admin} onClose={() => setOpenUserId(null)} />}
+
+      {confirmUnapproveOpen && (
+        <ConfirmDialog
+          title={t('Dezactivezi toți locatarii?')}
+          text={t(
+            'Toți utilizatorii cu rol de USER și GIVEN_SUPER_ADMIN din acest cămin ({count}) vor deveni neaprobați și nu vor mai putea face rezervări până nu sunt aprobați din nou.',
+            { count: unapproveTargetsCount },
+          )}
+          confirmLabel={t('Da, dezactivează pe toți')}
+          danger
+          busy={unapproving}
+          onConfirm={handleUnapproveAll}
+          onClose={() => setConfirmUnapproveOpen(false)}
+        />
+      )}
     </section>
   );
 }

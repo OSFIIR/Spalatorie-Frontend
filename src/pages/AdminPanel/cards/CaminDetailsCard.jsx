@@ -33,11 +33,13 @@ import { forgetRoomOptions } from '@/hooks/useRoomOptions';
 import { roomsFromRanges } from '@/pages/CreateCaminPage/createCaminModel';
 import './CaminDetailsCard.scss';
 import { t } from '@/i18n/i18n';
+import SaveError from '@/components/ui/SaveError/SaveError';
 
 /** Camera: 1–3 cifre. */
 const ROOM_RE = /^\d{1,3}$/;
 /** Tipurile de fișiere acceptate. */
-const DOC_ACCEPT = '.pdf,.doc,.docx,.png,.jpg,.jpeg';
+const DOC_ACCEPT = '.pdf,application/pdf';
+const isPdfFile = (file) => Boolean(file) && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name));
 /** 10 MB pe fișier. */
 const DOC_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -152,6 +154,8 @@ const CaminDetailsCard = ({ part }) => {
   const [draft, setDraft] = useState(null);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Mesajul „Nu s-a salvat” de lângă buton, după o salvare eșuată (`null` = nicio eroare). */
+  const [saveError, setSaveError] = useState(null);
 
   if (!camin) return null;
 
@@ -197,10 +201,10 @@ const CaminDetailsCard = ({ part }) => {
   const addFiles = (e) => {
     const picked = Array.from(e.target.files ?? []);
     e.target.value = '';
-    const ok = picked.filter((file) => file.size > 0 && file.size <= DOC_MAX_BYTES);
+    const ok = picked.filter((file) => isPdfFile(file) && file.size > 0 && file.size <= DOC_MAX_BYTES);
     if (ok.length < picked.length) {
       toast_warn(
-        t('Unele fișiere au fost ignorate (goale sau peste {size}).', {
+        t('Unele fișiere au fost ignorate (nu sunt PDF, sunt goale sau peste {size}).', {
           size: formatSize(DOC_MAX_BYTES),
         }),
       );
@@ -235,6 +239,7 @@ const CaminDetailsCard = ({ part }) => {
       return;
     }
     setSaving(true);
+    setSaveError(null);
     try {
       await caminApi.update(
         changes,
@@ -247,11 +252,12 @@ const CaminDetailsCard = ({ part }) => {
       toast_success(t(text.saved));
     } catch (err) {
       logError('admin:camin-update', err);
-      toast_error(
+      const message =
         err?.code === 'NoPermission' && changes.camere
           ? t('Noile intervale lasă pe dinafară camere în care stau studenți, sau nu ai drepturi pe acest cămin.')
-          : userMessage(err),
-      );
+          : userMessage(err);
+      toast_error(message);
+      setSaveError(message);
     } finally {
       setSaving(false);
     }
@@ -454,13 +460,15 @@ const CaminDetailsCard = ({ part }) => {
             <input type="file" multiple accept={DOC_ACCEPT} onChange={addFiles} disabled={saving} />
           </label>
           <p className="form-field__hint">
-            {t('PDF, Word sau imagini, maxim {size} fiecare. Modificările se aplică la salvare.', {
+            {t('Doar fișiere PDF, maxim {size} fiecare. Modificările se aplică la salvare.', {
               size: formatSize(DOC_MAX_BYTES),
             })}
           </p>
           {visible.documents && <p className="form-field__error">{visible.documents}</p>}
         </div>
       )}
+
+      <SaveError message={saveError} />
 
       <div className="camin-details__actions">
         <button

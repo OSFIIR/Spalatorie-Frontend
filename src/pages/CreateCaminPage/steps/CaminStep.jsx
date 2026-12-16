@@ -5,8 +5,11 @@
  * valoare asupra studenților. Toate valorile pot fi schimbate ulterior din panoul de admin („Setări”), deci aici
  * e suficientă o primă variantă.
  */
+import { useEffect, useMemo, useState } from 'react';
 import FormField from '@/components/forms/FormField/FormField';
+import RoomPicker from '@/components/forms/RoomPicker/RoomPicker';
 import DryerStyleChoice from '@/components/forms/DryerStyleChoice/DryerStyleChoice';
+import { caminApi } from '@/api/caminApi';
 import { CAMINE } from '@/config/env';
 import { MAX_MACHINES } from '@/config/features';
 import { t } from '@/i18n/i18n';
@@ -17,6 +20,31 @@ import { t } from '@/i18n/i18n';
 export default function CaminStep({ form }) {
   const { values, errors, change, set, disabled } = form;
   const noDryers = Number(values.nrUscatoare) === 0;
+  const [existingCamine, setExistingCamine] = useState([]);
+  const [loadingCamine, setLoadingCamine] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    caminApi
+      .names()
+      .then((list) => {
+        if (active) setExistingCamine(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (active) setExistingCamine([]);
+      })
+      .finally(() => {
+        if (active) setLoadingCamine(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const availableCamine = useMemo(() => {
+    const taken = new Set(existingCamine.map((c) => String(c).trim().toUpperCase()));
+    return CAMINE.filter((c) => !taken.has(c.toUpperCase()));
+  }, [existingCamine]);
 
   /**
    * Un câmp numeric (ca să nu repetăm același JSX de mai multe ori).
@@ -41,32 +69,23 @@ export default function CaminStep({ form }) {
 
   return (
     <>
-      <div className="form-field">
-        <label htmlFor="create-camin-name" className="form-field__label">
-          {t('Căminul')}
-        </label>
-        <select
-          id="create-camin-name"
-          className={`form-field__input ${errors.caminName ? 'form-field__input--invalid' : ''}`}
-          value={values.caminName}
-          onChange={change('caminName')}
-          disabled={disabled}
-        >
-          <option value="">{t('Alege căminul')}</option>
-          {CAMINE.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        {errors.caminName ? (
-          <p className="form-field__error">{errors.caminName}</p>
-        ) : (
-          <p className="form-field__hint">
-            {t('Fiecare cămin poate fi înregistrat o singură dată. Tu devii primul lui administrator.')}
-          </p>
-        )}
-      </div>
+      <RoomPicker
+        id="create-camin-name"
+        label={t('Căminul')}
+        value={values.caminName}
+        onChange={(val) => set({ caminName: val.toUpperCase() })}
+        options={availableCamine}
+        loading={loadingCamine}
+        disabled={disabled}
+        placeholder={t('Scrie sau alege căminul')}
+        loadingText={t('Se încarcă căminele...')}
+        showAllLabel={t('Arată toate căminele')}
+        emptyText={(text) =>
+          text ? t('Niciun cămin nu se potrivește cu „{text}”.', { text }) : t('Nu mai există cămine disponibile.')
+        }
+        error={errors.caminName}
+        hint={t('Fiecare cămin poate fi înregistrat o singură dată. Tu devii primul lui administrator.')}
+      />
 
       <h3 className="create-camin__subtitle">{t('Programul spălătoriei')}</h3>
       <p className="create-camin__note">

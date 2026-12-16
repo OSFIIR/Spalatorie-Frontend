@@ -87,16 +87,8 @@ export default function TermsDialog({ onAccept, onClose, requireScroll = false, 
   }, [requireScroll, checkEnd]);
 
   /** Textul de sub buton: ce mai trebuie făcut ca „Accept” să se activeze. */
-  // Cele 30 de secunde se numără de la DESCHIDEREA ferestrei, în paralel cu derularea. Arătăm secundele
-  // rămase de la început, ca userul să vadă că timpul curge deja, chiar dacă încă n-a ajuns la final.
-  let waitText = '';
-  if (!scrolledToEnd && secondsLeft > 0) {
-    waitText = t('Derulează până la finalul textului. Poți accepta în {s} s.', { s: secondsLeft });
-  } else if (!scrolledToEnd) {
-    waitText = t('Derulează până la finalul textului ca să poți accepta.');
-  } else if (secondsLeft > 0) {
-    waitText = t('Poți accepta în {s} s.', { s: secondsLeft });
-  }
+  // Cele 30 de secunde se numără de la DESCHIDEREA ferestrei, în paralel cu derularea. Afișăm doar timerul.
+  const waitText = secondsLeft > 0 ? t('Poți accepta în {s} s.', { s: secondsLeft }) : '';
 
   return createPortal(
     <div className="terms-dialog" onClick={onClose}>

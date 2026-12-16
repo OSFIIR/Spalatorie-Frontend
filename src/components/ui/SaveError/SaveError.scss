@@ -1,0 +1,9 @@
+@use '@/styles/variabile' as *;
+
+// O singură linie de text roșu, fără casetă sau iconiță: se vede lângă butoane, dar nu strigă.
+.save-error {
+  margin: 0;
+  color: $cal-busy-text;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}

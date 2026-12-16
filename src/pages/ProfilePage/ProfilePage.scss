@@ -360,6 +360,8 @@
     margin: 0;
     font-size: 0.875rem;
     font-weight: 700;
+    // Culoare explicită de text de card: altfel moștenea albul paginii și pe light ieșea alb pe alb.
+    color: $cal-maint-text;
 
     &--ok {
       color: $ok;
