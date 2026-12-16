@@ -70,7 +70,11 @@ export function toUser(raw) {
     camin: String(raw.camin ?? ''),
     role,
     enabled: raw.enabled === true,
-    ...(typeof raw.seenTutorial === 'boolean' ? { seenTutorial: raw.seenTutorial } : {}),
+    // Backendul trimite câmpul cu numele `seenTotorial` (așa e scris în baza de date); îl citim și pe
+    // `seenTutorial`, în caz că numele se corectează vreodată pe server.
+    ...(typeof (raw.seenTotorial ?? raw.seenTutorial) === 'boolean'
+      ? { seenTutorial: raw.seenTotorial ?? raw.seenTutorial }
+      : {}),
     // Doar un `true` explicit de la server înseamnă acord. Lipsa câmpului nu e acord (GDPR).
     emailing: raw.emailing === true,
   });

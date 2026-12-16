@@ -64,8 +64,14 @@ export const authApi = {
     return toUser(body);
   },
 
+  /**
+   * Salvează în baza de date că userul nu mai trebuie să vadă tutorialul automat.
+   * Câmpul se numește `seenTotorial` pe server (așa e scris în backend), deci îl trimitem cu acest nume.
+   * @param {string} currentEmail
+   * @returns {Promise<import('@/models/userModel').User>} Userul actualizat de server.
+   */
   async markTutorialSeen(currentEmail) {
-    const body = await send(AXIOS.put('/auth/update', { email: currentEmail, seenTutorial: true }));
+    const body = await send(AXIOS.put('/auth/update', { email: currentEmail, seenTotorial: true }));
     return toUser(body);
   },
 

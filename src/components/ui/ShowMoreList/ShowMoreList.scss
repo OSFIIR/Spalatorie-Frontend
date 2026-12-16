@@ -11,7 +11,8 @@
   padding: 0.75rem 1rem;
   border: 1px dashed $card-muted;
   border-radius: 0.85rem;
-  background: transparent;
+  // Fundal de card: butonul stă direct pe fundalul albastru al paginii, unde textul albastru nu se vedea.
+  background: $card-bg;
   color: $card-title;
   font: inherit;
   font-size: 0.875rem;
