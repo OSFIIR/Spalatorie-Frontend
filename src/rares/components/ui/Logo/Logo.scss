@@ -7,3 +7,20 @@
   -webkit-mask: url('/favicon.svg') center / contain no-repeat;
   mask: url('/favicon.svg') center / contain no-repeat;
 }
+
+// Logo-ul de pe suprafețele simple (subsol, meniul adminului, pagina de termeni): negru pe tema light, alb pe
+// tema dark, ca să se vadă clar pe fundal. Pe barele albastre (navbar, login) rămâne alb, cum e mai sus.
+// `.logo` + clasa locului = specificitate mai mare decât regula din fișierul componentei, deci câștigă aceasta.
+.logo.app-footer__logo,
+.logo.adm__brand-svg,
+.logo.adm__mobile-logo,
+.logo.terms-page__logo {
+  color: #000000;
+}
+
+[data-theme='dark'] .logo.app-footer__logo,
+[data-theme='dark'] .logo.adm__brand-svg,
+[data-theme='dark'] .logo.adm__mobile-logo,
+[data-theme='dark'] .logo.terms-page__logo {
+  color: #ffffff;
+}

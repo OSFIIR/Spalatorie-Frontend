@@ -189,6 +189,14 @@
     min-height: $control-sm;
     padding-left: 2.625rem;
     font-weight: 400;
+    // În submeniu iconița și textul stau lipite, la stânga. Regula comună cu titlul grupului folosește
+    // `space-between` (pentru săgeata din dreapta), care la „Setări” împingea textul departe de iconiță.
+    // Numărul din dreapta (la „Programări”) se aliniază singur, cu `margin-left: auto`.
+    justify-content: flex-start;
+
+    .adm__nav-badge {
+      margin-left: auto;
+    }
 
     &--active {
       font-weight: $weight-medium;
@@ -964,13 +972,14 @@
   }
 
   // Cele două explicații țin loc și cât sunt ascunse, ca pagina să nu sară când schimbi opțiunea.
+  // Notele apar doar când uscătoarele merg „primul venit, primul servit”. Ascunse, nu mai ocupă loc
+  // (`display: none`): înainte erau doar invizibile și lăsau un gol mare în card, deasupra limitelor.
   &__dryer-limit-note,
   &__dryer-style-note {
-    display: block;
-    visibility: hidden;
+    display: none;
 
     &--visible {
-      visibility: visible;
+      display: block;
     }
   }
 
