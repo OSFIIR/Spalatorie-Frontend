@@ -116,3 +116,18 @@ export const formatCountdown = (totalSeconds) => {
   const ss = String(s).padStart(2, '0');
   return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
+
+/**
+ * Durata scrisă pentru oameni: 30 → „30 min”, 60 → „1 h”, 90 → „1 h 30 min”.
+ * (Spre deosebire de `formatHours`, care dă „1:30” și se confundă ușor cu o oră din zi.)
+ *
+ * @param {number} minutes
+ * @returns {string}
+ */
+export const formatDuration = (minutes) => {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours && rest) return `${hours} h ${rest} min`;
+  if (hours) return `${hours} h`;
+  return `${rest} min`;
+};

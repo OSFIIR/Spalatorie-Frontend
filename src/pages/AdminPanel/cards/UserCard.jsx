@@ -5,6 +5,21 @@
 import { FiCheck, FiHome, FiMail, FiPhone, FiRepeat, FiShield, FiSlash, FiTrash2 } from 'react-icons/fi';
 import { t } from '@/i18n/i18n';
 import SaveError from '@/components/ui/SaveError/SaveError';
+import { useSession } from '@/context/SessionProvider';
+
+/** Numele rolurilor, așa cum le arătăm super adminului (rolul vine din server, cu litere mici). */
+const ROLE_LABELS = {
+  user: 'Utilizator',
+  admin: 'Admin',
+  super_admin: 'Super admin',
+  given_super_admin: 'Super admin delegat',
+};
+
+/**
+ * @param {string} role Rolul utilizatorului, ex. `admin` sau `super_admin`.
+ * @returns {string} Numele rolului pe înțelesul oricui; un rol nou, necunoscut, apare așa cum vine.
+ */
+const roleLabel = (role) => t(ROLE_LABELS[role] || String(role || '').toUpperCase());
 
 /**
  * @param {object} props
@@ -23,13 +38,18 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
   const actionError = admin.userActionError?.id === u.id ? admin.userActionError.message : null;
   const isApproved = u.approved !== false;
   const isAdminRole = u.role === 'admin';
+  const { isSuperAdmin } = useSession();
 
   return (
     <article key={u.id} className={`adm__kcard ${accentClass}`}>
       <div className="adm__kcard-top">
         <div>
           <h4 className="adm__kcard-title">{u.name || t('Utilizator fără nume')}</h4>
-          <span className={`adm__kcard-tag ${tagClass}`}>{tagLabel}</span>
+          <div className="adm__kcard-tags">
+            <span className={`adm__kcard-tag ${tagClass}`}>{tagLabel}</span>
+            {/* Rolul exact din baza de date îl vede doar super adminul (ex. „Super admin”, „Admin”, „Utilizator”). */}
+            {isSuperAdmin && <span className="adm__kcard-role">{roleLabel(u.role)}</span>}
+          </div>
         </div>
       </div>
 

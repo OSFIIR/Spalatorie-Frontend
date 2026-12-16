@@ -26,7 +26,7 @@
  * cardul uscătorului arată pe loc „Ocupat de X” (cerem din nou hold-urile cu `refreshHolds`).
  */
 import { useEffect, useState, useRef } from 'react';
-import { FiArrowRight, FiMinus, FiPlus, FiX } from 'react-icons/fi';
+import { FiMinus, FiPlus, FiX } from 'react-icons/fi';
 import { createPortal } from 'react-dom';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { useSession } from '@/context/SessionProvider';
@@ -38,7 +38,7 @@ import { userMessage } from '@/api/errors';
 import { checkPromoPopup } from '@/components/popups/PromoPopupHost/promoPopup';
 import { toast_error, toast_success, toast_warn } from '@/utils/Toasts';
 import { formatClock } from '@/models/settingsModel';
-import { START_NOW_STEP, currentSlotStart, formatHours, startNowRange } from '@/models/startNowModel';
+import { START_NOW_STEP, currentSlotStart, formatDuration, startNowRange } from '@/models/startNowModel';
 import './StartNowDialog.scss';
 import { t } from '@/i18n/i18n';
 
@@ -189,54 +189,67 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
             disabled={busy}
             aria-label={t('Închide')}
           >
-            <FiX size={18} />
+            <FiX size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="start-now__duration">
-          <button
-            type="button"
-            className="start-now__step"
-            disabled={busy || !canDecrease}
-            onClick={() => setDuration(duration - START_NOW_STEP)}
-            aria-label={t('Scade 30 de minute')}
-          >
-            <FiMinus aria-hidden="true" />
-          </button>
-          <div className="start-now__total" aria-live="polite">
-            <strong>{formatHours(duration)}</strong>
-            <span>{t('ore · pași de 30 min')}</span>
+        {/* Durata: − și + de o parte și de alta, valoarea scrisă în cuvinte („1 h 30 min”), nu ca oră („1:30”). */}
+        <div>
+          <p className="start-now__label" id="start-now-duration">
+            {t('Durată')}
+          </p>
+          <div className="start-now__duration" role="group" aria-labelledby="start-now-duration">
+            <button
+              type="button"
+              className="start-now__step"
+              disabled={busy || !canDecrease}
+              onClick={() => setDuration(duration - START_NOW_STEP)}
+              aria-label={t('Scade 30 de minute')}
+            >
+              <FiMinus aria-hidden="true" />
+            </button>
+            <output className="start-now__total" aria-live="polite">
+              {formatDuration(duration)}
+            </output>
+            <button
+              type="button"
+              className="start-now__step"
+              disabled={busy || !canIncrease}
+              onClick={() => setDuration(duration + START_NOW_STEP)}
+              aria-label={t('Crește cu 30 de minute')}
+            >
+              <FiPlus aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            className="start-now__step"
-            disabled={busy || !canIncrease}
-            onClick={() => setDuration(duration + START_NOW_STEP)}
-            aria-label={t('Crește cu 30 de minute')}
-          >
-            <FiPlus aria-hidden="true" />
-          </button>
+          <p className="start-now__step-note">{t('Pași de 30 de minute')}</p>
         </div>
 
-        <div className="start-now__times">
-          <div>
-            <span>{t('Start')}</span>
-            <strong>{formatClock(start)}</strong>
+        {/* Rezumatul, ca listă etichetă → valoare: se citește de sus în jos, aliniat, ca pe o chitanță. */}
+        <dl className="start-now__summary">
+          <div className="start-now__row">
+            <dt>{t('Start')}</dt>
+            <dd>{formatClock(start)}</dd>
           </div>
-          <FiArrowRight className="start-now__arrow" aria-hidden="true" />
-          <div>
-            <span>{t('Final estimat')}</span>
-            <strong>{canStart ? formatClock(start + duration) : '--:--'}</strong>
+          <div className="start-now__row">
+            <dt>{t('Final estimat')}</dt>
+            <dd>{canStart ? formatClock(start + duration) : '--:--'}</dd>
           </div>
-        </div>
+          <div className="start-now__row">
+            <dt>{t('Pe numele')}</dt>
+            <dd>
+              {user?.name || t('tău')}
+              {user?.room && <> · cam. {user.room}</>}
+            </dd>
+          </div>
+          {user?.phone && (
+            <div className="start-now__row">
+              <dt>{t('Telefon')}</dt>
+              <dd>{user.phone}</dd>
+            </div>
+          )}
+        </dl>
 
-        <p className="start-now__hint">{hint}</p>
-
-        <p className="start-now__user">
-          {t('Pe numele')} <strong>{user?.name || t('tău')}</strong>
-          {user?.room && <> · cam. {user.room}</>}
-          {user?.phone && <> · {user.phone}</>}
-        </p>
+        <p className={`start-now__hint${canStart ? '' : ' start-now__hint--warn'}`}>{hint}</p>
 
         <div className="start-now__actions">
           {/* Fără buton „Renunță”: fereastra se închide din X-ul din colț (sau Escape, sau click pe fundal). */}

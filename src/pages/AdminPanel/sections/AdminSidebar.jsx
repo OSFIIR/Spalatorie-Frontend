@@ -306,7 +306,7 @@ export default function AdminSidebar({ admin }) {
             <div
               className="adm__schedule-widget-fill"
               style={{
-                width: caminLoading ? 0 : `${Math.min(100, Math.round((totalSlots / 48) * 100))}%`,
+                width: caminLoading ? 0 : `100%`,
               }}
             />
           </div>

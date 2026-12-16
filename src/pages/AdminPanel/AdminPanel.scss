@@ -753,12 +753,13 @@
     margin: -0.35rem 0 0.5rem;
   }
 
+  // Nota apare doar când uscătoarele merg „primul venit, primul servit”. Ascunsă, nu ocupă loc
+  // (`display: none`): înainte era doar invizibilă și lăsa un gol mare în card, deasupra limitelor.
   &__dryer-limit-note {
-    display: block;
-    visibility: hidden;
+    display: none;
 
     &--visible {
-      visibility: visible;
+      display: block;
     }
   }
 
@@ -1170,6 +1171,17 @@
     font-weight: 700;
     color: $card-title;
     margin: 0 0 0.15rem;
+  }
+
+  // Rolul exact al utilizatorului, vizibil doar pentru super admin: o pastilă discretă lângă eticheta de stare.
+  &__kcard-role {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background-color: $card-icon-bg;
+    color: $card-title;
+    font-size: 0.6875rem;
+    font-weight: 600;
   }
 
   &__kcard-tags {
@@ -1878,6 +1890,8 @@
       font-weight: 800;
       color: $card-title;
       line-height: 1.15;
+      // „2h 30min” rămâne pe un rând: altfel se rupea în două în cardul cu limitele.
+      white-space: nowrap;
     }
 
     span {
@@ -1953,11 +1967,12 @@
     margin: 0;
   }
 
+  // Ca la nota de limită: ascunsă nu ocupă loc, altfel lăsa un gol la baza cardului lat.
   &__dryer-style-note {
-    visibility: hidden;
+    display: none;
 
     &--visible {
-      visibility: visible;
+      display: block;
     }
   }
 
