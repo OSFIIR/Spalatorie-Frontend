@@ -13,10 +13,17 @@
  *   emitem un eveniment global, ca paginile deschise să-și reîncarce datele pe care le-ar fi putut rata.
  * - Dacă serverul închide conexiunea imediat (ex. abonarea e refuzată), mărim pauza dintre încercări
  *   (3 s, 6 s, 12 s ... până la 60 s), ca să nu-l bombardăm cu cereri, și nu reîncărcăm lista degeaba.
+ *
+ * SESIUNE EXPIRATĂ
+ * Cookie-ul de acces e valabil doar 15 minute. Dacă panoul stă deschis mai mult, serverul închide conexiunea
+ * live („Session closed”), iar o reconectare cu același cookie ar fi refuzată din nou. De aceea, înainte de
+ * fiecare reconectare cerem cookie-uri noi (`refreshSession`), exact ca cererile HTTP. Prima respingere nu o
+ * mai afișăm ca eroare: o arătăm doar dacă se repetă și după reînnoirea sesiunii.
  */
 import { Client, ReconnectionTimeMode } from '@stomp/stompjs';
 import { WS_URL } from '@/config/env';
 import { reportFailure } from '@/api/failures';
+import { refreshSession } from '@/api/client';
 
 /** Topicul cu schimbările căminelor, doar pentru super admini. */
 const CAMINE_TOPIC = '/topic/superadmin/camine';
@@ -39,6 +46,10 @@ function connectLive(subscriptions) {
   let connectionWasEstablished = false;
   let lostConnection = false;
   let disconnectingAfterError = false;
+  /** Prima conectare folosește cookie-ul primit la login; doar reconectările cer întâi o sesiune nouă. */
+  let isFirstConnect = true;
+  /** O respingere a serverului de la ultima conectare reușită a fost deja „iertată” (vezi SESIUNE EXPIRATĂ). */
+  let rejectionForgiven = false;
 
   const client = new Client({
     brokerURL: WS_URL,
@@ -47,9 +58,19 @@ function connectLive(subscriptions) {
     reconnectTimeMode: ReconnectionTimeMode.EXPONENTIAL,
     heartbeatIncoming: 10000,
     heartbeatOutgoing: 10000,
+    // Rulează înainte de fiecare încercare de conectare. La reconectări reînnoim sesiunea; dacă nu merge,
+    // încercăm totuși: eroarea reală (dacă mai e una) apare atunci în `onStompError`.
+    beforeConnect: async () => {
+      if (isFirstConnect) {
+        isFirstConnect = false;
+        return;
+      }
+      await refreshSession().catch(() => {});
+    },
     onConnect: () => {
       connectionWasEstablished = true;
       disconnectingAfterError = false;
+      rejectionForgiven = false;
       subscriptions.forEach(({ destination, onMessage }) => {
         client.subscribe(destination, (message) => {
           try {
@@ -89,6 +110,11 @@ function connectLive(subscriptions) {
     onStompError: (frame) => {
       const message = frame.headers?.message ?? 'STOMP error';
       console.error('[live:stomp]', message);
+      // Prima respingere vine de obicei din sesiunea expirată: reconectarea o reînnoiește, deci nu o afișăm.
+      if (!rejectionForgiven) {
+        rejectionForgiven = true;
+        return;
+      }
       reportFailure({
         method: 'LIVE',
         path: subscriptions.map(({ destination }) => destination).join(', '),

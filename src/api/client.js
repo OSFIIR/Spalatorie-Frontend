@@ -6,6 +6,10 @@
  *   deci un login într-una e valabil și în cealaltă (vezi `docs/GHID.md`);
  * - despachetează răspunsul standard al backendului `{ responseStatus, body }` și întorc doar `body`;
  * - transformă orice eșec într-un `ApiError` cu un mesaj în română, gata de afișat;
+ * - trimite token-ul CSRF (antetul `X-XSRF-TOKEN`, copiat din cookie-ul `XSRF-TOKEN`) la cererile care
+ *   modifică ceva (POST, PUT, PATCH, DELETE); fără el, backendul le refuză cu 403;
+ * - când cookie-ul de acces (valabil 15 minute) a expirat, cere unul nou prin `/auth/refresh` și reia
+ *   singur cererea, fără ca super adminul să observe (vezi „REFRESH TOKEN” mai jos);
  * - anunță ascultătorii `onUnauthorized` când sesiunea nu mai e validă (401/403 fără cod de business);
  * - notează în `failures.js` cererile la care API-ul a picat sau nu există (server oprit, 404, 5xx),
  *   ca super adminul să le vadă pe ecran, nu doar în consolă.
@@ -13,6 +17,9 @@
 import axios from 'axios';
 import { API_PREFIX } from '@/config/env';
 import { isApiDown, reportFailure } from '@/api/failures';
+
+/** Adresa de reînnoire a sesiunii. Cookie-ul `refresh_token` e trimis de browser doar aici. */
+const REFRESH_PATH = '/auth/refresh';
 
 /** Mesajele afișate pentru codurile cunoscute. */
 const MESSAGES = {
@@ -61,8 +68,15 @@ const unauthorizedListeners = new Set();
  * Dacă ar anunța și ele „sesiune invalidă”, sesiunea ar chema iar `/auth/me` → 403 → iar `/auth/me`...
  * la infinit (bucla din Network).
  */
-const AUTH_PATHS = ['/auth/me', '/auth/login', '/auth/logout'];
+const AUTH_PATHS = ['/auth/me', '/auth/login', '/auth/logout', REFRESH_PATH];
 const isAuthRequest = (config) => AUTH_PATHS.includes(config?.url ?? '');
+
+/**
+ * Cererile la care NU încercăm refresh la 401: login și logout (un 401 acolo e răspunsul corect) și
+ * refresh-ul însuși (altfel s-ar chema pe el la infinit). `/auth/me` încearcă refresh: așa, după o pauză
+ * lungă, un refresh de pagină te lasă în cont în loc să te trimită la login.
+ */
+const NO_REFRESH_PATHS = ['/auth/login', '/auth/logout', REFRESH_PATH];
 
 /**
  * Înregistrează o funcție chemată când serverul refuză cererea pentru că sesiunea nu mai e validă.
@@ -86,6 +100,58 @@ const api = axios.create({
 });
 
 /**
+ * Citește valoarea cookie-ului `XSRF-TOKEN` pus de backend.
+ *
+ * Axios îl trimite singur doar când API-ul e pe aceeași adresă ca pagina. Panoul de super admin poate fi pe
+ * alt subdomeniu decât API-ul, așa că îl citim noi și îl punem în antet la fiecare cerere care modifică ceva.
+ *
+ * @returns {string | null}
+ */
+function readXsrfToken() {
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+api.interceptors.request.use((config) => {
+  const method = (config.method ?? 'get').toLowerCase();
+  if (['post', 'put', 'patch', 'delete'].includes(method)) {
+    const token = readXsrfToken();
+    if (token) config.headers.set('X-XSRF-TOKEN', token);
+  }
+  return config;
+});
+
+/*
+ * REFRESH TOKEN
+ * La login, backendul pune două cookie-uri httpOnly: `access_token` (15 minute) și `refresh_token` (30 de zile,
+ * trimis doar la `/auth/refresh`). Când `access_token` expiră, serverul răspunde 401. Atunci cerem o singură dată
+ * `/auth/refresh`, care pune cookie-uri noi, și repetăm cererea inițială.
+ *
+ * `refreshPromise` ține minte o reînnoire aflată în curs: dacă 5 cereri primesc 401 deodată, toate așteaptă
+ * același refresh, nu pornesc 5 (al doilea ar folosi un refresh_token deja înlocuit și ar eșua).
+ */
+/** @type {Promise<void> | null} */
+let refreshPromise = null;
+
+/**
+ * Cere backendului cookie-uri noi de sesiune. Folosită și de conexiunea live înainte de reconectare.
+ *
+ * @returns {Promise<void>} Se rezolvă dacă sesiunea a fost reînnoită; aruncă `ApiError` dacă nu (ex. refresh
+ *   token expirat), caz în care utilizatorul trebuie să se logheze din nou.
+ */
+export function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post(REFRESH_PATH)
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
+/**
  * Creează eroarea și, dacă înseamnă că API-ul a picat sau nu există, o notează în jurnalul de căderi.
  *
  * @param {import('axios').InternalAxiosRequestConfig | undefined} config Cererea care a eșuat (metodă, adresă).
@@ -107,8 +173,20 @@ function fail(config, status, code) {
 }
 
 api.interceptors.response.use(
-  ({ status, data, config }) => {
+  async ({ status, data, config }) => {
     const code = data && typeof data === 'object' ? data.responseStatus : undefined;
+
+    // Cookie-ul de acces a expirat: îl reînnoim o dată și repetăm cererea. `_retried` oprește o a doua încercare.
+    if (status === 401 && config && !config._retried && !NO_REFRESH_PATHS.includes(config.url ?? '')) {
+      config._retried = true;
+      try {
+        await refreshSession();
+        return api(config);
+      } catch {
+        // Refresh-ul a eșuat (sesiune expirată de tot): continuăm mai jos, ca o cerere refuzată obișnuită.
+      }
+    }
+
     if (status < 200 || status >= 300) {
       if ((status === 401 || status === 403) && !code && !isAuthRequest(config)) {
         unauthorizedListeners.forEach((listener) => listener());
