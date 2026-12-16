@@ -7,6 +7,24 @@ const AXIOS = axios.create({
     'Content-Type': 'application/json',
   },
   withCredentials: true,
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
+});
+
+// Axios trimite automat X-XSRF-TOKEN doar pe același origin; dacă API-ul e pe subdomeniu
+// separat, citim explicit cookie-ul XSRF-TOKEN pentru cererile care modifică starea.
+AXIOS.interceptors.request.use((config) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (['post', 'put', 'patch', 'delete'].includes(method) && typeof document !== 'undefined') {
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+    if (match) {
+      config.headers = config.headers || {};
+      if (!config.headers['X-XSRF-TOKEN']) {
+        config.headers['X-XSRF-TOKEN'] = decodeURIComponent(match[1]);
+      }
+    }
+  }
+  return config;
 });
 
 const unauthorizedListeners = new Set();
@@ -15,6 +33,58 @@ export const onUnauthorized = (fn) => {
   unauthorizedListeners.add(fn);
   return () => unauthorizedListeners.delete(fn);
 };
+
+const SKIP_REFRESH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
+
+let refreshPromise = null;
+
+const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = AXIOS.post('/auth/refresh')
+      .then((res) => {
+        if (res.data?.responseStatus && res.data.responseStatus !== 'OK') {
+          throw new Error('REFRESH_FAILED');
+        }
+        return true;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
+AXIOS.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const original = error.config;
+    const status = error.response?.status;
+    const url = original?.url || '';
+
+    if (
+      status === 401 &&
+      original &&
+      !original._retry &&
+      !SKIP_REFRESH_PATHS.some((path) => url.includes(path))
+    ) {
+      original._retry = true;
+      try {
+        await refreshAccessToken();
+        return AXIOS(original);
+      } catch (refreshError) {
+        return Promise.reject(refreshError);
+      }
+    }
+    return Promise.reject(error);
+  },
+);
 
 export async function send(request) {
   let data;

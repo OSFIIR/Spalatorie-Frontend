@@ -29,6 +29,9 @@ import { joinName } from '@/models/userModel';
 import { cleanProfile } from '@/models/profileModel';
 import AuthLayout from '@/components/layout/AuthLayout/AuthLayout';
 import Stepper from '@/components/ui/Stepper/Stepper';
+const TURNSTILE_ENABLED =
+  import.meta.env.VITE_CAPTCHA_PROVIDER !== 'none' &&
+  Boolean(import.meta.env.VITE_CAPTCHA_SITE_KEY || import.meta.env.VITE_TURNSTILE_SITE_KEY);
 import { INITIAL, STEPS, stepHasErrors, toCreatePayload, validate } from './createCaminModel';
 import AdminStep from './steps/AdminStep';
 import CaminStep from './steps/CaminStep';
@@ -53,6 +56,8 @@ export default function CreateCaminPage() {
   const [step, setStep] = useState(0);
   const [touchedSteps, setTouchedSteps] = useState(() => new Set());
   const [submitting, setSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const errors = validate(values);
   const isLast = step === STEPS.length - 1;
@@ -116,16 +121,24 @@ export default function CreateCaminPage() {
     }
 
     const profile = cleanProfile(values);
+    if (TURNSTILE_ENABLED && !captchaToken) {
+      toast_error(t('Te rugăm să confirmi verificarea CAPTCHA.'));
+      return;
+    }
     setSubmitting(true);
     try {
+      const payload = toCreatePayload(values, profile, joinName);
+      if (captchaToken) payload.captchaToken = captchaToken;
       await caminApi.create(
-        toCreatePayload(values, profile, joinName),
+        payload,
         values.documents.map((d) => d.file),
       );
       await login(profile.email, values.password);
       navigate('/', { replace: true });
     } catch (err) {
       toast_error(userMessage(err));
+      setCaptchaToken(null);
+      setCaptchaResetKey((k) => k + 1);
       setSubmitting(false);
     }
   };
@@ -148,7 +161,16 @@ export default function CreateCaminPage() {
         <h2 className="create-camin__title">{t(STEPS[step].title)}</h2>
 
         <div key={step} className="create-camin__body">
-          {isLast ? <ReviewStep form={form} onEditStep={goTo} /> : <StepComponent form={form} />}
+          {isLast ? (
+            <ReviewStep
+              form={form}
+              onEditStep={goTo}
+              onCaptchaToken={setCaptchaToken}
+              captchaResetKey={captchaResetKey}
+            />
+          ) : (
+            <StepComponent form={form} />
+          )}
         </div>
 
         <div className="create-camin__nav">
@@ -165,7 +187,7 @@ export default function CreateCaminPage() {
           <button
             type="submit"
             className="auth-page__submit create-camin__next"
-            disabled={submitting || (isLast && !values.accepted)}
+            disabled={submitting || (isLast && (!values.accepted || (TURNSTILE_ENABLED && !captchaToken)))}
           >
             {isLast ? (
               submitting ? (

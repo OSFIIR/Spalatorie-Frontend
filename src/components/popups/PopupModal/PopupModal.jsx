@@ -22,6 +22,14 @@ import DOMPurify from 'dompurify';
 import './PopupModal.scss';
 import { t } from '@/i18n/i18n';
 
+// Forțăm rel="noopener noreferrer" pe orice link cu target din pop-up-urile HTML
+// și permitem doar protocoale sigure.
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (node.tagName === 'A' && node.hasAttribute('target')) {
+    node.setAttribute('rel', 'noopener noreferrer');
+  }
+});
+
 /**
  * @param {object} props
  * @param {string} props.html HTML-ul pop-up-ului (va fi curățat).
@@ -29,7 +37,14 @@ import { t } from '@/i18n/i18n';
  * @param {() => void} props.onClose
  */
 const PopupModal = ({ html, title, onClose }) => {
-  const clean = useMemo(() => DOMPurify.sanitize(html ?? '', { ADD_ATTR: ['target', 'data-popup-close'] }), [html]);
+  const clean = useMemo(
+    () =>
+      DOMPurify.sanitize(html ?? '', {
+        ADD_ATTR: ['target', 'data-popup-close'],
+        ALLOW_UNKNOWN_PROTOCOLS: false,
+      }),
+    [html],
+  );
 
   // Focusul tastaturii intră în fereastră și revine la închidere (vezi `hooks/useDialogFocus.js`).
   const panelRef = useRef(null);
