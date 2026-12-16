@@ -18,6 +18,7 @@ import { FiEdit2 } from 'react-icons/fi';
 import { STEPS, roomsFromRanges } from '../createCaminModel';
 import { DRYER_STYLES } from '@rares/models/settingsModel';
 import TermsDialog from '@rares/components/legal/TermsDialog/TermsDialog';
+import CaptchaWidget from '@rares/components/forms/CaptchaWidget/CaptchaWidget';
 import { t } from '@rares/i18n/i18n';
 
 /** Câte secunde trebuie să stea deschiși termenii înainte ca „Accept termenii” să se activeze. */
@@ -28,7 +29,7 @@ const TERMS_MIN_READ_SECONDS = 30;
  * @param {import('./AdminStep').StepForm} props.form
  * @param {(stepIndex: number) => void} props.onEditStep Duce userul înapoi la un pas, ca să corecteze.
  */
-export default function ReviewStep({ form, onEditStep }) {
+export default function ReviewStep({ form, onEditStep, onCaptchaToken, captchaResetKey }) {
   const { values, errors, set, disabled } = form;
   const [termsOpen, setTermsOpen] = useState(false);
   const rooms = roomsFromRanges(values.camere);
@@ -137,6 +138,8 @@ export default function ReviewStep({ form, onEditStep }) {
         />
         <span>{t('Vreau să primesc emailuri cu noutăți de la OSFIIR. Poți renunța oricând din profil.')}</span>
       </label>
+
+      {onCaptchaToken && <CaptchaWidget onToken={onCaptchaToken} resetKey={captchaResetKey} />}
 
       {termsOpen && (
         <TermsDialog
