@@ -83,6 +83,26 @@
     color: $card-muted;
   }
 
+  // Rândul de contact de sub descriere: același text discret, cu emailul și telefonul evidențiate ca linkuri.
+  &__contact {
+    margin: 0.75rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: $card-muted;
+  }
+
+  &__contact-link {
+    font-weight: 600;
+    color: $card-title;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+
+    @include hover() {
+      color: $btn-bg;
+    }
+  }
+
   &__cols {
     display: grid;
     grid-template-columns: 1fr;
