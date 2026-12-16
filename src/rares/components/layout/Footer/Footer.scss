@@ -60,6 +60,24 @@
     @include muted;
   }
 
+  // Rândul de contact de sub descriere: același text discret, cu emailul și telefonul evidențiate ca linkuri.
+  &__contact {
+    @include muted;
+    margin: $space-3 0 0;
+  }
+
+  &__contact-link {
+    font-weight: $weight-medium;
+    color: $text;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+
+    @include hover() {
+      color: $accent;
+    }
+  }
+
   &__cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, auto));

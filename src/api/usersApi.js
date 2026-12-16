@@ -36,6 +36,6 @@ export const usersApi = {
   },
 
   unapproveAll(camin) {
-    return send(AXIOS.post(`/auth/${encodeURIComponent(camin)}/unapprove-all`));
+    return send(AXIOS.post(`/camin/${encodeURIComponent(camin)}/unapprove-all`));
   },
 };

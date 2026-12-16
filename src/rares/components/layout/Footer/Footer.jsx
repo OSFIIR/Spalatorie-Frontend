@@ -28,6 +28,17 @@ const Footer = ({ isAdmin }) => {
                 'Platformă digitală pentru programarea și gestionarea mașinilor de spălat și a uscătoarelor din cămin, dezvoltată în cadrul Organizației Studenților din Facultatea de Inginerie Industrială și Robotică.',
               )}
             </p>
+            {/* Contactul OSFIIR: linkurile deschid direct aplicația de email (`mailto:`) sau apelul (`tel:`). */}
+            <p className="app-footer__contact">
+              {t('Ai o întrebare? Contactează-ne la')}{' '}
+              <a href="mailto:office@osfiir.ro" className="app-footer__contact-link">
+                office@osfiir.ro
+              </a>{' '}
+              {t('sau la')}{' '}
+              <a href="tel:+40731080207" className="app-footer__contact-link">
+                +40 731 080 207
+              </a>
+            </p>
           </div>
 
           <div className="app-footer__cols">

@@ -258,7 +258,7 @@ export default function RoomsMapCard({ admin }) {
         <ConfirmDialog
           title={t('Dezactivezi toți locatarii?')}
           text={t(
-            'Toți utilizatorii cu rol de USER și GIVEN_SUPER_ADMIN din acest cămin ({count}) vor deveni neaprobați și nu vor mai putea face rezervări până nu sunt aprobați din nou.',
+            'Toți locatarii din acest cămin ({count}) vor deveni neaprobați și nu vor mai putea face rezervări până nu sunt aprobați din nou. Adminii rămân aprobați.',
             { count: unapproveTargetsCount },
           )}
           confirmLabel={t('Da, dezactivează pe toți')}

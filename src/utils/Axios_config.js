@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { ApiError, STATUS_BY_CODE } from '@/api/errors';
+import { getLanguage } from '@/i18n/i18n';
 
 const AXIOS = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL || ''}/api/v1`,
@@ -12,6 +13,9 @@ const AXIOS = axios.create({
 });
 
 AXIOS.interceptors.request.use((config) => {
+  // Limba aleasă în aplicație: serverul răspunde cu mesajele de eroare în aceeași limbă.
+  config.headers = config.headers || {};
+  config.headers['Accept-Language'] = getLanguage();
   const method = (config.method || 'get').toLowerCase();
   if (['post', 'put', 'patch', 'delete'].includes(method) && typeof document !== 'undefined') {
     const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
@@ -84,8 +88,10 @@ AXIOS.interceptors.response.use(
       try {
         await refreshAccessToken();
         return AXIOS(original);
-      } catch (refreshError) {
-        return Promise.reject(refreshError);
+      } catch {
+        // Sesiunea nu mai poate fi reînnoită: întoarcem eroarea cererii inițiale („nu ești autentificat”),
+        // nu pe cea a reînnoirii, ca utilizatorul să nu vadă un mesaj fără legătură (ex. „parolă greșită”).
+        return Promise.reject(error);
       }
     }
     return Promise.reject(error);
@@ -102,8 +108,10 @@ export async function send(request) {
 
     const status = error.response.status;
     data = error.response.data;
+    // 401 = nu mai ești logat: anunțăm sesiunea (care verifică din nou cine e logat).
+    // Un 403 cu cod („Nu ai permisiunea”, „CSRF”) nu înseamnă delogare, deci nu-l anunțăm.
+    if (status === 401 || (status === 403 && !data?.responseStatus)) unauthorizedListeners.forEach((fn) => fn());
     if (!data?.responseStatus) {
-      if (status === 401 || status === 403) unauthorizedListeners.forEach((fn) => fn());
       throw new ApiError(status, `HTTP_${status}`);
     }
   }
@@ -112,7 +120,7 @@ export async function send(request) {
 
   if (data.responseStatus !== 'OK') {
     const code = data.responseStatus;
-    throw new ApiError(STATUS_BY_CODE[code] ?? 400, code, data.body);
+    throw new ApiError(STATUS_BY_CODE[code] ?? 400, code, data.body, data.message || null);
   }
   return data.body;
 }

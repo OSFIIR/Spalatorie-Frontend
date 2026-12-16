@@ -1,11 +1,19 @@
 import { t } from '@rares/i18n/i18n';
+/**
+ * Eroare venită de la API.
+ * - `status`: codul HTTP (sau unul echivalent, vezi `STATUS_BY_CODE`);
+ * - `code`: codul de business trimis de server (`responseStatus`, ex. `NoPermission`);
+ * - `details`: `body`-ul răspunsului (ex. câmpurile greșite la `ValidationError`);
+ * - `serverMessage`: textul gata tradus trimis de server (în limba aleasă în aplicație).
+ */
 export class ApiError extends Error {
-  constructor(status, code = 'ERROR', details = null) {
+  constructor(status, code = 'ERROR', details = null, serverMessage = null) {
     super(code);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.details = details;
+    this.serverMessage = serverMessage;
   }
 }
 
@@ -33,6 +41,14 @@ export const STATUS_BY_CODE = {
   InvalidParameter: 400,
   TooManyRequests: 429,
   ResetPasswordPastValidation: 410,
+  Unauthenticated: 401,
+  SessionExpired: 401,
+  CsrfInvalid: 403,
+  NotFound: 404,
+  MethodNotAllowed: 405,
+  FileTooLarge: 413,
+  UnsupportedMediaType: 415,
+  Error: 500,
 };
 
 const CODE_MESSAGES = {
@@ -58,9 +74,28 @@ const CODE_MESSAGES = {
   InvalidParameter: 'Datele trimise nu sunt valide.',
   TooManyRequests: 'Prea multe încercări. Așteaptă câteva minute și încearcă din nou.',
   ResetPasswordPastValidation: 'Linkul de resetare a expirat sau a fost deja folosit. Cere unul nou.',
+  Unauthenticated: 'Nu ești autentificat sau sesiunea a expirat. Autentifică-te din nou.',
+  SessionExpired: 'Sesiunea a expirat. Autentifică-te din nou.',
+  CsrfInvalid: 'Sesiunea de securitate a expirat. Reîncarcă pagina și încearcă din nou.',
+  NotFound: 'Adresa cerută nu există.',
+  MethodNotAllowed: 'Această acțiune nu este permisă la această adresă.',
+  FileTooLarge: 'Fișierul este prea mare.',
+  UnsupportedMediaType: 'Formatul datelor trimise nu este acceptat.',
+  Error: 'A apărut o eroare neașteptată. Încearcă din nou.',
 };
 
+/**
+ * Textul de afișat pentru o eroare. Ordinea:
+ * 1. mesajul trimis de server (deja tradus în limba aleasă, pentru că trimitem `Accept-Language`);
+ * 2. primul câmp greșit, la `ValidationError`;
+ * 3. textul nostru pentru codul de eroare;
+ * 4. un text după codul HTTP.
+ *
+ * @param {unknown} error
+ * @returns {string}
+ */
 export function userMessage(error) {
+  if (error?.serverMessage) return String(error.serverMessage);
   if (error?.code === 'ValidationError' && error.details && typeof error.details === 'object') {
     const first = Object.values(error.details).find(Boolean);
     if (first) return String(first);
