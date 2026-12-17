@@ -384,7 +384,7 @@ export default function TutorialAssistant({ user, catalog }) {
                 <span className="sa-tutorial__link-info">
                   <strong>{tour.title}</strong>
                   <small>
-                    {tour.category} · {statusLabels[state] ?? statusLabels.new}
+                    {tour.category}, {statusLabels[state] ?? statusLabels.new}
                   </small>
                 </span>
                 <FiPlay size={15} aria-hidden="true" />

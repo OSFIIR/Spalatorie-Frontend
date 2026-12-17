@@ -6,8 +6,9 @@
  * Butoanele cu `data-popup-close` închid fereastra, ca în aplicația principală; link-urile nu sunt
  * urmate în previzualizare (`preventDefault`). Pop-up-urile care au `data-popup-wide` primesc fereastra lată.
  */
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import DOMPurify from 'dompurify';
 import { FiX } from 'react-icons/fi';
 import './PopupPreview.scss';
 
@@ -22,6 +23,11 @@ const PopupPreview = ({ html, onClose }) => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  const safeHtml = useMemo(
+    () => DOMPurify.sanitize(html ?? '', { ADD_ATTR: ['target', 'data-popup-close', 'data-popup-wide'] }),
+    [html],
+  );
 
   const onContentClick = (e) => {
     if (e.target.closest('[data-popup-close]')) {
@@ -41,7 +47,7 @@ const PopupPreview = ({ html, onClose }) => {
         <button type="button" className="popup-close" onClick={onClose} aria-label="Închide">
           <FiX size={18} aria-hidden="true" />
         </button>
-        <div onClick={onContentClick} dangerouslySetInnerHTML={{ __html: html }} />
+        <div onClick={onContentClick} dangerouslySetInnerHTML={{ __html: safeHtml }} />
       </div>
     </div>,
     document.body,

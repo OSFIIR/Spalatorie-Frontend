@@ -246,7 +246,7 @@ export default function StatusPage() {
         </div>
         <p className="sa-monitor-updated" aria-live="polite">
           {ageLabel(updatedAt, now)}
-          {refreshing && <span> · Se actualizează</span>}
+          {refreshing && <span>, Se actualizează</span>}
         </p>
       </div>
 
@@ -289,7 +289,7 @@ export default function StatusPage() {
       <div className="sa-monitor-grid">
         <StatusCard title="Live (WebSocket)" icon={FiActivity} status="info">
           <strong className="sa-monitor-value">{online ? online.total : data.utilizatoriLive}</strong>
-          <p>Utilizatori conectați acum{online ? ' · în timp real' : ''}</p>
+          <p>Utilizatori conectați acum{online ? ', în timp real' : ''}</p>
         </StatusCard>
         <StatusCard title="Utilizatori" icon={FiUsers} status="info">
           <strong className="sa-monitor-value">{data.utilizatoriTotal} total</strong>

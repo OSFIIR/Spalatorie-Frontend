@@ -93,7 +93,7 @@ export default function CaminCard({ name, details, failed, toggling, onToggleAct
                 </dt>
                 <dd>
                   {emailUsage.sent}
-                  {emailUsage.failed > 0 && <span className="sa-email-fail">· {emailUsage.failed} eșuate</span>}
+                  {emailUsage.failed > 0 && <span className="sa-email-fail">, {emailUsage.failed} eșuate</span>}
                 </dd>
               </div>
             )}

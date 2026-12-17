@@ -70,7 +70,7 @@ export default function ApiFailuresPanel() {
             </code>
             <span className="sa-api-failures__message">{failure.message}</span>
             <span className="sa-api-failures__meta">
-              {failure.count > 1 && `×${failure.count} · `}
+              {failure.count > 1 && `×${failure.count}, `}
               {formatTime(failure.lastAt)}
             </span>
             <button

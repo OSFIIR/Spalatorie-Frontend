@@ -555,6 +555,67 @@ input {
   margin-top: 1rem;
 }
 
+.sa-popup-camine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.sa-popup-camine__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sa-popup-camine__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sa-popup-camine__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.sa-camin-chip {
+  padding: 0.35rem 0.7rem;
+  border-radius: $radius-sm;
+  border: 1px solid $card-inner-border;
+  background: $card-inner-bg;
+  color: $card-title;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: $accent;
+  }
+
+  &--selected {
+    background: $accent;
+    border-color: $accent;
+    color: $alb;
+  }
+
+  &--occupied {
+    opacity: 0.42;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+}
+
 /* Liste de rânduri (pop-up-uri programate, admini): câte un card pe rând, conținutul pe o linie. */
 .sa-section-title {
   margin: 2rem 0 0.75rem;
@@ -622,6 +683,16 @@ input {
 .sa-pill--past {
   background: $card-border;
   color: $card-muted;
+}
+
+.sa-pill--stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: $card-inner-bg;
+  border: 1px solid $card-inner-border;
+  color: $card-title;
+  font-variant-numeric: tabular-nums;
 }
 
 .sa-row--selected {

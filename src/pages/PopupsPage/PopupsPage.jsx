@@ -33,13 +33,14 @@
  * cod în panoul tău (vezi `components/CodePreview`). Previzualizarea adevărată e doar pentru șabloanele din
  * proiect.
  */
-import { useCallback, useEffect, useState } from 'react';
-import { FiCode, FiEdit2, FiEye, FiPause, FiPlay, FiTrash2 } from 'react-icons/fi';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { FiCode, FiEdit2, FiEye, FiPause, FiPlay, FiTrash2, FiUsers } from 'react-icons/fi';
 import { POPUPS, getPopup, renderPopupHtml } from '@/popups/registry';
 import PopupPreview from '@/components/PopupPreview/PopupPreview';
 import PopupHtmlPreview from '@/components/PopupHtmlPreview/PopupHtmlPreview';
 import CodePreview from '@/components/CodePreview/CodePreview';
 import { fromServerDate, popupConfigApi, toServerDate } from '@/api/popupConfigApi';
+import { caminApi } from '@/api/caminApi';
 import { isFullSuperAdmin } from '@/api/authApi';
 import { LIVE_EVENTS } from '@/api/live';
 import { useSession } from '@/context/SessionProvider';
@@ -81,6 +82,7 @@ const emptyForm = (full) => ({
   dateStart: todayIso(),
   dateEnd: todayIso(),
   everyN: 4,
+  camine: [],
 });
 
 /**
@@ -98,6 +100,7 @@ const formFrom = (popup) => ({
   dateStart: popup.interval?.dateStart ? toIso(fromServerDate(popup.interval.dateStart)) : todayIso(),
   dateEnd: popup.interval?.dateEnd ? toIso(fromServerDate(popup.interval.dateEnd)) : todayIso(),
   everyN: popup.everyN,
+  camine: Array.isArray(popup.camine) ? [...popup.camine] : [],
 });
 
 /**
@@ -137,6 +140,7 @@ const baseOf = (popup) => ({
   html: popup.html,
   everyN: popup.everyN,
   interval: popup.interval,
+  camine: Array.isArray(popup.camine) ? popup.camine : [],
 });
 
 /**
@@ -155,6 +159,7 @@ const PopupsPage = () => {
   const [codeOf, setCodeOf] = useState(null);
   /** Pop-up-urile de pe server. `null` = încă se încarcă. */
   const [popups, setPopups] = useState(null);
+  const [allCamine, setAllCamine] = useState([]);
   const [saving, setSaving] = useState(false);
   /** Id-ul pop-up-ului la care așteptăm serverul (activare, oprire, ștergere). */
   const [busyId, setBusyId] = useState(null);
@@ -193,6 +198,10 @@ const PopupsPage = () => {
 
   useEffect(() => {
     queueMicrotask(loadPopups);
+    caminApi
+      .names()
+      .then(setAllCamine)
+      .catch(() => setAllCamine([]));
     window.addEventListener(LIVE_EVENTS.POPUPS, loadPopups);
     window.addEventListener(LIVE_EVENTS.RECONNECTED, loadPopups);
     return () => {
@@ -200,6 +209,52 @@ const PopupsPage = () => {
       window.removeEventListener(LIVE_EVENTS.RECONNECTED, loadPopups);
     };
   }, [loadPopups]);
+
+  const occupiedCamine = useMemo(() => {
+    const map = new Map();
+    if (!popups || !form.dateStart || !form.dateEnd || form.dateEnd < form.dateStart) return map;
+    for (const p of popups) {
+      if (p.id === form.id) continue;
+      if (!p.interval?.dateStart || !p.interval?.dateEnd) continue;
+      const pStart = toIso(fromServerDate(p.interval.dateStart));
+      const pEnd = toIso(fromServerDate(p.interval.dateEnd));
+      if (pStart <= form.dateEnd && pEnd >= form.dateStart) {
+        for (const c of p.camine || []) {
+          if (!map.has(c)) map.set(c, p.titlu || `Pop-up #${p.id}`);
+        }
+      }
+    }
+    return map;
+  }, [popups, form.id, form.dateStart, form.dateEnd]);
+
+  const availableCamine = useMemo(
+    () => allCamine.filter((c) => !occupiedCamine.has(c)),
+    [allCamine, occupiedCamine],
+  );
+
+  const selectedValidCamine = useMemo(
+    () => form.camine.filter((c) => allCamine.includes(c) && !occupiedCamine.has(c)),
+    [form.camine, allCamine, occupiedCamine],
+  );
+
+  const toggleCamin = (camin) => {
+    if (occupiedCamine.has(camin)) return;
+    setForm((prev) => {
+      const exists = prev.camine.includes(camin);
+      return {
+        ...prev,
+        camine: exists ? prev.camine.filter((c) => c !== camin) : [...prev.camine, camin],
+      };
+    });
+  };
+
+  const selectAllAvailableCamine = () => {
+    setForm((prev) => ({ ...prev, camine: [...availableCamine] }));
+  };
+
+  const clearSelectedCamine = () => {
+    setForm((prev) => ({ ...prev, camine: [] }));
+  };
 
   /** Închid ferestrele (aceleași funcții între randări, pentru efectele din ferestre). */
   const closePreview = useCallback(() => setPreview(null), []);
@@ -260,12 +315,17 @@ const PopupsPage = () => {
       setStatus({ type: 'error', text: 'Numărul trebuie să fie între 1 și 1000.' });
       return;
     }
+    if (selectedValidCamine.length === 0) {
+      setStatus({ type: 'error', text: 'Selectează cel puțin un cămin disponibil în perioada aleasă.' });
+      return;
+    }
 
     const body = {
       titlu,
       html,
       everyN: n,
       interval: { dateStart: toServerDate(form.dateStart), dateEnd: toServerDate(form.dateEnd) },
+      camine: selectedValidCamine,
     };
     setSaving(true);
     setStatus(null);
@@ -359,8 +419,8 @@ const PopupsPage = () => {
         <h2 className="sa-page-title">Pop-up-uri</h2>
         <p className="sa-page-sub">
           {full
-            ? 'Programează ce pop-up văd studenții din toate căminele, în ce perioadă și la a câta programare. Într-o zi poate fi un singur pop-up.'
-            : 'Propune un pop-up: scrie codul și alege perioada. Pornește oprit; super adminul îl transformă în componentă și îl activează.'}
+            ? 'Programează ce pop-up văd studenții, pe ce cămine, în ce perioadă și la a câta programare. Două pop-up-uri se pot suprapune doar pe cămine diferite.'
+            : 'Propune un pop-up: scrie codul, alege perioada și căminele disponibile. Pornește oprit; super adminul îl transformă în componentă și îl activează.'}
         </p>
       </div>
 
@@ -490,6 +550,62 @@ const PopupsPage = () => {
           </label>
         </div>
 
+        <fieldset className="sa-popup-camine" disabled={busy}>
+          <div className="sa-popup-camine__head">
+            <legend className="sa-field__label">
+              Cămine ({selectedValidCamine.length}/{availableCamine.length} disponibile)
+            </legend>
+            <div className="sa-popup-camine__actions">
+              <button
+                type="button"
+                className="sa-btn sa-btn--ghost sa-btn--small"
+                onClick={selectAllAvailableCamine}
+                disabled={busy || availableCamine.length === 0}
+              >
+                Toate disponibile
+              </button>
+              <button
+                type="button"
+                className="sa-btn sa-btn--ghost sa-btn--small"
+                onClick={clearSelectedCamine}
+                disabled={busy || selectedValidCamine.length === 0}
+              >
+                Deselectează
+              </button>
+            </div>
+          </div>
+
+          {allCamine.length === 0 ? (
+            <p className="sa-muted sa-hint">Nu există cămine disponibile.</p>
+          ) : (
+            <div className="sa-popup-camine__grid">
+              {allCamine.map((camin) => {
+                const blockedBy = occupiedCamine.get(camin);
+                const selected = !blockedBy && form.camine.includes(camin);
+                return (
+                  <button
+                    key={camin}
+                    type="button"
+                    aria-pressed={selected}
+                    disabled={busy || Boolean(blockedBy)}
+                    title={blockedBy ? `Ocupat în perioada aleasă de „${blockedBy}”` : undefined}
+                    onClick={() => toggleCamin(camin)}
+                    className={`sa-camin-chip ${selected ? 'sa-camin-chip--selected' : ''} ${blockedBy ? 'sa-camin-chip--occupied' : ''}`}
+                  >
+                    {camin}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {occupiedCamine.size > 0 && (
+            <span className="sa-muted sa-hint">
+              Căminele dezactivate au deja un pop-up în perioada aleasă și nu pot fi selectate.
+            </span>
+          )}
+        </fieldset>
+
         {status && (
           <p className={status.type === 'error' ? 'sa-error' : 'sa-ok'} role="status">
             {status.text}
@@ -523,16 +639,44 @@ const PopupsPage = () => {
           {popups.map((p) => {
             const phase = phaseOf(p.interval);
             const rowBusy = busyId === p.id;
+            const rowCamine = Array.isArray(p.camine)
+              ? [...p.camine].sort((a, b) => a.localeCompare(b, 'ro', { numeric: true }))
+              : [];
+            const showStats = typeof p.uniqueViewsCount === 'number';
             return (
               <li key={p.id} className={`sa-card sa-row ${form.id === p.id ? 'sa-row--selected' : ''}`}>
                 <div className="sa-row__main">
                   <span className="sa-row__title">{p.titlu || `Pop-up #${p.id}`}</span>
                   <span className="sa-muted sa-row__meta">
-                    {p.interval ? `${p.interval.dateStart} – ${p.interval.dateEnd}` : 'fără perioadă'} · la fiecare a{' '}
+                    {p.interval ? `${p.interval.dateStart} – ${p.interval.dateEnd}` : 'fără perioadă'}, la fiecare a{' '}
                     {p.everyN}-a programare
-                    {p.addedBy?.numeComplet && ` · adăugat de ${p.addedBy.numeComplet}`}
+                    {p.addedBy?.numeComplet && `, adăugat de ${p.addedBy.numeComplet}`}
+                  </span>
+                  <span className="sa-muted sa-row__meta">
+                    Cămine:{' '}
+                    {rowCamine.length === 0
+                      ? 'niciunul'
+                      : allCamine.length > 0 && rowCamine.length === allCamine.length
+                        ? 'toate'
+                        : rowCamine.join(', ')}
                   </span>
                 </div>
+                {showStats && (
+                  <span
+                    className="sa-pill sa-pill--stats"
+                    title={
+                      typeof p.viewsCount === 'number'
+                        ? `${p.uniqueViewsCount} persoane unice, ${p.viewsCount} afișări totale`
+                        : undefined
+                    }
+                  >
+                    <FiUsers size={12} aria-hidden="true" />
+                    {p.uniqueViewsCount} {p.uniqueViewsCount === 1 ? 'persoană' : 'persoane'}
+                    {typeof p.viewsCount === 'number' && p.viewsCount !== p.uniqueViewsCount
+                      ? ` (${p.viewsCount} afișări)`
+                      : ''}
+                  </span>
+                )}
                 <span className={`sa-pill sa-pill--${PHASE_CLASS[phase]}`}>{phase}</span>
                 <span className={`sa-badge ${p.active ? 'sa-badge--on' : 'sa-badge--off'}`}>
                   {p.active ? 'Activ' : 'Oprit'}

@@ -20,7 +20,7 @@ import CadCraftPopup from '@/popups/templates/CadCraftPopup.jsx';
 export const POPUPS = [
   { id: 'multumim', title: 'Mulțumim + reguli de bun-simț', Component: MultumimPopup },
   { id: 'feedback', title: 'Cerere de feedback', Component: FeedbackPopup },
-  { id: 'cadcraft', title: 'CAD&CRAFT · hackathon OSFIIR', Component: CadCraftPopup },
+  { id: 'cadcraft', title: 'CAD&CRAFT, hackathon OSFIIR', Component: CadCraftPopup },
 ];
 
 /**

@@ -113,7 +113,7 @@ export default function AdminsPage() {
                   <span className="sa-row__title">{admin.numeComplet}</span>
                   <span className="sa-muted sa-row__meta">{admin.email}</span>
                 </div>
-                <span className="sa-muted sa-row__role">{given ? 'Admin · super admin acordat' : 'Admin'}</span>
+                <span className="sa-muted sa-row__role">{given ? 'Admin, super admin acordat' : 'Admin'}</span>
                 <ToggleSwitch
                   checked={given}
                   onChange={() => toggleGiven(admin)}

@@ -46,7 +46,7 @@ const CadCraftPopup = () => (
           letterSpacing: '0.08em',
         }}
       >
-        OSFIIR · COMPETIȚIE 24H
+        OSFIIR, COMPETIȚIE 24H
       </span>
       <h2
         style={{

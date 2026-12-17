@@ -189,7 +189,7 @@ export default function CaminePage() {
         {emailUsage && (
           <p className="sa-page-sub">
             Emailuri trimise azi, în total: <strong>{emailTotals.sent}</strong>
-            {emailTotals.failed > 0 && <span className="sa-email-fail"> · {emailTotals.failed} eșuate</span>}
+            {emailTotals.failed > 0 && <span className="sa-email-fail">, {emailTotals.failed} eșuate</span>}
           </p>
         )}
       </div>
