@@ -5,3 +5,4 @@ dist
 .env.*
 ops/frontend/*.env
 *.tar.gz
+SERVER_SETUP.md
