@@ -74,12 +74,12 @@ export const isMaintenanceActiveAt = (maintenance, date) => {
   return minutes >= maintenance.startMinutes && minutes < maintenance.endMinutes;
 };
 
-export const formatMaintenancePeriod = (maintenance, settings = null) => {
+export const getMaintenancePeriodParts = (maintenance, settings = null) => {
   const locale = dateLocale();
   const startDay = new Date(`${maintenance.startDate}T00:00:00`);
   const endDay = new Date(`${maintenance.endDate || maintenance.startDate}T00:00:00`);
   const startLabel = format(startDay, 'dd MMM', { locale });
-  const datePart =
+  const dateLabel =
     !maintenance.endDate || maintenance.endDate === maintenance.startDate
       ? startLabel
       : `${startLabel} – ${format(endDay, 'dd MMM', { locale })}`;
@@ -87,11 +87,11 @@ export const formatMaintenancePeriod = (maintenance, settings = null) => {
   const openMinutes = settings?.openMinutes ?? DEFAULT_SETTINGS.openMinutes;
   const closeMinutes = settings?.closeMinutes ?? DEFAULT_SETTINGS.closeMinutes;
   const isAllDay = maintenance.startMinutes <= openMinutes && maintenance.endMinutes >= closeMinutes;
-  const timePart = isAllDay
-    ? t('toată ziua')
+  const timeLabel = isAllDay
+    ? t('Toată ziua')
     : `${formatClock(maintenance.startMinutes)} – ${formatClock(maintenance.endMinutes)}`;
 
-  return `${datePart}, ${timePart}`;
+  return { dateLabel, timeLabel };
 };
 
 export const isFullyBlockedByMaintenance = (maintenances, settings, now = new Date()) => {

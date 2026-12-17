@@ -23,7 +23,7 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { availableDurations, dryerSlotsUsed, formatCountdown } from '@/models/startNowModel';
 import { holdsForMachine } from '@/api/holdsApi';
 import {
-  formatMaintenancePeriod,
+  getMaintenancePeriodParts,
   isFullyBlockedByMaintenance,
   isMaintenanceActiveAt,
   nextMaintenanceTransitionMs,
@@ -94,15 +94,12 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   const isScheduleUnavailable = isScheduleMachine && (machine.enabled === false || fullyBlockedByMaint);
   const isBusy = !isDisabled && Boolean(activeBooking) && secondsLeft > 0;
 
+  const maintPeriod = activeMaint ? getMaintenancePeriodParts(activeMaint, settings) : null;
+
   let statusText = t('Disponibil');
   let statusMod = 'machine-card__status-value--available';
-  if (machine.enabled === false) {
+  if (machine.enabled === false || inMaintenance) {
     statusText = t('Indisponibil');
-    statusMod = 'machine-card__status-value--disabled';
-  } else if (inMaintenance) {
-    statusText = isScheduleMachine
-      ? t('Indisponibil ({period})', { period: formatMaintenancePeriod(activeMaint, settings) })
-      : t('Indisponibil (În mentenanță)');
     statusMod = 'machine-card__status-value--disabled';
   } else if (isBusy) {
     statusText = t('În utilizare');
@@ -208,6 +205,14 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
           </Val>
         </span>
       </p>
+
+      {maintPeriod && !bookingsLoading && (
+        <div className="machine-card__maint">
+          <p className="machine-card__maint-label">{t('Mentenanță')}</p>
+          <p className="machine-card__maint-date">{maintPeriod.dateLabel}</p>
+          <p className="machine-card__maint-time">{maintPeriod.timeLabel}</p>
+        </div>
+      )}
 
       {isBusy && !bookingsLoading && (
         <div className="machine-card__timer">

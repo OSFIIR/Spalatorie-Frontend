@@ -110,6 +110,48 @@
     margin: 0;
   }
 
+  &__maint {
+    width: 100%;
+    border: 0;
+    background-color: $card-inner-bg;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  &__maint-label {
+    font-size: 0.7rem;
+    line-height: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: $card-muted;
+    margin: 0;
+  }
+
+  &__maint-date {
+    font-size: 0.8125rem;
+    line-height: 1.2rem;
+    font-weight: 700;
+    color: $card-title;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &__maint-time {
+    font-size: 0.75rem;
+    line-height: 1.1rem;
+    font-weight: 600;
+    color: $card-muted;
+    margin: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
   &__btn {
     display: block;
     text-align: center;

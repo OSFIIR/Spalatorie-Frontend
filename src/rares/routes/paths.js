@@ -9,7 +9,7 @@ import { matchPath } from 'react-router-dom';
  * Adresele din aplicație care cer login. Un vizitator pe una dintre ele merge pe login; pe orice altă
  * adresă necunoscută vede pagina „404”.
  */
-export const PRIVATE_PATHS = ['/', '/masini', '/masini/:machineId', '/rezervari', '/profil', '/admin', '/admin/*'];
+export const PRIVATE_PATHS = ['/', '/masini', '/masini/:machineId', '/rezervari', '/profil', '/profil/*', '/admin', '/admin/*'];
 
 /**
  * @param {string} pathname
