@@ -58,9 +58,12 @@ export default function AdminDialogs({ admin }) {
           error={deleteError}
           onConfirm={handleDeleteUser}
           onClose={() => setDeletingUser(null)}
-        >
-          {deletingUser.name || deletingUser.email} · {deletingUser.email} · camera {deletingUser.room || '—'}
-        </ConfirmDialog>
+          details={[
+            { label: t('Nume'), value: deletingUser.name },
+            { label: t('Email'), value: deletingUser.email },
+            { label: t('Camera'), value: deletingUser.room || '—' },
+          ]}
+        />
       )}
 
       {maintConflicts && (
@@ -84,10 +87,10 @@ export default function AdminDialogs({ admin }) {
               <li key={c.id} className="adm__conflicts-item">
                 <span>
                   {c.userName || 'Student'}
-                  {c.room && <span className="adm__conflicts-muted"> · camera {c.room}</span>}
+                  {c.room && <span className="adm__conflicts-muted">, camera {c.room}</span>}
                 </span>
                 <span className="adm__conflicts-muted">
-                  {machinesMap[c.machineId]?.name ?? c.machineId} · {formatMaintDateRange(c.date)} ·{' '}
+                  {machinesMap[c.machineId]?.name ?? c.machineId}, {formatMaintDateRange(c.date)},{' '}
                   {formatClock(c.startMinutes)} – {formatClock(c.endMinutes)}
                 </span>
               </li>
@@ -109,13 +112,18 @@ export default function AdminDialogs({ admin }) {
             setMaintToDelete(null);
             setMaintDeleteError(null);
           }}
-        >
-          {maintToDelete.machineIds.map((id) => machinesMap[id]?.name ?? id).join(', ')}
-          {' · '}
-          {formatMaintDateRange(maintToDelete.startDate, maintToDelete.endDate)}
-          {' · '}
-          {formatClock(maintToDelete.startMinutes)} – {formatClock(maintToDelete.endMinutes)}
-        </ConfirmDialog>
+          details={[
+            {
+              label: t('Aparate'),
+              value: maintToDelete.machineIds.map((id) => machinesMap[id]?.name ?? id).join(', '),
+            },
+            { label: t('Perioada'), value: formatMaintDateRange(maintToDelete.startDate, maintToDelete.endDate) },
+            {
+              label: t('Interval'),
+              value: `${formatClock(maintToDelete.startMinutes)} – ${formatClock(maintToDelete.endMinutes)}`,
+            },
+          ]}
+        />
       )}
     </>
   );

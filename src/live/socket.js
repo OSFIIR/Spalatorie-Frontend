@@ -94,7 +94,7 @@ export async function retryLiveNow() {
  * @param {(camin: string) => void} options.onCaminDeleted Căminul userului a fost șters de super admin.
  *   Serverul trimite atunci pe `/user/queue/me` mesajul `{ caminDeleted: true, camin: "P4" }`.
  */
-export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCaminDeleted }) {
+export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCaminDeleted, onUnapproveAll }) {
   disconnectLive();
 
   const topics = ['programari', 'config', 'mentenante', 'holds'];
@@ -140,6 +140,11 @@ export function connectLive({ camin, isAdmin, approved, onMe, onDeleted, onCamin
       });
 
       if (!approved || !camin) return;
+
+      current.subscribe(`/topic/camin/${camin}/users`, (message) => {
+        const payload = readJson(message);
+        if (payload?.action === 'UNAPPROVE_ALL') onUnapproveAll?.();
+      });
 
       topics.forEach((topic) => {
         current.subscribe(`/topic/camin/${camin}/${topic}`, (message) => {

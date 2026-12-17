@@ -73,7 +73,7 @@ const placeTooltip = (targetRect, tooltipRect, width, height) => {
 
 const DemoFrame = ({ children }) => (
   <div className="tutorial-assistant__demo" role="group" aria-label={t('Exemplu demonstrativ, nu se salvează')}>
-    <p className="tutorial-assistant__demo-label">{t('Exemplu demonstrativ · nu se salvează')}</p>
+    <p className="tutorial-assistant__demo-label">{t('Exemplu demonstrativ, nu se salvează')}</p>
     {children}
   </div>
 );
@@ -94,7 +94,7 @@ function TutorialDemo({ type }) {
             <strong>{t('Mașina M1')}</strong>
             <span className="tutorial-assistant__demo-status">{t('Viitoare')}</span>
           </div>
-          <span>{t('Mâine · 10:00–10:30')}</span>
+          <span>{t('Mâine, 10:00–10:30')}</span>
           <span className="tutorial-assistant__demo-button tutorial-assistant__demo-button--danger">
             {t('Anulează rezervarea')}
           </span>
@@ -108,7 +108,7 @@ function TutorialDemo({ type }) {
       <DemoFrame>
         <div className="tutorial-assistant__demo-booking">
           <div className="tutorial-assistant__demo-row">
-            <strong>{t('Mașina M1 · utilizator demonstrativ')}</strong>
+            <strong>{t('Mașina M1, utilizator demonstrativ')}</strong>
             <span>{t('10:00–10:30')}</span>
           </div>
           <div className="tutorial-assistant__demo-actions">
@@ -129,7 +129,7 @@ function TutorialDemo({ type }) {
         <div className="tutorial-assistant__demo-fields">
           <DemoField label="Data start" value="12 decembrie" />
           <DemoField label="Data sfârșit" value="12 decembrie" />
-          <DemoField label="Aparate afectate" value="M1 · U1" />
+          <DemoField label="Aparate afectate" value="M1, U1" />
           <DemoField label="Interval ales" value="10:00–12:00" />
           <DemoField label="Motiv" value="Revizie tehnică" />
         </div>
@@ -155,8 +155,8 @@ function TutorialDemo({ type }) {
           {type === 'user-move' && (
             <>
               <div className="tutorial-assistant__demo-fields">
-                <DemoField label="Cămin actual" value="Cămin A · camera 12" />
-                <DemoField label="Cămin nou" value="Cămin B · camera 304" />
+                <DemoField label="Cămin actual" value="Cămin A, camera 12" />
+                <DemoField label="Cămin nou" value="Cămin B, camera 304" />
               </div>
               <p className="tutorial-assistant__demo-note">
                 {t('După mutarea în alt cămin, un admin de acolo trebuie să aprobe contul; rolul de admin se pierde.')}

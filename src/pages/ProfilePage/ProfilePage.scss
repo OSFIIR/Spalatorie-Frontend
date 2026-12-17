@@ -427,6 +427,52 @@
     }
   }
 
+  &__side-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__mobile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+
+  // „Dezactivează cont”, fix deasupra lui „Deconectare”.
+  &__deactivate {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid $card-border;
+    background: $card-inner-bg;
+    color: $card-title;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease;
+
+    @include hover() {
+      border-color: $cal-busy-text;
+      color: $cal-busy-text;
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
   // „Deconectare”, jos în meniul din stânga.
   &__logout {
     display: inline-flex;

@@ -8,6 +8,7 @@
  * - „Regulamente” (`/admin/setari/regulamente`): documentele văzute de studenți.
  * Ultimele trei folosesc `CaminDetailsCard` cu `part` diferit; fiecare pagină se salvează separat.
  */
+import { useEffect, useRef } from 'react';
 import DryerStyleChoice from '@/components/forms/DryerStyleChoice/DryerStyleChoice';
 import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
 import ToggleSwitch from '@/components/forms/ToggleSwitch/ToggleSwitch';
@@ -48,11 +49,30 @@ export default function SettingsSection({ admin }) {
   const dryerStyleChanged = activeDraft.dryerStyle !== saved.dryerStyle;
   const firstComeWithDryers = activeDryerCount > 0 && activeDraft.dryerStyle === DRYER_STYLES.FIRST_COME;
 
+  // Fila paginii deschise e adusă în ecran dacă filele nu încap pe un rând (ex. „Regulamente”, ultima,
+  // pe un telefon îngust). Derulăm DOAR bara de file, pe orizontală, și doar când se schimbă pagina:
+  // `scrollIntoView` (chemat la fiecare randare) muta toată pagina sus la orice modificare dintr-un câmp.
+  const tabsRef = useRef(null);
+  useEffect(() => {
+    const nav = tabsRef.current;
+    const active = nav?.querySelector('.adm__settings-tab--active');
+    if (!nav || !active) return;
+    const left = active.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    const right = left + active.offsetWidth;
+    if (left < nav.scrollLeft) nav.scrollLeft = left;
+    else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth;
+  }, [settingsTab]);
+
   return (
     <>
       <div className="adm__content">
         {/* Pe telefon meniul din stânga nu se vede: paginile din „Setări” apar ca file deasupra conținutului. */}
-        <nav className="adm__settings-tabs" aria-label={t('Paginile din setări')} data-tutorial="admin-settings-tabs">
+        <nav
+          ref={tabsRef}
+          className="adm__settings-tabs"
+          aria-label={t('Paginile din setări')}
+          data-tutorial="admin-settings-tabs"
+        >
           {Object.keys(settingsTabTitles).map((tab) => (
             <button
               key={tab}
@@ -60,11 +80,6 @@ export default function SettingsSection({ admin }) {
               onClick={() => selectSection('settings', tab)}
               className={`adm__settings-tab ${settingsTab === tab ? 'adm__settings-tab--active' : ''}`}
               aria-current={settingsTab === tab ? 'page' : undefined}
-              // Fila paginii deschise e adusă în ecran dacă filele nu încap pe un rând (ex. „Regulamente”,
-              // ultima, pe un telefon îngust). `nearest` derulează doar cât e nevoie, fără să mute pagina.
-              ref={
-                settingsTab === tab ? (el) => el?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }) : undefined
-              }
             >
               {t(settingsTabTitles[tab])}
             </button>
@@ -178,7 +193,7 @@ export default function SettingsSection({ admin }) {
                 </div>
 
                 <p className="adm__summary-badge">
-                  {formatClock(activeDraft.openMinutes)} – {formatClock(activeDraft.closeMinutes)} ·{' '}
+                  {formatClock(activeDraft.openMinutes)} – {formatClock(activeDraft.closeMinutes)},{' '}
                   <strong>{t('{count} intervale pe zi', { count: totalSlots })}</strong>
                 </p>
               </section>

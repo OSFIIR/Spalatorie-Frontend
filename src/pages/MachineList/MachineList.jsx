@@ -192,7 +192,7 @@ const MachineList = () => {
       <section data-tutorial="washer-machine-list">
         <h2 className="machine-list__heading">{t('Mașini de spălat')}</h2>
         {washers.length > 0 ? (
-          <MachineSlider items={washers} onSelectMachine={handleSelectMachine} />
+          <MachineSlider items={washers} onSelectMachine={handleSelectMachine} settings={settings} />
         ) : (
           <p className="machine-list__empty">{t('nu exista')}</p>
         )}
