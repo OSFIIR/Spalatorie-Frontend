@@ -14,6 +14,7 @@
  * Dacă uscătorul rulează pe numele tău, butonul devine „Oprește uscătorul”.
  */
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { format, isSameDay } from 'date-fns';
 import { useSession } from '@rares/context/SessionProvider';
 import { useBookings } from '@rares/hooks/useBookings';
@@ -21,7 +22,12 @@ import { useMaintenances } from '@rares/hooks/useMaintenances';
 import { useCountdown } from '@rares/hooks/useCountdown';
 import { availableDurations, dryerSlotsUsed, formatCountdown } from '@rares/models/startNowModel';
 import { holdsForMachine } from '@rares/api/holdsApi';
-import { isMaintenanceActiveAt } from '@rares/api/maintenanceApi';
+import {
+  formatMaintenancePeriod,
+  isFullyBlockedByMaintenance,
+  isMaintenanceActiveAt,
+  nextMaintenanceTransitionMs,
+} from '@rares/api/maintenanceApi';
 import { SLOT_MINUTES, formatDuration } from '@rares/models/settingsModel';
 import MachineIcon from '@rares/components/machines/MachineIcon/MachineIcon';
 import StartNowDialog from '@rares/components/machines/StartNowDialog/StartNowDialog';
@@ -52,9 +58,23 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   const [stopping, setStopping] = useState(false);
 
   useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 60000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => setNow(new Date()), 15000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') setNow(new Date());
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
+
+  useEffect(() => {
+    const delay = nextMaintenanceTransitionMs(maintenances, now);
+    if (delay == null) return undefined;
+    const timer = setTimeout(() => setNow(new Date()), Math.min(delay, 2147483647));
+    return () => clearTimeout(timer);
+  }, [maintenances, now]);
 
   const mine = bookings.filter((b) => b.machineId === machine.id && b.status === 'active');
   const activeBooking = mine.find((b) => b.start <= now && now < b.end);
@@ -65,18 +85,24 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
 
   const dayKey = format(now, 'yyyy-MM-dd');
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const inMaintenance = maintenances.some((m) => isMaintenanceActiveAt(m, now));
+  const activeMaint = maintenances.find((m) => isMaintenanceActiveAt(m, now)) || null;
+  const inMaintenance = Boolean(activeMaint);
+  const isScheduleMachine = !firstCome;
+  const fullyBlockedByMaint = isScheduleMachine && isFullyBlockedByMaintenance(maintenances, settings, now);
 
   const isDisabled = machine.enabled === false || inMaintenance;
+  const isScheduleUnavailable = isScheduleMachine && (machine.enabled === false || fullyBlockedByMaint);
   const isBusy = !isDisabled && Boolean(activeBooking) && secondsLeft > 0;
 
-  let statusText = 'Disponibil';
+  let statusText = t('Disponibil');
   let statusMod = 'machine-card__status-value--available';
-  if (inMaintenance) {
-    statusText = t('Indisponibil (În mentenanță)');
-    statusMod = 'machine-card__status-value--disabled';
-  } else if (machine.enabled === false) {
+  if (machine.enabled === false) {
     statusText = t('Indisponibil');
+    statusMod = 'machine-card__status-value--disabled';
+  } else if (inMaintenance) {
+    statusText = isScheduleMachine
+      ? t('Indisponibil ({period})', { period: formatMaintenancePeriod(activeMaint, settings) })
+      : t('Indisponibil (În mentenanță)');
     statusMod = 'machine-card__status-value--disabled';
   } else if (isBusy) {
     statusText = t('În utilizare');
@@ -111,8 +137,8 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
 
   // Doar aparatele libere au butonul plin (vezi MachineCard.scss).
   let cardMod = '';
-  if (isDisabled) cardMod = 'machine-card--unavailable';
-  else if (isBusy || isHeld) cardMod = 'machine-card--busy';
+  if (firstCome ? isDisabled : isScheduleUnavailable) cardMod = 'machine-card--unavailable';
+  else if (isBusy || isHeld || inMaintenance) cardMod = 'machine-card--busy';
 
   let hint = null;
   if (firstCome && !isDisabled) {
@@ -135,10 +161,14 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
   const canStop = firstCome && isBusy && activeBooking?.mine;
 
   let buttonText = t('Vezi orarul & rezervă');
-  if (isDisabled) buttonText = 'Indisponibil';
-  else if (canStop) buttonText = t('Oprește uscătorul');
-  else if (isHeld) buttonText = 'Ocupat acum';
-  else if (firstCome) buttonText = isBusy ? 'Ocupat' : t('Pornește acum');
+  if (firstCome) {
+    if (isDisabled) buttonText = t('Indisponibil');
+    else if (canStop) buttonText = t('Oprește uscătorul');
+    else if (isHeld) buttonText = t('Ocupat acum');
+    else buttonText = isBusy ? t('Ocupat') : t('Pornește acum');
+  } else if (isScheduleUnavailable) {
+    buttonText = t('Indisponibil');
+  }
 
   const handleClick = () => {
     if (canStop) setStopOpen(true);
@@ -192,11 +222,15 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
       {/* La „primul venit” butonul (Pornește / Oprește) depinde de programări, deci așteaptă și el. */}
       {firstCome && bookingsLoading ? (
         <Skeleton height="3rem" radius="0.75rem" className="machine-card__btn-skeleton" />
+      ) : isScheduleMachine && !isScheduleUnavailable ? (
+        <Link to={`/masini/${machine.id}`} state={{ machine }} className="machine-card__btn">
+          {buttonText}
+        </Link>
       ) : (
         <button
           type="button"
           onClick={handleClick}
-          disabled={firstCome ? !canStart && !canStop : machine.enabled === false}
+          disabled={firstCome ? !canStart && !canStop : isScheduleUnavailable}
           data-tutorial-dryer-action={firstCome ? 'true' : undefined}
           className={`machine-card__btn ${canStop ? 'machine-card__btn--stop' : ''}`}
         >
@@ -213,9 +247,11 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
           busy={stopping}
           onConfirm={handleStop}
           onClose={() => setStopOpen(false)}
-        >
-          {machine.name} · {format(activeBooking.start, 'HH:mm')} - {format(activeBooking.end, 'HH:mm')}
-        </ConfirmDialog>
+          details={[
+            { label: t('Aparat'), value: machine.name },
+            { label: t('Interval'), value: `${format(activeBooking.start, 'HH:mm')} - ${format(activeBooking.end, 'HH:mm')}` },
+          ]}
+        />
       )}
 
       {startOpen && <StartNowDialog machine={machine} durations={durations} onClose={() => setStartOpen(false)} />}

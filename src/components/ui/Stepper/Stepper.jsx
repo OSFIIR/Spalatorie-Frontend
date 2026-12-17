@@ -24,7 +24,7 @@ export default function Stepper({ steps, current, onSelect }) {
   return (
     <nav className="stepper" aria-label={t('Pașii formularului')}>
       <p className="stepper__mobile">
-        {t('Pasul {n} din {total}', { n: current + 1, total: steps.length })} ·{' '}
+        {t('Pasul {n} din {total}', { n: current + 1, total: steps.length })},{' '}
         <strong>{t(steps[current].title)}</strong>
       </p>
       <ol className="stepper__list">

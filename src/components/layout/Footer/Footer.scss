@@ -97,6 +97,7 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     white-space: nowrap;
+    transition: color 0.15s ease;
 
     @include hover() {
       color: $btn-bg;
@@ -146,6 +147,8 @@
 
     @include hover() {
       color: $card-title;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
   }
 
@@ -211,14 +214,28 @@
   }
 }
 
-:root[data-theme='dark'] .app-footer__watermark {
-  background: linear-gradient(
-    180deg,
-    rgba($gri-deschis, 0.15) 0%,
-    rgba($gri-deschis, 0.02) 62%,
-    rgba($gri-deschis, 0) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+:root[data-theme='dark'] {
+  .app-footer__contact-link {
+    @include hover() {
+      color: $albastru-deschis;
+    }
+  }
+
+  .app-footer__link {
+    @include hover() {
+      color: $albastru-deschis;
+    }
+  }
+
+  .app-footer__watermark {
+    background: linear-gradient(
+      180deg,
+      rgba($gri-deschis, 0.15) 0%,
+      rgba($gri-deschis, 0.02) 62%,
+      rgba($gri-deschis, 0) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }

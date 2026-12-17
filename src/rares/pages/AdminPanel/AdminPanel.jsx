@@ -201,7 +201,7 @@ const AdminPanel = ({ theme = 'light', toggleTheme }) => {
       maintState.setMaintMachineIds((prev) => (prev.includes(machineId) ? prev : [...prev, machineId]));
     }
     setActiveSection('machines');
-    maintState.setMaintModalOpen(true);
+    maintState.openMaintForm();
   };
 
   /**

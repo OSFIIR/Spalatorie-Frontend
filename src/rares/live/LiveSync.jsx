@@ -20,8 +20,16 @@ import { useSession } from '@rares/context/SessionProvider';
  * @returns {null}
  */
 export default function LiveSync() {
-  const { user, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted, handleCaminDeleted } =
-    useSession();
+  const {
+    user,
+    activeCamin,
+    isAdmin,
+    isApproved,
+    applyServerUser,
+    handleAccountDeleted,
+    handleCaminDeleted,
+    handleUnapproveAll,
+  } = useSession();
   const userId = user?.id;
 
   useEffect(() => {
@@ -33,9 +41,19 @@ export default function LiveSync() {
       onMe: applyServerUser,
       onDeleted: handleAccountDeleted,
       onCaminDeleted: handleCaminDeleted,
+      onUnapproveAll: handleUnapproveAll,
     });
     return disconnectLive;
-  }, [userId, activeCamin, isAdmin, isApproved, applyServerUser, handleAccountDeleted, handleCaminDeleted]);
+  }, [
+    userId,
+    activeCamin,
+    isAdmin,
+    isApproved,
+    applyServerUser,
+    handleAccountDeleted,
+    handleCaminDeleted,
+    handleUnapproveAll,
+  ]);
 
   return null;
 }

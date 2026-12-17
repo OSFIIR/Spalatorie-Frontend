@@ -187,7 +187,7 @@ const MyBookings = () => {
       status = {
         text: (
           <>
-            {t('În desfășurare · încă')} <TimeLeft end={b.end} />
+            {t('În desfășurare, încă')} <TimeLeft end={b.end} />
           </>
         ),
         mod: 'active',
@@ -215,7 +215,7 @@ const MyBookings = () => {
               <span className="my-bookings__card-hours">
                 {format(b.start, 'HH:mm')} - {format(b.end, 'HH:mm')}
               </span>
-              <span> · {formatDuration(differenceInMinutes(b.end, b.start))}</span>
+              <span>, {formatDuration(differenceInMinutes(b.end, b.start))}</span>
             </p>
           </div>
         </div>
@@ -276,8 +276,7 @@ const MyBookings = () => {
                 <h3 className="my-bookings__day-heading">
                   {dayLabel(group.date, now)}
                   <span className="my-bookings__day-date">
-                    {' '}
-                    · {format(group.date, 'dd MMM', { locale: dateLocale() })}
+                    , {format(group.date, 'dd MMM', { locale: dateLocale() })}
                   </span>
                 </h3>
                 <ul className="my-bookings__list">{group.items.map(renderCard)}</ul>
@@ -315,11 +314,12 @@ const MyBookings = () => {
           busy={busy}
           onConfirm={handleCancel}
           onClose={() => setToCancel(null)}
-        >
-          {machines[toCancel.machineId]?.name ?? t('Mașină ștearsă')} ·{' '}
-          {format(toCancel.start, 'dd MMM', { locale: dateLocale() })}, {format(toCancel.start, 'HH:mm')} -{' '}
-          {format(toCancel.end, 'HH:mm')}
-        </ConfirmDialog>
+          details={[
+            { label: t('Mașina'), value: machines[toCancel.machineId]?.name ?? t('Mașină ștearsă') },
+            { label: t('Data'), value: format(toCancel.start, 'dd MMM', { locale: dateLocale() }) },
+            { label: t('Interval'), value: `${format(toCancel.start, 'HH:mm')} - ${format(toCancel.end, 'HH:mm')}` },
+          ]}
+        />
       )}
     </div>
   );

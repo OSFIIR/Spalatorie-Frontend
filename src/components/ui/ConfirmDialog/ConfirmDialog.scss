@@ -88,6 +88,46 @@
     margin: 0 0 1.25rem;
   }
 
+  // Fișa cu detalii (etichetă stânga, valoare dreapta), în loc de un rând lung cu separatori.
+  &__details {
+    display: flex;
+    flex-direction: column;
+    margin: -0.65rem 0 1.25rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 0.75rem;
+    background: $card-inner-bg;
+    border: 1px solid $card-border;
+  }
+
+  &__detail {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+
+    & + & {
+      border-top: 1px solid $card-border;
+    }
+
+    dt {
+      flex: none;
+      color: $card-muted;
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+      min-width: 0;
+      font-weight: 700;
+      text-align: right;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
   &__error {
     font-size: 0.875rem;
     line-height: 1.25rem;

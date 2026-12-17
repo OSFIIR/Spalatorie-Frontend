@@ -18,9 +18,12 @@
  */
 import { memo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { FiLogOut, FiUser } from 'react-icons/fi';
+import { FiLogOut, FiUser, FiUserX } from 'react-icons/fi';
 import { useSession } from '@rares/context/SessionProvider';
 import { useCaminStatus } from '@rares/hooks/useCaminStatus';
+import ConfirmDialog from '@rares/components/ui/ConfirmDialog/ConfirmDialog';
+import { userMessage } from '@rares/api/errors';
+import { toast_error, toast_success } from '@rares/utils/Toasts';
 import PersonalDataCard from './PersonalDataCard';
 import ChangeCaminCard from './ChangeCaminCard';
 import ChangePasswordCard from './ChangePasswordCard';
@@ -63,9 +66,30 @@ const ProfileSectionContent = memo(({ sectionKey }) => {
 const CAMIN_SECTION = PROFILE_SECTIONS.find((section) => section.key === 'camin');
 
 const ProfilePage = () => {
-  const { user, logout } = useSession();
+  const { user, isSuperAdmin, isApproved, logout, deactivateAccount } = useSession();
   const { pathname } = useLocation();
   const caminDeleted = useCaminStatus() === 'deleted';
+  const [deactivateOpen, setDeactivateOpen] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
+  const [deactivateError, setDeactivateError] = useState(null);
+
+  const canDeactivate = !isSuperAdmin && isApproved;
+
+  const handleDeactivate = async () => {
+    setDeactivating(true);
+    setDeactivateError(null);
+    try {
+      await deactivateAccount();
+      setDeactivateOpen(false);
+      toast_success(t('Contul tău a fost dezactivat. Un administrator îl poate reactiva.'));
+    } catch (err) {
+      const msg = userMessage(err);
+      setDeactivateError(msg);
+      toast_error(msg);
+    } finally {
+      setDeactivating(false);
+    }
+  };
 
   const fromUrl = profileSectionForPath(pathname);
   const section = fromUrl
@@ -125,10 +149,25 @@ const ProfilePage = () => {
           })}
         </nav>
 
-        <button type="button" className="profile-page__logout" onClick={logout}>
-          <FiLogOut size={18} aria-hidden="true" />
-          {t('Deconectare')}
-        </button>
+        <div className="profile-page__side-actions">
+          {canDeactivate && (
+            <button
+              type="button"
+              className="profile-page__deactivate"
+              onClick={() => {
+                setDeactivateError(null);
+                setDeactivateOpen(true);
+              }}
+            >
+              <FiUserX size={18} aria-hidden="true" />
+              {t('Dezactivează cont')}
+            </button>
+          )}
+          <button type="button" className="profile-page__logout" onClick={logout}>
+            <FiLogOut size={18} aria-hidden="true" />
+            {t('Deconectare')}
+          </button>
+        </div>
       </aside>
 
       <div className="profile-page__main">
@@ -168,7 +207,45 @@ const ProfilePage = () => {
             </div>
           );
         })}
+
+        <div className="profile-page__mobile-actions">
+          {canDeactivate && (
+            <button
+              type="button"
+              className="profile-page__deactivate"
+              onClick={() => {
+                setDeactivateError(null);
+                setDeactivateOpen(true);
+              }}
+            >
+              <FiUserX size={18} aria-hidden="true" />
+              {t('Dezactivează cont')}
+            </button>
+          )}
+          <button type="button" className="profile-page__logout" onClick={logout}>
+            <FiLogOut size={18} aria-hidden="true" />
+            {t('Deconectare')}
+          </button>
+        </div>
       </div>
+
+      {deactivateOpen && (
+        <ConfirmDialog
+          title={t('Dezactivezi contul?')}
+          text={t(
+            'Nu vei mai putea face programări până când un administrator îți reactivează contul. Nu îți poți reactiva singur contul.',
+          )}
+          confirmLabel={t('Da, dezactivează')}
+          danger
+          busy={deactivating}
+          error={deactivateError}
+          onConfirm={handleDeactivate}
+          onClose={() => {
+            setDeactivateOpen(false);
+            setDeactivateError(null);
+          }}
+        />
+      )}
     </div>
   );
 };

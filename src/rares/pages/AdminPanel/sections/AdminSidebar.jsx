@@ -293,7 +293,7 @@ export default function AdminSidebar({ admin }) {
           <p className="adm__schedule-widget-title">{t('Program spălătorie')}</p>
           <p className="adm__schedule-widget-sub">
             <Val loading={caminLoading} width="9rem">
-              {t('{slots} intervale / zi · avans {days} zile', { slots: totalSlots, days: activeDraft.maxAdvanceDays })}
+              {t('{slots} intervale / zi, avans {days} zile', { slots: totalSlots, days: activeDraft.maxAdvanceDays })}
             </Val>
           </p>
         </div>

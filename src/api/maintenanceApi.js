@@ -1,6 +1,9 @@
+import { addDays, format } from 'date-fns';
 import AXIOS, { send } from '@/utils/Axios_config';
 import { requireActiveCamin } from '@/context/sessionStore';
 import { isoToApiDate, minutesToTime, timeToMinutes } from '@/utils/apiFormat';
+import { DEFAULT_SETTINGS, SLOT_MINUTES, formatClock } from '@/models/settingsModel';
+import { dateLocale, t } from '@/i18n/i18n';
 
 const toIsoDate = (value) => {
   const [d, m, y] = value.split('/');
@@ -69,6 +72,90 @@ export const isMaintenanceActiveAt = (maintenance, date) => {
   if (day < maintenance.startDate || day > endDate) return false;
   const minutes = date.getHours() * 60 + date.getMinutes();
   return minutes >= maintenance.startMinutes && minutes < maintenance.endMinutes;
+};
+
+/**
+ * Formatează perioada unei mentenanțe pentru afișarea în statusul cardului:
+ * ex. „17 dec, 08:00 – 12:00” sau „17 dec – 19 dec, toată ziua”.
+ */
+export const formatMaintenancePeriod = (maintenance, settings = null) => {
+  const locale = dateLocale();
+  const startDay = new Date(`${maintenance.startDate}T00:00:00`);
+  const endDay = new Date(`${maintenance.endDate || maintenance.startDate}T00:00:00`);
+  const startLabel = format(startDay, 'dd MMM', { locale });
+  const datePart =
+    !maintenance.endDate || maintenance.endDate === maintenance.startDate
+      ? startLabel
+      : `${startLabel} – ${format(endDay, 'dd MMM', { locale })}`;
+
+  const openMinutes = settings?.openMinutes ?? DEFAULT_SETTINGS.openMinutes;
+  const closeMinutes = settings?.closeMinutes ?? DEFAULT_SETTINGS.closeMinutes;
+  const isAllDay = maintenance.startMinutes <= openMinutes && maintenance.endMinutes >= closeMinutes;
+  const timePart = isAllDay
+    ? t('toată ziua')
+    : `${formatClock(maintenance.startMinutes)} – ${formatClock(maintenance.endMinutes)}`;
+
+  return `${datePart}, ${timePart}`;
+};
+
+/**
+ * Verifică dacă mentenanțele acoperă TOATE intervalele rezervabile din fereastra de programare
+ * (`azi` până la `azi + maxAdvanceDays`). Dacă da, mașina nu are niciun slot liber în toată
+ * fereastra și nu mai poate fi accesată.
+ */
+export const isFullyBlockedByMaintenance = (maintenances, settings, now = new Date()) => {
+  if (!maintenances?.length || !settings) return false;
+  const openMinutes = settings.openMinutes ?? DEFAULT_SETTINGS.openMinutes;
+  const closeMinutes = settings.closeMinutes ?? DEFAULT_SETTINGS.closeMinutes;
+  const maxAdvanceDays = settings.maxAdvanceDays ?? DEFAULT_SETTINGS.maxAdvanceDays;
+  const blockPastSlots = settings.blockPastSlots ?? DEFAULT_SETTINGS.blockPastSlots;
+
+  let checkedAnyBookableSlot = false;
+  for (let offset = 0; offset <= maxAdvanceDays; offset += 1) {
+    const dayDate = addDays(now, offset);
+    const dayKey = localIsoDate(dayDate);
+
+    for (let min = openMinutes; min < closeMinutes; min += SLOT_MINUTES) {
+      if (offset === 0 && blockPastSlots) {
+        const slotEnd = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), 0, min + SLOT_MINUTES, 0);
+        if (slotEnd <= now) continue;
+      }
+      checkedAnyBookableSlot = true;
+      const covered = maintenances.some((m) => {
+        const endDate = m.endDate || m.startDate;
+        if (dayKey < m.startDate || dayKey > endDate) return false;
+        return min < m.endMinutes && min + SLOT_MINUTES > m.startMinutes;
+      });
+      if (!covered) return false;
+    }
+  }
+  return checkedAnyBookableSlot;
+};
+
+/**
+ * Calculează în câte milisecunde începe sau se termină următoarea mentenanță relevantă (azi sau la miezul nopții),
+ * ca UI-ul să treacă automat în/din mentenanță la secunda exactă, fără refresh.
+ */
+export const nextMaintenanceTransitionMs = (maintenances, now = new Date()) => {
+  if (!maintenances?.length) return null;
+  const day = localIsoDate(now);
+  const nowMs = now.getTime();
+  const baseDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+  let best = null;
+
+  for (const m of maintenances) {
+    const endDate = m.endDate || m.startDate;
+    if (day >= m.startDate && day <= endDate) {
+      const startMs = baseDay + m.startMinutes * 60000;
+      const endMs = baseDay + m.endMinutes * 60000;
+      if (startMs > nowMs && (best === null || startMs < best)) best = startMs;
+      if (endMs > nowMs && (best === null || endMs < best)) best = endMs;
+    }
+  }
+
+  const nextMidnight = baseDay + 24 * 60 * 60000;
+  if (best === null || nextMidnight < best) best = nextMidnight;
+  return Math.max(500, best - nowMs + 250);
 };
 
 export const applyMaintenanceChange = (list, { action, mentenanta }, machineId) => {

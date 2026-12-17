@@ -80,6 +80,11 @@ export const authApi = {
     return toUser(body);
   },
 
+  async deactivateAccount(currentEmail) {
+    const body = await send(AXIOS.put('/auth/update', { email: currentEmail, enabled: false }));
+    return toUser(body);
+  },
+
   logout() {
     return send(AXIOS.post('/auth/logout'));
   },

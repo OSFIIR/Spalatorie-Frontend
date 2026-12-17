@@ -324,7 +324,30 @@
     }
   }
 
+  &__side-actions {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  &__mobile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    margin-top: $space-2;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+
+  &__deactivate {
+    @include btn-secondary;
+    width: 100%;
+  }
+
   &__logout {
     @include btn-secondary;
+    width: 100%;
   }
 }

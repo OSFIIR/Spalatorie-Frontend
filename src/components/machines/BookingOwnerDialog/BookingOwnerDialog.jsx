@@ -67,7 +67,7 @@ export default function BookingOwnerDialog({ booking, machineName, onClose }) {
           {t('Interval ocupat')}
         </h3>
         <p className="owner-dialog__when">
-          {machineName ? `${machineName} · ` : ''}
+          {machineName ? `${machineName}, ` : ''}
           {when}
         </p>
 

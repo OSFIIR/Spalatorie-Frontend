@@ -157,7 +157,7 @@ export default function RoomsMapCard({ admin }) {
         type="button"
         className={`rooms-map__person rooms-map__person--${userTone(user)}`}
         onClick={() => setOpenUserId(user.id)}
-        title={`${user.name || user.email}${user.approved === false ? ` · ${t('neaprobat')}` : ''}`}
+        title={`${user.name || user.email}${user.approved === false ? `, ${t('neaprobat')}` : ''}`}
       >
         <span className="rooms-map__avatar" aria-hidden="true">
           {initials(user)}
@@ -179,7 +179,7 @@ export default function RoomsMapCard({ admin }) {
         </div>
         {!loading && (
           <span className="rooms-map__count">
-            {t('{occupied} din {total} camere ocupate · {people} studenți', {
+            {t('{occupied} din {total} camere ocupate, {people} studenți', {
               occupied: occupiedCount,
               total: list.length,
               people: users.length,

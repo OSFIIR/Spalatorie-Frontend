@@ -146,7 +146,7 @@ const MoveUserDialog = ({ user, onClose, onMoved }) => {
           </button>
         </div>
         <p className="confirm-dialog__text">
-          {t('{name} · acum în {camin}, camera {room}', {
+          {t('{name}, acum în {camin}, camera {room}', {
             name: user.name || user.email,
             camin: user.camin,
             room: user.room,

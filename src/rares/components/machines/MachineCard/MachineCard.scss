@@ -86,6 +86,10 @@
   // Doar aparatele libere au buton plin: ele sunt ce caută studentul.
   &__btn {
     @include btn-primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
     width: 100%;
     margin-top: $space-4;
 

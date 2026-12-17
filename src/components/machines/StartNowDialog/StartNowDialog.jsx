@@ -238,7 +238,7 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
             <dt>{t('Pe numele')}</dt>
             <dd>
               {user?.name || t('tău')}
-              {user?.room && <> · cam. {user.room}</>}
+              {user?.room && <>, cam. {user.room}</>}
             </dd>
           </div>
           {user?.phone && (

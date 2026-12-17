@@ -20,7 +20,7 @@ const ActingBanner = () => {
   return (
     <div className="acting-banner" role="status">
       <span className="acting-banner__text">
-        {t('Super admin · administrezi căminul')} <strong>{activeCamin}</strong>
+        {t('Super admin, administrezi căminul')} <strong>{activeCamin}</strong>
       </span>
       <div className="acting-banner__actions">
         <a className="acting-banner__btn" href={SUPERADMIN_URL}>

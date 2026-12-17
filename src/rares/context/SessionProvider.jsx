@@ -108,6 +108,11 @@ const actions = {
     return commitUser(await authApi.changeCamin(currentEmail(), data));
   },
 
+  /** Dezactivează propriul cont (doar un admin îl mai poate reactiva). */
+  async deactivateAccount() {
+    return commitUser(await authApi.deactivateAccount(currentEmail()));
+  },
+
   /** Logout: serverul invalidează cookie-ul; noi golim sesiunea chiar dacă serverul nu răspunde. */
   async logout() {
     try {
@@ -124,6 +129,13 @@ const actions = {
   applyServerUser(raw) {
     const next = toUser(raw);
     if (next) commitUser(next);
+  },
+
+  /** Toți locatarii din cămin au fost dezactivați live (adminul a apăsat „Dezactivează toți locatarii”). */
+  handleUnapproveAll() {
+    const current = sessionStore.getSnapshot().user;
+    if (!current || isAdminRole(current)) return;
+    commitUser(Object.freeze({ ...current, enabled: false }));
   },
 
   /**

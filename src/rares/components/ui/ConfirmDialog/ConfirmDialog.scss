@@ -41,6 +41,45 @@
     overflow-wrap: anywhere;
   }
 
+  &__details {
+    display: flex;
+    flex-direction: column;
+    margin: $space-4 0 0;
+    padding: $space-1 $space-3;
+    border-radius: $radius;
+    background-color: $surface-2;
+    border: 1px solid $border;
+  }
+
+  &__detail {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: $space-2 0;
+    font-size: $text-sm;
+    line-height: 1.4;
+
+    & + & {
+      border-top: 1px solid $border;
+    }
+
+    dt {
+      flex: none;
+      color: $text-muted;
+      font-weight: $weight-medium;
+    }
+
+    dd {
+      margin: 0;
+      min-width: 0;
+      font-weight: $weight-bold;
+      text-align: right;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
   &__error {
     @include muted;
     margin-top: $space-3;

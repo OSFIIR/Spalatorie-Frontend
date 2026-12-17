@@ -24,6 +24,8 @@ import { t } from '@/i18n/i18n';
  * @param {string} props.title
  * @param {string} [props.text] Explicația de sub titlu.
  * @param {import('react').ReactNode} [props.children] Detaliile: un rând (mașina, data, ora) sau o listă.
+ * @param {{ label: string, value: import('react').ReactNode }[]} [props.details] Detalii afișate ca o fișă
+ *   (etichetă + valoare pe câte un rând), ex. numele, emailul și camera utilizatorului șters.
  * @param {string} [props.error] Mesaj de eroare afișat deasupra butoanelor.
  * @param {string} props.confirmLabel
  * @param {boolean} [props.danger] Butonul de confirmare roșu (acțiuni distructive).
@@ -35,6 +37,7 @@ const ConfirmDialog = ({
   title,
   text,
   children,
+  details,
   error,
   confirmLabel,
   danger = false,
@@ -80,6 +83,18 @@ const ConfirmDialog = ({
         {text && <p className="confirm-dialog__text">{text}</p>}
         {/* `<div>`, nu `<p>`: detaliile pot fi și o listă (ex. programările anulate de o mentenanță),
             iar HTML nu permite o listă în interiorul unui paragraf */}
+        {details?.length > 0 && (
+          <dl className="confirm-dialog__details">
+            {details
+              .filter((d) => d.value !== null && d.value !== undefined && d.value !== '')
+              .map((d) => (
+                <div key={d.label} className="confirm-dialog__detail">
+                  <dt>{d.label}</dt>
+                  <dd>{d.value}</dd>
+                </div>
+              ))}
+          </dl>
+        )}
         {children && <div className="confirm-dialog__meta">{children}</div>}
 
         {error && (

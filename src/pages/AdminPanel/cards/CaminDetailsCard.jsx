@@ -381,7 +381,7 @@ const CaminDetailsCard = ({ part }) => {
               {rooms.length > 0 && (
                 <span className="camin-details__rooms-count">
                   {rooms.length} {rooms.length === 1 ? t('cameră') : t('camere')}
-                  {Number.isInteger(seats) && seats > 0 ? t(' · {count} locuri', { count: rooms.length * seats }) : ''}
+                  {Number.isInteger(seats) && seats > 0 ? t(', {count} locuri', { count: rooms.length * seats }) : ''}
                 </span>
               )}
             </div>

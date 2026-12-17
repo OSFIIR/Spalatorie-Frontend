@@ -2,6 +2,7 @@
  * @fileoverview Secțiunea „Mașini & Mentenanță”: formularul de mentenanță și cele trei coloane (active,
  * în mentenanță, oprite).
  */
+import { useEffect, useRef } from 'react';
 import MachineIcon from '@/components/machines/MachineIcon/MachineIcon';
 import { features } from '@/config/features';
 import { formatClock } from '@/models/settingsModel';
@@ -30,6 +31,8 @@ export default function MachinesSection({ admin }) {
     maintEndDate,
     maintMachineIds,
     maintModalOpen,
+    maintScrollTrigger,
+    openMaintForm,
     maintMotiv,
     maintRange,
     maintSelectedTimes,
@@ -51,12 +54,21 @@ export default function MachinesSection({ admin }) {
     caminLoading,
   } = admin;
 
+  const maintFormRef = useRef(null);
+  useEffect(() => {
+    if (!maintModalOpen) return undefined;
+    const frame = requestAnimationFrame(() => {
+      maintFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [maintModalOpen, maintScrollTrigger]);
+
   return (
     <>
       <div className="adm__content" data-tutorial="admin-machine-tabs">
         {/* Formular pliabil pentru adăugare mentenanță */}
         {features.maintenance && maintModalOpen && (
-          <section className="adm__panel-card">
+          <section ref={maintFormRef} className="adm__panel-card">
             <div className="adm__panel-card-head">
               <h3 className="adm__card-heading">{t('Adaugă interval de mentenanță')}</h3>
               <button
@@ -307,7 +319,7 @@ export default function MachinesSection({ admin }) {
 
               <button
                 type="button"
-                onClick={() => setMaintModalOpen((o) => !o)}
+                onClick={() => (maintModalOpen ? setMaintModalOpen(false) : openMaintForm())}
                 className="adm__kanban-add"
                 data-tutorial="admin-maintenance-action"
               >
@@ -423,7 +435,7 @@ export default function MachinesSection({ admin }) {
                         </p>
                       )}
 
-                      {features.maintenance && (
+                      {features.maintenance && !activeMaint && (
                         <div className="adm__kcard-btns">
                           <button
                             type="button"

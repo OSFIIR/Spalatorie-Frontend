@@ -156,7 +156,7 @@ export default function RoomsStep({ form }) {
           {allRooms.length > 0 && (
             <span className="create-camin__rooms-count">
               {allRooms.length} {allRooms.length === 1 ? t('cameră') : t('camere')}
-              {Number.isInteger(seats) && seats > 0 ? t(' · {count} locuri', { count: allRooms.length * seats }) : ''}
+              {Number.isInteger(seats) && seats > 0 ? t(', {count} locuri', { count: allRooms.length * seats }) : ''}
             </span>
           )}
         </div>

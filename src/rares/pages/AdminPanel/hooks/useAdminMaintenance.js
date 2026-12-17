@@ -21,6 +21,11 @@ import { t } from '@rares/i18n/i18n';
  */
 export function useAdminMaintenance({ openMinutes, closeMinutes }) {
   const [maintModalOpen, setMaintModalOpen] = useState(false);
+  const [maintScrollTrigger, setMaintScrollTrigger] = useState(0);
+  const openMaintForm = () => {
+    setMaintModalOpen(true);
+    setMaintScrollTrigger((n) => n + 1);
+  };
 
   const maintenanceList = useMaintenances();
   const maintenances = useMemo(
@@ -209,6 +214,8 @@ export function useAdminMaintenance({ openMinutes, closeMinutes }) {
     maintEndDate,
     maintMachineIds,
     maintModalOpen,
+    maintScrollTrigger,
+    openMaintForm,
     maintMotiv,
     maintRange,
     maintSelectedTimes,

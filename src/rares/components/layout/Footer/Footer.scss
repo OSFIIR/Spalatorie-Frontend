@@ -72,9 +72,10 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     white-space: nowrap;
+    transition: color 0.15s ease;
 
     @include hover() {
-      color: $accent;
+      color: $accent-text;
     }
   }
 
@@ -115,9 +116,10 @@
     font-size: $text-sm;
     color: $text-muted;
     text-decoration: none;
+    transition: color 0.15s ease;
 
     @include hover() {
-      color: $text;
+      color: $accent-text;
       text-decoration: underline;
       text-underline-offset: 3px;
     }

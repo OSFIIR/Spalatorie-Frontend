@@ -8,6 +8,7 @@ import { createBooking, deleteBooking } from '@rares/api/bookingsApi';
 import { holdsApi, holdsForMachine } from '@rares/api/holdsApi';
 import { refreshHolds, useHolds } from '@rares/hooks/useHolds';
 import { useMaintenances } from '@rares/hooks/useMaintenances';
+import { isFullyBlockedByMaintenance } from '@rares/api/maintenanceApi';
 import { useBookings } from '@rares/hooks/useBookings';
 import { checkPromoPopup } from '@rares/components/popups/PromoPopupHost/promoPopup';
 import { userMessage } from '@rares/api/errors';
@@ -345,8 +346,17 @@ const MachineSchedule = () => {
 
   // Fără programul căminului nu știm nici orele, nici mașina: arătăm orarul gri (aceeași structură).
   if (settingsLoading || (!machine && machinesLoading)) return <ScheduleSkeleton />;
-  if (!machine) return <Navigate to="/" replace />;
+  if (!machine || machine.enabled === false) return <Navigate to="/" replace />;
   if (isDryer && !settingsLoading && dryerStyle === DRYER_STYLES.FIRST_COME) {
+    return <Navigate to="/" replace />;
+  }
+  if (
+    isFullyBlockedByMaintenance(
+      maintenances,
+      { openMinutes, closeMinutes, maxAdvanceDays, blockPastSlots },
+      now,
+    )
+  ) {
     return <Navigate to="/" replace />;
   }
 
