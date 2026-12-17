@@ -1,0 +1,20 @@
+services:
+  frontend:
+    image: nginx:1.30.9-alpine
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:?Set FRONTEND_PORT}:8080"
+    volumes:
+      - "${FRONTEND_ROOT:?Set FRONTEND_ROOT}:/site:ro"
+      - ./ops/frontend/site.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/index.html"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
