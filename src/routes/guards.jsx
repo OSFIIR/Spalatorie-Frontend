@@ -15,8 +15,9 @@
  * poată fi folosită pentru a trimite userul pe alt site („open redirect”). Funcțiile ajutătoare stau în
  * `routes/paths.js` (un fișier cu componente React ar trebui să exporte doar componente).
  */
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
+import { t } from '@/i18n/i18n';
 import { safeRedirect } from './paths';
 
 /**
@@ -43,10 +44,24 @@ export function RedirectToLogin() {
 }
 
 /**
- * Doar pentru adminii aprobați ai căminului. Ceilalți sunt trimiși pe pagina principală.
+ * Doar administratorii aprobați pot accesa panoul.
  *
  * @param {{ allowed: boolean, children: import('react').ReactNode }} props
  */
 export function RequireAdmin({ allowed, children }) {
-  return allowed ? children : <Navigate to="/" replace />;
+  const { isAdmin } = useSession();
+  if (allowed) return children;
+
+  const message = isAdmin
+    ? t('Contul tău trebuie aprobat pentru a accesa panoul de administrare.')
+    : t('Această pagină este doar pentru administratori.');
+
+  return (
+    <main className="app-gate">
+      <p role="alert">{message}</p>
+      <Link to="/" className="app-gate__retry">
+        {t('Înapoi la aplicație')}
+      </Link>
+    </main>
+  );
 }

@@ -249,6 +249,8 @@ const en = {
   'Conturi aprobate': 'Approved accounts',
   'Acces interzis': 'Access denied',
   'Această pagină este doar pentru administratori.': 'This page is for administrators only.',
+  'Contul tău trebuie aprobat pentru a accesa panoul de administrare.':
+    'Your account must be approved to access the admin panel.',
   'Parola trebuie să aibă cel puțin 6 caractere.': 'The password must be at least 6 characters long.',
   'Parola trebuie să aibă cel puțin {min} caractere.': 'Password must be at least {min} characters.',
   'Numărul de locuri trebuie să fie cel puțin 1.': 'The number of places must be at least 1.',
