@@ -32,8 +32,6 @@ import { toast_error } from '@/utils/Toasts';
 import {
   PROFILE_FIELDS,
   EMPTY_PROFILE,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
   cleanProfile,
   validateProfile,
   validatePassword,
@@ -223,7 +221,6 @@ const RegisterPage = () => {
           onChange={handleChange('password')}
           disabled={submitting}
           error={visibleErrors.password}
-          hint={t('Între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })}
         />
         <FormField
           label={t('Confirmă parola')}
