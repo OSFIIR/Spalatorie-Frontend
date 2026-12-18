@@ -25,7 +25,7 @@ export const createMainWalkthrough = ({ machines, settings, permissions }) => {
       '/',
       '[data-tutorial="primary-navigation"], [data-tutorial="mobile-navigation"]',
       'Navigarea aplicației',
-      'De aici ajungi la aparate și la rezervările tale. Pe telefon, navigarea principală este în bara de jos.',
+      'De aici ajungi la mașinile de spălat, la uscătoare și la rezervările tale. Pe telefon, navigarea principală este în bara de jos.',
     );
     addStep(
       '/',
@@ -40,7 +40,7 @@ export const createMainWalkthrough = ({ machines, settings, permissions }) => {
         '/',
         `[data-tutorial-machine="${washer.id}"]`,
         'Alege o mașină de spălat',
-        'Următorul pas deschide automat orarul acestei mașini. În listă poți compara starea aparatelor înainte să alegi.',
+        'Următorul pas deschide automat orarul acestei mașini. În listă poți compara starea mașinilor de spălat înainte să alegi.',
       );
       if (permissions.canBook) {
         addStep(
@@ -75,7 +75,7 @@ export const createMainWalkthrough = ({ machines, settings, permissions }) => {
             '/',
             '[data-tutorial-dryer-action="true"]',
             'Pornește uscătorul',
-            'Apasă „Pornește acum” când găsești uscătorul liber, apoi alege durata. Turul nu pornește aparatul și nu creează o rezervare.',
+            'Apasă „Pornește acum” când găsești uscătorul liber, apoi alege durata. Turul nu pornește uscătorul și nu creează o rezervare.',
           );
         }
       } else {
@@ -106,7 +106,7 @@ export const createMainWalkthrough = ({ machines, settings, permissions }) => {
       '/rezervari',
       '[data-tutorial="my-bookings-tabs"]',
       'Rezervările și statisticile',
-      'Vezi programările tale și treci la statistici pentru a urmări utilizarea aparatelor.',
+      'Vezi programările tale și treci la statistici pentru a urmări cât folosești mașinile de spălat și uscătoarele.',
     );
     addStep(
       '/rezervari',
@@ -194,13 +194,13 @@ export const createMainWalkthrough = ({ machines, settings, permissions }) => {
       '/admin',
       '[data-tutorial="admin-navigation"]',
       'Panoul administratorului',
-      'De aici gestionezi programările, aparatele, utilizatorii și setările căminului. Pe telefon, folosește bara de navigare de jos.',
+      'De aici gestionezi programările, mentenanțele, utilizatorii și setările căminului. Pe telefon, folosește bara de navigare de jos.',
     );
     addStep(
       '/admin',
       '[data-tutorial="admin-dashboard-summary"]',
       'Situația căminului',
-      'Dashboard-ul rezumă disponibilitatea aparatelor, activitatea recentă și conturile care așteaptă aprobarea.',
+      'Dashboard-ul rezumă câte mașini de spălat și uscătoare sunt disponibile, activitatea recentă și conturile care așteaptă aprobarea.',
     );
     addStep(
       '/admin',
@@ -231,14 +231,14 @@ export const createMainWalkthrough = ({ machines, settings, permissions }) => {
       addStep(
         '/admin/masini',
         '[data-tutorial="admin-machine-tabs"]',
-        'Aparate și mentenanță',
-        'Comută între aparatele active, mentenanțe și cele oprite. Mentenanța blochează rezervările pe aparatele și intervalele alese.',
+        'Mentenanțe',
+        'Comută între mașinile și uscătoarele active, mentenanțe și cele oprite. Mentenanța blochează rezervările la mașinile de spălat și uscătoarele alese, în intervalul ales.',
       );
       addStep(
         '/admin/masini',
         ['[data-tutorial="admin-maintenance-action"]', '[data-tutorial="admin-maintenance-tab"]'],
         'Configurează mentenanța și emailurile',
-        'Alege datele, aparatele, un interval continuu și motivul (6–500 de caractere). Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.',
+        'Alege datele, mașinile de spălat și uscătoarele, un interval continuu și motivul (6–500 de caractere). Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.',
         'maintenance',
       );
     }
@@ -337,14 +337,14 @@ export const MAIN_TUTORIALS = [
         targets: ['[data-tutorial="primary-navigation"]', '[data-tutorial="mobile-navigation"]'],
         title: 'Navigarea principală',
         description:
-          'Aici schimbi între lista aparatelor și rezervările tale. Pe telefon, aceleași destinații sunt în bara de jos.',
+          'Aici schimbi între lista cu mașini de spălat și uscătoare și rezervările tale. Pe telefon, aceleași destinații sunt în bara de jos.',
         shape: 'rounded',
       },
       {
         target: '[data-tutorial="washer-machine-list"]',
         title: 'Alege o mașină de spălat',
         description:
-          'Selectează un card pentru a vedea orarul și intervalele libere. Aparatele oprite sau în mentenanță sunt marcate în listă.',
+          'Selectează un card pentru a vedea orarul și intervalele libere. Mașinile de spălat oprite sau în mentenanță sunt marcate în listă.',
         shape: 'rounded',
       },
       {
@@ -396,7 +396,7 @@ export const MAIN_TUTORIALS = [
         target: '[data-tutorial="my-bookings-tabs"]',
         title: 'Programări și statistici',
         description:
-          'Schimbă între rezervările tale și statisticile de utilizare. Statistica se completează după ce folosești aparatele.',
+          'Schimbă între rezervările tale și statisticile de utilizare. Statistica se completează după ce folosești mașinile de spălat și uscătoarele.',
         shape: 'rounded',
       },
       {
@@ -523,14 +523,14 @@ export const MAIN_TUTORIALS = [
         target: '[data-tutorial="admin-navigation"]',
         title: 'Navigare în administrare',
         description:
-          'Deschide programările, aparatele, utilizatorii sau setările căminului. Pe telefon, navigarea este în bara fixată jos.',
+          'Deschide programările, mentenanțele, utilizatorii sau setările căminului. Pe telefon, navigarea este în bara fixată jos.',
         shape: 'rounded',
       },
       {
         target: '[data-tutorial="admin-dashboard-summary"]',
         title: 'Situația spălătoriei',
         description:
-          'Dashboard-ul rezumă programările recente, disponibilitatea aparatelor și conturile care așteaptă aprobarea.',
+          'Dashboard-ul rezumă programările recente, câte mașini de spălat și uscătoare sunt disponibile și conturile care așteaptă aprobarea.',
         shape: 'rounded',
       },
       {
@@ -578,7 +578,7 @@ export const MAIN_TUTORIALS = [
   {
     id: 'admin.machines',
     version: 2,
-    title: 'Admin: aparate și mentenanță',
+    title: 'Admin: mentenanțe',
     category: 'Administrare',
     roles: adminRoles,
     permission: 'canAdminister',
@@ -587,16 +587,16 @@ export const MAIN_TUTORIALS = [
     steps: [
       {
         target: '[data-tutorial="admin-machine-tabs"]',
-        title: 'Starea aparatelor',
+        title: 'Starea mașinilor de spălat și a uscătoarelor',
         description:
-          'Comută între aparatele active, mentenanțe și aparatele oprite. Pe ecrane mici, filele schimbă coloana afișată.',
+          'Comută între mașinile și uscătoarele active, mentenanțe și cele oprite. Pe ecrane mici, filele schimbă coloana afișată.',
         shape: 'rounded',
       },
       {
         targets: ['[data-tutorial="admin-maintenance-action"]', '[data-tutorial="admin-maintenance-tab"]'],
         title: 'Configurează mentenanța și emailurile',
         description:
-          'Alege datele, aparatele, un singur interval orar continuu și un motiv de 6–500 de caractere. Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.',
+          'Alege datele, mașinile de spălat și uscătoarele, un singur interval orar continuu și un motiv de 6–500 de caractere. Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.',
         shape: 'rounded',
         demo: 'maintenance',
       },

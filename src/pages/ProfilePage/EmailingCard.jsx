@@ -57,10 +57,10 @@ const EmailingCard = () => {
 
   return (
     <section className="profile-page__card">
-      <h3 className="profile-page__card-title">
+      <h2 className="profile-page__card-title">
         <FiMail size={18} aria-hidden="true" />
         {t('Emailuri')}
-      </h3>
+      </h2>
       <div className="profile-page__switch-row">
         <p className="profile-page__card-desc">
           {t('Primești emailuri cu noutăți de la OSFIIR. Emailurile despre programările tale vin oricum.')}

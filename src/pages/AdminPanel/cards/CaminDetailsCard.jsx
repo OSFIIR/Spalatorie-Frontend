@@ -266,7 +266,7 @@ const CaminDetailsCard = ({ part }) => {
 
   return (
     <section className="admin-panel__card camin-details">
-      <h3
+      <h2
         className="admin-panel__card-title"
         data-tutorial={
           part === 'camin'
@@ -279,7 +279,7 @@ const CaminDetailsCard = ({ part }) => {
         }
       >
         {t(text.title, { camin: camin.caminName })}
-      </h3>
+      </h2>
       <p className="admin-panel__card-desc">{t(text.desc)}</p>
 
       {part === 'camin' && (

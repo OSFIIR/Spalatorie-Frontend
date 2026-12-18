@@ -102,7 +102,9 @@ export default function AdminDialogs({ admin }) {
       {maintToDelete && (
         <ConfirmDialog
           title={t('Ștergi intervalul de mentenanță?')}
-          text={t('Aparatele redevin rezervabile în acest interval. Programările anulate de mentenanță rămân anulate.')}
+          text={t(
+            'Mașinile de spălat și uscătoarele alese redevin rezervabile în acest interval. Programările anulate de mentenanță rămân anulate.',
+          )}
           confirmLabel={t('Da, șterge')}
           danger
           busy={deletingMaintId === maintToDelete.id}
@@ -114,7 +116,7 @@ export default function AdminDialogs({ admin }) {
           }}
           details={[
             {
-              label: t('Aparate'),
+              label: t('Mașini și uscătoare'),
               value: maintToDelete.machineIds.map((id) => machinesMap[id]?.name ?? id).join(', '),
             },
             { label: t('Perioada'), value: formatMaintDateRange(maintToDelete.startDate, maintToDelete.endDate) },

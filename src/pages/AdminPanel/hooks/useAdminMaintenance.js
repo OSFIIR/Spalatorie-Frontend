@@ -1,5 +1,5 @@
 /**
- * @fileoverview Secțiunea „Mașini & Mentenanță”: lista mentenanțelor, formularul de adăugare și ștergerea.
+ * @fileoverview Secțiunea „Mentenanțe”: lista mentenanțelor, formularul de adăugare și ștergerea.
  *
  * Adăugarea are doi pași: întâi întrebăm serverul ce programări s-ar anula; dacă sunt, adminul confirmă
  * într-un dialog, apoi salvăm (`saveMaintenance`).
@@ -96,7 +96,7 @@ export function useAdminMaintenance({ openMinutes, closeMinutes }) {
       return;
     }
     if (maintMachineIds.length === 0) {
-      toast_error(t('Selectează cel puțin un aparat pentru mentenanță.'));
+      toast_error(t('Selectează cel puțin o mașină de spălat sau un uscător pentru mentenanță.'));
       return;
     }
     const ranges = buildMaintenanceRanges(maintSelectedTimes, closeMinutes);

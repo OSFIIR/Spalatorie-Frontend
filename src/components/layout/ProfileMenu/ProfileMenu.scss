@@ -1,0 +1,114 @@
+@use '@/styles/variabile' as *;
+@use '@/styles/mixins' as *;
+
+.profile-menu {
+  position: relative;
+
+  &__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: $nav-btn-size;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: 9999px;
+    background-color: $toggle-bg;
+    color: $on-bg;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
+
+    @include hover {
+      background-color: $toggle-hover;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &--active {
+      background-color: $tab-active-bg;
+      color: $tab-active-text;
+
+      @include hover {
+        background-color: $tab-active-bg;
+      }
+    }
+  }
+
+  // Un email lung nu are voie să împingă restul barei: îl tăiem cu „…” (întreg se vede când ții mouse-ul pe el).
+  &__email {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 60;
+    width: max-content;
+    min-width: 100%;
+    max-width: 20rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    background-color: $card-bg;
+    border: 1px solid $card-border;
+    box-shadow:
+      0 20px 25px -5px rgba($negru, 0.35),
+      0 8px 10px -6px rgba($negru, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    animation: profile-menu-in 0.16s ease-out;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: $card-title;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    @include hover {
+      background-color: $card-icon-bg;
+    }
+  }
+
+  &__item-icon {
+    flex-shrink: 0;
+    color: $card-muted;
+  }
+}
+
+@keyframes profile-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,17 +1,3 @@
-# Spălătorie — frontend cu două designuri
-
-Proiectul conține două interfețe complete, cu aceeași logică și aceleași pagini:
-
-- **Design principal**, copia lui `front-main-copie`, în `src/` (importuri cu `@/`);
-- **Design Rares**, copia lui `raresUI/src`, în `src/rares/` (importuri cu `@rares/`).
-
-Un administrator alege designul din **Admin → Setări → Configurare → Design interfață**. Alegerea se ține
-doar în browser (`localStorage`, cheia `ui-design`), nu ajunge la backend. `src/main.jsx` încarcă la pornire
-doar interfața aleasă (cu stilurile ei), iar schimbarea reîncarcă pagina. Detalii în
-`src/designSwitch/designSwitch.js`.
-
----
-
 # Laundry — Frontend
 
 Web application for scheduling washing machines and dryers in student dorms.

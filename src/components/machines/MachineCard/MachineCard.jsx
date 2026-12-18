@@ -146,7 +146,6 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
       });
     else if (durations.length === 0)
       hint = t('Spălătoria e închisă acum sau uscătorul e rezervat ori în mentenanță în curând.');
-    else hint = t('Primul venit, primul servit: uscătorul nu se rezervă din timp.');
   }
 
   /** Uscătorul rulează acum pe numele userului logat: îl poate opri, ca să-l elibereze pentru alții. */
@@ -255,8 +254,11 @@ const MachineCard = ({ machine, onSelect, firstCome = false, settings = null, ho
           onConfirm={handleStop}
           onClose={() => setStopOpen(false)}
           details={[
-            { label: t('Aparat'), value: machine.name },
-            { label: t('Interval'), value: `${format(activeBooking.start, 'HH:mm')} - ${format(activeBooking.end, 'HH:mm')}` },
+            { label: t('Uscător'), value: machine.name },
+            {
+              label: t('Interval'),
+              value: `${format(activeBooking.start, 'HH:mm')} - ${format(activeBooking.end, 'HH:mm')}`,
+            },
           ]}
         />
       )}

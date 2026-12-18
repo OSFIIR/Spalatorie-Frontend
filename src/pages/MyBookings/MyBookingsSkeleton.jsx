@@ -95,7 +95,7 @@ const StatsSkeleton = () => (
 const MyBookingsSkeleton = ({ tab = 'upcoming', onTabChange = () => {} }) => (
   <div className="my-bookings">
     <SkeletonStatus />
-    <h2 className="my-bookings__title">{t('Rezervările mele')}</h2>
+    <h1 className="my-bookings__title">{t('Rezervările mele')}</h1>
 
     <SegmentedTabs
       label={t('Rezervări și statistici')}

@@ -49,7 +49,7 @@ export default function TermsPage({ standalone = false }) {
           {t('Intră în cont')}
         </Link>
       </header>
-      {article}
+      <main>{article}</main>
     </div>
   );
 }

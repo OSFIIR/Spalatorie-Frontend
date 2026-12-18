@@ -33,6 +33,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { ThemeContext } from '@/hooks/useThemeContext';
 import CookieBanner from '@/components/banners/CookieBanner/CookieBanner';
 import ErrorBoundary from '@/components/layout/ErrorBoundary/ErrorBoundary';
+import PageHead from '@/components/layout/PageHead/PageHead';
 import ScrollToTop from '@/components/layout/ScrollToTop/ScrollToTop';
 import AppRoutes from '@/routes/AppRoutes';
 import LiveSync from '@/live/LiveSync';
@@ -55,6 +56,7 @@ export default function App() {
       <BrowserRouter>
         <ThemeContext.Provider value={themeValue}>
           <ToastContainer autoClose={3000} stacked theme="colored" />
+          <PageHead />
           <ScrollToTop />
           <CookieBanner key={`cookies-${language}`} />
           <SessionProvider>

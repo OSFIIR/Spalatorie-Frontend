@@ -9,7 +9,6 @@
  *   Cererile la `/api` și conexiunea `/ws` sunt trimise de Vite mai departe la backend, deci pentru browser
  *   totul pare să vină de pe același server (fără probleme de CORS sau de cookie-uri).
  *   `VITE_PROXY_TARGET` din `.env` permite alt backend.
- * - `@rares`: folderul `src/rares`, cu interfața Rares (vezi `src/designSwitch/designSwitch.js`).
  * - `build.sourcemap: false`: build-ul de producție NU conține hărți spre codul sursă (fișierele `.map`).
  *   Fără ele, în browser (DevTools → Sources) nu apar fișierele din `src/` (componentele, comentariile),
  *   ci doar codul final, comprimat și greu de citit. Atenție: în dezvoltare (`npm run dev`) Vite
@@ -25,10 +24,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: {
-      alias: {
-        '@rares': fileURLToPath(new URL('./src/rares', import.meta.url)),
-        '@': fileURLToPath(new URL('./src', import.meta.url)),
-      },
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
     build: {
       sourcemap: false,

@@ -92,7 +92,7 @@ export default function DashboardSection({ admin }) {
                     <Val loading={caminLoading} width="6rem">
                       {features.maintenanceList
                         ? t('{count} Mentenanțe', { count: stats.maintCount })
-                        : t('{count} Aparate', { count: machines.length })}
+                        : t('{count} Mașini și uscătoare', { count: machines.length })}
                     </Val>
                   </p>
                   <p className="adm__stat-sub">
@@ -189,7 +189,7 @@ export default function DashboardSection({ admin }) {
           <div className={`adm__kanban-col ${dashMobileCol !== 'upcoming' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--triangle-purple" />
-              <h3 className="adm__kanban-title">{t('Viitoare')}</h3>
+              <h2 className="adm__kanban-title">{t('Viitoare')}</h2>
               <span className="adm__kanban-count">
                 <Val loading={bookingsLoading} width="1rem">
                   {categorizedBookings.upcoming.length}
@@ -211,7 +211,7 @@ export default function DashboardSection({ admin }) {
           <div className={`adm__kanban-col ${dashMobileCol !== 'in_progress' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--circle-cyan" />
-              <h3 className="adm__kanban-title">{t('În desfășurare')}</h3>
+              <h2 className="adm__kanban-title">{t('În desfășurare')}</h2>
               <span className="adm__kanban-count">
                 <Val loading={bookingsLoading} width="1rem">
                   {categorizedBookings.inProgress.length}
@@ -233,7 +233,7 @@ export default function DashboardSection({ admin }) {
           <div className={`adm__kanban-col ${dashMobileCol !== 'completed' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--star-mint" />
-              <h3 className="adm__kanban-title">{t('Finalizate')}</h3>
+              <h2 className="adm__kanban-title">{t('Finalizate')}</h2>
               <span className="adm__kanban-count">
                 <Val loading={bookingsLoading} width="1rem">
                   {categorizedBookings.completed.length}

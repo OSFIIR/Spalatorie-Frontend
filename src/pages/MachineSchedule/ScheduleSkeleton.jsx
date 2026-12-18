@@ -67,10 +67,10 @@ const ScheduleSkeleton = ({ machineId: machineIdProp }) => {
           <FiArrowLeft size={18} />
           <span className="mc-back-label">{t('Înapoi')}</span>
         </button>
-        <h2 className="mc-title">
+        <h1 className="mc-title">
           {name ?? <Skeleton inline width="8rem" height="1.5rem" className="skeleton--on-bg" />}
           {type && <MachineIcon type={type} size={24} className="mc-title-icon" />}
-        </h2>
+        </h1>
       </div>
 
       {/* Săgețile de zi rămân inactive: fără programul căminului nu știm până când se poate merge. */}

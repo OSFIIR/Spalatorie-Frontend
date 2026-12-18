@@ -48,7 +48,7 @@ export default function BookingCard({ booking: b, accentClass = 'adm__kcard--cya
     <article key={b.id} className={`adm__kcard ${accentClass} ${isCancelled ? 'adm__kcard--cancelled' : ''}`}>
       <div className="adm__kcard-top">
         <div>
-          <h4 className="adm__kcard-title">{machineName}</h4>
+          <h3 className="adm__kcard-title">{machineName}</h3>
           <div className="adm__kcard-tags">
             <span className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}>
               {isDryer ? t('Uscător') : t('Mașină de spălat')}

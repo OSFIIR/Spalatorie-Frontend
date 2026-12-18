@@ -49,7 +49,7 @@ export default function AdminSidebar({ admin }) {
     caminLoading,
     categorizedBookings,
     dirty,
-    machines,
+    maintenances,
     mobileSidebarOpen,
     selectSection,
     setActiveSection,
@@ -111,11 +111,11 @@ export default function AdminSidebar({ admin }) {
           >
             <span className="adm__nav-item-left">
               <MachineIcon type="washer" size={18} />
-              <span>{t('Mașini & Mentenanță')}</span>
+              <span>{t('Mentenanțe')}</span>
             </span>
             <span className="adm__nav-badge">
               <Val loading={caminLoading} width="1rem">
-                {machines.length}
+                {maintenances.length}
               </Val>
             </span>
           </button>

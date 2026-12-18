@@ -36,12 +36,12 @@ export default function SettingsSkeleton() {
             aria-hidden="true"
           >
             {/* Titlul e tradus aici, la afișare (nu sus, în listă), ca să urmeze limba aleasă. */}
-            <h3
+            <h2
               className="adm__card-heading"
               data-tutorial={card.title === 'Reguli de programare' ? 'admin-settings-content' : undefined}
             >
               {t(card.title)}
-            </h3>
+            </h2>
             <p className="adm__card-sub">
               <Skeleton width="80%" height="0.85em" />
             </p>

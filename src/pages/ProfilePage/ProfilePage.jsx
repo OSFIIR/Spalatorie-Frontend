@@ -171,7 +171,7 @@ const ProfilePage = () => {
       </aside>
 
       <div className="profile-page__main">
-        <h2 className="profile-page__title">{t('Profilul meu')}</h2>
+        <h1 className="profile-page__title">{t('Profilul meu')}</h1>
 
         {/* Pe telefon: secțiunile ca file, deasupra conținutului (meniul din stânga e ascuns). Dacă nu încap pe
             un rând, trec pe următorul (`flex-wrap`), ca toate să fie mereu la vedere. */}

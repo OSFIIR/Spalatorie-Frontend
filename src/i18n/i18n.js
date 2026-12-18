@@ -30,7 +30,6 @@
  */
 import { useSyncExternalStore } from 'react';
 import { enUS, ro } from 'date-fns/locale';
-import en from './en';
 
 /** Limbile pe care le știm, în ordinea din meniu. */
 export const LANGUAGES = /** @type {const} */ (['ro', 'en']);
@@ -40,8 +39,22 @@ export const LANGUAGES = /** @type {const} */ (['ro', 'en']);
 const STORAGE_KEY = 'language';
 const DEFAULT_LANGUAGE = 'ro';
 
-/** @type {Record<Language, Record<string, string>>} Dicționarele; română n-are nevoie de unul. */
-const DICTIONARIES = { ro: {}, en };
+/**
+ * Dicționarele; română n-are nevoie de unul. Cel englez e mare și majoritatea userilor nu-l folosesc, deci
+ * se descarcă separat, doar când e nevoie (`loadDictionary`).
+ *
+ * @type {Record<Language, Record<string, string> | null>}
+ */
+const DICTIONARIES = { ro: {}, en: null };
+
+/**
+ * Descarcă dicționarul unei limbi, dacă nu e deja în memorie.
+ *
+ * @param {Language} lang
+ */
+async function loadDictionary(lang) {
+  if (!DICTIONARIES[lang]) DICTIONARIES[lang] = (await import('./en')).default;
+}
 
 /** @returns {Language} Limba salvată, sau română dacă nu e salvată (ori e ceva necunoscut). */
 function readStoredLanguage() {
@@ -71,12 +84,33 @@ export function getLanguage() {
 }
 
 /**
+ * Pregătește limba salvată înainte de prima desenare a aplicației (o cheamă `main.jsx`).
+ * Dacă dicționarul nu se poate descărca, aplicația pornește în română, nu rămâne goală.
+ *
+ * @returns {Promise<void>}
+ */
+export async function initLanguage() {
+  try {
+    await loadDictionary(language);
+  } catch {
+    language = DEFAULT_LANGUAGE;
+    syncHtmlLang();
+  }
+}
+
+/**
  * Schimbă limba, o salvează și anunță componentele care ascultă (prin `useLanguage`).
  *
  * @param {Language} next
  */
-export function setLanguage(next) {
+export async function setLanguage(next) {
   if (!LANGUAGES.includes(next) || next === language) return;
+  try {
+    await loadDictionary(next);
+  } catch {
+    // Fără internet nu avem traducerile: rămânem pe limba curentă.
+    return;
+  }
   language = next;
   try {
     localStorage.setItem(STORAGE_KEY, next);

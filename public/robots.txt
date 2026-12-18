@@ -1,0 +1,6 @@
+# Paginile care cer login nu sunt blocate aici: au „noindex”, iar robotul trebuie să le poată deschide ca să-l vadă.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://spalatorie.osfiir.ro/sitemap.xml

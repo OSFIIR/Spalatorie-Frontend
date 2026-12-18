@@ -128,10 +128,10 @@ const ChangeCaminCard = () => {
 
   return (
     <section id="schimba-camin" className="profile-page__card profile-page__card--anchor">
-      <h3 className="profile-page__card-title">
+      <h2 className="profile-page__card-title">
         <FiHome size={18} aria-hidden="true" />
         {t('Căminul')}
-      </h3>
+      </h2>
       <p className="profile-page__card-desc">
         {t('Acum ești în căminul')} <strong>{user?.camin}</strong>
         {t(', camera {room}.', { room: user?.room })}{' '}

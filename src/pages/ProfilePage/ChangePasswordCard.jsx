@@ -77,10 +77,10 @@ const ChangePasswordCard = () => {
 
   return (
     <form className="profile-page__card" onSubmit={handleSubmit} noValidate>
-      <h3 className="profile-page__card-title">
+      <h2 className="profile-page__card-title">
         <FiLock size={18} aria-hidden="true" />
         {t('Parola')}
-      </h3>
+      </h2>
       <p className="profile-page__card-desc">
         {t('Alege o parolă nouă pentru cont. Contul nu trebuie aprobat din nou după schimbare.')}
       </p>

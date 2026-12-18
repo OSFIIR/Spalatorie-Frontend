@@ -65,14 +65,14 @@ const AccountDataCard = () => {
 
   return (
     <section className="profile-page__card profile-page__data-card">
-      <h3 className="profile-page__card-title">
+      <h2 className="profile-page__card-title">
         <FiShield size={18} aria-hidden="true" />
         {t('Datele tale')}
-      </h3>
+      </h2>
 
       <div className="profile-page__privacy-action">
         <div>
-          <h4>{t('Descarcă o copie')}</h4>
+          <h3>{t('Descarcă o copie')}</h3>
           <p>{t('Exportă profilul și toate programările tale într-un fișier JSON.')}</p>
         </div>
         <button
@@ -87,9 +87,9 @@ const AccountDataCard = () => {
       </div>
 
       <form className="profile-page__danger-zone" onSubmit={handleDelete} noValidate>
-        <h4>
+        <h3>
           <FiTrash2 size={17} aria-hidden="true" /> {t('Șterge contul')}
-        </h4>
+        </h3>
         <p>
           {t(
             'Ștergerea este definitivă și elimină profilul, programările și sesiunile active. Confirmă introducând adresa de email asociată contului.',

@@ -8,15 +8,12 @@
  * 3. `createRoot(...).render(<App />)` îi spune lui React: „desenează componenta App în div-ul root”.
  *    De aici încolo, React se ocupă de tot ce se vede în pagină.
  *
- * DOUĂ DESIGNURI
- * Proiectul are două interfețe complete (vezi `designSwitch/designSwitch.js`). Aici citim care e aleasă și
- * încărcăm doar aplicația ei, cu `import()` (import „la cerere”): Vite pune fiecare interfață, cu stilurile
- * ei globale, într-un fișier separat, iar browserul o descarcă doar pe cea folosită.
+ * Stilurile globale (`styles/global.scss`: teme, reguli de bază, fundal) se importă o singură dată, aici.
  */
 import { createRoot } from 'react-dom/client';
-import { getDesign } from '@/designSwitch/designSwitch';
-
-const loadApp = getDesign() === 'rares' ? () => import('@rares/RaresEntry.jsx') : () => import('@/MainEntry.jsx');
+import '@/styles/global.scss';
+import App from './App.jsx';
+import { initLanguage } from '@/i18n/i18n';
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
@@ -30,7 +27,8 @@ window.addEventListener('appinstalled', () => {
   window.dispatchEvent(new CustomEvent('pwa-app-installed'));
 });
 
-loadApp().then(({ default: App }) => {
+// Cu limba engleză salvată, așteptăm întâi dicționarul; în română nu e nimic de descărcat.
+initLanguage().then(() => {
   createRoot(document.getElementById('root')).render(<App />);
 });
 

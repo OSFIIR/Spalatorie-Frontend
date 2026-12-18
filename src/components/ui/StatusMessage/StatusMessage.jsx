@@ -30,5 +30,5 @@ export default function StatusMessage({ icon: Icon, title, children, actions, fu
     </section>
   );
 
-  return fullPage ? <div className="status-message-page">{card}</div> : card;
+  return fullPage ? <main className="status-message-page">{card}</main> : card;
 }
