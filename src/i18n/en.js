@@ -1249,7 +1249,6 @@ const en = {
     'Set the dorm email address and password used for confirmations, cancellations, and announcements. Save the page; leave the password empty to keep the current password.',
   'În rezervările tale poți anula un interval viitor, nu îl poți șterge definitiv. Apasă „Anulează rezervarea” pe card și confirmă; intervalul va fi disponibil altcuiva.':
     'In My bookings, you can cancel a future slot, but you cannot permanently delete it. Select Cancel booking on its card and confirm; the slot will become available to someone else.',
-  'Exemplu demonstrativ, nu se salvează': 'Demo example; nothing is saved',
   'Exemplu demonstrativ, nu se salvează': 'DEMO, nothing is saved',
   'Mașina M1': 'Washer M1',
   'Mâine, 10:00–10:30': 'Tomorrow, 10:00–10:30',
@@ -1314,14 +1313,11 @@ const en = {
   'A apărut o eroare neașteptată. Încearcă din nou.': 'An unexpected error occurred. Please try again.',
   'Toți locatarii din acest cămin ({count}) vor deveni neaprobați și nu vor mai putea face rezervări până nu sunt aprobați din nou. Adminii rămân aprobați.':
     'All residents of this dorm ({count}) will become unapproved and will not be able to book until they are approved again. Admins stay approved.',
-  Utilizator: 'User',
   Admin: 'Admin',
   'Super admin': 'Super admin',
   'Super admin delegat': 'Delegated super admin',
   Durată: 'Duration',
   'Pași de 30 de minute': '30-minute steps',
-  Telefon: 'Phone',
-  Start: 'Start',
   'Nu te-ai mutat.': 'You were not moved.',
   Finalizează: 'Finish',
   'Comută între mașinile și uscătoarele active, mentenanțe și cele oprite. Mentenanța blochează rezervările la mașinile de spălat și uscătoarele alese, în intervalul ales.':
