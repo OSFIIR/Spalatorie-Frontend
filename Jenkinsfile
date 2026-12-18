@@ -11,7 +11,7 @@ pipeline {
         choice(name: 'ACTION', choices: ['release', 'verify', 'rollback'], description: 'Build and deploy, build and test only, or restore the previous release.')
     }
 
-    triggers { pollSCM('H/2 * * * *') }
+    triggers { githubPush() }
 
     environment {
         FRONTEND_REPO = 'https://github.com/OSFIIR/Spalatorie-Frontend.git'
@@ -57,7 +57,7 @@ pipeline {
                     def action = params.ACTION ?: 'release'
                     def revisionDescription = "${env.FRONTEND_BRANCH}: ${env.FRONTEND_REVISION} (${action}, CI ${pipelineRevision})".toString()
                     // A manual release can still rebuild the same revision after a failure or an env change.
-                    def scmCauses = currentBuild.getBuildCauses('hudson.triggers.SCMTrigger$SCMTriggerCause')
+                    def scmCauses = currentBuild.getBuildCauses('com.cloudbees.jenkins.GitHubPushCause')
                     def userCauses = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
                     currentBuild.description = revisionDescription
                     if (env.FRONTEND_BRANCH == 'develop' && action == 'release' && !scmCauses.isEmpty() &&
