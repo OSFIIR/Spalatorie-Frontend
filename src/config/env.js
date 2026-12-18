@@ -80,6 +80,11 @@ export const DORM_SELECT_URL = env.VITE_DORM_SELECT_URL ?? '';
 export const GA_ID = String(env.VITE_GA_ID ?? '').trim();
 
 /**
+ * ID-ul Google Tag Manager (ex. `GTM-XXXXXXX`). Gol = GTM nu se încarcă.
+ */
+export const GTM_ID = String(env.VITE_GTM_ID ?? '').trim();
+
+/**
  * ID-ul proiectului Microsoft Clarity (heatmap), din clarity.microsoft.com → Settings → Overview.
  * Gol = Clarity nu există în aplicație.
  */
