@@ -46,6 +46,7 @@ pipeline {
                     checkout changelog: false, poll: false, scm: scm
                 }
                 script {
+                    def pipelineRevision = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
                     dir('source') {
                         retry(2) {
                             def checkoutResult = git branch: env.FRONTEND_BRANCH, url: env.FRONTEND_REPO
@@ -53,13 +54,23 @@ pipeline {
                         }
                     }
                     env.FRONTEND_RELEASE = "${env.FRONTEND_BRANCH}-${env.FRONTEND_REVISION}-${env.BUILD_NUMBER}"
-                    currentBuild.description = "${env.FRONTEND_BRANCH}: ${env.FRONTEND_REVISION.take(12)}"
-                }
-                withCredentials([file(credentialsId: env.FRONTEND_ENV_CREDENTIAL, variable: 'FRONTEND_BUILD_ENV')]) {
-                    sh 'bash ops/frontend/ci.sh source "spalatorie-frontend:$FRONTEND_RELEASE"'
-                }
-                archiveArtifacts artifacts: 'frontend.tar.gz,frontend-image.tar.gz', fingerprint: true
-                script {
+                    def action = params.ACTION ?: 'release'
+                    def revisionDescription = "${env.FRONTEND_BRANCH}: ${env.FRONTEND_REVISION} (${action}, CI ${pipelineRevision})".toString()
+                    // A manual release can still rebuild the same revision after a failure or an env change.
+                    def scmCauses = currentBuild.getBuildCauses('hudson.triggers.SCMTrigger$SCMTriggerCause')
+                    def userCauses = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
+                    currentBuild.description = revisionDescription
+                    if (env.FRONTEND_BRANCH == 'develop' && action == 'release' && !scmCauses.isEmpty() &&
+                        userCauses.isEmpty() && currentBuild.previousBuild?.description == revisionDescription) {
+                        env.SKIP_FRONTEND_RELEASE = 'true'
+                        currentBuild.result = 'NOT_BUILT'
+                        echo 'Skipping automatic release: the previous run already handled these revisions.'
+                        return
+                    }
+                    withCredentials([file(credentialsId: env.FRONTEND_ENV_CREDENTIAL, variable: 'FRONTEND_BUILD_ENV')]) {
+                        sh 'bash ops/frontend/ci.sh source "spalatorie-frontend:$FRONTEND_RELEASE"'
+                    }
+                    archiveArtifacts artifacts: 'frontend.tar.gz,frontend-image.tar.gz', fingerprint: true
                     if (params.ACTION != 'verify') {
                         stash name: 'tested-frontend', includes: 'frontend.tar.gz'
                     }
@@ -82,7 +93,7 @@ pipeline {
         stage('Deploy and check HTTPS') {
             when {
                 beforeAgent true
-                expression { params.ACTION != 'verify' }
+                expression { params.ACTION != 'verify' && env.SKIP_FRONTEND_RELEASE != 'true' }
             }
             agent { label 'spalatorie-deploy' }
             options { timeout(time: 10, unit: 'MINUTES') }
