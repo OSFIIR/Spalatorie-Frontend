@@ -11,7 +11,7 @@ pipeline {
         choice(name: 'ACTION', choices: ['release', 'verify', 'rollback'], description: 'Build and deploy, build and test only, or restore the previous release.')
     }
 
-    triggers { githubPush() }
+    triggers { pollSCM('H/2 * * * *') }
 
     environment {
         FRONTEND_REPO = 'https://github.com/OSFIIR/Spalatorie-Frontend.git'
@@ -49,7 +49,12 @@ pipeline {
                     def pipelineRevision = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
                     dir('source') {
                         retry(2) {
-                            def checkoutResult = git branch: env.FRONTEND_BRANCH, url: env.FRONTEND_REPO
+                            // The trusted Jenkinsfile checkout has its own polling history.
+                            def checkoutResult = checkout(scm: scmGit(
+                                branches: [[name: "origin/${env.FRONTEND_BRANCH}"]],
+                                extensions: [[$class: 'ScmName', name: "spalatorie-frontend-${env.FRONTEND_BRANCH}"]],
+                                userRemoteConfigs: [[url: env.FRONTEND_REPO]]
+                            ))
                             env.FRONTEND_REVISION = checkoutResult.GIT_COMMIT
                         }
                     }
@@ -57,7 +62,7 @@ pipeline {
                     def action = params.ACTION ?: 'release'
                     def revisionDescription = "${env.FRONTEND_BRANCH}: ${env.FRONTEND_REVISION} (${action}, CI ${pipelineRevision})".toString()
                     // A manual release can still rebuild the same revision after a failure or an env change.
-                    def scmCauses = currentBuild.getBuildCauses('com.cloudbees.jenkins.GitHubPushCause')
+                    def scmCauses = currentBuild.getBuildCauses('hudson.triggers.SCMTrigger$SCMTriggerCause')
                     def userCauses = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
                     currentBuild.description = revisionDescription
                     if (env.FRONTEND_BRANCH == 'develop' && action == 'release' && !scmCauses.isEmpty() &&
