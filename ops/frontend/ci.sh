@@ -27,7 +27,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker build --target lint "$source_dir"
+docker buildx build --target lint --output type=cacheonly "$source_dir"
 docker build --secret "id=frontend_env,src=$build_env" \
     --build-arg "RELEASE_ID=$image" --tag "$image" "$source_dir"
 built=true

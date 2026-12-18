@@ -42,7 +42,7 @@ pipeline {
             options { timeout(time: 25, unit: 'MINUTES') }
             steps {
                 deleteDir()
-                checkout scm
+                checkout changelog: false, poll: false, scm: scm
                 script {
                     dir('source') {
                         def checkoutResult = git branch: env.FRONTEND_BRANCH, url: env.FRONTEND_REPO
