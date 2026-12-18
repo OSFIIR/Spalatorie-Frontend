@@ -84,13 +84,28 @@ const CODE_MESSAGES = {
   NotFound: 'Adresa cerută nu există.',
   MethodNotAllowed: 'Această acțiune nu este permisă la această adresă.',
   FileTooLarge: 'Fișierul este prea mare.',
+  FileNotOfType: 'Tipul fișierului nu este acceptat.',
+  NonExistentFileList: 'Documentul cerut nu există.',
+  ConfirmationMismatch: 'Confirmarea nu se potrivește.',
+  PasswordMismatch: 'Parolele nu se potrivesc.',
+  UserMismatch: 'Contul nu corespunde.',
+  NonExistentMentenance: 'Mentenanța nu mai există.',
   UnsupportedMediaType: 'Formatul datelor trimise nu este acceptat.',
   Error: 'A apărut o eroare neașteptată. Încearcă din nou.',
 };
 
+const isGenericFallback = (msg) => {
+  const s = String(msg || '').trim().toLowerCase();
+  return (
+    s.startsWith('a apărut o eroare neașteptată') ||
+    s.startsWith('an unexpected error') ||
+    s === 'error'
+  );
+};
+
 /**
  * Textul de afișat pentru o eroare. Ordinea:
- * 1. mesajul trimis de server (deja tradus în limba aleasă, pentru că trimitem `Accept-Language`);
+ * 1. mesajul trimis de server (dacă nu e fallback-ul generic când avem un cod specific cunoscut);
  * 2. primul câmp greșit, la `ValidationError`;
  * 3. textul nostru pentru codul de eroare;
  * 4. un text după codul HTTP.
@@ -99,7 +114,10 @@ const CODE_MESSAGES = {
  * @returns {string}
  */
 export function userMessage(error) {
-  if (error?.serverMessage) return String(error.serverMessage);
+  const hasSpecificCode = Boolean(error?.code && error.code !== 'Error' && CODE_MESSAGES[error.code]);
+  if (error?.serverMessage && !(hasSpecificCode && isGenericFallback(error.serverMessage))) {
+    return String(error.serverMessage);
+  }
   if (error?.code === 'ValidationError' && error.details && typeof error.details === 'object') {
     const first = Object.values(error.details).find(Boolean);
     if (first) return String(first);
