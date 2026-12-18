@@ -1,17 +1,11 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { FiBookOpen, FiCheck, FiChevronLeft, FiChevronRight, FiHelpCircle, FiPlay, FiX } from 'react-icons/fi';
+import { useLocation } from 'react-router-dom';
+import { FiCheck, FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
 import './TutorialAssistant.scss';
 
 const STORAGE_PREFIX = 'spalatorie.tutorials:superadmin';
 const TARGET_WAIT_MS = 10000;
-const statusLabels = {
-  new: 'Nedeschis',
-  completed: 'Finalizat',
-  skipped: 'Omis',
-  disabled: 'Dezactivat',
-};
 const interpolate = (text, values) =>
   values ? text.replace(/\{(\w+)\}/g, (match, key) => (key in values ? String(values[key]) : match)) : text;
 const isVisible = (element) =>
@@ -78,13 +72,10 @@ const readPreferences = (key) => {
 
 export default function TutorialAssistant({ user, catalog }) {
   const { pathname, key: locationKey } = useLocation();
-  const navigate = useNavigate();
   const userKey = user?.id ?? user?.email;
   const storageKey = userKey ? `${STORAGE_PREFIX}:${userKey}` : null;
   const [storage, setStorage] = useState(() => readPreferences(storageKey));
-  const [helpOpen, setHelpOpen] = useState(false);
   const [activeSession, setActiveSession] = useState(null);
-  const [pendingId, setPendingId] = useState(null);
   const [stepState, setStepState] = useState({ key: null, index: 0 });
   const [targetResult, setTargetResult] = useState({ key: null, element: null });
   const [targetIssue, setTargetIssue] = useState({ key: null, error: false });
@@ -95,7 +86,6 @@ export default function TutorialAssistant({ user, catalog }) {
   const [tooltipPosition, setTooltipPosition] = useState({ top: 16, left: 16 });
   const tooltipRef = useRef(null);
   const nextButtonRef = useRef(null);
-  const launcherRef = useRef(null);
   const idPrefix = `sa-tutorial-${useId().replace(/:/g, '')}`;
   const roles = useMemo(() => new Set([user?.role, ...(Array.isArray(user?.roles) ? user.roles : [])]), [user]);
   const availableTours = useMemo(
@@ -112,14 +102,12 @@ export default function TutorialAssistant({ user, catalog }) {
     activeSession?.locationKey === locationKey
       ? (availableTours.find((tour) => tour.id === activeSession.id && tour.matches(pathname)) ?? null)
       : null;
-  const pendingTour = availableTours.find((tour) => tour.id === pendingId) ?? null;
-  const pendingTourMatches = pendingTour?.matches(pathname) === true;
   const autoTour = availableTours.find((tour) => {
     if (!tour.matches(pathname) || autoSuppressed.includes(tour.id)) return false;
     const saved = preferences.tutorials[tour.id];
     return saved?.version !== (tour.version ?? 1) || !['completed', 'disabled'].includes(saved.status);
   });
-  const currentTour = activeTour ?? (pendingTourMatches ? pendingTour : pendingId ? null : (autoTour ?? null));
+  const currentTour = activeTour ?? autoTour ?? null;
   const stepKey = currentTour ? `${currentTour.id}:${locationKey}` : null;
   const stepIndex = stepState.key === stepKey ? stepState.index : 0;
   const setStepIndex = useCallback(
@@ -155,34 +143,14 @@ export default function TutorialAssistant({ user, catalog }) {
 
   const closeTour = () => {
     setActiveSession(null);
-    setPendingId(null);
     setStepIndex(0);
     setSkippedSteps([]);
     setCompleted(false);
-    window.setTimeout(() => launcherRef.current?.focus(), 0);
-  };
-
-  const startTour = (tour) => {
-    if (!tour || currentTour) return;
-    setHelpOpen(false);
-    setStepIndex(0);
-    setSkippedSteps([]);
-    setCompleted(false);
-    setTargetIssue({ key: null, error: false });
-    setAutoSuppressed((previous) => previous.filter((id) => id !== tour.id));
-    if (tour.matches(pathname)) {
-      setActiveSession({ id: tour.id, locationKey });
-      setPendingId(null);
-    } else {
-      setPendingId(tour.id);
-      navigate(tour.path);
-    }
   };
 
   const activateCurrentTour = () => {
     if (!currentTour) return;
     if (!activeTour) setActiveSession({ id: currentTour.id, locationKey });
-    setPendingId(null);
   };
 
   function advance() {
@@ -345,54 +313,6 @@ export default function TutorialAssistant({ user, catalog }) {
 
   return createPortal(
     <>
-      {!currentTour && (
-        <button
-          ref={launcherRef}
-          type="button"
-          className="sa-tutorial__launcher"
-          aria-label="Deschide ghidurile interactive"
-          title="Ghiduri interactive"
-          onClick={() => setHelpOpen((open) => !open)}
-        >
-          {helpOpen ? <FiX size={20} aria-hidden="true" /> : <FiHelpCircle size={21} aria-hidden="true" />}
-        </button>
-      )}
-      {helpOpen && !currentTour && (
-        <section className="sa-tutorial__help" role="dialog" aria-label="Ghiduri interactive">
-          <header className="sa-tutorial__help-head">
-            <div>
-              <strong>Ghiduri interactive</strong>
-              <p>Alege un ghid pentru a-l porni sau relua.</p>
-            </div>
-            <button type="button" className="sa-tutorial__icon" onClick={() => setHelpOpen(false)} aria-label="Închide">
-              <FiX size={18} aria-hidden="true" />
-            </button>
-          </header>
-          {storageError && (
-            <p className="sa-tutorial__error" role="alert">
-              {storageError}
-            </p>
-          )}
-          {availableTours.map((tour) => {
-            const saved = preferences.tutorials[tour.id];
-            const state = saved?.version === (tour.version ?? 1) && statusLabels[saved.status] ? saved.status : 'new';
-            return (
-              <button type="button" key={tour.id} className="sa-tutorial__link" onClick={() => startTour(tour)}>
-                <span className="sa-tutorial__icon-badge" aria-hidden="true">
-                  {state === 'completed' ? <FiCheck size={16} /> : <FiBookOpen size={16} />}
-                </span>
-                <span className="sa-tutorial__link-info">
-                  <strong>{tour.title}</strong>
-                  <small>
-                    {tour.category}, {statusLabels[state] ?? statusLabels.new}
-                  </small>
-                </span>
-                <FiPlay size={15} aria-hidden="true" />
-              </button>
-            );
-          })}
-        </section>
-      )}
       {currentTour && (
         <div className="sa-tutorial__layer">
           <svg
@@ -453,9 +373,7 @@ export default function TutorialAssistant({ user, catalog }) {
             {targetError ? (
               <>
                 <h2 id={`${idPrefix}-title`}>Ghid indisponibil</h2>
-                <p id={`${idPrefix}-description`}>
-                  Elementele acestui ghid nu sunt disponibile pe ecranul curent. Îl poți relua din meniul de ghiduri.
-                </p>
+                <p id={`${idPrefix}-description`}>Elementele acestui ghid nu sunt disponibile pe ecranul curent.</p>
                 <div className="sa-tutorial__actions">
                   <button type="button" className="sa-tutorial__primary" onClick={skip}>
                     Închide
@@ -468,9 +386,7 @@ export default function TutorialAssistant({ user, catalog }) {
                   <FiCheck size={24} aria-hidden="true" />
                 </span>
                 <h2 id={`${idPrefix}-title`}>Tutorial terminat</h2>
-                <p id={`${idPrefix}-description`}>
-                  Ai parcurs toți pașii. Poți relua acest ghid oricând din meniul de ajutor.
-                </p>
+                <p id={`${idPrefix}-description`}>Ai parcurs toți pașii.</p>
                 <div className="sa-tutorial__actions">
                   <button type="button" className="sa-tutorial__primary" onClick={closeTour}>
                     Gata
