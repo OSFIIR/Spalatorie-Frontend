@@ -31,15 +31,16 @@ docker buildx build --target lint --output type=cacheonly "$source_dir"
 docker build --secret "id=frontend_env,src=$build_env" \
     --build-arg "RELEASE_ID=$image" --tag "$image" "$source_dir"
 built=true
-container=$(docker run --detach --publish 127.0.0.1::8080 "$image")
-address=$(docker port "$container" 8080/tcp)
+container=$(docker create --network none "$image")
+docker start "$container" >/dev/null
+origin=http://127.0.0.1:8080
 for attempt in {1..15}; do
-    if curl --fail --silent --max-time 2 "http://$address/" >/dev/null; then
+    if docker exec "$container" wget -q -T 2 -O /dev/null "$origin/"; then
         break
     fi
     sleep 1
 done
-bash "$ops/smoke.sh" "http://$address"
+SMOKE_CONTAINER="$container" bash "$ops/smoke.sh" "$origin"
 # Stream the tested static tree. Only this artifact is sent to the deploy agent.
 docker exec "$container" tar -C /site/current -cf - . | gzip > frontend.tar.gz
 docker save "$image" | gzip > frontend-image.tar.gz

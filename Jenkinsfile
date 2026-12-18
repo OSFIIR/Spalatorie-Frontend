@@ -42,11 +42,15 @@ pipeline {
             options { timeout(time: 25, unit: 'MINUTES') }
             steps {
                 deleteDir()
-                checkout changelog: false, poll: false, scm: scm
+                retry(2) {
+                    checkout changelog: false, poll: false, scm: scm
+                }
                 script {
                     dir('source') {
-                        def checkoutResult = git branch: env.FRONTEND_BRANCH, url: env.FRONTEND_REPO
-                        env.FRONTEND_REVISION = checkoutResult.GIT_COMMIT
+                        retry(2) {
+                            def checkoutResult = git branch: env.FRONTEND_BRANCH, url: env.FRONTEND_REPO
+                            env.FRONTEND_REVISION = checkoutResult.GIT_COMMIT
+                        }
                     }
                     env.FRONTEND_RELEASE = "${env.FRONTEND_BRANCH}-${env.FRONTEND_REVISION}-${env.BUILD_NUMBER}"
                     currentBuild.description = "${env.FRONTEND_BRANCH}: ${env.FRONTEND_REVISION.take(12)}"
