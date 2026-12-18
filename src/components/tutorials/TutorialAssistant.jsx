@@ -1,20 +1,13 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FiBookOpen, FiCheck, FiChevronLeft, FiChevronRight, FiHelpCircle, FiPlay, FiX } from 'react-icons/fi';
+import { FiCheck, FiChevronLeft, FiChevronRight, FiX } from 'react-icons/fi';
 import { t } from '@/i18n/i18n';
 import './TutorialAssistant.scss';
 
 const STORAGE_PREFIX = 'spalatorie.tutorials';
 const PREFERENCE_VERSION = 1;
 const TARGET_WAIT_MS = 10000;
-const TUTORIAL_STATUS_LABELS = {
-  new: 'Nedeschis',
-  completed: 'Finalizat',
-  skipped: 'Omis',
-  disabled: 'Dezactivat',
-};
-
 const isVisible = (element) =>
   element instanceof HTMLElement &&
   element.getClientRects().length > 0 &&
@@ -232,18 +225,8 @@ export default function TutorialAssistant({
   const navigate = useNavigate();
   const userKey = user?.id ?? user?.email ?? null;
   const storageKey = userKey ? `${STORAGE_PREFIX}:${appId}:${userKey}` : null;
-  const launcherDismissedKey = storageKey ? `${storageKey}:launcher-dismissed` : null;
   const [storage, setStorage] = useState(() => readStoredPreferences(storageKey));
-  const [launcherDismissed, setLauncherDismissed] = useState(() => {
-    try {
-      return launcherDismissedKey ? window.localStorage.getItem(launcherDismissedKey) === '1' : false;
-    } catch {
-      return false;
-    }
-  });
-  const [helpOpen, setHelpOpen] = useState(false);
   const [activeSession, setActiveSession] = useState(null);
-  const [pendingId, setPendingId] = useState(null);
   const [stepState, setStepState] = useState({ key: null, index: 0 });
   const [targetResult, setTargetResult] = useState({ key: null, element: null });
   const [targetIssue, setTargetIssue] = useState({ key: null, error: false });
@@ -254,7 +237,6 @@ export default function TutorialAssistant({
   const [tooltipPosition, setTooltipPosition] = useState({ key: null, top: 16, left: 16 });
   const tooltipRef = useRef(null);
   const nextButtonRef = useRef(null);
-  const launcherRef = useRef(null);
   const idPrefix = `tutorial-${appId}-${useId().replace(/:/g, '')}`;
 
   const roles = useMemo(() => {
@@ -275,8 +257,6 @@ export default function TutorialAssistant({
   );
 
   const activeTour = activeSession ? (availableTours.find((tour) => tour.id === activeSession.id) ?? null) : null;
-  const pendingTour = availableTours.find((tour) => tour.id === pendingId) ?? null;
-  const pendingTourMatches = pendingTour?.matches(pathname) === true;
   const preferencesReady = storage.key === storageKey && storage.ready;
   const stored = storage;
   const storageError = storage.error;
@@ -303,7 +283,7 @@ export default function TutorialAssistant({
         return state !== 'completed' && state !== 'disabled';
       })
     : null;
-  const currentTour = activeTour ?? (pendingTourMatches ? pendingTour : pendingId ? null : (autoTour ?? null));
+  const currentTour = activeTour ?? autoTour ?? null;
   const stepKey = currentTour?.id ?? null;
   const stepIndex = stepState.key === stepKey ? stepState.index : 0;
   const setStepIndex = useCallback(
@@ -336,15 +316,6 @@ export default function TutorialAssistant({
     }
   };
 
-  const dismissLauncher = () => {
-    setLauncherDismissed(true);
-    try {
-      if (launcherDismissedKey) window.localStorage.setItem(launcherDismissedKey, '1');
-    } catch {
-      // The launcher stays hidden for the current session if storage is unavailable.
-    }
-  };
-
   const saveStatus = async (tour, status) => {
     const nextValue = {
       ...preferences,
@@ -370,23 +341,6 @@ export default function TutorialAssistant({
         }));
       }
     }
-  };
-
-  const startTour = (tour) => {
-    if (!tour || currentTour) return;
-    setHelpOpen(false);
-    setTargetIssue({ key: null, error: false });
-    setSkippedSteps([]);
-    setCompleted(false);
-    setStepIndex(0);
-    setAutoSuppressed((previous) => previous.filter((id) => id !== tour.id));
-    if (tour.matches(pathname)) {
-      setActiveSession({ id: tour.id });
-      setPendingId(null);
-      return;
-    }
-    setPendingId(tour.id);
-    navigate(tour.startPath ?? tour.path);
   };
 
   useEffect(() => {
@@ -517,17 +471,13 @@ export default function TutorialAssistant({
   const activateCurrentTour = () => {
     if (!currentTour) return;
     if (!activeTour) setActiveSession({ id: currentTour.id });
-    setPendingId(null);
   };
 
   const closeTour = () => {
-    dismissLauncher();
     setActiveSession(null);
-    setPendingId(null);
     setStepIndex(0);
     setSkippedSteps([]);
     setCompleted(false);
-    window.setTimeout(() => launcherRef.current?.focus(), 0);
   };
 
   function advance() {
@@ -591,15 +541,6 @@ export default function TutorialAssistant({
     return () => document.removeEventListener('keydown', onKeyDown);
   });
 
-  const statusFor = (tour) => {
-    const saved = preferences.tutorials[tour.id];
-    if (saved?.version === (tour.version ?? PREFERENCE_VERSION) && TUTORIAL_STATUS_LABELS[saved.status]) {
-      return saved.status;
-    }
-    if (tour.usesSeenTutorial && seenTutorial) return 'completed';
-    return 'new';
-  };
-
   if (!user || !userKey || availableTours.length === 0) return null;
 
   const visibleStepCount = currentTour ? currentTour.steps.length - skippedSteps.length : 0;
@@ -611,101 +552,10 @@ export default function TutorialAssistant({
         left: tooltipPosition.left,
         visibility: tooltipPosition.key === targetKey ? 'visible' : 'hidden',
       };
-  const walkthrough = availableTours.find((tour) => tour.id === 'main.walkthrough');
-  const quickTours = availableTours.filter((tour) => tour.id !== 'main.walkthrough');
   const progressPercent = visibleStepCount > 0 ? Math.min(100, (visibleStepNumber / visibleStepCount) * 100) : 0;
 
   return createPortal(
     <>
-      {!currentTour && !launcherDismissed && (
-        <button
-          ref={launcherRef}
-          type="button"
-          className="tutorial-assistant__launcher"
-          aria-label={t('Deschide ghidurile interactive')}
-          title={t('Ghiduri interactive')}
-          onClick={() => {
-            dismissLauncher();
-            setHelpOpen(true);
-          }}
-        >
-          {helpOpen ? <FiX size={20} aria-hidden="true" /> : <FiHelpCircle size={21} aria-hidden="true" />}
-        </button>
-      )}
-
-      {helpOpen && !currentTour && (
-        <section
-          className="tutorial-assistant__help"
-          role="dialog"
-          aria-modal="false"
-          aria-label={t('Ghiduri interactive')}
-        >
-          <header className="tutorial-assistant__help-head">
-            <div>
-              <h2>{t('Ghiduri interactive')}</h2>
-              <p>{t('Alege un ghid pentru a-l porni sau relua.')}</p>
-            </div>
-            <button type="button" className="tutorial-assistant__icon-button" onClick={() => setHelpOpen(false)}>
-              <FiX size={18} aria-hidden="true" />
-              <span className="tutorial-assistant__sr-only">{t('Închide')}</span>
-            </button>
-          </header>
-          {storageError && (
-            <p className="tutorial-assistant__error" role="alert">
-              {storageError}
-            </p>
-          )}
-          {walkthrough && (
-            <button
-              type="button"
-              className="tutorial-assistant__walkthrough"
-              onClick={() => startTour(walkthrough)}
-              disabled={!tourReady}
-            >
-              <span className="tutorial-assistant__walkthrough-icon" aria-hidden="true">
-                <FiPlay size={17} />
-              </span>
-              <span className="tutorial-assistant__walkthrough-info">
-                <strong>{t(walkthrough.title)}</strong>
-                <small>{t('Te ducem automat prin paginile și funcțiile disponibile contului tău.')}</small>
-                {!tourReady && <small>{t('Se încarcă setările căminului...')}</small>}
-              </span>
-              <FiChevronRight size={19} aria-hidden="true" />
-            </button>
-          )}
-          {quickTours.length > 0 && (
-            <details className="tutorial-assistant__quick-tours">
-              <summary>{t('Ghiduri rapide')}</summary>
-              {quickTours.map((tour) => {
-                const state = statusFor(tour);
-                return (
-                  <button
-                    type="button"
-                    key={tour.id}
-                    className="tutorial-assistant__tour-link"
-                    onClick={() => startTour(tour)}
-                    disabled={tour.requiresCurrentRoute && !tour.matches(pathname)}
-                  >
-                    <span className="tutorial-assistant__tour-icon" aria-hidden="true">
-                      {state === 'completed' ? <FiCheck size={16} /> : <FiBookOpen size={16} />}
-                    </span>
-                    <span className="tutorial-assistant__tour-info">
-                      <strong>{t(tour.title)}</strong>
-                      <small>
-                        {tour.requiresCurrentRoute && !tour.matches(pathname)
-                          ? t('Disponibil din orarul unei mașini')
-                          : t(TUTORIAL_STATUS_LABELS[state] ?? TUTORIAL_STATUS_LABELS.new)}
-                      </small>
-                    </span>
-                    <FiPlay size={15} aria-hidden="true" />
-                  </button>
-                );
-              })}
-            </details>
-          )}
-        </section>
-      )}
-
       {currentTour && (
         <div className="tutorial-assistant__layer">
           <svg
@@ -787,9 +637,7 @@ export default function TutorialAssistant({
               <>
                 <h2 id={`${idPrefix}-title`}>{t('Ghid indisponibil')}</h2>
                 <p id={`${idPrefix}-description`}>
-                  {t(
-                    'Elementele acestui ghid nu sunt disponibile pe ecranul curent. Îl poți relua din meniul de ghiduri.',
-                  )}
+                  {t('Elementele acestui ghid nu sunt disponibile pe ecranul curent.')}
                 </p>
                 <div className="tutorial-assistant__actions">
                   <button type="button" className="tutorial-assistant__primary" onClick={finishAsSkipped}>
@@ -803,9 +651,7 @@ export default function TutorialAssistant({
                   <FiCheck size={24} aria-hidden="true" />
                 </div>
                 <h2 id={`${idPrefix}-title`}>{t('Tutorial terminat')}</h2>
-                <p id={`${idPrefix}-description`}>
-                  {t('Ai parcurs toți pașii. Poți relua acest ghid oricând din meniul de ajutor.')}
-                </p>
+                <p id={`${idPrefix}-description`}>{t('Ai parcurs toți pașii.')}</p>
                 <div className="tutorial-assistant__actions">
                   <button type="button" className="tutorial-assistant__primary" onClick={closeTour}>
                     {t('Gata')}

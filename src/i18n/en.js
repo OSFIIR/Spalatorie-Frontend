@@ -1027,119 +1027,31 @@ const en = {
   Profil: 'Profile',
   'Navigare telefon': 'Phone navigation',
   'Arată mai multe ({count} rămase)': 'Show more ({count} left)',
-  'Bun venit în aplicație': 'Welcome to the app',
-  'Introducere și navigare': 'Introduction and navigation',
-  'Navigarea principală': 'Main navigation',
-  'Aici schimbi între lista cu mașini de spălat și uscătoare și rezervările tale. Pe telefon, aceleași destinații sunt în bara de jos.':
-    'Switch between the list of washers and dryers and your bookings here. On a phone, the same destinations are in the bottom bar.',
   'Alege o mașină de spălat': 'Choose a washer',
-  'Selectează un card pentru a vedea orarul și intervalele libere. Mașinile de spălat oprite sau în mentenanță sunt marcate în listă.':
-    'Select a card to view its schedule and available slots. Washers that are stopped or under maintenance are marked in the list.',
   Uscătoarele: 'Dryers',
-  'În funcție de setările căminului, un uscător se rezervă din orar sau se pornește direct, în sistemul „primul venit, primul servit”.':
-    'Depending on your dorm settings, a dryer can be booked from its schedule or started directly on a first-come, first-served basis.',
-  'Orar și programare': 'Schedule and booking',
-  'Funcții pentru locatari': 'Resident features',
   'Alege ziua': 'Choose a day',
-  'Folosește săgețile pentru a schimba ziua. Limita de programare în avans este stabilită de administratorul căminului.':
-    'Use the arrows to change the day. Your dorm administrator sets how far ahead you can book.',
   'Selectează intervalele libere': 'Select available slots',
-  'Atinge un interval liber; pentru o programare mai lungă, selectează intervale consecutive. Verifică rezumatul care apare și confirmă rezervarea din panoul de jos.':
-    'Select an available slot. For a longer booking, select consecutive slots. Review the summary and confirm from the panel at the bottom.',
   'Rezervările mele': 'My bookings',
-  'Programări și statistici': 'Bookings and statistics',
-  'Schimbă între rezervările tale și statisticile de utilizare. Statistica se completează după ce folosești mașinile de spălat și uscătoarele.':
-    'Switch between your bookings and usage statistics. Statistics fill in as you use the washers and dryers.',
-  'Urmărește rezervările': 'Review your bookings',
-  'Profil: date personale': 'Profile: personal details',
-  'Profil și cont': 'Profile and account',
   'Secțiunile profilului': 'Profile sections',
-  'Alege Date personale, Parola, Căminul sau Datele tale. Pe telefon folosește filele de deasupra formularului.':
-    'Choose Personal details, Password, Dorm, or Your data. On a phone, use the tabs above the form.',
-  'Date personale și emailuri': 'Personal details and emails',
-  'Actualizează datele de contact și preferința pentru emailuri. Modificările sunt trimise către server când apeși Salvare.':
-    'Update your contact details and email preference. Changes are sent to the server when you select Save.',
-  'Profil: schimbarea parolei': 'Profile: change your password',
-  'Navighează în profil': 'Navigate your profile',
-  'Filele profilului rămân disponibile sus; pe ecrane mari le găsești și în meniul din stânga.':
-    'Profile tabs stay at the top; on larger screens, they are also available in the left menu.',
-  'Completează parola actuală și parola nouă, apoi salvează. Nu trimite parola nimănui și folosește una greu de ghicit.':
-    'Enter your current and new passwords, then save. Never share your password, and choose one that is hard to guess.',
-  'Profil: căminul': 'Profile: dorm',
-  'Poți reveni oricând la celelalte pagini ale profilului din aceste file.':
-    'You can return to other profile pages from these tabs at any time.',
-  'Verifică informațiile căminului asociat contului. Dacă ai nevoie să te muți, folosește formularul de aici și urmează pașii indicați.':
-    'Review the dorm linked to your account. To move, use the form here and follow the instructions.',
-  'Profil: datele tale': 'Profile: your data',
-  'Alege această filă pentru exportul sau ștergerea datelor contului.':
-    'Choose this tab to export or delete your account data.',
-  'Exportă sau șterge datele': 'Export or delete your data',
-  'Poți descărca datele asociate contului sau poți cere ștergerea lor. Citește confirmarea cu atenție înainte de o ștergere.':
-    'Download the data associated with your account or request its deletion. Read the confirmation carefully before deleting.',
-  'Admin: panoul de control': 'Admin: dashboard',
-  Administrare: 'Administration',
-  'Navigare în administrare': 'Admin navigation',
-  'Deschide programările, mentenanțele, utilizatorii sau setările căminului. Pe telefon, navigarea este în bara fixată jos.':
-    'Open bookings, maintenance, users, or dorm settings. On a phone, use the fixed bottom navigation bar.',
-  'Situația spălătoriei': 'Laundry overview',
-  'Dashboard-ul rezumă programările recente, câte mașini de spălat și uscătoare sunt disponibile și conturile care așteaptă aprobarea.':
-    'The dashboard summarizes recent bookings, how many washers and dryers are available, and accounts waiting for approval.',
   'Programări pe status': 'Bookings by status',
   'Consultă programările viitoare, în desfășurare și finalizate. Pe telefon poți comuta între coloane.':
     'Review upcoming, in-progress, and completed bookings. On a phone, switch between columns.',
-  'Admin: programări': 'Admin: bookings',
   'Caută și filtrează': 'Search and filter',
-  'Caută după informațiile vizibile în programări și selectează un status pentru a restrânge lista.':
-    'Search the booking details and select a status to narrow the list.',
   'Gestionează rezervările': 'Manage bookings',
   'Verifică detaliile fiecărei rezervări. Acțiunile de anulare sau ștergere sunt disponibile pe card, în funcție de status și permisiuni.':
     'Review each booking. Cancellation and deletion actions appear on the card when allowed by its status and your permissions.',
-  'Admin: mentenanțe': 'Admin: maintenance',
-  'Starea mașinilor de spălat și a uscătoarelor': 'Washer and dryer status',
-  'Comută între mașinile și uscătoarele active, mentenanțe și cele oprite. Pe ecrane mici, filele schimbă coloana afișată.':
-    'Switch between active washers and dryers, maintenance, and stopped ones. On small screens, tabs change the visible column.',
   'Deschide mentenanța': 'Open maintenance',
-  'Admin: utilizatori și acces': 'Admin: users and access',
-  'Găsește un cont': 'Find an account',
-  'Caută un utilizator și folosește filele pentru conturile în așteptare, locatari și administratori. Dacă lista completă nu este activată, poți gestiona un cont după email.':
-    'Search for a user and use the tabs for pending accounts, residents, and administrators. If the full list is disabled, you can manage an account by email.',
   'Aprobări și roluri': 'Approvals and roles',
   'Aprobă sau dezactivează conturile și gestionează rolurile disponibile pentru cămin. Schimbările permise depind de rolul tău.':
     'Approve or deactivate accounts and manage dorm roles. Available changes depend on your role.',
-  'Admin: configurarea spălătoriei': 'Admin: laundry configuration',
-  'Pagini de setări': 'Settings pages',
-  'Titlul arată pagina deschisă. Schimbă între configurare, cămin, camere și regulamente din fila de sub antet pe telefon sau din meniul din stânga.':
-    'The title shows the current page. Switch between configuration, dorm, rooms, and regulations using the tabs below the header on a phone or the left menu.',
   'Configurează programul și limitele, datele căminului, camerele și regulamentele. Pe telefon, aceste pagini sunt file deasupra conținutului.':
     'Configure opening hours and limits, dorm details, rooms, and regulations. On a phone, these pages are tabs above the content.',
-  'Salvează configurarea': 'Save configuration',
-  'Modificările sunt organizate în secțiuni. Verifică valorile și folosește butonul de salvare din pagina curentă înainte să navighezi mai departe.':
-    'Settings are organized into sections. Review the values and save the current page before navigating away.',
-  'Admin: datele căminului': 'Admin: dorm details',
-  'Navighează prin setări': 'Navigate settings',
-  'Alege Configurare, Camere sau Regulamente fără să părăsești panoul de administrare.':
-    'Choose Configuration, Rooms, or Regulations without leaving the admin panel.',
   'Actualizează datele folosite pentru comunicarea căminului și salvează modificările în această pagină.':
     'Update the details used to communicate with residents and save your changes on this page.',
-  'Admin: camere': 'Admin: rooms',
-  'Filele te duc la configurarea spălătoriei, datele căminului și regulamente.':
-    'The tabs take you to laundry configuration, dorm details, and regulations.',
   'Configurează camerele': 'Configure rooms',
-  'Gestionează camerele și locurile disponibile pentru rezervări. Verifică lista și salvează înainte să schimbi pagina.':
-    'Manage rooms and the spaces available for bookings. Review the list and save before changing pages.',
-  'Admin: regulamente': 'Admin: regulations',
-  'Alege pagina Regulamente pentru a gestiona documentele vizibile locatarilor.':
-    'Choose the Regulations page to manage documents visible to residents.',
-  'Documente pentru locatari': 'Documents for residents',
-  'Încarcă sau actualizează regulamentele căminului. Verifică documentele atașate înainte să salvezi.':
-    'Upload or update dorm regulations. Review attached documents before saving.',
   'Tur complet al aplicației': 'Complete app walkthrough',
   'Tur ghidat': 'Guided walkthrough',
   'Ajutor ghidat': 'Guided help',
-  'Te ducem automat prin paginile și funcțiile disponibile contului tău.':
-    'We will guide you through the pages and features available to your account.',
-  'Ghiduri rapide': 'Quick guides',
-  'Se încarcă setările căminului...': 'Loading dorm settings...',
   'Progres tutorial': 'Tutorial progress',
   'Navigarea aplicației': 'App navigation',
   'De aici ajungi la mașinile de spălat, la uscătoare și la rezervările tale. Pe telefon, navigarea principală este în bara de jos.':
@@ -1225,15 +1137,9 @@ const en = {
   'Monitorizează emailurile': 'Monitor outgoing email',
   'Vezi câți destinatari au primit emailuri azi, limita zilnică, istoricul pe 7 zile și eventualele erori de trimitere.':
     'Check how many recipients received email today, the daily limit, the 7-day history, and any delivery errors.',
-  'Verifică numărul de destinatari, limita zilnică, evoluția pe 7 zile și emailurile eșuate. Un anunț către mulți studenți consumă câte un destinatar pentru fiecare.':
-    'Check recipient counts, the daily limit, the 7-day history, and failed emails. An announcement to many students counts each recipient separately.',
   'Configurează mentenanța și emailurile': 'Set up maintenance and email notifications',
-  'Alege datele, mașinile de spălat și uscătoarele, un singur interval orar continuu și un motiv de 6–500 de caractere. Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.':
-    'Choose the dates, washers and dryers, one continuous time range, and a 6–500 character reason. After confirmation, overlapping bookings are cancelled and affected residents receive individual emails; the checkbox also notifies the rest of the dorm.',
   'Anularea cere un motiv de cel puțin 6 caractere și păstrează programarea în istoric. Ștergerea elimină complet înregistrarea și nu este același lucru cu anularea.':
     'Cancellation requires a reason of at least 6 characters and keeps the booking in history. Deletion permanently removes the record; it is not the same as cancellation.',
-  'Anularea cere un motiv de cel puțin 6 caractere și păstrează programarea în istoric. Ștergerea elimină complet înregistrarea.':
-    'Cancellation requires a reason of at least 6 characters and keeps the booking in history. Deletion permanently removes the record.',
   'Activează un utilizator': 'Activate a user',
   'Conturile noi apar în coloana „În așteptare”. Verifică utilizatorul și apasă „Activează” pe card ca să îi permiți accesul la funcțiile căminului.':
     'New accounts appear in the Pending column. Review the user and select Activate on their card to grant access to dorm features.',
@@ -1245,8 +1151,6 @@ const en = {
     'Choose the dorm and room in the Move dialog. In a new dorm, the account becomes unapproved until an administrator there activates it; an existing admin also loses the admin role.',
   'Configurează adresa și parola emailului căminului, folosite pentru confirmări, anulări și anunțuri. După schimbări, salvează pagina; păstrează parola existentă lăsând câmpul gol.':
     'Set the dorm email address and password used for confirmations, cancellations, and announcements. Save the page after changes; leave the password field empty to keep the current password.',
-  'Configurează adresa și parola emailului căminului, folosite pentru confirmări, anulări și anunțuri. Salvează pagina; lasă parola goală ca să păstrezi parola existentă.':
-    'Set the dorm email address and password used for confirmations, cancellations, and announcements. Save the page; leave the password empty to keep the current password.',
   'În rezervările tale poți anula un interval viitor, nu îl poți șterge definitiv. Apasă „Anulează rezervarea” pe card și confirmă; intervalul va fi disponibil altcuiva.':
     'In My bookings, you can cancel a future slot, but you cannot permanently delete it. Select Cancel booking on its card and confirm; the slot will become available to someone else.',
   'Exemplu demonstrativ, nu se salvează': 'DEMO, nothing is saved',
@@ -1276,25 +1180,18 @@ const en = {
   'spalatorie@exemplu.ro': 'laundry@example.com',
   'Adresa și parola aplicației se configurează la Setări → Datele căminului.':
     'Configure the email address and app password under Settings → Dorm details.',
-  'Deschide ghidurile interactive': 'Open interactive guides',
-  'Ghiduri interactive': 'Interactive guides',
-  'Alege un ghid pentru a-l porni sau relua.': 'Choose a guide to start or replay it.',
   'Nu am putut citi preferințele tutorialelor salvate.': 'Could not read saved tutorial preferences.',
   'Preferința nu a putut fi salvată pe acest dispozitiv.': 'Could not save this preference on this device.',
   'Tutorialul a fost salvat doar pe acest dispozitiv; sincronizarea cu contul a eșuat.':
     'The tutorial preference was saved on this device only; syncing it to your account failed.',
-  'Disponibil din orarul unei mașini': 'Available from a machine schedule',
-  Nedeschis: 'Not started',
   Finalizat: 'Completed',
-  Omis: 'Skipped',
   Dezactivat: 'Disabled',
   'Închide tutorialul': 'Close tutorial',
   'Ghid indisponibil': 'Guide unavailable',
-  'Elementele acestui ghid nu sunt disponibile pe ecranul curent. Îl poți relua din meniul de ghiduri.':
-    'The elements in this guide are not available on the current screen. You can replay it from the guides menu.',
+  'Elementele acestui ghid nu sunt disponibile pe ecranul curent.':
+    'The elements of this guide are not available on the current screen.',
   'Tutorial terminat': 'Tutorial complete',
-  'Ai parcurs toți pașii. Poți relua acest ghid oricând din meniul de ajutor.':
-    'You have completed all steps. You can replay this guide from the help menu at any time.',
+  'Ai parcurs toți pașii.': 'You have completed all the steps.',
   Gata: 'Done',
   'Pasul {current} din {total}': 'Step {current} of {total}',
   'Se pregătește pasul următor...': 'Preparing the next step...',

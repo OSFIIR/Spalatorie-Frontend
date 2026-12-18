@@ -2,145 +2,6 @@
 @use '@/styles/mixins' as *;
 
 .tutorial-assistant {
-  &__launcher {
-    position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: calc(1rem + env(safe-area-inset-bottom));
-    z-index: 1900;
-    display: grid;
-    place-items: center;
-    @include btn-primary;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    box-shadow: 0 6px 18px rgba($negru, 0.2);
-  }
-
-  &__help {
-    position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: calc(4.75rem + env(safe-area-inset-bottom));
-    z-index: 1901;
-    width: min(23rem, calc(100vw - 2rem));
-    max-height: min(70vh, 36rem);
-    overflow-y: auto;
-    padding: 1.5rem;
-    @include card;
-    border: 1px solid $card-border;
-    color: $card-title;
-  }
-
-  &__help-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1rem;
-
-    h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      line-height: 1.75rem;
-    }
-
-    p {
-      margin: 0.4rem 0 0;
-      color: $card-muted;
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-    }
-  }
-
-  &__walkthrough {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.9rem;
-    border: 1px solid $card-inner-border;
-    border-radius: 0.75rem;
-    background: $card-inner-bg;
-    color: $card-title;
-    text-align: left;
-    cursor: pointer;
-
-    @include hover(':not(:disabled)') {
-      background: $card-icon-bg;
-    }
-
-    &:disabled {
-      cursor: wait;
-      opacity: 0.5;
-    }
-  }
-
-  &__walkthrough-icon {
-    display: grid;
-    flex: 0 0 auto;
-    width: 2.4rem;
-    height: 2.4rem;
-    place-items: center;
-    border-radius: 0.65rem;
-    background: $card-icon-bg;
-    color: $card-title;
-  }
-
-  &__walkthrough-info {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0.24rem;
-
-    strong {
-      font-size: 0.9rem;
-    }
-
-    small {
-      color: $card-muted;
-      font-size: 0.75rem;
-      line-height: 1.25rem;
-    }
-  }
-
-  &__quick-tours {
-    margin-top: 0.9rem;
-    border-top: 1px solid $card-inner-border;
-
-    summary {
-      padding: 0.8rem 0 0.25rem;
-      color: $card-muted;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid $focus-ring;
-        outline-offset: 3px;
-      }
-    }
-  }
-
-  &__tour-link {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.7rem 0.35rem;
-    border: 0;
-    border-top: 1px solid $card-inner-border;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-
-    @include hover {
-      background: $card-inner-bg;
-    }
-  }
-
-  &__tour-icon,
   &__complete-icon {
     display: grid;
     flex: 0 0 auto;
@@ -150,23 +11,6 @@
     border-radius: 50%;
     background: $card-icon-bg;
     color: $card-title;
-  }
-
-  &__tour-info {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0.15rem;
-
-    strong {
-      font-size: 0.88rem;
-    }
-
-    small {
-      color: $card-muted;
-      font-size: 0.75rem;
-    }
   }
 
   &__layer {
@@ -540,16 +384,6 @@
 }
 
 @media (max-width: 480px) {
-  .tutorial-assistant__launcher {
-    right: 0.75rem;
-    bottom: calc(5.2rem + env(safe-area-inset-bottom));
-  }
-
-  .tutorial-assistant__help {
-    right: 0.75rem;
-    bottom: calc(8.7rem + env(safe-area-inset-bottom));
-  }
-
   .tutorial-assistant__card {
     max-height: min(70vh, 34rem);
     padding: 1rem;
@@ -559,7 +393,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tutorial-assistant__cutout,
   .tutorial-assistant__spotlight,
-  .tutorial-assistant__launcher,
   .tutorial-assistant__card,
   .tutorial-assistant__progress-track span {
     animation: none;
