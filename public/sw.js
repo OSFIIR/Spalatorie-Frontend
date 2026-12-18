@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'spalatorie-shell-v2';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/apple-touch-icon.png', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE_VERSION = 'spalatorie-shell-v3';
+const APP_SHELL = ['/', '/manifest.webmanifest', '/logo-osfiir.svg', '/favicon.ico', '/icons/apple-touch-icon.png', '/icons/icon-192.png', '/icons/icon-512.png'];
 const PRIVATE_PATH_PREFIXES = ['/api/', '/ws'];
 
 self.addEventListener('install', (event) => {
@@ -27,7 +27,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          if (response.ok) caches.open(CACHE_VERSION).then((cache) => cache.put('/', response.clone()));
+          // Copia se face înainte de a întoarce răspunsul: după ce browserul îl citește, nu mai poate fi copiat.
+          // Păstrăm doar pagini HTML, nu și `robots.txt` sau `llms.txt` deschise direct în tab.
+          if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put('/', copy));
+          }
           return response;
         })
         .catch(() => caches.match('/')),
@@ -39,7 +44,10 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cached) =>
       cached ||
       fetch(event.request).then((response) => {
-        if (response.ok) caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, response.clone()));
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, copy));
+        }
         return response;
       }),
     ),

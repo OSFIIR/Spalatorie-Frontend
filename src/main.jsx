@@ -13,6 +13,7 @@
 import { createRoot } from 'react-dom/client';
 import '@/styles/global.scss';
 import App from './App.jsx';
+import { initLanguage } from '@/i18n/i18n';
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
@@ -26,7 +27,10 @@ window.addEventListener('appinstalled', () => {
   window.dispatchEvent(new CustomEvent('pwa-app-installed'));
 });
 
-createRoot(document.getElementById('root')).render(<App />);
+// Cu limba engleză salvată, așteptăm întâi dicționarul; în română nu e nimic de descărcat.
+initLanguage().then(() => {
+  createRoot(document.getElementById('root')).render(<App />);
+});
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

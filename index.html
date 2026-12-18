@@ -3,16 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Spălătorie</title>
-    <meta name="description" content="Programări la mașinile de spălat și uscătoarele din cămin, live, din telefon. O aplicație OSFIIR." />
+
+    <!-- Titlul, descrierea, indexarea și adresa canonică ale primei pagini. La schimbarea paginii le
+         actualizează `PageHead.jsx`, cu valorile din `src/config/seo.js`. -->
+    <title>Spălătorie cămin: programări online la mașini de spălat | OSFIIR</title>
+    <meta name="description" content="Programezi online mașina de spălat sau uscătorul din căminul studențesc și vezi live ce intervale sunt libere. Aplicație făcută de OSFIIR pentru studenți." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://spalatorie.osfiir.ro/" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <!-- Culoarea barei browserului pe telefon (se potrivește cu tema aleasă). -->
     <meta name="theme-color" content="#3a60a6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0d13" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#171a21" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
 
-    <!-- Iconițe: în tab, pe ecranul principal (Android prin manifest, iPhone prin apple-touch-icon). -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Iconițe: în tab (logo-ul OSFIIR pe cerc), pe ecranul principal (Android prin manifest, iPhone prin apple-touch-icon). -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icons/favicon-96.png" sizes="96x96" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-title" content="Spălătorie" />
@@ -20,24 +27,75 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
-    <!-- Previzualizarea linkului când e trimis pe WhatsApp, Facebook etc. -->
+    <!-- Previzualizarea linkului când e trimis pe WhatsApp, Facebook etc. Adresa imaginii trebuie să fie completă. -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ro_RO" />
     <meta property="og:site_name" content="Spălătorie OSFIIR" />
-    <meta property="og:title" content="Spălătorie OSFIIR" />
-    <meta property="og:description" content="Rezervi mașina de spălat sau uscătorul din cămin în câteva secunde și vezi live ce e liber." />
-    <meta property="og:image" content="/icons/icon-512.png" />
+    <meta property="og:title" content="Spălătorie cămin: programări online la mașini de spălat | OSFIIR" />
+    <meta property="og:description" content="Programezi online mașina de spălat sau uscătorul din căminul studențesc și vezi live ce intervale sunt libere. Aplicație făcută de OSFIIR pentru studenți." />
+    <meta property="og:url" content="https://spalatorie.osfiir.ro/" />
+    <meta property="og:image" content="https://spalatorie.osfiir.ro/icons/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo-ul OSFIIR și textul „Spălătoria căminului, online”" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Aplicația e doar pentru studenții logați: nu o indexăm în motoarele de căutare. -->
-    <meta name="robots" content="noindex" />
-    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!-- Date structurate: spun motoarelor de căutare și asistenților AI ce e site-ul și cine îl face. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://spalatorie.osfiir.ro/#osfiir",
+            "name": "OSFIIR",
+            "legalName": "Organizația Studenților din Facultatea de Inginerie Industrială și Robotică",
+            "logo": "https://spalatorie.osfiir.ro/icons/icon-512.png",
+            "email": "office@osfiir.ro",
+            "telephone": "+40731080207"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://spalatorie.osfiir.ro/#site",
+            "url": "https://spalatorie.osfiir.ro/",
+            "name": "Spălătorie OSFIIR",
+            "inLanguage": ["ro", "en"],
+            "publisher": { "@id": "https://spalatorie.osfiir.ro/#osfiir" }
+          },
+          {
+            "@type": "WebApplication",
+            "name": "Spălătorie OSFIIR",
+            "url": "https://spalatorie.osfiir.ro/",
+            "description": "Programezi online mașina de spălat sau uscătorul din căminul studențesc și vezi live ce intervale sunt libere. Aplicație făcută de OSFIIR pentru studenți.",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Web, Android, iOS",
+            "browserRequirements": "Necesită JavaScript",
+            "inLanguage": ["ro", "en"],
+            "featureList": [
+              "Programare online la mașini de spălat și uscătoare",
+              "Orar actualizat live",
+              "Istoricul rezervărilor",
+              "Administrarea spălătoriei căminului"
+            ],
+            "publisher": { "@id": "https://spalatorie.osfiir.ro/#osfiir" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <noscript>Aplicația are nevoie de JavaScript. Activează-l în setările browserului.</noscript>
     <div id="root"></div>
+    <!-- Pentru browsere fără JavaScript și pentru roboții care nu îl rulează. -->
+    <noscript>
+      <h1>Spălătorie OSFIIR: programări online la spălătoria din cămin</h1>
+      <p>Programezi online mașina de spălat sau uscătorul din căminul studențesc și vezi live ce intervale sunt libere. Aplicație făcută de OSFIIR pentru studenți.</p>
+      <p>Aplicația are nevoie de JavaScript. Activează-l în setările browserului.</p>
+      <ul>
+        <li><a href="/inregistrare">Creează cont de student</a></li>
+        <li><a href="/camin-nou">Înregistrează spălătoria căminului</a></li>
+        <li><a href="/termeni">Termeni și condiții</a></li>
+      </ul>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
-
   </body>
-
-    
-    </html>
+</html>

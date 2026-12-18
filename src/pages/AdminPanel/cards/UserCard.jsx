@@ -44,7 +44,7 @@ export default function UserCard({ user: u, accentClass, tagClass, tagLabel, adm
     <article key={u.id} className={`adm__kcard ${accentClass}`}>
       <div className="adm__kcard-top">
         <div>
-          <h4 className="adm__kcard-title">{u.name || t('Utilizator fără nume')}</h4>
+          <h3 className="adm__kcard-title">{u.name || t('Utilizator fără nume')}</h3>
           <div className="adm__kcard-tags">
             <span className={`adm__kcard-tag ${tagClass}`}>{tagLabel}</span>
             {/* Rolul exact din baza de date îl vede doar super adminul (ex. „Super admin”, „Admin”, „Utilizator”). */}

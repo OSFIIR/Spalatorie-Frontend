@@ -36,7 +36,7 @@ export default function UsersSection({ admin }) {
       <div className="adm__content" data-tutorial="admin-users-workspace">
         {!features.userList ? (
           <section className="adm__panel-card">
-            <h3 className="adm__card-heading">{t('Gestionare rapidă după email')}</h3>
+            <h2 className="adm__card-heading">{t('Gestionare rapidă după email')}</h2>
             <p className="adm__card-sub">
               {t('Aprobă, dezactivează sau schimbă rolul unui utilizator din căminul tău după adresa de email.')}
             </p>
@@ -143,9 +143,9 @@ export default function UsersSection({ admin }) {
               >
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--triangle-purple" />
-                  <h3 className="adm__kanban-title" data-tutorial="admin-user-activation">
+                  <h2 className="adm__kanban-title" data-tutorial="admin-user-activation">
                     {t('În așteptare')}
-                  </h3>
+                  </h2>
                   <span className="adm__kanban-count">
                     <Val loading={usersLoading} width="1rem">
                       {pendingUsersList.length}
@@ -174,9 +174,9 @@ export default function UsersSection({ admin }) {
               <div className={`adm__kanban-col ${usersMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--circle-cyan" />
-                  <h3 className="adm__kanban-title" data-tutorial="admin-user-role admin-user-move">
+                  <h2 className="adm__kanban-title" data-tutorial="admin-user-role admin-user-move">
                     {t('Locatari Activi')}
-                  </h3>
+                  </h2>
                   <span className="adm__kanban-count">
                     <Val loading={usersLoading} width="1rem">
                       {standardUsersList.length}
@@ -205,7 +205,7 @@ export default function UsersSection({ admin }) {
               <div className={`adm__kanban-col ${usersMobileCol !== 'admins' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
                 <div className="adm__kanban-head">
                   <span className="adm__shape adm__shape--star-mint" />
-                  <h3 className="adm__kanban-title">{t('Administratori')}</h3>
+                  <h2 className="adm__kanban-title">{t('Administratori')}</h2>
                   <span className="adm__kanban-count">
                     <Val loading={usersLoading} width="1rem">
                       {adminUsersList.length}

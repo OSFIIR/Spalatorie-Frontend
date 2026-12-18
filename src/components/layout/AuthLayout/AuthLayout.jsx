@@ -50,7 +50,7 @@ const AuthLayout = ({ subtitle, children, footer, wide = false }) => {
         </div>
 
         <div className="auth-page__pitch">
-          <p className="auth-page__headline">{t('Spălătoria căminului, fără cozi și fără bilețele pe ușă.')}</p>
+          <p className="auth-page__headline">{t('Spălătoria căminului tău, fără scris pe caiete.')}</p>
           <ul className="auth-page__features">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <li key={title} className="auth-page__feature">

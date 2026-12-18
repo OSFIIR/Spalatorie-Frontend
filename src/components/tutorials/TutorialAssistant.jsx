@@ -129,7 +129,7 @@ function TutorialDemo({ type }) {
         <div className="tutorial-assistant__demo-fields">
           <DemoField label="Data start" value="12 decembrie" />
           <DemoField label="Data sfârșit" value="12 decembrie" />
-          <DemoField label="Aparate afectate" value="M1, U1" />
+          <DemoField label="Mașini de spălat și uscătoare afectate" value="M1, U1" />
           <DemoField label="Interval ales" value="10:00–12:00" />
           <DemoField label="Motiv" value="Revizie tehnică" />
         </div>
@@ -746,7 +746,7 @@ export default function TutorialAssistant({
             <rect
               width={spotlight?.viewportWidth ?? window.innerWidth}
               height={spotlight?.viewportHeight ?? window.innerHeight}
-              fill="rgba(5, 10, 20, 0.88)"
+              fill="rgba(13, 16, 23, 0.76)"
               mask={`url(#${idPrefix}-mask)`}
             />
           </svg>

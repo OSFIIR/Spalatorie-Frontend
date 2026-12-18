@@ -111,7 +111,7 @@ export default function SpecialRoomsCard() {
 
   return (
     <section className="admin-panel__card camin-details">
-      <h3 className="admin-panel__card-title">{t('Camere speciale')}</h3>
+      <h2 className="admin-panel__card-title">{t('Camere speciale')}</h2>
       <p className="admin-panel__card-desc">
         {t(
           'Camerele care nu intră în intervalele de numere, de exemplu 12A sau Mansardă. Studenții le găsesc în aceeași listă cu restul camerelor.',

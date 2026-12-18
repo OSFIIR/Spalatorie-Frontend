@@ -44,7 +44,7 @@ const Footer = ({ isAdmin }) => {
 
             <div className="app-footer__cols">
               <div className="app-footer__col">
-                <h3 className="app-footer__col-title">{t('Navigare')}</h3>
+                <h2 className="app-footer__col-title">{t('Navigare')}</h2>
                 <ul className="app-footer__list">
                   <li>
                     <Link to="/" className="app-footer__link">
@@ -87,7 +87,7 @@ const Footer = ({ isAdmin }) => {
               </div>
 
               <div className="app-footer__col">
-                <h3 className="app-footer__col-title">{t('Ghiduri & Regulamente')}</h3>
+                <h2 className="app-footer__col-title">{t('Ghiduri & Regulamente')}</h2>
                 <ul className="app-footer__list" data-tutorial="regulations-links">
                   {documents.length === 0 ? (
                     <li className="app-footer__empty">{t('Fără documente încărcate.')}</li>

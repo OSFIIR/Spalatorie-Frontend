@@ -172,7 +172,7 @@ export default function RoomsMapCard({ admin }) {
     <section className="adm__panel-card rooms-map">
       <div className="rooms-map__head">
         <div>
-          <h3 className="adm__card-heading">{t('Harta camerelor')}</h3>
+          <h2 className="adm__card-heading">{t('Harta camerelor')}</h2>
           <p className="adm__card-sub">
             {t('Cine stă în fiecare cameră. Apasă pe un student ca să-i vezi datele și să-l administrezi.')}
           </p>

@@ -1,5 +1,5 @@
 /**
- * @fileoverview Secțiunea „Mașini & Mentenanță”: formularul de mentenanță și cele trei coloane (active,
+ * @fileoverview Secțiunea „Mentenanțe”: formularul de mentenanță și cele trei coloane (active,
  * în mentenanță, oprite).
  */
 import { useEffect, useRef } from 'react';
@@ -70,7 +70,7 @@ export default function MachinesSection({ admin }) {
         {features.maintenance && maintModalOpen && (
           <section ref={maintFormRef} className="adm__panel-card">
             <div className="adm__panel-card-head">
-              <h3 className="adm__card-heading">{t('Adaugă interval de mentenanță')}</h3>
+              <h2 className="adm__card-heading">{t('Adaugă interval de mentenanță')}</h2>
               <button
                 type="button"
                 onClick={() => setMaintModalOpen(false)}
@@ -116,7 +116,7 @@ export default function MachinesSection({ admin }) {
             </div>
 
             <div className="adm__maint-slots-bar">
-              <span className="adm__maint-slots-label">{t('Aparate afectate:')}</span>
+              <span className="adm__maint-slots-label">{t('Mașini de spălat și uscătoare afectate:')}</span>
             </div>
 
             <div className="adm__maint-slots-grid">
@@ -251,7 +251,7 @@ export default function MachinesSection({ admin }) {
           <div className={`adm__kanban-col ${machinesMobileCol !== 'active' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--circle-mint" />
-              <h3 className="adm__kanban-title">{t('Mașini Active')}</h3>
+              <h2 className="adm__kanban-title">{t('Mașini Active')}</h2>
               <span className="adm__kanban-count">
                 <Val loading={caminLoading} width="1rem">
                   {activeMachinesList.length}
@@ -275,7 +275,7 @@ export default function MachinesSection({ admin }) {
                             <MachineIcon type={m.type} size={20} />
                           </span>
                           <div>
-                            <h4 className="adm__kcard-title">{m.name}</h4>
+                            <h3 className="adm__kcard-title">{m.name}</h3>
                             <span
                               className={`adm__kcard-tag ${isDryer ? 'adm__kcard-tag--pink' : 'adm__kcard-tag--cyan'}`}
                             >
@@ -313,7 +313,7 @@ export default function MachinesSection({ admin }) {
             <div className={`adm__kanban-col ${machinesMobileCol !== 'maint' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
               <div className="adm__kanban-head">
                 <span className="adm__shape adm__shape--triangle-purple" />
-                <h3 className="adm__kanban-title">{t('Intervale Mentenanță')}</h3>
+                <h2 className="adm__kanban-title">{t('Intervale Mentenanță')}</h2>
                 {features.maintenanceList && <span className="adm__kanban-count">{maintenances.length}</span>}
               </div>
 
@@ -347,7 +347,7 @@ export default function MachinesSection({ admin }) {
                       <article key={item.id} className="adm__kcard adm__kcard--purple">
                         <div className="adm__kcard-top">
                           <div>
-                            <h4 className="adm__kcard-title">{machineNames}</h4>
+                            <h3 className="adm__kcard-title">{machineNames}</h3>
                             <span className="adm__kcard-tag adm__kcard-tag--purple">{t('Mentenanță programată')}</span>
                           </div>
                           <button
@@ -389,7 +389,7 @@ export default function MachinesSection({ admin }) {
           <div className={`adm__kanban-col ${machinesMobileCol !== 'stopped' ? 'adm__kanban-col--mobile-hidden' : ''}`}>
             <div className="adm__kanban-head">
               <span className="adm__shape adm__shape--square-red" />
-              <h3 className="adm__kanban-title">{t('Mașini Oprite')}</h3>
+              <h2 className="adm__kanban-title">{t('Mașini Oprite')}</h2>
               <span className="adm__kanban-count">
                 <Val loading={caminLoading} width="1rem">
                   {disabledMachinesList.length}
@@ -414,7 +414,7 @@ export default function MachinesSection({ admin }) {
                             <MachineIcon type={m.type} size={20} />
                           </span>
                           <div>
-                            <h4 className="adm__kcard-title">{m.name}</h4>
+                            <h3 className="adm__kcard-title">{m.name}</h3>
                             <span className="adm__kcard-tag adm__kcard-tag--red">
                               {activeMaint ? t('În mentenanță') : t('Dezactivată')}
                             </span>

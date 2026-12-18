@@ -1,0 +1,27 @@
+# Spălătorie OSFIIR
+
+> Aplicație web prin care studenții din cămine programează online mașinile de spălat și uscătoarele. Făcută de OSFIIR, Organizația Studenților din Facultatea de Inginerie Industrială și Robotică.
+
+Interfața e în română, cu engleză la alegere. Rezervările se fac doar cu un cont aprobat de administratorul căminului.
+
+- Fiecare cămin își stabilește programul, numărul de intervale pe zi și cu câte zile înainte se poate rezerva.
+- Orarul se actualizează live. Un interval are 30 de minute.
+- Uscătoarele se rezervă din orar sau se pornesc pe loc („primul venit, primul servit”), după regula căminului.
+
+## Pagini publice
+
+- [Intră în cont](https://spalatorie.osfiir.ro/): pagina principală pentru cine nu e logat
+- [Creează cont de student](https://spalatorie.osfiir.ro/inregistrare): alegi căminul și camera, apoi aștepți aprobarea administratorului
+- [Înregistrează un cămin](https://spalatorie.osfiir.ro/camin-nou): pentru administratori, cu mașinile, uscătoarele și programul spălătoriei
+- [Termeni și condiții](https://spalatorie.osfiir.ro/termeni): reguli, date personale, cookie-uri
+
+## Pagini după login
+
+- [Mașini de spălat și uscătoare](https://spalatorie.osfiir.ro/): starea lor și linkul spre orarul fiecăreia
+- [Rezervările mele](https://spalatorie.osfiir.ro/rezervari): rezervările viitoare, anularea lor și istoricul
+- [Profil](https://spalatorie.osfiir.ro/profil): date personale, cămin, parolă
+
+## Contact
+
+- Email: office@osfiir.ro
+- Telefon: +40 731 080 207

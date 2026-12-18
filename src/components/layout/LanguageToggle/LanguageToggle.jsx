@@ -39,7 +39,8 @@ const LanguageToggle = ({ variant = 'round', onToggled }) => {
     <button
       type="button"
       onClick={toggleLanguage}
-      aria-label={label}
+      // Începe cu textul vizibil („EN”), ca butonul să poată fi apăsat și prin comandă vocală.
+      aria-label={`${next.toUpperCase()}: ${label}`}
       title={`${t('Limba')}: ${label}`}
       className="theme-toggle language-toggle"
       lang={next}

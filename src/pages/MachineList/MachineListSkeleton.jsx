@@ -15,7 +15,7 @@ import './MachineList.scss';
 
 /**
  * Caruselul unei secțiuni, cu aceeași structură ca `MachineSlider` (carusel → slider → slide-uri):
- * pe telefon se derulează la fel, iar pe ecran mare cardurile stau pe rând.
+ * cardurile gri au exact lățimea celor reale, pe orice ecran.
  *
  * @param {{ count: number }} props Câte carduri gri să arate (numărul real de aparate nu se știe încă).
  * @returns {import('react').JSX.Element}

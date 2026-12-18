@@ -22,9 +22,9 @@ export const BookingCardSkeleton = ({ accentClass = 'adm__kcard--cyan' }) => (
   <article className={`adm__kcard ${accentClass}`} aria-hidden="true">
     <div className="adm__kcard-top">
       <div>
-        <h4 className="adm__kcard-title">
+        <h3 className="adm__kcard-title">
           <Skeleton width="6rem" height="1em" />
-        </h4>
+        </h3>
         <div className="adm__kcard-tags">
           <Skeleton width="5.5rem" height="1.25rem" radius="9999px" />
         </div>
@@ -64,9 +64,9 @@ export const UserCardSkeleton = ({ accentClass = 'adm__kcard--cyan' }) => (
   <article className={`adm__kcard ${accentClass}`} aria-hidden="true">
     <div className="adm__kcard-top">
       <div>
-        <h4 className="adm__kcard-title">
+        <h3 className="adm__kcard-title">
           <Skeleton width="8rem" height="1em" />
-        </h4>
+        </h3>
         <Skeleton width="6rem" height="1.25rem" radius="9999px" />
       </div>
     </div>
@@ -86,7 +86,7 @@ export const UserCardSkeleton = ({ accentClass = 'adm__kcard--cyan' }) => (
 );
 
 /**
- * Forma cardului unei mașini din secțiunea „Mașini & Mentenanță”: iconița în cerc, numele,
+ * Forma cardului unei mașini din secțiunea „Mentenanțe”: iconița în cerc, numele,
  * eticheta (spălat / uscat) și o descriere scurtă.
  *
  * @param {{ accentClass?: string }} props Culoarea coloanei.
@@ -99,9 +99,9 @@ export const MachineCardSkeleton = ({ accentClass = 'adm__kcard--mint' }) => (
         {/* Cercul iconiței rămâne gol: nu știm încă dacă e mașină de spălat sau uscător. */}
         <span className="adm__kcard-icon" />
         <div>
-          <h4 className="adm__kcard-title">
+          <h3 className="adm__kcard-title">
             <Skeleton width="5.5rem" height="1em" />
-          </h4>
+          </h3>
           <Skeleton width="6rem" height="1.25rem" radius="9999px" />
         </div>
       </div>

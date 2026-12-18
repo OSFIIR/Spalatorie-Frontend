@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
 import { safeRedirect } from '@/routes/paths';
+import { AppShell } from '@/routes/appShellPage';
 import { userMessage } from '@/api/errors';
 import { toast_error, toast_warn } from '@/utils/Toasts';
 import { EMAIL_RE } from '@/models/profileModel';
@@ -38,6 +39,8 @@ const LoginPage = () => {
     }
 
     setLoading(true);
+    // Descărcăm aplicația în paralel cu verificarea parolei (vezi `routes/appShellPage.js`).
+    AppShell.preload();
     try {
       await login(email, password);
       // Înapoi pe pagina pe care voia s-o deschidă înainte de login (vezi `routes/guards.jsx`).

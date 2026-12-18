@@ -124,10 +124,10 @@ const PersonalDataCard = () => {
 
   return (
     <form className="profile-page__card" onSubmit={handleSubmit} noValidate>
-      <h3 className="profile-page__card-title">
+      <h2 className="profile-page__card-title">
         <FiUser size={18} aria-hidden="true" />
         {t('Date personale')}
-      </h3>
+      </h2>
 
       {FIELD_ORDER.map((key) => PROFILE_FIELDS.find((f) => f.key === key)).map((field) => {
         if (field.key === 'room') {

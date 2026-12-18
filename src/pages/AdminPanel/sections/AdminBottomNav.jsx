@@ -30,7 +30,7 @@ export default function AdminBottomNav({ admin }) {
           className={`adm__bottom-nav-item ${activeSection === 'machines' ? 'adm__bottom-nav-item--active' : ''}`}
         >
           <MachineIcon type="washer" size={20} />
-          <span>{t('Mașini')}</span>
+          <span>{t('Mentenanțe')}</span>
         </button>
 
         <button

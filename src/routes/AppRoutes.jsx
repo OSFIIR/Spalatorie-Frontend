@@ -19,21 +19,21 @@
  *    altfel văd pagina „404”.
  *
  * ÎNCĂRCARE LA CERERE
- * Login-ul e inclus direct (e primul ecran pentru vizitatori). Restul paginilor pentru vizitatori se descarcă
- * doar când e nevoie (`lazyPage`), iar `<Suspense>` arată pagina gri de încărcare cât timp vin.
+ * Login-ul e inclus direct (e primul ecran pentru vizitatori). Aplicația pentru cei logați (`appShellPage.js`)
+ * și restul paginilor pentru vizitatori se descarcă doar când e nevoie (`lazyPage`), iar `<Suspense>` arată pagina gri de încărcare cât timp vin.
  *
  * ATENȚIE: ascunderea unei pagini în browser NU e securitate. Serverul verifică singur, la fiecare
  * cerere, dacă userul are voie. Aici doar arătăm interfața potrivită (vezi `routes/guards.jsx`).
  */
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { useSession } from '@/context/SessionProvider';
 import LoginPage from '@/pages/LoginPage/LoginPage';
-import AppShell from '@/layouts/AppShell/AppShell';
 import NotFoundPage from '@/pages/NotFoundPage/NotFoundPage';
 import ErrorBoundary from '@/components/layout/ErrorBoundary/ErrorBoundary';
 import { GuestOnly, RedirectToLogin } from './guards';
 import { isPrivatePath } from './paths';
+import { AppShell, rememberLogin } from './appShellPage';
 import { lazyPage } from './lazyPage';
 import { t } from '@/i18n/i18n';
 
@@ -86,6 +86,10 @@ export default function AppRoutes({ theme, toggleTheme }) {
   const { status, error, isAuthenticated, retry } = useSession();
   const { pathname } = useLocation();
 
+  useEffect(() => {
+    if (isAuthenticated) rememberLogin();
+  }, [isAuthenticated]);
+
   if (status === 'loading') return <PageLoading />;
   if (status === 'error') return <SessionUnavailable message={error} onRetry={retry} />;
 
@@ -104,7 +108,16 @@ export default function AppRoutes({ theme, toggleTheme }) {
             </Suspense>
           }
         />
-        <Route path="/*" element={<AppShell theme={theme} toggleTheme={toggleTheme} />} />
+        <Route
+          path="/*"
+          element={
+            <ErrorBoundary fullPage>
+              <Suspense fallback={<PageLoading />}>
+                <AppShell theme={theme} toggleTheme={toggleTheme} />
+              </Suspense>
+            </ErrorBoundary>
+          }
+        />
       </Routes>
     );
   }
@@ -113,6 +126,9 @@ export default function AppRoutes({ theme, toggleTheme }) {
     <ErrorBoundary resetKey={pathname} fullPage>
       <Suspense fallback={<PageLoading />}>
         <Routes>
+          {/* Vizitatorul vede login-ul direct pe adresa principală, fără redirecționare: se încarcă mai repede,
+              iar Google are o singură pagină principală (vezi `config/seo.js`). */}
+          <Route path="/" element={<LoginPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/inregistrare" element={<RegisterPage />} />
           <Route path="/camin-nou" element={<CreateCaminPage />} />

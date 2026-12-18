@@ -25,12 +25,45 @@ import './MachineList.scss';
 import { t } from '@/i18n/i18n';
 
 /**
- * Slider orizontal cu indicator de poziție (cercuri, ca la Instagram).
- * Cercul activ e mai mare și mai opac, cele vecine puțin mai mici, cele îndepărtate și mai mici,
- * ca să arate unde ești față de restul.
+ * Câte carduri se văd deodată, măsurat din ce a desenat browserul.
+ * `+ 0.05` acoperă rotunjirile: 2.98 carduri înseamnă, de fapt, 3.
  *
- * Derularea o face browserul (CSS `overflow-x` + `scroll-snap`). Noi doar aflăm ce card e în centru,
- * ca să evidențiem cercul potrivit, și derulăm la click pe un cerc.
+ * @param {HTMLElement} container Zona care se derulează.
+ * @returns {number} Cel puțin 1.
+ */
+const cardsPerView = (container) => {
+  const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
+  const cardWidth = container.firstElementChild.getBoundingClientRect().width;
+  return Math.max(1, Math.floor((container.clientWidth + gap) / (cardWidth + gap) + 0.05));
+};
+
+/**
+ * Cât trebuie derulat ca un card să ajungă la locul lui: în mijloc dacă se vede unul singur (telefon),
+ * la marginea din stânga dacă se văd mai multe. La fel e setat și `scroll-snap-align` în CSS.
+ *
+ * @param {HTMLElement} container
+ * @param {number} index
+ * @param {number} perView
+ * @returns {number} Poziția, în pixeli, fără să treacă de capetele listei.
+ */
+const scrollLeftFor = (container, index, perView) => {
+  const card = container.children[index];
+  const centering = perView === 1 ? (container.clientWidth - card.offsetWidth) / 2 : 0;
+  const max = container.scrollWidth - container.clientWidth;
+  return Math.max(0, Math.min(max, card.offsetLeft - centering));
+};
+
+/**
+ * Carusel orizontal, la fel pe orice ecran: săgeți stânga/dreapta, derulare cu degetul și puncte dedesubt.
+ *
+ * CE FACE CSS-ul ȘI CE FACE REACT?
+ * Câte carduri încap pe rând hotărăște CSS-ul (`MachineList.scss`): 1 pe telefon, 3 pe laptop, mai multe pe
+ * ecrane mari. Tot browserul derulează și „prinde” cardul la margine (`scroll-snap`).
+ * Aici doar MĂSURĂM rezultatul: câte carduri se văd, la care suntem și dacă mai e ceva de văzut. Așa, dacă
+ * schimbi numărul de carduri în CSS, săgețile și punctele se potrivesc singure.
+ *
+ * O PAGINĂ = cardurile care se văd deodată. O săgeată trece la pagina următoare, iar fiecare punct e o pagină.
+ * Dacă toate cardurile încap, nu e nimic de derulat, deci săgețile și punctele nu apar.
  *
  * @param {object} props
  * @param {Array<{ id: string }>} props.items Mașinile de afișat.
@@ -42,77 +75,78 @@ import { t } from '@/i18n/i18n';
  */
 const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = null, holds = [] }) => {
   const containerRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  /** `first` = primul card vizibil, `perView` = câte se văd deodată, `atEnd` = nu mai e nimic la dreapta. */
+  const [view, setView] = useState({ first: 0, perView: 1, atEnd: true });
   const isDryer = items[0]?.type === 'dryer';
 
-  /** Află ce card e cel mai aproape de centrul zonei vizibile. */
-  const updateActiveIndex = useCallback(() => {
+  /** Măsoară caruselul. Ține minte rezultatul doar dacă s-a schimbat, ca derularea să nu redeseneze degeaba. */
+  const measure = useCallback(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container?.firstElementChild) return;
 
-    const center = container.scrollLeft + container.clientWidth / 2;
-    let closest = 0;
+    const perView = cardsPerView(container);
+    let first = 0;
     let minDistance = Infinity;
-
-    Array.from(container.children).forEach((child, i) => {
-      const childCenter = child.offsetLeft + child.offsetWidth / 2;
-      const distance = Math.abs(center - childCenter);
-      if (distance < minDistance) {
+    Array.from(container.children).forEach((_, i) => {
+      const distance = Math.abs(container.scrollLeft - scrollLeftFor(container, i, perView));
+      // `- 1`: ultimele carduri au aceeași poziție (capătul listei); îl păstrăm pe primul dintre ele.
+      if (distance < minDistance - 1) {
         minDistance = distance;
-        closest = i;
+        first = i;
       }
     });
+    const atEnd = container.scrollLeft >= container.scrollWidth - container.clientWidth - 2;
 
-    setActiveIndex(closest);
+    setView((old) =>
+      old.first === first && old.perView === perView && old.atEnd === atEnd ? old : { first, perView, atEnd },
+    );
   }, []);
 
+  // `ResizeObserver` ne anunță când caruselul își schimbă lățimea (fereastră redimensionată, telefon rotit).
+  // Cheamă funcția și o dată la pornire, deci face și prima măsurare.
   useEffect(() => {
-    updateActiveIndex();
-    window.addEventListener('resize', updateActiveIndex);
-    return () => window.removeEventListener('resize', updateActiveIndex);
-  }, [items.length, updateActiveIndex]);
+    const observer = new ResizeObserver(measure);
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, [items.length, measure]);
 
   /**
-   * Derulează lin până când cardul ales ajunge în centru.
+   * Derulează lin până la un card.
    *
    * @param {number} index
    */
   const goTo = (index) => {
-    const clamped = Math.max(0, Math.min(items.length - 1, index));
     const container = containerRef.current;
-    const child = container?.children[clamped];
-    if (!child) return;
-    container.scrollTo({
-      left: child.offsetLeft - (container.clientWidth - child.offsetWidth) / 2,
-      behavior: 'smooth',
-    });
+    const clamped = Math.max(0, Math.min(items.length - 1, index));
+    container.scrollTo({ left: scrollLeftFor(container, clamped, view.perView), behavior: 'smooth' });
   };
 
+  const pageCount = Math.ceil(items.length / view.perView);
+  const activePage = view.atEnd ? pageCount - 1 : Math.min(pageCount - 1, Math.round(view.first / view.perView));
+  const canScroll = pageCount > 1;
+
   /**
-   * Clasa CSS a unui cerc, după distanța față de cardul activ.
+   * Clasa CSS a unui punct, după distanța față de pagina activă: cu cât e mai departe, cu atât e mai mic.
    *
-   * @param {number} i
+   * @param {number} page
    * @returns {string}
    */
-  const dotClass = (i) => {
-    const distance = Math.abs(i - activeIndex);
+  const dotClass = (page) => {
+    const distance = Math.abs(page - activePage);
     if (distance === 0) return 'machine-list__dot--active';
     if (distance === 1) return 'machine-list__dot--near';
     if (distance === 2) return 'machine-list__dot--mid';
     return 'machine-list__dot--far';
   };
 
-  const canPrev = activeIndex > 0;
-  const canNext = activeIndex < items.length - 1;
-
   return (
     <>
       <div className="machine-list__carousel">
-        {items.length > 1 && (
+        {canScroll && (
           <button
             type="button"
-            onClick={() => goTo(activeIndex - 1)}
-            disabled={!canPrev}
+            onClick={() => goTo(view.first - view.perView)}
+            disabled={view.first === 0}
             aria-label={t(isDryer ? 'Uscătorul anterior' : 'Mașina anterioară')}
             className="machine-list__arrow machine-list__arrow--prev"
           >
@@ -120,7 +154,7 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
           </button>
         )}
 
-        <div ref={containerRef} onScroll={updateActiveIndex} className="machine-list__slider">
+        <div ref={containerRef} onScroll={measure} className="machine-list__slider">
           {items.map((machine) => (
             <div key={machine.id} className="machine-list__slide">
               <MachineCard
@@ -134,11 +168,11 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
           ))}
         </div>
 
-        {items.length > 1 && (
+        {canScroll && (
           <button
             type="button"
-            onClick={() => goTo(activeIndex + 1)}
-            disabled={!canNext}
+            onClick={() => goTo(view.first + view.perView)}
+            disabled={view.atEnd}
             aria-label={t(isDryer ? 'Uscătorul următor' : 'Mașina următoare')}
             className="machine-list__arrow machine-list__arrow--next"
           >
@@ -147,17 +181,17 @@ const MachineSlider = ({ items, onSelectMachine, firstCome = false, settings = n
         )}
       </div>
 
-      {items.length > 1 && (
-        <div className="machine-list__dots" role="tablist" aria-label={t('Poziția în listă')}>
-          {items.map((machine, i) => (
+      {canScroll && (
+        // Butoane simple, nu `role="tab"`: la un click pe un tab, `ScrollToTop` duce pagina sus.
+        <div className="machine-list__dots" role="group" aria-label={t('Poziția în listă')}>
+          {Array.from({ length: pageCount }, (_, page) => (
             <button
-              key={machine.id}
+              key={page}
               type="button"
-              role="tab"
-              aria-selected={i === activeIndex}
-              aria-label={`Mergi la elementul ${i + 1} din ${items.length}`}
-              onClick={() => goTo(i)}
-              className={`machine-list__dot ${dotClass(i)}`}
+              aria-current={page === activePage ? 'true' : undefined}
+              aria-label={t('Pagina {page} din {total}', { page: page + 1, total: pageCount })}
+              onClick={() => goTo(page * view.perView)}
+              className={`machine-list__dot ${dotClass(page)}`}
             />
           ))}
         </div>
@@ -189,6 +223,7 @@ const MachineList = () => {
 
   return (
     <div className="machine-list">
+      <h1 className="sr-only">{t('Rezervă o mașină de spălat sau un uscător')}</h1>
       <section data-tutorial="washer-machine-list">
         <h2 className="machine-list__heading">{t('Mașini de spălat')}</h2>
         {washers.length > 0 ? (

@@ -6,7 +6,7 @@
  * `/admin/programari` (cu filtre: `/admin/programari/anulate`...), `/admin/utilizatori`, `/admin/setari`.
  * 1. Dashboard: statistici rapide, disponibilitate sistem, emailurile trimise azi (`EmailUsageCard`)
  *    și board cu programări.
- * 2. Mașini & Mentenanță: mașini active/oprite, lista mentenanțelor (cu ștergere) și creare intervale de
+ * 2. Mentenanțe: mașini active/oprite, lista mentenanțelor (cu ștergere) și creare intervale de
  *    mentenanță (cu motiv și email).
  * 3. Programări: rezervările viitoare plus cele terminate sau anulate din ultimele 7 zile, filtre (toate, în curs,
  *    viitoare, finalizate, anulate),

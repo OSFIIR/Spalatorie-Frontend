@@ -100,13 +100,13 @@ const InstallAppCard = () => {
 
   return (
     <section className="profile-page__card profile-page__install-card">
-      <h3 className="profile-page__card-title">
+      <h2 className="profile-page__card-title">
         <FiSmartphone size={18} aria-hidden="true" />
         {t('Aplicația pe telefon')}
-      </h3>
+      </h2>
       <div className="profile-page__install-action">
         <div>
-          <h4>
+          <h3>
             {installed
               ? t('Aplicația este instalată')
               : ios
@@ -114,7 +114,7 @@ const InstallAppCard = () => {
                 : android
                   ? t('Descarcă aplicația')
                   : t('Instalează aplicația')}
-          </h4>
+          </h3>
           <p>
             {installed
               ? t('Folosești deja versiunea instalată pe acest dispozitiv.')
@@ -142,7 +142,7 @@ const InstallAppCard = () => {
       {updateAvailable && (
         <div className="profile-page__install-action profile-page__update-action">
           <div>
-            <h4>{t('Este disponibilă o versiune nouă')}</h4>
+            <h3>{t('Este disponibilă o versiune nouă')}</h3>
             <p>{t('Actualizarea se va aplica fără a te deloga.')}</p>
           </div>
           <button

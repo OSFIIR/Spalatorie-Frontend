@@ -63,7 +63,6 @@ const MachineSchedule = () => {
   const bodyRef = useRef(null);
   const scrollToSlotKeyRef = useRef(null);
   const initialScrollContextRef = useRef(null);
-  const hadSelectedSlotsRef = useRef(false);
 
   const machine = machinesById[machineId] || location.state?.machine || null;
   const maintenances = useMaintenances(machine?.id);
@@ -248,25 +247,8 @@ const MachineSchedule = () => {
     }
   }, [selectedKeys]);
 
-  useEffect(() => {
-    const hasSelectedSlots = selectedSlots.length > 0;
-    if (hadSelectedSlotsRef.current && !hasSelectedSlots) {
-      window.scrollTo(0, 0);
-      const body = bodyRef.current;
-      if (body && getComputedStyle(body).overflowY === 'auto' && firstAvailableIndex >= 0) {
-        const row = body.children[firstAvailableIndex];
-        if (row) {
-          body.scrollTo({
-            top: body.scrollTop + row.getBoundingClientRect().top - body.getBoundingClientRect().top,
-            behavior: 'smooth',
-          });
-        }
-      } else if (body) {
-        body.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-    hadSelectedSlotsRef.current = hasSelectedSlots;
-  }, [selectedSlots.length, firstAvailableIndex]);
+  // Când selecția se golește (rezervare făcută sau renunțare) și când se anulează o rezervare NU derulăm nimic:
+  // userul rămâne la intervalul lui și vede imediat ce s-a schimbat.
 
   const handleSlotClick = (slot, state) => {
     if (state.status === 'busy') {
@@ -350,13 +332,7 @@ const MachineSchedule = () => {
   if (isDryer && !settingsLoading && dryerStyle === DRYER_STYLES.FIRST_COME) {
     return <Navigate to="/" replace />;
   }
-  if (
-    isFullyBlockedByMaintenance(
-      maintenances,
-      { openMinutes, closeMinutes, maxAdvanceDays, blockPastSlots },
-      now,
-    )
-  ) {
+  if (isFullyBlockedByMaintenance(maintenances, { openMinutes, closeMinutes, maxAdvanceDays, blockPastSlots }, now)) {
     return <Navigate to="/" replace />;
   }
 
@@ -369,10 +345,10 @@ const MachineSchedule = () => {
           <FiArrowLeft size={18} />
           <span className="mc-back-label">{t('Înapoi')}</span>
         </button>
-        <h2 className="mc-title">
+        <h1 className="mc-title">
           {machine.name}
           <MachineIcon type={machine.type} size={24} className="mc-title-icon" />
-        </h2>
+        </h1>
       </div>
 
       <div className="mc-daynav" data-tutorial="schedule-day-navigation">
@@ -420,10 +396,10 @@ const MachineSchedule = () => {
             const isSelected = i >= firstIndex && i <= lastIndex && firstIndex !== -1;
             const styleKey = isSelected ? 'selected' : state.status;
             const disabled = ['past', 'maintenance', 'held'].includes(state.status);
-            const label =
-              state.status === 'held' && state.hold.name
-                ? t('Rezervat de {name}', { name: state.hold.name })
-                : t(CELL_LABELS[styleKey]);
+            let label = t(CELL_LABELS[styleKey]);
+            if (state.status === 'held' && state.hold.name) label = t('Rezervat de {name}', { name: state.hold.name });
+            // Camera celui care a rezervat, ca să știi la ce ușă bați. Contul poate să nu aibă cameră (ex. un admin).
+            if (state.status === 'busy' && state.event.room) label = `${label} (${state.event.room})`;
 
             return (
               <div key={slot.key} className="mc-row" data-slot-key={slot.key}>

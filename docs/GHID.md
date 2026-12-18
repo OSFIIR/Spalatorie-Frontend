@@ -80,7 +80,7 @@ Alte comenzi:
 | Fișier | Rol |
 |---|---|
 | `index.html` | Singura pagină HTML. Conține `<div id="root">` și încarcă `src/main.jsx`. **La Vite stă în rădăcină**, nu în `public/` (la Create React App era altfel). |
-| `public/` | Fișiere copiate neschimbate în site (ex. `favicon.svg`). Le accesezi cu `/favicon.svg`. Nu treci prin `import`. |
+| `public/` | Fișiere copiate neschimbate în site (ex. `logo-osfiir.svg`). Le accesezi cu `/logo-osfiir.svg`. Nu treci prin `import`. |
 | `vite.config.js` | Configurația Vite: alias-ul `@`, proxy-ul spre backend |
 | `jsconfig.json` | Îi spune editorului că `@/` înseamnă `src/` (pentru autocomplete și „Go to definition”) |
 | `.env.example` | Variabilele de mediu posibile. `.env` (cu valorile tale) nu se pune în git. |

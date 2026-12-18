@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Doar paginile publice. Regulile de indexare: src/config/seo.js -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://spalatorie.osfiir.ro/</loc></url>
+  <url><loc>https://spalatorie.osfiir.ro/inregistrare</loc></url>
+  <url><loc>https://spalatorie.osfiir.ro/camin-nou</loc></url>
+  <url><loc>https://spalatorie.osfiir.ro/termeni</loc></url>
+</urlset>

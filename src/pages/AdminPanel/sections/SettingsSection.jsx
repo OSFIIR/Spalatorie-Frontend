@@ -91,9 +91,9 @@ export default function SettingsSection({ admin }) {
             <div className="adm__settings-grid">
               {/* Card 1: Reguli generale de disponibilitate */}
               <section className="adm__panel-card">
-                <h3 className="adm__card-heading" data-tutorial="admin-settings-content">
+                <h2 className="adm__card-heading" data-tutorial="admin-settings-content">
                   {t('Reguli de programare')}
-                </h3>
+                </h2>
                 <p className="adm__card-sub">
                   {features.blockPastSlotsToggle
                     ? t('Controlează fereastra de rezervare în avans și restricțiile orare.')
@@ -149,7 +149,7 @@ export default function SettingsSection({ admin }) {
 
               {/* Card 2: Program de funcționare */}
               <section className="adm__panel-card">
-                <h3 className="adm__card-heading">{t('Program de rezervare')}</h3>
+                <h2 className="adm__card-heading">{t('Program de rezervare')}</h2>
                 <p className="adm__card-sub">
                   {t('Intervalul orar în care se pot face rezervări, din 30 în 30 de minute.')}
                 </p>
@@ -200,7 +200,7 @@ export default function SettingsSection({ admin }) {
 
               {/* Card 3: Număr de mașini și uscătoare */}
               <section className="adm__panel-card">
-                <h3 className="adm__card-heading">{t('Număr de mașini și uscătoare')}</h3>
+                <h2 className="adm__card-heading">{t('Număr de mașini și uscătoare')}</h2>
                 <p className="adm__card-sub">
                   {t('Configurează câte echipamente sunt instalate în spălătoria căminului.')}
                 </p>
@@ -280,7 +280,7 @@ export default function SettingsSection({ admin }) {
 
               {/* Card 4: Limită zilnică per utilizator (mașini de spălat și, dacă există, uscătoare) */}
               <section className="adm__panel-card">
-                <h3 className="adm__card-heading">{t('Număr maxim de intervale pe zi')}</h3>
+                <h2 className="adm__card-heading">{t('Număr maxim de intervale pe zi')}</h2>
                 <p className="adm__card-sub">
                   {t(
                     'Câte intervale de {minutes} de minute poate folosi un student într-o zi, separat la mașinile de spălat și la uscătoare.',
@@ -369,7 +369,7 @@ export default function SettingsSection({ admin }) {
 
               {/* Card 5: cum se folosesc uscătoarele (cu orar sau primul venit, primul servit) */}
               <section className="adm__panel-card adm__panel-card--wide">
-                <h3 className="adm__card-heading">{t('Cum se folosesc uscătoarele')}</h3>
+                <h2 className="adm__card-heading">{t('Cum se folosesc uscătoarele')}</h2>
                 <p className="adm__card-sub">
                   {t(
                     'Alege dacă studenții rezervă uscătoarele din timp, ca mașinile, sau le pornesc pe loc când le găsesc libere. Mașinile de spălat se rezervă întotdeauna din timp.',

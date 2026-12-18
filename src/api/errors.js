@@ -68,7 +68,8 @@ const CODE_MESSAGES = {
   LastAdmin: 'Căminul trebuie să rămână cu cel puțin un administrator.',
   ExistentProgramare: 'Intervalul a fost rezervat între timp. Alege altul.',
   NonExistentProgramare: 'Rezervarea nu mai există.',
-  ExistentMentenance: 'Există deja o mentenanță pe unul dintre aparate în aceste zile.',
+  ExistentMentenance:
+    'Există deja o mentenanță pentru una dintre mașinile de spălat sau uscătoarele alese, în aceste zile.',
   InvalidDate: 'Data sau ora aleasă nu mai este permisă (poate a trecut deja). Alege alt interval.',
   TooManyIntervals: 'Rezervarea depășește numărul maxim de intervale permise.',
   NotAllowedProgram:

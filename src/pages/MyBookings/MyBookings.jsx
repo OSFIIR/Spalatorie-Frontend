@@ -255,7 +255,7 @@ const MyBookings = () => {
 
   return (
     <div className="my-bookings" data-tutorial="my-bookings-content">
-      <h2 className="my-bookings__title">{t('Rezervările mele')}</h2>
+      <h1 className="my-bookings__title">{t('Rezervările mele')}</h1>
 
       <SegmentedTabs
         label={t('Rezervări și statistici')}

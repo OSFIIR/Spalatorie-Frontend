@@ -116,10 +116,10 @@ export default function CaminStep({ form }) {
         />
       </div>
 
-      <h3 className="create-camin__subtitle">{t('Aparate')}</h3>
+      <h3 className="create-camin__subtitle">{t('Mașini de spălat și uscătoare')}</h3>
       <p className="create-camin__note">
         {t(
-          'Câte mașini de spălat și câte uscătoare are spălătoria. Fiecare apare în aplicație cu numele lui (Mașina 1, Uscător 1…). Dacă se adaugă sau se strică un aparat, schimbi numărul din panoul de admin.',
+          'Câte mașini de spălat și câte uscătoare are spălătoria. Fiecare apare în aplicație cu numele lui (Mașina 1, Uscător 1…). Dacă se adaugă sau se strică o mașină de spălat sau un uscător, schimbi numărul din panoul de admin.',
         )}
       </p>
       <div className="create-camin__row">

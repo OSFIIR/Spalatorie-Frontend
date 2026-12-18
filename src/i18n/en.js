@@ -24,8 +24,7 @@ const en = {
   'Super admin, administrezi căminul': 'Super admin, you are managing the dorm',
   'Toate căminele': 'All dorms',
   'Căminul meu': 'My dorm',
-  'Spălătoria căminului, fără cozi și fără bilețele pe ușă.':
-    "Your dorm's laundry room, with no queues and no notes on the door.",
+  'Spălătoria căminului tău, fără scris pe caiete.': 'Your dorm laundry, no more writing in notebooks.',
   'Termeni și condiții': 'Terms and conditions',
   OSFIIR: 'OSFIIR',
   Închide: 'Close',
@@ -95,8 +94,6 @@ const en = {
   'Poți porni uscătorul după ce contul tău e aprobat.': 'You can start the dryer once your account is approved.',
   'Spălătoria e închisă acum sau uscătorul e rezervat ori în mentenanță în curând.':
     'The laundry room is closed right now, or the dryer is booked or under maintenance soon.',
-  'Primul venit, primul servit: uscătorul nu se rezervă din timp.':
-    "First come, first served: dryers can't be booked in advance.",
   'Vezi Orarul & Rezervă': 'View schedule & Book',
   'Oprește uscătorul': 'Stop the dryer',
   'Pornește acum': 'Start now',
@@ -342,7 +339,8 @@ const en = {
   'Programarea a fost ștearsă integral.': 'The booking has been fully deleted.',
   'Selectează data de început pentru mentenanță.': 'Select the start date for the maintenance.',
   'Data de sfârșit nu poate fi înaintea datei de început.': "The end date can't be before the start date.",
-  'Selectează cel puțin un aparat pentru mentenanță.': 'Select at least one machine for the maintenance.',
+  'Selectează cel puțin o mașină de spălat sau un uscător pentru mentenanță.':
+    'Select at least one washer or dryer for the maintenance.',
   'Selectează cel puțin un interval orar.': 'Select at least one time slot.',
   'Selectează un singur interval orar continuu.': 'Select a single continuous time range.',
   'Motivul trebuie să aibă între 6 și 500 de caractere.': 'The reason must be between 6 and 500 characters.',
@@ -376,10 +374,10 @@ const en = {
     'The bookings below overlap with the maintenance and will be cancelled. Each student gets an email with the reason.',
   'Anulează-le și salvează': 'Cancel them and save',
   Înapoi: 'Back',
-  'Aparatele redevin rezervabile în acest interval. Programările anulate de mentenanță rămân anulate.':
-    'The machines become bookable again in this slot. Bookings cancelled by the maintenance stay cancelled.',
+  'Mașinile de spălat și uscătoarele alese redevin rezervabile în acest interval. Programările anulate de mentenanță rămân anulate.':
+    'The chosen washers and dryers become bookable again in this slot. Bookings cancelled by the maintenance stay cancelled.',
   'Meniu administrare': 'Admin menu',
-  'Mașini & Mentenanță': 'Machines & Maintenance',
+  Mentenanțe: 'Maintenance',
   Toate: 'All',
   'În desfășurare': 'In progress',
   Viitoare: 'Upcoming',
@@ -401,7 +399,7 @@ const en = {
   'Programări (7 zile)': 'Bookings (7 days)',
   'Finalizate (7 zile)': 'Completed (7 days)',
   '{count} Mentenanțe': '{count} Maintenances',
-  '{count} Aparate': '{count} Machines',
+  '{count} Mașini și uscătoare': '{count} Washers and dryers',
   'Intervale mentenanță': 'Maintenance slots',
   'Conturi în așteptare': 'Pending accounts',
   'Disponibilitate sistem': 'System availability',
@@ -412,7 +410,7 @@ const en = {
   'Închide formularul': 'Close the form',
   'DATA START': 'START DATE',
   'DATA SFÂRȘIT (OPȚIONAL)': 'END DATE (OPTIONAL)',
-  'Aparate afectate:': 'Affected machines:',
+  'Mașini de spălat și uscătoare afectate:': 'Affected washers and dryers:',
   'Alege intervalul orar:': 'Pick the time range:',
   'Deselectează tot': 'Deselect all',
   'Selectează toată ziua': 'Select the whole day',
@@ -550,9 +548,10 @@ const en = {
   'Ora la care începe primul interval.': 'The time the first slot starts.',
   Închidere: 'Closing',
   'Ora la care se termină ultimul interval.': 'The time the last slot ends.',
-  Aparate: 'Machines',
-  'Câte mașini de spălat și câte uscătoare are spălătoria. Fiecare apare în aplicație cu numele lui (Mașina 1, Uscător 1…). Dacă se adaugă sau se strică un aparat, schimbi numărul din panoul de admin.':
-    'How many washers and dryers the laundry room has. Each one appears in the app with its own name (Washer 1, Dryer 1…). If a machine is added or breaks, you change the number from the admin panel.',
+  'Mașini de spălat și uscătoare': 'Washers and dryers',
+  'Mașini și uscătoare': 'Washers and dryers',
+  'Câte mașini de spălat și câte uscătoare are spălătoria. Fiecare apare în aplicație cu numele lui (Mașina 1, Uscător 1…). Dacă se adaugă sau se strică o mașină de spălat sau un uscător, schimbi numărul din panoul de admin.':
+    'How many washers and dryers the laundry room has. Each one appears in the app with its own name (Washer 1, Dryer 1…). If a washer or dryer is added or breaks, you change the number from the admin panel.',
   'Între {min} și {max}.': 'Between {min} and {max}.',
   'Între 0 și {max}. 0 = spălătoria nu are uscătoare.': 'Between 0 and {max}. 0 = the laundry room has no dryers.',
   'Ai pus 0 uscătoare, deci alegerea de mai jos nu contează acum. O poți schimba oricând din setări, dacă adaugi uscătoare.':
@@ -656,6 +655,7 @@ const en = {
   'Uscătorul anterior': 'Previous dryer',
   'Uscătorul următor': 'Next dryer',
   'Poziția în listă': 'Position in the list',
+  'Pagina {page} din {total}': 'Page {page} of {total}',
   'nu exista': 'There are no machines here.',
   'la uscătoare': 'on dryers',
   'la mașinile de spălat': 'on washers',
@@ -794,8 +794,8 @@ const en = {
   'Doar administratorii pot face această acțiune.': 'Only administrators can do this.',
   'Căminul trebuie să rămână cu cel puțin un administrator.': 'The dorm must keep at least one administrator.',
   'Rezervarea nu mai există.': 'The booking no longer exists.',
-  'Există deja o mentenanță pe unul dintre aparate în aceste zile.':
-    'There is already a maintenance on one of the machines on these days.',
+  'Există deja o mentenanță pentru una dintre mașinile de spălat sau uscătoarele alese, în aceste zile.':
+    'There is already a maintenance for one of the chosen washers or dryers on these days.',
   'Data sau ora aleasă nu mai este permisă (poate a trecut deja). Alege alt interval.':
     'The selected date or time is no longer allowed (it may have already passed). Pick another slot.',
   'Rezervarea depășește numărul maxim de intervale permise.':
@@ -1030,11 +1030,11 @@ const en = {
   'Bun venit în aplicație': 'Welcome to the app',
   'Introducere și navigare': 'Introduction and navigation',
   'Navigarea principală': 'Main navigation',
-  'Aici schimbi între lista aparatelor și rezervările tale. Pe telefon, aceleași destinații sunt în bara de jos.':
-    'Switch between the machine list and your bookings here. On a phone, the same destinations are in the bottom bar.',
+  'Aici schimbi între lista cu mașini de spălat și uscătoare și rezervările tale. Pe telefon, aceleași destinații sunt în bara de jos.':
+    'Switch between the list of washers and dryers and your bookings here. On a phone, the same destinations are in the bottom bar.',
   'Alege o mașină de spălat': 'Choose a washer',
-  'Selectează un card pentru a vedea orarul și intervalele libere. Aparatele oprite sau în mentenanță sunt marcate în listă.':
-    'Select a card to view its schedule and available slots. Stopped or maintained machines are marked in the list.',
+  'Selectează un card pentru a vedea orarul și intervalele libere. Mașinile de spălat oprite sau în mentenanță sunt marcate în listă.':
+    'Select a card to view its schedule and available slots. Washers that are stopped or under maintenance are marked in the list.',
   Uscătoarele: 'Dryers',
   'În funcție de setările căminului, un uscător se rezervă din orar sau se pornește direct, în sistemul „primul venit, primul servit”.':
     'Depending on your dorm settings, a dryer can be booked from its schedule or started directly on a first-come, first-served basis.',
@@ -1048,11 +1048,9 @@ const en = {
     'Select an available slot. For a longer booking, select consecutive slots. Review the summary and confirm from the panel at the bottom.',
   'Rezervările mele': 'My bookings',
   'Programări și statistici': 'Bookings and statistics',
-  'Schimbă între rezervările tale și statisticile de utilizare. Statistica se completează după ce folosești aparatele.':
-    'Switch between your bookings and usage statistics. Statistics fill in as you use the machines.',
+  'Schimbă între rezervările tale și statisticile de utilizare. Statistica se completează după ce folosești mașinile de spălat și uscătoarele.':
+    'Switch between your bookings and usage statistics. Statistics fill in as you use the washers and dryers.',
   'Urmărește rezervările': 'Review your bookings',
-  'Vezi aparatul, data și intervalul fiecărei rezervări. Dacă o rezervare viitoare poate fi anulată, acțiunea este disponibilă direct pe card.':
-    'See the machine, date, and time for each booking. If an upcoming booking can be cancelled, its card provides the action.',
   'Profil: date personale': 'Profile: personal details',
   'Profil și cont': 'Profile and account',
   'Secțiunile profilului': 'Profile sections',
@@ -1081,11 +1079,11 @@ const en = {
   'Admin: panoul de control': 'Admin: dashboard',
   Administrare: 'Administration',
   'Navigare în administrare': 'Admin navigation',
-  'Deschide programările, aparatele, utilizatorii sau setările căminului. Pe telefon, navigarea este în bara fixată jos.':
-    'Open bookings, machines, users, or dorm settings. On a phone, use the fixed bottom navigation bar.',
+  'Deschide programările, mentenanțele, utilizatorii sau setările căminului. Pe telefon, navigarea este în bara fixată jos.':
+    'Open bookings, maintenance, users, or dorm settings. On a phone, use the fixed bottom navigation bar.',
   'Situația spălătoriei': 'Laundry overview',
-  'Dashboard-ul rezumă programările recente, disponibilitatea aparatelor și conturile care așteaptă aprobarea.':
-    'The dashboard summarizes recent bookings, machine availability, and accounts waiting for approval.',
+  'Dashboard-ul rezumă programările recente, câte mașini de spălat și uscătoare sunt disponibile și conturile care așteaptă aprobarea.':
+    'The dashboard summarizes recent bookings, how many washers and dryers are available, and accounts waiting for approval.',
   'Programări pe status': 'Bookings by status',
   'Consultă programările viitoare, în desfășurare și finalizate. Pe telefon poți comuta între coloane.':
     'Review upcoming, in-progress, and completed bookings. On a phone, switch between columns.',
@@ -1096,13 +1094,11 @@ const en = {
   'Gestionează rezervările': 'Manage bookings',
   'Verifică detaliile fiecărei rezervări. Acțiunile de anulare sau ștergere sunt disponibile pe card, în funcție de status și permisiuni.':
     'Review each booking. Cancellation and deletion actions appear on the card when allowed by its status and your permissions.',
-  'Admin: aparate și mentenanță': 'Admin: machines and maintenance',
-  'Starea aparatelor': 'Machine status',
-  'Comută între aparatele active, mentenanțe și aparatele oprite. Pe ecrane mici, filele schimbă coloana afișată.':
-    'Switch between active machines, maintenance, and stopped machines. On small screens, tabs change the visible column.',
+  'Admin: mentenanțe': 'Admin: maintenance',
+  'Starea mașinilor de spălat și a uscătoarelor': 'Washer and dryer status',
+  'Comută între mașinile și uscătoarele active, mentenanțe și cele oprite. Pe ecrane mici, filele schimbă coloana afișată.':
+    'Switch between active washers and dryers, maintenance, and stopped ones. On small screens, tabs change the visible column.',
   'Deschide mentenanța': 'Open maintenance',
-  'Pe calculator, deschide direct formularul. Pe telefon, alege mai întâi fila Mentenanță, apoi adaugă aparatele și intervalul.':
-    'On a computer, open the form directly. On a phone, first choose the Maintenance tab, then add machines and a time range.',
   'Admin: utilizatori și acces': 'Admin: users and access',
   'Găsește un cont': 'Find an account',
   'Caută un utilizator și folosește filele pentru conturile în așteptare, locatari și administratori. Dacă lista completă nu este activată, poți gestiona un cont după email.':
@@ -1146,12 +1142,12 @@ const en = {
   'Se încarcă setările căminului...': 'Loading dorm settings...',
   'Progres tutorial': 'Tutorial progress',
   'Navigarea aplicației': 'App navigation',
-  'De aici ajungi la aparate și la rezervările tale. Pe telefon, navigarea principală este în bara de jos.':
-    'Use this navigation to open the machines and your bookings. On a phone, the main navigation is in the bottom bar.',
+  'De aici ajungi la mașinile de spălat, la uscătoare și la rezervările tale. Pe telefon, navigarea principală este în bara de jos.':
+    'Use this navigation to open the washers, the dryers, and your bookings. On a phone, the main navigation is in the bottom bar.',
   'Aici vezi mașinile de spălat și uscătoarele căminului, starea fiecăruia și acțiunile disponibile.':
     'Here you can see your dorm’s washers and dryers, their status, and the available actions.',
-  'Următorul pas deschide automat orarul acestei mașini. În listă poți compara starea aparatelor înainte să alegi.':
-    'The next step automatically opens this machine’s schedule. You can compare machine statuses in the list before choosing.',
+  'Următorul pas deschide automat orarul acestei mașini. În listă poți compara starea mașinilor de spălat înainte să alegi.':
+    'The next step automatically opens this washer’s schedule. You can compare washer statuses in the list before choosing.',
   'Alege ziua programării': 'Choose a booking day',
   'Schimbă ziua din săgeți. Câte zile în avans poți programa este stabilit de cămin.':
     'Change the day using the arrows. Your dorm sets how far ahead you can book.',
@@ -1164,8 +1160,8 @@ const en = {
   'Aici vezi uscătoarele. În acest cămin, fiecare uscător are un orar și poate fi rezervat ca o mașină de spălat.':
     'Here you can see the dryers. In this dorm, each dryer has a schedule and can be booked like a washer.',
   'Pornește uscătorul': 'Start the dryer',
-  'Apasă „Pornește acum” când găsești uscătorul liber, apoi alege durata. Turul nu pornește aparatul și nu creează o rezervare.':
-    'Select “Start now” when you find an available dryer, then choose a duration. The walkthrough will not start the machine or create a booking.',
+  'Apasă „Pornește acum” când găsești uscătorul liber, apoi alege durata. Turul nu pornește uscătorul și nu creează o rezervare.':
+    'Select “Start now” when you find an available dryer, then choose a duration. The walkthrough will not start the dryer or create a booking.',
   'Alege un uscător': 'Choose a dryer',
   'Următorul pas deschide automat orarul uscătorului, unde poți selecta intervalele disponibile.':
     'The next step automatically opens the dryer schedule, where you can select available slots.',
@@ -1176,11 +1172,9 @@ const en = {
   'Selectează intervalele libere și confirmă rezervarea. Limita zilnică este cea setată pentru uscătoare în căminul tău.':
     'Select available slots and confirm the booking. Your daily limit is set by your dorm.',
   'Rezervările și statisticile': 'Bookings and statistics',
-  'Vezi programările tale și treci la statistici pentru a urmări utilizarea aparatelor.':
-    'Review your bookings and switch to statistics to track your machine usage.',
+  'Vezi programările tale și treci la statistici pentru a urmări cât folosești mașinile de spălat și uscătoarele.':
+    'Review your bookings and switch to statistics to track how much you use the washers and dryers.',
   'Detaliile rezervărilor': 'Booking details',
-  'Aici găsești data, aparatul și intervalul fiecărei rezervări. Acțiunile disponibile depind de starea ei.':
-    'Here you can find the date, machine, and time for each booking. Available actions depend on its status.',
   'Profilul tău': 'Your profile',
   'Navighează între secțiunile profilului. Pe telefon, filele apar deasupra informațiilor.':
     'Navigate between profile sections. On a phone, the tabs appear above the details.',
@@ -1197,19 +1191,14 @@ const en = {
   'Aici poți exporta sau solicita ștergerea datelor tale. Citește cu atenție confirmarea înainte de ștergere.':
     'You can export or request deletion of your data here. Read the confirmation carefully before deleting.',
   'Panoul administratorului': 'Admin panel',
-  'De aici gestionezi programările, aparatele, utilizatorii și setările căminului. Pe telefon, folosește bara de navigare de jos.':
-    'Manage bookings, machines, users, and dorm settings here. On a phone, use the bottom navigation bar.',
+  'De aici gestionezi programările, mentenanțele, utilizatorii și setările căminului. Pe telefon, folosește bara de navigare de jos.':
+    'Manage bookings, maintenance, users, and dorm settings here. On a phone, use the bottom navigation bar.',
   'Situația căminului': 'Dorm overview',
-  'Dashboard-ul rezumă disponibilitatea aparatelor, activitatea recentă și conturile care așteaptă aprobarea.':
-    'The dashboard summarizes machine availability, recent activity, and accounts waiting for approval.',
+  'Dashboard-ul rezumă câte mașini de spălat și uscătoare sunt disponibile, activitatea recentă și conturile care așteaptă aprobarea.':
+    'The dashboard summarizes how many washers and dryers are available, recent activity, and accounts waiting for approval.',
   Programările: 'Bookings',
   'Caută și filtrează rezervările după status, apoi deschide o intrare pentru detalii și acțiunile permise.':
     'Search and filter bookings by status, then open an entry to review its details and available actions.',
-  'Aparate și mentenanță': 'Machines and maintenance',
-  'Comută între aparatele active, mentenanțe și cele oprite. Mentenanța face aparatul indisponibil în intervalul ales.':
-    'Switch between active machines, maintenance, and stopped machines. Maintenance makes machines unavailable during the selected period.',
-  'Pe calculator, deschide formularul direct. Pe telefon, alege mai întâi fila Mentenanță și apoi setează aparatele și intervalul.':
-    'On a computer, open the form directly. On a phone, first choose the Maintenance tab, then set the machines and time range.',
   'Utilizatori și acces': 'Users and access',
   'Gestionează aprobările și rolurile conturilor din cămin. Acțiunile disponibile depind de rolul tău.':
     'Manage account approvals and roles in your dorm. Available actions depend on your role.',
@@ -1239,8 +1228,8 @@ const en = {
   'Verifică numărul de destinatari, limita zilnică, evoluția pe 7 zile și emailurile eșuate. Un anunț către mulți studenți consumă câte un destinatar pentru fiecare.':
     'Check recipient counts, the daily limit, the 7-day history, and failed emails. An announcement to many students counts each recipient separately.',
   'Configurează mentenanța și emailurile': 'Set up maintenance and email notifications',
-  'Alege datele, aparatele, un singur interval orar continuu și un motiv de 6–500 de caractere. Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.':
-    'Choose the dates, machines, one continuous time range, and a 6–500 character reason. After confirmation, overlapping bookings are cancelled and affected residents receive individual emails; the checkbox also notifies the rest of the dorm.',
+  'Alege datele, mașinile de spălat și uscătoarele, un singur interval orar continuu și un motiv de 6–500 de caractere. Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.':
+    'Choose the dates, washers and dryers, one continuous time range, and a 6–500 character reason. After confirmation, overlapping bookings are cancelled and affected residents receive individual emails; the checkbox also notifies the rest of the dorm.',
   'Anularea cere un motiv de cel puțin 6 caractere și păstrează programarea în istoric. Ștergerea elimină complet înregistrarea și nu este același lucru cu anularea.':
     'Cancellation requires a reason of at least 6 characters and keeps the booking in history. Deletion permanently removes the record; it is not the same as cancellation.',
   'Anularea cere un motiv de cel puțin 6 caractere și păstrează programarea în istoric. Ștergerea elimină complet înregistrarea.':
@@ -1258,8 +1247,6 @@ const en = {
     'Set the dorm email address and password used for confirmations, cancellations, and announcements. Save the page after changes; leave the password field empty to keep the current password.',
   'Configurează adresa și parola emailului căminului, folosite pentru confirmări, anulări și anunțuri. Salvează pagina; lasă parola goală ca să păstrezi parola existentă.':
     'Set the dorm email address and password used for confirmations, cancellations, and announcements. Save the page; leave the password empty to keep the current password.',
-  'Vezi aparatul, data și intervalul. Pentru o rezervare viitoare, apasă „Anulează rezervarea” pe card și confirmă; intervalul va fi disponibil altcuiva.':
-    'See the machine, date, and time. For a future booking, select Cancel booking on its card and confirm; the slot will become available to someone else.',
   'În rezervările tale poți anula un interval viitor, nu îl poți șterge definitiv. Apasă „Anulează rezervarea” pe card și confirmă; intervalul va fi disponibil altcuiva.':
     'In My bookings, you can cancel a future slot, but you cannot permanently delete it. Select Cancel booking on its card and confirm; the slot will become available to someone else.',
   'Exemplu demonstrativ, nu se salvează': 'Demo example; nothing is saved',
@@ -1272,7 +1259,7 @@ const en = {
     'Cancellation requires a reason and keeps the booking in history; deletion removes the record.',
   'Data start': 'Start date',
   'Data sfârșit': 'End date',
-  'Aparate afectate': 'Affected machines',
+  'Mașini de spălat și uscătoare afectate': 'Affected washers and dryers',
   'Interval ales': 'Selected time range',
   Motiv: 'Reason',
   '12 decembrie': 'December 12',
@@ -1337,6 +1324,26 @@ const en = {
   Start: 'Start',
   'Nu te-ai mutat.': 'You were not moved.',
   Finalizează: 'Finish',
+  'Comută între mașinile și uscătoarele active, mentenanțe și cele oprite. Mentenanța blochează rezervările la mașinile de spălat și uscătoarele alese, în intervalul ales.':
+    'Switch between active washers and dryers, maintenance, and stopped ones. Maintenance blocks bookings on the chosen washers and dryers during the chosen period.',
+  'Alege datele, mașinile de spălat și uscătoarele, un interval continuu și motivul (6–500 de caractere). Programările suprapuse se anulează după confirmare; studenții afectați primesc email individual, iar bifa anunță și restul căminului.':
+    'Choose the dates, washers and dryers, one continuous time range, and a reason (6–500 characters). After confirmation, overlapping bookings are cancelled and affected residents receive individual emails; the checkbox also notifies the rest of the dorm.',
+  'Spălătorie cămin: programări online la mașini de spălat | OSFIIR':
+    'Dorm laundry: book washing machines online | OSFIIR',
+  'Programezi online mașina de spălat sau uscătorul din căminul studențesc și vezi live ce intervale sunt libere. Aplicație făcută de OSFIIR pentru studenți.':
+    'Book the washer or dryer in your student dorm online and see live which slots are free. An app made by OSFIIR for students.',
+  'Creează cont de student': 'Create a student account',
+  'Îți faci cont cu căminul și camera ta, apoi programezi mașina de spălat sau uscătorul direct din telefon.':
+    'Create an account with your dorm and room, then book the washer or dryer right from your phone.',
+  'Înregistrează spălătoria căminului': 'Register your dorm laundry room',
+  'Administrezi un cămin studențesc? Adaugi mașinile de spălat, uscătoarele și programul, iar studenții își fac singuri programările online.':
+    'Do you manage a student dorm? Add the washers, dryers and opening hours, and students book online by themselves.',
+  'Regulile platformei Spălătorie OSFIIR: contul, programările la mașinile de spălat și uscătoare, datele personale și cookie-urile.':
+    'The rules of the OSFIIR laundry platform: your account, washer and dryer bookings, personal data and cookies.',
+  'Parolă uitată': 'Forgot password',
+  'Orar și rezervare': 'Schedule and booking',
+  'Rezervă o mașină de spălat sau un uscător': 'Book a washer or dryer',
+  'Deschide meniul': 'Open menu',
 };
 
 export default en;
