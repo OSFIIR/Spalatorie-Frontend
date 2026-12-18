@@ -17,7 +17,7 @@
  * Prin evenimente ale browserului (`window.dispatchEvent`). Bannerul și încărcătorul de scripturi
  * (`trackers.js`) ascultă evenimentele, deci nu trebuie să se cunoască între ele.
  */
-import { CLARITY_ID, GA_ID } from '@/config/env';
+import { CLARITY_ID, GA_ID, GTM_ID } from '@/config/env';
 
 const STORAGE_KEY = 'cookie-consent';
 const CONSENT_VERSION = 1;
@@ -33,7 +33,7 @@ export const OPEN_SETTINGS = 'cookie-settings-open';
  * pentru că nu avem ce porni.
  */
 export const AVAILABLE = {
-  analytics: Boolean(GA_ID),
+  analytics: Boolean(GA_ID || GTM_ID),
   heatmap: Boolean(CLARITY_ID),
 };
 

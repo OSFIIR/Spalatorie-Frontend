@@ -16,7 +16,7 @@
  * Un script deja încărcat nu poate fi „descărcat” din pagină. Așa că la retragere: le spunem scripturilor
  * să se oprească, ștergem cookie-urile lor și reîncărcăm pagina. După reîncărcare nu mai pornesc deloc.
  */
-import { CLARITY_ID, GA_ID } from '@/config/env';
+import { CLARITY_ID, GA_ID, GTM_ID } from '@/config/env';
 
 /** Ce am pornit deja în pagina curentă, ca să nu încărcăm același script de două ori. */
 const started = { analytics: false, heatmap: false };
@@ -33,7 +33,7 @@ const addScript = (src) => {
   document.head.appendChild(script);
 };
 
-/** Pornește Google Analytics. */
+/** Pornește Google Analytics (GA4 `VITE_GA_ID`) și/sau Google Tag Manager (`VITE_GTM_ID`). */
 const startAnalytics = () => {
   window.dataLayer = window.dataLayer || [];
   // gtag trebuie să pună în `dataLayer` obiectul `arguments`, nu un array: așa îl așteaptă scriptul Google.
@@ -46,9 +46,15 @@ const startAnalytics = () => {
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   });
-  window.gtag('js', new Date());
-  window.gtag('config', GA_ID, { allow_google_signals: false });
-  addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`);
+  if (GTM_ID) {
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    addScript(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`);
+  }
+  if (GA_ID) {
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID, { allow_google_signals: false });
+    addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`);
+  }
 };
 
 /** Pornește Microsoft Clarity (fragmentul oficial, rescris lizibil). */
@@ -95,7 +101,7 @@ const deleteCookiesStartingWith = (prefixes) => {
  * @param {{ analytics: boolean, heatmap: boolean } | null} consent `null` = userul n-a ales încă.
  */
 export const applyConsent = (consent) => {
-  const wantAnalytics = Boolean(consent?.analytics && GA_ID);
+  const wantAnalytics = Boolean(consent?.analytics && (GA_ID || GTM_ID));
   const wantHeatmap = Boolean(consent?.heatmap && CLARITY_ID);
 
   const revoked = (started.analytics && !wantAnalytics) || (started.heatmap && !wantHeatmap);
