@@ -2,17 +2,25 @@
 set -Eeuo pipefail
 umask 022
 
-branch=${1:?Specify develop or main}
+branch=${1:?Specify develop or master}
 release=${2:?Specify a release ID or rollback}
 case "$branch" in
     develop) host=develop.spalatorie.osfiir.ro; default_port=18087 ;;
-    main) host=spalatorie.osfiir.ro; default_port=18086 ;;
+    master) host=spalatorie.osfiir.ro; default_port=18086 ;;
     *) echo "Unknown frontend branch: $branch" >&2; exit 2 ;;
 esac
 
 ops=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 export FRONTEND_ROOT="${SPALATORIE_FRONTEND_ROOT:-/srv/spalatorie-frontend}/$branch"
 export FRONTEND_PORT=${FRONTEND_PORT:-$default_port}
+if [[ ! -f "$FRONTEND_ROOT/ready" ]]; then
+    if [[ "$release" == rollback ]]; then
+        echo "$branch deployment is not enabled on this host." >&2
+        exit 1
+    fi
+    echo "$branch build verified. Deployment is waiting for its HTTPS vhost."
+    exit 0
+fi
 compose=(docker compose --project-name "spalatorie-frontend-$branch" -f "$ops/../../compose.yaml")
 releases="$FRONTEND_ROOT/releases"
 assets="$FRONTEND_ROOT/assets"
