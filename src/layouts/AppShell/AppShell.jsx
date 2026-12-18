@@ -49,7 +49,6 @@ import Navbar from '@/components/layout/Navbar/Navbar';
 import Footer from '@/components/layout/Footer/Footer';
 import FinishNotifier from '@/components/machines/FinishNotifier/FinishNotifier';
 import TutorialAssistant from '@/components/tutorials/TutorialAssistant';
-import { MAIN_TUTORIALS } from '@/tutorials/mainTutorials';
 import { createMainWalkthrough } from '@/tutorials/mainTutorials';
 import { useMachines } from '@/hooks/useMachines';
 import { useSettings } from '@/hooks/useSettings';
@@ -111,10 +110,7 @@ export default function AppShell({ theme, toggleTheme }) {
         : null,
     [machines, settings.dryerStyle, tutorialCoursePermissions, tutorialReady],
   );
-  const tutorialCatalog = useMemo(
-    () => (walkthrough ? [walkthrough, ...MAIN_TUTORIALS] : MAIN_TUTORIALS),
-    [walkthrough],
-  );
+  const tutorialCatalog = useMemo(() => (walkthrough ? [walkthrough] : []), [walkthrough]);
 
   // Descărcăm în fundal paginile în care userul intră des, imediat ce browserul e liber
   // (`requestIdleCallback`). Așa, la apăsarea unei mașini orarul apare pe loc, fără pauza în care
