@@ -15,6 +15,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+/SERVER_SETUP.md
 
 # Editor directories and files
 .vscode/*
