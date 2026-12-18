@@ -127,6 +127,8 @@ const en = {
   'Pe numele': 'Booked for',
   Renunță: 'Cancel',
   'Uscătorul se eliberează automat la final.': 'The dryer frees up automatically at the end.',
+  'Rezervarea pornește de la începutul intervalului curent de 30 min ({start}) și uscătorul se eliberează automat la final.':
+    'The booking starts at the beginning of the current 30-min slot ({start}) and the dryer frees up automatically at the end.',
   'Durata trebuie să fie mai mare de 0 minute.': 'The duration must be longer than 0 minutes.',
   'Alege o durată disponibilă pentru acest uscător.': 'Pick an available duration for this dryer.',
   tău: 'you',
@@ -248,6 +250,7 @@ const en = {
   'Acces interzis': 'Access denied',
   'Această pagină este doar pentru administratori.': 'This page is for administrators only.',
   'Parola trebuie să aibă cel puțin 6 caractere.': 'The password must be at least 6 characters long.',
+  'Parola trebuie să aibă cel puțin {min} caractere.': 'Password must be at least {min} characters.',
   'Numărul de locuri trebuie să fie cel puțin 1.': 'The number of places must be at least 1.',
   'Numărul de locuri nu poate scădea sub {seats}.': "The number of places can't go below {seats}.",
   'Căminul trebuie să aibă cel puțin un interval de camere.': 'The dorm must have at least one room range.',

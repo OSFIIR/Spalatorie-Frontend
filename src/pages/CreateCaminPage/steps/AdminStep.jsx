@@ -12,7 +12,7 @@
  * Așa cele două câmpuri de pe un rând au aceeași înălțime și rămân aliniate, chiar dacă doar unul are explicație.
  */
 import FormField from '@/components/forms/FormField/FormField';
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROFILE_FIELDS } from '@/models/profileModel';
+import { PROFILE_FIELDS } from '@/models/profileModel';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -35,11 +35,10 @@ const FIELD = Object.fromEntries(PROFILE_FIELDS.map((field) => [field.key, field
  */
 const GROUPS = [
   { title: 'Date personale', keys: ['lastName', 'firstName'] },
-  { title: 'Contact', keys: ['email', 'phone'], note: 'Folosește această adresă de email pentru autentificare.' },
+  { title: 'Contact', keys: ['email', 'phone'], },
   {
     title: 'Camera ta',
     keys: ['room'],
-    note: 'Camera în care locuiești tu, în acest cămin. Poate fi și o cameră specială, de exemplu 12A, pe care o adaugi la pasul Camere.',
   },
 ];
 
@@ -89,9 +88,6 @@ export default function AdminStep({ form }) {
 
       <section className="create-camin__group">
         <h3 className="create-camin__subtitle">{t('Parola contului')}</h3>
-        <p className="create-camin__note">
-          {t('Între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })}
-        </p>
         <div className="create-camin__grid">
           <FormField
             label={t('Parolă')}

@@ -160,7 +160,10 @@ const StartNowDialog = ({ machine, durations, onClose }) => {
     }
   };
 
-  let hint = t('Uscătorul se eliberează automat la final.');
+  let hint = t(
+    'Rezervarea pornește de la începutul intervalului curent de 30 min ({start}) și uscătorul se eliberează automat la final.',
+    { start: formatClock(start) },
+  );
   if (duration === 0) hint = t('Durata trebuie să fie mai mare de 0 minute.');
   else if (!canStart) hint = t('Alege o durată disponibilă pentru acest uscător.');
 

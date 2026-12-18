@@ -19,7 +19,7 @@ import { useSession } from '@/context/SessionProvider';
 import { authApi } from '@/api/authApi';
 import { userMessage } from '@/api/errors';
 import { toast_error, toast_success } from '@/utils/Toasts';
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, validatePassword } from '@/models/profileModel';
+import { validatePassword } from '@/models/profileModel';
 import FormField from '@/components/forms/FormField/FormField';
 import { t } from '@/i18n/i18n';
 import SaveError from '@/components/ui/SaveError/SaveError';
@@ -96,7 +96,6 @@ const ChangePasswordCard = () => {
         onChange={handleChange('password')}
         disabled={saving}
         error={visible.password}
-        hint={t('Între {min} și {max} de caractere.', { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })}
       />
       <FormField
         label={t('Confirmă parola nouă')}

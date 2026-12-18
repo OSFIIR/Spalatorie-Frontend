@@ -130,10 +130,9 @@ export const validateProfile = (values) => {
 export const validatePassword = (password, confirm) => {
   const errors = {};
   const length = String(password ?? '').length;
-  if (length < PASSWORD_MIN_LENGTH || length > PASSWORD_MAX_LENGTH) {
-    errors.password = t('Parola trebuie să aibă între {min} și {max} de caractere.', {
+  if (length < PASSWORD_MIN_LENGTH) {
+    errors.password = t('Parola trebuie să aibă cel puțin {min} caractere.', {
       min: PASSWORD_MIN_LENGTH,
-      max: PASSWORD_MAX_LENGTH,
     });
   }
   if (password !== confirm) errors.passwordConfirm = t('Parolele nu coincid.');
