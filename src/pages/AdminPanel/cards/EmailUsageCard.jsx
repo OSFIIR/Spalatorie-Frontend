@@ -11,6 +11,9 @@
  * CE SE NUMĂRĂ: destinatari, nu mesaje. Un anunț trimis o dată la 90 de studenți (BCC) contează 91:
  * cei 90 + adresa căminului din câmpul „Către”. Așa numără și Google.
  *
+ * CARE E LIMITA: depinde de contul căminului (Gmail gratuit: 500, Google Workspace: 2000). O află
+ * `resolveAccount` din `models/emailAccount.js`.
+ *
  * CUM SE ÎNCARCĂ
  * La deschiderea panoului și apoi o dată pe minut (`setInterval` în `useEffect`). Intervalul e oprit când
  * pleci din panou (funcția de „curățare” întoarsă de `useEffect`), altfel ar continua să ceară date degeaba.
@@ -21,6 +24,8 @@ import { FiAlertTriangle, FiMail, FiRefreshCw } from 'react-icons/fi';
 import { emailUsageApi } from '@/api/emailUsageApi';
 import { userMessage } from '@/api/errors';
 import { logError } from '@/utils/logger';
+import { useCamin } from '@/hooks/useCamin';
+import { accountLabel, resolveAccount } from '@/models/emailAccount';
 import './EmailUsageCard.scss';
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
 import { dateLocale, t } from '@/i18n/i18n';
@@ -68,6 +73,8 @@ const fillWeek = (lastWeek) => {
 };
 
 const EmailUsageCard = () => {
+  /** Căminul activ: din adresa lui aflăm felul contului când serverul nu îl trimite. */
+  const { camin } = useCamin();
   /** Datele de la server; `null` cât timp se încarcă prima dată. */
   const [usage, setUsage] = useState(null);
   const [error, setError] = useState(null);
@@ -115,7 +122,8 @@ const EmailUsageCard = () => {
     );
   }
 
-  const percent = Math.round((usage.sent / usage.dailyLimit) * 100);
+  const { type, limit } = resolveAccount(usage, camin?.caminEmail);
+  const percent = Math.round((usage.sent / limit) * 100);
   const level = levelFor(percent);
   const week = fillWeek(usage.lastWeek);
   /* barele se scalează după ziua cu cele mai multe emailuri; minim 1, ca să nu împărțim la 0 */
@@ -140,7 +148,7 @@ const EmailUsageCard = () => {
       </div>
 
       <p className="email-usage__numbers">
-        <strong>{usage.sent}</strong> / {usage.dailyLimit} destinatari
+        <strong>{usage.sent}</strong> / {limit} destinatari
         <span className={`email-usage__percent email-usage__percent--${level}`}>{percent}%</span>
       </p>
 
@@ -149,8 +157,8 @@ const EmailUsageCard = () => {
         className="email-usage__bar"
         role="progressbar"
         aria-valuemin={0}
-        aria-valuemax={usage.dailyLimit}
-        aria-valuenow={Math.min(usage.sent, usage.dailyLimit)}
+        aria-valuemax={limit}
+        aria-valuenow={Math.min(usage.sent, limit)}
         aria-label={t('Emailuri trimise azi din limita zilnică')}
       >
         <div
@@ -158,6 +166,14 @@ const EmailUsageCard = () => {
           style={{ width: `${Math.min(100, percent)}%` }}
         />
       </div>
+
+      {type && (
+        <p className="email-usage__hint">
+          {t('{account}: limita e pe cont, deci dacă schimbi adresa căminului se schimbă și ea.', {
+            account: accountLabel(type),
+          })}
+        </p>
+      )}
 
       {level !== 'ok' && (
         <p className="email-usage__hint">

@@ -72,10 +72,6 @@ export const DEFAULT_CAMIN = CAMINE.includes(envCamin) ? envCamin : '';
 /** Link opțional către o pagină externă de alegere a căminului. */
 export const DORM_SELECT_URL = env.VITE_DORM_SELECT_URL ?? '';
 
-/** Textul de avertizare despre limitele Gmail, afișat unde adminul setează emailul căminului. */
-export const GMAIL_LIMIT_HINT =
-  'Gmail trimite maxim ~100 de destinatari pe mesaj și ~500 pe zi (Google Workspace: ~2000 pe zi). Peste limită, emailurile către studenți nu mai pleacă până a doua zi.';
-
 /**
  * ID-ul Google Analytics 4 (ex. `G-ABC123XYZ`), din contul GA → Admin → Data streams.
  * Gol = Google Analytics nu există în aplicație și nu apare nici în bannerul de cookie-uri.

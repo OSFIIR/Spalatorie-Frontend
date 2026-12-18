@@ -11,6 +11,7 @@
 import { MAX_MACHINES } from '@/config/features';
 import { CAMINE, DEFAULT_CAMIN } from '@/config/env';
 import { EMAIL_RE, EMPTY_PROFILE, validatePassword, validateProfile } from '@/models/profileModel';
+import { isGmail, isUnsupportedEmail, unsupportedEmailMessage } from '@/models/emailAccount';
 import { DRYER_STYLES, toDryerStyle } from '@/models/settingsModel';
 import { cleanSpecialRoom, matchRoom, roomOptions, roomsFromRanges, specialRoomError } from '@/models/roomsModel';
 import { t } from '@/i18n/i18n';
@@ -126,12 +127,6 @@ export const toInt = (value) => (/^\d+$/.test(String(value).trim()) ? Number(val
 export const cleanAppPassword = (value) => String(value ?? '').replace(/\s+/g, '');
 
 /**
- * @param {string} email
- * @returns {boolean} Dacă adresa e un cont Gmail obișnuit (nu Workspace).
- */
-export const isGmail = (email) => /@(gmail|googlemail)\.com$/i.test(String(email ?? '').trim());
-
-/**
  * @param {string} value
  * @param {number} min
  * @param {string} label Numele câmpului, pentru mesaj.
@@ -191,6 +186,7 @@ export const validate = (v) => {
   }
 
   if (!EMAIL_RE.test(v.caminEmail.trim())) errors.caminEmail = t('Adresa de email nu este validă.');
+  else if (isUnsupportedEmail(v.caminEmail)) errors.caminEmail = unsupportedEmailMessage();
   const appPassword = cleanAppPassword(v.caminPassword);
   if (isGmail(v.caminEmail) && !/^[a-zA-Z]{16}$/.test(appPassword)) {
     errors.caminPassword = t('Parola de aplicație Google are exact 16 litere (spațiile nu contează).');

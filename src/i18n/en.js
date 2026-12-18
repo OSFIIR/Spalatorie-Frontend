@@ -289,6 +289,20 @@ const en = {
     'PDF, Word or images, up to {size} each. Changes apply when you save.',
   'Salvează datele căminului': 'Save dorm details',
   'Emailuri azi': 'Emails today',
+  'Cont Gmail gratuit': 'Free Gmail account',
+  'Cont Google Workspace': 'Google Workspace account',
+  'Adresa trebuie să fie un cont Google (Gmail sau Workspace). Yahoo, Outlook și altele nu pot trimite emailuri de aici.':
+    "The address must be a Google account (Gmail or Workspace). Yahoo, Outlook and others can't send emails from here.",
+  'Nu ne-am putut conecta la contul de email al căminului. Verifică adresa și parola de aplicație Google.':
+    "We couldn't connect to the dorm's email account. Check the address and the Google app password.",
+  '{account}: limita e pe cont, deci dacă schimbi adresa căminului se schimbă și ea.':
+    '{account}: the limit belongs to the account, so it changes if you change the dorm address.',
+  'Limita pe zi depinde de cont: {gmail} de destinatari cu Gmail gratuit, {workspace} cu Google Workspace.':
+    'The daily limit depends on the account: {gmail} recipients with free Gmail, {workspace} with Google Workspace.',
+  '{account}: cel mult {limit} de destinatari pe zi. Peste limită, emailurile către studenți nu mai pleacă până a doua zi.':
+    '{account}: at most {limit} recipients per day. Above the limit, emails to students stop going out until the next day.',
+  'Exemplu: un cămin cu 300 de studenți și 150 de rezervări pe zi folosește ~150 de emailuri. Un anunț de mentenanță către toți mai consumă 300, deci în total ~450 din 2000.':
+    'Example: a dorm with 300 students and 150 bookings per day uses ~150 emails. A maintenance announcement to everyone uses another 300, so ~450 out of 2000 in total.',
   'Reîncarcă cifrele': 'Reload the numbers',
   'Emailuri trimise azi din limita zilnică': 'Emails sent today out of the daily limit',
   'Limita zilnică a fost atinsă. Emailurile pot să nu mai plece până mâine.':
@@ -593,9 +607,6 @@ const en = {
   'Parola e salvată criptat și e folosită doar pentru trimiterea emailurilor.':
     'The password is stored encrypted and is only used to send emails.',
   'Câte emailuri se pot trimite': 'How many emails can be sent',
-  'Un cont Gmail gratuit poate trimite cam': 'A free Gmail account can send about',
-  '500 de emailuri pe zi': '500 emails per day',
-  '(numărate pe destinatar).': '(counted per recipient).',
   'Rezervare nouă': 'New booking',
   '1 email': '1 email',
   'Rezervare anulată': 'Cancelled booking',
@@ -852,8 +863,6 @@ const en = {
   Statistici: 'Statistics',
   'statistici anonime și o hartă a click-urilor': 'anonymous statistics and a click map',
   'statistici anonime': 'anonymous statistics',
-  'Gmail trimite maxim ~100 de destinatari pe mesaj și ~500 pe zi (Google Workspace: ~2000 pe zi). Peste limită, emailurile către studenți nu mai pleacă până a doua zi.':
-    'Gmail sends at most ~100 recipients per message and ~500 per day (Google Workspace: ~2000 per day). Above the limit, emails to students stop going out until the next day.',
   '{slots} intervale / zi, avans {days} zile': '{slots} slots / day, {days} days ahead',
   '{count} Programări': '{count} Bookings',
   '{count} Finalizate': '{count} Completed',
@@ -875,9 +884,11 @@ const en = {
   'Primește emailuri cu noutăți de la OSFIIR': 'Receive news emails from OSFIIR',
   'Aplicația pe telefon': 'App on your phone',
   'Aplicația este instalată': 'App installed',
-  'Folosești deja versiunea instalată pe acest dispozitiv.': 'You are already using the installed version on this device.',
+  'Folosești deja versiunea instalată pe acest dispozitiv.':
+    'You are already using the installed version on this device.',
   'Descarcă aplicația': 'Download the app',
-  'Instalează Spălătoria pe ecranul principal pentru acces rapid.': 'Install Laundry on your home screen for quick access.',
+  'Instalează Spălătoria pe ecranul principal pentru acces rapid.':
+    'Install Laundry on your home screen for quick access.',
   'Instalează pe iPhone': 'Install on iPhone',
   'Vezi pașii': 'View steps',
   'Instalează aplicația': 'Install app',
@@ -892,8 +903,7 @@ const en = {
   '1. Deschide meniul Chrome': '1. Open the Chrome menu',
   'Apasă cele trei puncte din colțul din dreapta sus.': 'Tap the three dots in the top-right corner.',
   '2. Alege „Instalează aplicația”': '2. Choose “Install app”',
-  'Dacă nu apare, alege „Adaugă pe ecranul principal”.':
-    'If it is not shown, choose “Add to Home Screen”.',
+  'Dacă nu apare, alege „Adaugă pe ecranul principal”.': 'If it is not shown, choose “Add to Home Screen”.',
   '3. Confirmă instalarea': '3. Confirm installation',
   'Aplicația va fi adăugată pe ecranul principal.': 'The app will be added to your home screen.',
   'Instalează Spălătoria pe iPhone sau iPad': 'Install Laundry on iPhone or iPad',
@@ -914,8 +924,7 @@ const en = {
   'Poate fi necesar să derulezi lista de acțiuni pentru a-l găsi.':
     'You may need to scroll through the action list to find it.',
   '3. Activează „Deschide ca aplicație”': '3. Enable “Open as Web App”',
-  'Dacă iPhone-ul afișează această opțiune, activeaz-o.':
-    'If iPhone displays this option, enable it.',
+  'Dacă iPhone-ul afișează această opțiune, activeaz-o.': 'If iPhone displays this option, enable it.',
   '4. Apasă Adaugă': '4. Tap Add',
   'Confirmarea finală se face numai din meniul iPhone-ului.':
     'The final confirmation is made only from the iPhone menu.',
@@ -1000,8 +1009,7 @@ const en = {
   'Harta camerelor': 'Room map',
   'Cine stă în fiecare cameră. Apasă pe un student ca să-i vezi datele și să-l administrezi.':
     'Who lives in each room. Click a student to see their details and manage them.',
-  '{occupied} din {total} camere ocupate, {people} studenți':
-    '{occupied} of {total} rooms occupied, {people} students',
+  '{occupied} din {total} camere ocupate, {people} studenți': '{occupied} of {total} rooms occupied, {people} students',
   'Legenda culorilor': 'Colour legend',
   Activ: 'Active',
   Neaprobat: 'Not approved',
@@ -1308,8 +1316,10 @@ const en = {
   'Nu mai afișa': 'Do not show again',
   'Nu s-a salvat.': 'Not saved.',
   'Ai o întrebare? Contactează-ne la': 'Have a question? Contact us at',
-  'Nu ești autentificat sau sesiunea a expirat. Autentifică-te din nou.': 'You are not signed in or your session has expired. Please sign in again.',
-  'Sesiunea de securitate a expirat. Reîncarcă pagina și încearcă din nou.': 'The security session has expired. Reload the page and try again.',
+  'Nu ești autentificat sau sesiunea a expirat. Autentifică-te din nou.':
+    'You are not signed in or your session has expired. Please sign in again.',
+  'Sesiunea de securitate a expirat. Reîncarcă pagina și încearcă din nou.':
+    'The security session has expired. Reload the page and try again.',
   'Adresa cerută nu există.': 'The requested address does not exist.',
   'Această acțiune nu este permisă la această adresă.': 'This action is not allowed at this address.',
   'Fișierul este prea mare.': 'The file is too large.',
@@ -1317,14 +1327,14 @@ const en = {
   'A apărut o eroare neașteptată. Încearcă din nou.': 'An unexpected error occurred. Please try again.',
   'Toți locatarii din acest cămin ({count}) vor deveni neaprobați și nu vor mai putea face rezervări până nu sunt aprobați din nou. Adminii rămân aprobați.':
     'All residents of this dorm ({count}) will become unapproved and will not be able to book until they are approved again. Admins stay approved.',
-  'Utilizator': 'User',
-  'Admin': 'Admin',
+  Utilizator: 'User',
+  Admin: 'Admin',
   'Super admin': 'Super admin',
   'Super admin delegat': 'Delegated super admin',
-  'Durată': 'Duration',
+  Durată: 'Duration',
   'Pași de 30 de minute': '30-minute steps',
-  'Telefon': 'Phone',
-  'Start': 'Start',
+  Telefon: 'Phone',
+  Start: 'Start',
   'Nu te-ai mutat.': 'You were not moved.',
   Finalizează: 'Finish',
 };
