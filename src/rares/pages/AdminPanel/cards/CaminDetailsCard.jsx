@@ -26,7 +26,7 @@ import { userMessage } from '@rares/api/errors';
 import { logError } from '@rares/utils/logger';
 import { toast_error, toast_success, toast_warn } from '@rares/utils/Toasts';
 import { EMAIL_RE } from '@rares/models/profileModel';
-import { GMAIL_LIMIT_HINT } from '@rares/config/env';
+import { emailLimitHint, isUnsupportedEmail, unsupportedEmailMessage } from '@rares/models/emailAccount';
 import { FiPlus, FiX } from 'react-icons/fi';
 import FormField from '@rares/components/forms/FormField/FormField';
 import { forgetRoomOptions } from '@rares/hooks/useRoomOptions';
@@ -78,6 +78,7 @@ const sameRanges = (a, b) =>
 const validate = (form, currentSeats, savedDocCount) => {
   const errors = {};
   if (!EMAIL_RE.test(form.caminEmail.trim())) errors.caminEmail = t('Adresa de email nu este validă.');
+  else if (isUnsupportedEmail(form.caminEmail)) errors.caminEmail = unsupportedEmailMessage();
   if (form.caminPassword && form.caminPassword.length < 6) {
     errors.caminPassword = t('Parola trebuie să aibă cel puțin 6 caractere.');
   }
@@ -291,7 +292,7 @@ const CaminDetailsCard = ({ part }) => {
             onChange={(e) => update({ caminEmail: e.target.value })}
             disabled={saving}
             error={visible.caminEmail}
-            hint={t(GMAIL_LIMIT_HINT)}
+            hint={emailLimitHint(form.caminEmail)}
           />
           <FormField
             label={t('Parola emailului căminului')}

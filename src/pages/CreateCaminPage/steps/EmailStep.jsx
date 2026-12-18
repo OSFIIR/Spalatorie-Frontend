@@ -7,7 +7,8 @@
  */
 import { FiChevronRight, FiExternalLink, FiMail } from 'react-icons/fi';
 import FormField from '@/components/forms/FormField/FormField';
-import { OFFICE_EMAIL, isGmail } from '../createCaminModel';
+import { accountTypeOf, emailLimitHint, isGmail } from '@/models/emailAccount';
+import { OFFICE_EMAIL } from '../createCaminModel';
 import { t } from '@/i18n/i18n';
 
 /**
@@ -48,6 +49,8 @@ const appPasswordSteps = () => [
 export default function EmailStep({ form }) {
   const { values, errors, change, disabled } = form;
   const gmail = isGmail(values.caminEmail);
+  /** Adresa scrisă e deja Workspace: arătăm limita ei și nu mai propunem trecerea la Workspace. */
+  const workspace = accountTypeOf(values.caminEmail) === 'WORKSPACE';
 
   return (
     <>
@@ -97,10 +100,7 @@ export default function EmailStep({ form }) {
 
       <div className="create-camin__info">
         <h3 className="create-camin__info-title">{t('Câte emailuri se pot trimite')}</h3>
-        <p className="create-camin__note">
-          {t('Un cont Gmail gratuit poate trimite cam')} <strong>{t('500 de emailuri pe zi')}</strong>{' '}
-          {t('(numărate pe destinatar).')}
-        </p>
+        <p className="create-camin__note">{emailLimitHint(values.caminEmail)}</p>
         <ul className="create-camin__limits">
           <li>
             <span>{t('Rezervare nouă')}</span>
@@ -116,20 +116,26 @@ export default function EmailStep({ form }) {
           </li>
         </ul>
         <p className="create-camin__note">
-          {t(
-            'Exemplu: un cămin cu 300 de studenți și 150 de rezervări pe zi folosește ~150 de emailuri. Un anunț de mentenanță către toți mai consumă 300, deci în ziua aceea se ajunge aproape de limită. Peste limită, rezervările merg în continuare, doar că emailurile nu mai pleacă până a doua zi.',
-          )}
+          {workspace
+            ? t(
+                'Exemplu: un cămin cu 300 de studenți și 150 de rezervări pe zi folosește ~150 de emailuri. Un anunț de mentenanță către toți mai consumă 300, deci în total ~450 din 2000.',
+              )
+            : t(
+                'Exemplu: un cămin cu 300 de studenți și 150 de rezervări pe zi folosește ~150 de emailuri. Un anunț de mentenanță către toți mai consumă 300, deci în ziua aceea se ajunge aproape de limită. Peste limită, rezervările merg în continuare, doar că emailurile nu mai pleacă până a doua zi.',
+              )}
         </p>
       </div>
 
-      <div className="create-camin__info create-camin__info--accent">
-        <FiMail size={18} aria-hidden="true" className="create-camin__info-icon" />
-        <p className="create-camin__note">
-          {t('Vrei o adresă')} <strong>Google Workspace</strong> {t('(ex.')} <em>caminp4@osfiir.ro</em>
-          {t(', până la ~2000 de emailuri pe zi)? Scrie-ne la')} <a href={`mailto:${OFFICE_EMAIL}`}>{OFFICE_EMAIL}</a>.{' '}
-          {t('Între timp poți folosi un cont Gmail, pe care îl schimbi ulterior din panoul de admin.')}
-        </p>
-      </div>
+      {!workspace && (
+        <div className="create-camin__info create-camin__info--accent">
+          <FiMail size={18} aria-hidden="true" className="create-camin__info-icon" />
+          <p className="create-camin__note">
+            {t('Vrei o adresă')} <strong>Google Workspace</strong> {t('(ex.')} <em>caminp4@osfiir.ro</em>
+            {t(', până la ~2000 de emailuri pe zi)? Scrie-ne la')} <a href={`mailto:${OFFICE_EMAIL}`}>{OFFICE_EMAIL}</a>
+            . {t('Între timp poți folosi un cont Gmail, pe care îl schimbi ulterior din panoul de admin.')}
+          </p>
+        </div>
+      )}
     </>
   );
 }

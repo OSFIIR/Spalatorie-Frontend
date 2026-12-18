@@ -30,6 +30,7 @@ export const STATUS_BY_CODE = {
   ExistentMentenance: 409,
   NonExistentCamin: 404,
   InactiveCamin: 423,
+  InvalidMailAccount: 422,
   NonExistentRoom: 422,
   TooManyRoomates: 422,
   NonAcceptTerms: 422,
@@ -60,6 +61,8 @@ const CODE_MESSAGES = {
   NonExistentCamin: 'Căminul nu există.',
   InactiveCamin: 'Spălătoria acestui cămin nu este activă momentan.',
   ExistentCamin: 'Căminul are deja un cont creat.',
+  InvalidMailAccount:
+    'Nu ne-am putut conecta la contul de email al căminului. Verifică adresa și parola de aplicație Google.',
   NoPermission: 'Nu ai permisiunea să faci această acțiune.',
   NonAdmin: 'Doar administratorii pot face această acțiune.',
   LastAdmin: 'Căminul trebuie să rămână cu cel puțin un administrator.',
